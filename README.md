@@ -22,7 +22,7 @@ This is a GitHub Actions CI-first path. The composite action provisions Python, 
 
 Expected fixture-smoke result:
 
-- audit exits without a failing high-confidence finding;
+- the first audit run exits `1`: the fixture's intentional unguarded `split_cents` floor division (`amount_cents // recipient_count`) is one logical division defect, surfaced as two high-confidence finding rows — the violation row and its supporting `recipient_count=0` counterexample row — alongside the pre-existing encoding-gap and spec-precondition rows. That exit 1 is the detection positive control — the audit working correctly — not an action or template defect. The documented baseline-adoption flow below is the management response, and after the reviewed finding is adopted into `audit-baseline.json` the audit exits `0`;
 - one high-priority migration hint names `split_cents`;
 - one migration execution candidate named `split_cents` is in `blocked` state;
 - `review_required` is `true`;
@@ -36,7 +36,7 @@ The downloaded-artifact verification job is positive-path fixture smoke. It runs
 
 ## Required inputs and permissions
 
-The starter pins the composite action to commit `b86ad0657a57da249fcb745e120cac7dbeb3048c`. That is the only manual pin: the artifact verifier script revision is derived at runtime from the action's own `evidence_verifier_ref` output, so accidental skew from independently manual action/verifier pins is removed. This is operational consistency assistance, not a trust anchor: a compromised, misreferenced, or buggy action could report a wrong revision, and the artifact verifier's own fail-closed checks remain the integrity boundary. The derivation fails closed when the action does not run from an immutable 40-hex commit, so keep the `uses:` pin a full commit SHA rather than a branch or tag.
+The starter pins the composite action to commit `ae0418ef125df334be98ff2d65c0181d3cee1240`. That is the only manual pin: the artifact verifier script revision is derived at runtime from the action's own `evidence_verifier_ref` output, so accidental skew from independently manual action/verifier pins is removed. This is operational consistency assistance, not a trust anchor: a compromised, misreferenced, or buggy action could report a wrong revision, and the artifact verifier's own fail-closed checks remain the integrity boundary. The derivation fails closed when the action does not run from an immutable 40-hex commit, so keep the `uses:` pin a full commit SHA rather than a branch or tag.
 
 The audit job uses only `contents: read`. The verification job adds `actions: read` so it can download the artifact. `upload-sarif` is `false` because code scanning is optional. To publish SARIF to code scanning, enable GitHub code scanning, set `upload-sarif: true`, and give the audit job a permissions block that keeps checkout access while adding code-scanning access:
 
@@ -66,7 +66,7 @@ The fixture smoke is intentionally narrow. After it proves the path in a throwaw
 
 `audit-baseline.json` is input policy in `mumei.audit-baseline/v1` format. The starter begins with an empty fingerprint list. `--write-baseline` refreshes `.mumei-audit/generated-baseline.json` in the runner workspace on every run; it does not update the committed input baseline automatically. In the downloaded evidence artifact, review the root `generated-baseline.json` entry. Only after a human accepts those suppressions as repository policy, copy that reviewed content into `audit-baseline.json` and commit it. Baseline suppression is CI policy, not evidence, and should receive explicit human review; protecting it with CODEOWNERS is recommended for production adoption.
 
-Review `migration-execution/migration_execution.json`, `migration-execution/status.json`, and copied files under `migration-execution/generated-artifacts/` before acting on a migration candidate. Paths embedded inside `migration_execution.json` are runner/workspace provenance, not portable links in the downloaded artifact; use the copied companion files instead. Treat `ready_for_human_review` as a review queue, not permission to merge generated code. Treat `blocked` as retained evidence gaps for a human.
+Review `migration-execution/migration_execution.json`, `migration-execution/status.json`, and copied files under `migration-execution/generated-artifacts/` before acting on a migration candidate. Paths embedded inside `migration_execution.json` are runner/workspace provenance, not portable links in the downloaded artifact; use the copied companion files instead. Treat `ready_for_human_review` as a review queue, not permission to merge generated code. Treat `blocked` as retained evidence gaps for a human. Follow [`MIGRATION_REVIEW.md`](MIGRATION_REVIEW.md) for the ordered path from artifact review to an adopted repository-owned `.mm`, manifest update, and optional post-adoption verification. Use [`TRIAGE.md`](TRIAGE.md) when the audit or artifact-verification lane turns red.
 
 For the payment fixture, review at least:
 
@@ -92,6 +92,27 @@ Manual edits to an adopted `.mm` create a new trusted-input/specification revisi
 When the host hash differs, treat it as migration-provenance drift rather than proof failure: re-audit the host source, review any regenerated migration candidate, decide whether the adopted specification still represents intent, and update the manifest only through review. If there are zero candidates, the manifest may have zero entries; zero candidates is neither proof success nor proof failure. With multiple candidates, keep one manifest entry per function/candidate and verify the `.mm` file or import-closure module that contains it.
 
 The template `.gitignore` excludes verifier-generated cache/report files and proof-certificate outputs by default so stale generated artifacts are not committed accidentally. Narrow those ignores only as part of a deliberate artifact policy.
+
+
+## Branch protection and required checks
+
+For production adoption, protect the default branch and require at least the audit-lane jobs `audit` and `verify-downloaded-evidence` as status checks. Require `verify-adopted-mm` only when retaining the optional post-adoption lane; do not require it if that workflow is deleted or disabled.
+
+GitHub treats successful, skipped, and neutral required status checks as satisfied. Before the fail-closed artifact download/verification behavior introduced in this starter line, a skipped verification job could make missing verification look green. The current workflow fails closed when the evidence artifact is missing, but required checks are still repository policy rather than proof. If a consumer renames workflows or jobs, update the required-check names at the same time; otherwise branch protection may wait for a stale check or stop covering the intended lane.
+
+A passing `verify-downloaded-evidence` job means downloaded-artifact integrity/consistency only. A passing `verify-adopted-mm` job means fresh `.mm` verification plus host-source drift checking only. Neither proves host semantic equivalence, proof correctness beyond the stated verifier lane, or absence of contract vacuity.
+
+Use CODEOWNERS or equivalent review rules for policy/specification files. Example, to be adapted to the repository's owners and intentionally not included as an active template file:
+
+```codeowners
+audit-baseline.json @payment-spec-owners
+.mumei/migration-adoption.json @payment-spec-owners
+mumei/**/*.mm @payment-spec-owners
+**/*.proof.json @payment-spec-owners
+**/*.proof-cert.json @payment-spec-owners
+```
+
+Only add the certificate patterns if the repository deliberately adopts certificate distribution; certificates are not committed by default in this template.
 
 ## Evidence boundaries
 
