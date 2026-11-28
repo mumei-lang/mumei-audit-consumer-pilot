@@ -16,7 +16,7 @@ jobs:
 
       - name: Run deterministic Mumei audit
         id: audit
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@b56405ca08dd34af2c5359f2ad4b50ca771fd7f0
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@2bd3ca3b94d8105f3f037ada365526ece2175562
         env:
           # Keep the deterministic/no-LLM adoption path even when repository
           # or organization secrets exist. Do not pass secret values here.
