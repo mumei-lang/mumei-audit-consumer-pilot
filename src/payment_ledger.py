@@ -29,6 +29,8 @@ def fee_cents(amount_cents: int, basis_points: int) -> int:
 
 def split_cents(amount_cents: int, recipient_count: int) -> int:
     """Return each recipient's integer share of amount_cents."""
+    if recipient_count <= 0:
+        raise ValueError("recipient_count must be positive")
     return amount_cents // recipient_count
 
 
