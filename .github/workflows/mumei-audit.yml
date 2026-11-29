@@ -40,6 +40,33 @@ jobs:
           # security-events: write permission to this job.
           upload-sarif: true
 
+      - name: Stage execution chain log
+        if: always() && steps.audit.outcome != 'skipped'
+        shell: bash
+        run: |
+          # mumei verify invocations inside the audit append hash-chained
+          # entries to .mumei/execution-log.jsonl in the workspace. The log is
+          # staging-area evidence for the consumer chain verification job.
+          mkdir -p chain-evidence
+          # mumei appends to execution-log.jsonl under .mumei/ relative to the
+          # verify invocation working directory, which depends on audit
+          # internals the action does not expose; search the workspace.
+          LOG=$(find . -name execution-log.jsonl -not -path './chain-evidence/*' 2>/dev/null | head -1)
+          if [ -n "$LOG" ] && [ -s "$LOG" ]; then
+            cp "$LOG" chain-evidence/execution-log.jsonl
+            echo "execution chain log staged from $LOG: $(wc -l < chain-evidence/execution-log.jsonl) entries"
+          else
+            echo "no execution log produced by this audit run (zero verify invocations is valid)"
+          fi
+
+      - name: Upload execution chain evidence
+        if: always() && steps.audit.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mumei-execution-chain
+          path: chain-evidence/
+          if-no-files-found: warn
+
   verify-downloaded-evidence:
     needs: audit
     # Artifact integrity is independent of the audit verdict: the composite
@@ -55,6 +82,10 @@ jobs:
       contents: read
       actions: read
     steps:
+      # Checkout is required so the head-pin step can read the committed
+      # .mumei/execution-chain-head.json pin when present.
+      - uses: actions/checkout@v4
+
       - name: Download audit evidence artifact (fails closed when the artifact is missing)
         uses: actions/download-artifact@v4
         with:
@@ -88,6 +119,67 @@ jobs:
           # here as repository policy rather than dropping verification.
           python3 verify_audit_evidence_artifact.py evidence \
             --require-hidden-companion
+
+      - name: Download execution chain evidence (tolerates absence)
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        id: chain-download
+        with:
+          name: mumei-execution-chain
+          path: chain-evidence
+
+      - name: Verify execution chain integrity (independent consumer checker)
+        shell: bash
+        env:
+          CHAIN_CHECKER_REF: d584073dffa99bb934a6890bd4f1e5afc1fec7fb
+        run: |
+          # Independent consumer-side verification: the checker is a different
+          # implementation from the producer's own `mumei execution-log
+          # verify-chain` — producer self-testimony never substitutes for
+          # consumer verification. Pinned by full commit SHA like the artifact
+          # verifier above; the checker is stdlib-only, single-file.
+          if [ ! -s chain-evidence/execution-log.jsonl ]; then
+            echo "no execution chain log in this run; skipping (absence is valid, presence must verify)"
+            exit 0
+          fi
+          curl -fsSL "https://raw.githubusercontent.com/mumei-lang/mumei-demo/$CHAIN_CHECKER_REF/scripts/check_execution_chain.py" \
+            -o check_execution_chain.py
+          test -s check_execution_chain.py
+          python3 check_execution_chain.py chain-evidence/execution-log.jsonl --json | tee chain-report.json
+
+      - name: Verify execution chain head pin
+        shell: bash
+        run: |
+          # Head pinning: the committed .mumei/execution-chain-head.json records
+          # the chain head observed at adoption time. A presented chain whose
+          # head differs from the pin without extending it is truncation or
+          # rollback evidence. First adoption has no pin: record, never fail.
+          if [ ! -s chain-evidence/execution-log.jsonl ]; then
+            echo "no chain log; nothing to pin-check"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+
+          entries = [json.loads(l) for l in Path("chain-evidence/execution-log.jsonl").read_text().splitlines() if l.strip()]
+          head = entries[-1]["chain_digest"]
+          pin_path = Path(".mumei/execution-chain-head.json")
+          if not pin_path.exists():
+              print(f"no committed head pin yet (first adoption); current head ends ...{head[-12:]}")
+              print("to adopt pinning: commit .mumei/execution-chain-head.json with this head after review")
+              sys.exit(0)
+          pin = json.loads(pin_path.read_text())
+          pinned = pin["chain_head"]
+          digests = [e["chain_digest"] for e in entries]
+          if head == pinned:
+              print("chain head matches pin exactly (unchanged)")
+          elif pinned in digests:
+              print(f"chain extends the pinned head ({digests.index(pinned)+1} -> {len(digests)} entries)")
+          else:
+              print("chain is not a continuation of the pinned head: truncation, rollback, or regeneration", file=sys.stderr)
+              sys.exit(1)
+          PY
 
       # BEGIN payment fixture smoke positive control: when replacing the
       # fixture with real source, delete this whole step as one block.
