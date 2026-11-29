@@ -21,10 +21,13 @@ jobs:
         id: audit
         uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@611d5167da62e04652eec40ec58f50a428d52a1b
         env:
-          # Keep the deterministic/no-LLM adoption path even when repository
-          # or organization secrets exist. Do not pass secret values here.
-          LLM_API_KEY: ""
+          # PROBE ONLY - not for merge: enable the LLM-backed audit path to
+          # validate consumer CI end-to-end. The canonical template keeps
+          # these blank for the deterministic/no-LLM path.
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           OPENAI_API_KEY: ""
+          LLM_BASE_URL: https://openrouter.ai/api/v1
+          LLM_MODEL: openai/gpt-4o
         with:
           # For real adoption, point this at the repository payment/ledger
           # source tree and adjust `language` as needed.
