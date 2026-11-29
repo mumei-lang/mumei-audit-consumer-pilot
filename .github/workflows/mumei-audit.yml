@@ -11,13 +11,16 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      # FAULT INJECTION PROBE: security-events: write intentionally removed
-      # to force the SARIF upload to fail and validate the upload-tolerance
-      # warning lane end to end. Not for merge.
+      security-events: write
     outputs:
       evidence_verifier_ref: ${{ steps.audit.outputs.evidence_verifier_ref }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: FAULT INJECTION consume the one-upload-per-job slot
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: probe-seed.sarif
 
       - name: Run deterministic Mumei audit
         id: audit
