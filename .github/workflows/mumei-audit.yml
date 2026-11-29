@@ -76,6 +76,16 @@ jobs:
             -o verify_audit_evidence_artifact.py
           test -s verify_audit_evidence_artifact.py
 
+      - name: FAULT INJECTION corrupt generated mm in downloaded artifact
+        shell: bash
+        run: |
+          # Temporary fault-injection validation commit, not for merge:
+          # corrupt the copied generated .mm inside the downloaded artifact
+          # to prove the verifier fails closed on hash mismatch.
+          target=$(ls evidence/migration-execution/generated-artifacts/split_cents-*.mm | head -1)
+          printf '\n# corrupted-by-fault-injection\n' >> "$target"
+          sha256sum "$target"
+
       - name: Verify downloaded artifact integrity
         shell: bash
         run: |
