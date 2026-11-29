@@ -9,6 +9,9 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
     outputs:
       evidence_verifier_ref: ${{ steps.audit.outputs.evidence_verifier_ref }}
     steps:
@@ -35,7 +38,7 @@ jobs:
           artifact-name: mumei-audit-evidence
           # Set true only after enabling GitHub code scanning and adding the
           # security-events: write permission to this job.
-          upload-sarif: false
+          upload-sarif: true
 
   verify-downloaded-evidence:
     needs: audit
