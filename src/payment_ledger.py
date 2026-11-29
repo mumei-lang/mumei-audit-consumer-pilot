@@ -29,6 +29,7 @@ def fee_cents(amount_cents: int, basis_points: int) -> int:
 
 def split_cents(amount_cents: int, recipient_count: int) -> int:
     """Return each recipient's integer share of amount_cents."""
+    # Touch the division line region so code-scanning PR diff coverage includes the finding location.
     return amount_cents // recipient_count
 
 
