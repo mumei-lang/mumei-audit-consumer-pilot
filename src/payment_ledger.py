@@ -49,3 +49,7 @@ def payout_summary(amount_cents: int, recipient_count: int, fee_basis_points: in
         "share_cents": share,
         "remainder_cents": distributable - share * recipient_count,
     }
+
+
+def broken_syntax(:
+    pass
