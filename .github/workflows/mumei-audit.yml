@@ -17,6 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Probe secret presence without exposing value
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: |
+          if [ -n "$LLM_API_KEY" ]; then echo "probe: LLM_API_KEY is SET (length nonzero)"; else echo "probe: LLM_API_KEY is EMPTY"; fi
+
       - name: Run deterministic Mumei audit
         id: audit
         uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@611d5167da62e04652eec40ec58f50a428d52a1b
