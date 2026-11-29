@@ -1,7 +1,6 @@
 {
-  "version": "mumei.audit-baseline/v1",
-  "fingerprints": [
-    "14af895896ff9da02688a9337b68f4732ea35a7abd47a93ff91223e716099b9e",
-    "9d5474d383a466942e485284f7ed9a34337f6677520eb7d05b64ea0e9bc1078b"
-  ]
+ "version": "mumei.audit-baseline/v1",
+ "fingerprints": [
+  "14af895896ff9da02688a9337b68f4732ea35a7abd47a93ff91223e716099b9e"
+ ]
 }
