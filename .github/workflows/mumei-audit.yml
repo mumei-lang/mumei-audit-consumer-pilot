@@ -19,7 +19,7 @@ jobs:
 
       - name: Run deterministic Mumei audit
         id: audit
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@e9cae9ae4f00a9b6148bf13923f382add295361e
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@f0fda32a13440ee9bcd3aba02d2e573d731a5e25
         env:
           # Keep the deterministic/no-LLM adoption path even when repository
           # or organization secrets exist. Do not pass secret values here.
@@ -131,18 +131,23 @@ jobs:
       - name: Verify execution chain integrity (independent consumer checker)
         shell: bash
         env:
-          CHAIN_CHECKER_REF: d584073dffa99bb934a6890bd4f1e5afc1fec7fb
+          EVIDENCE_VERIFIER_REF: ${{ needs.audit.outputs.evidence_verifier_ref }}
         run: |
-          # Independent consumer-side verification: the checker is a different
-          # implementation from the producer's own `mumei execution-log
-          # verify-chain` — producer self-testimony never substitutes for
-          # consumer verification. Pinned by full commit SHA like the artifact
-          # verifier above; the checker is stdlib-only, single-file.
+          # The checker is bundled with the audit action: fetch it at the same
+          # action-reported revision as the artifact verifier, so checker and
+          # action versions move in lockstep with a single manual pin. It is an
+          # independent implementation (stdlib-only, never invokes mumei) —
+          # producer self-testimony never substitutes for consumer verification.
+          # Format skew is detectable, not silent: entries carry a schema version.
           if [ ! -s chain-evidence/execution-log.jsonl ]; then
             echo "no execution chain log in this run; skipping (absence is valid, presence must verify)"
             exit 0
           fi
-          curl -fsSL "https://raw.githubusercontent.com/mumei-lang/mumei-demo/$CHAIN_CHECKER_REF/scripts/check_execution_chain.py" \
+          if ! printf '%s' "$EVIDENCE_VERIFIER_REF" | grep -qE '^[0-9a-f]{40}$'; then
+            echo "evidence_verifier_ref is not a full lowercase 40-hex SHA; refusing to fetch an unpinned checker" >&2
+            exit 1
+          fi
+          curl -fsSL "https://raw.githubusercontent.com/mumei-lang/mumei-agent/$EVIDENCE_VERIFIER_REF/.github/actions/mumei-audit/scripts/check_execution_chain.py" \
             -o check_execution_chain.py
           test -s check_execution_chain.py
           python3 check_execution_chain.py chain-evidence/execution-log.jsonl --json | tee chain-report.json
