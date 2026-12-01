@@ -27,7 +27,7 @@ jobs:
       - name: Install pinned Mumei toolchain
         shell: bash
         run: |
-          curl -fsSL https://mumei-lang.github.io/mumei/install.sh | bash -s -- --version v0.7.1
+          curl -fsSL https://mumei-lang.github.io/mumei/install.sh | bash -s -- --version v0.7.3
           test -x "$HOME/.mumei/bin/mumei"
           "$HOME/.mumei/bin/mumei" --version
 

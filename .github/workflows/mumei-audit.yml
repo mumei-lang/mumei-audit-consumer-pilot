@@ -30,7 +30,7 @@ jobs:
           # source tree and adjust `language` as needed.
           code-file: src/
           language: python
-          mumei-version: v0.7.1
+          mumei-version: v0.7.3
           # migration_execution.json is a fresh workspace-local JSON output on
           # every run; do not commit or cache it.
           audit-args: --baseline audit-baseline.json --write-baseline .mumei-audit/generated-baseline.json --fail-on high-confidence
