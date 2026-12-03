@@ -16,6 +16,8 @@ on:
       - .github/workflows/consumer-semantics.yml
       - scripts/spec_validation_boundary.py
       - scripts/refinement_candidates_boundary.py
+      - scripts/recheck_reqlinked_validation.py
+      - evidence/reqlinked-validation/**
       - tests/**
   workflow_dispatch:
 
@@ -37,4 +39,5 @@ jobs:
           tests/test_regeneration_provenance.py
           tests/test_spec_validation_rollup.py
           tests/test_refinement_candidates_boundary.py
+          tests/test_recheck_reqlinked_validation.py
           -q
