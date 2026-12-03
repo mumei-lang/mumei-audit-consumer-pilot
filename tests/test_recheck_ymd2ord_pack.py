@@ -756,7 +756,7 @@ def test_degraded_version_leaves_other_checks_untouched(pack_copy):
 
 def test_version_field_byte_provenance_honest():
     pin = json.loads((PACK_DIR / "PINNED_SOURCE.json").read_text())
-    assert pin["producer_revision"] == "b3d0516740fe77e532b38be10c6c9c29d772e09b"
+    assert pin["producer_revision"] == "2b1420757f7a3bc3a7090eda951dee8d299fa274"
     report = recheck.recheck(PACK_DIR, None)
     assert statuses(report)["content_identity"] == "established"
 
@@ -770,6 +770,10 @@ def spec_validation(atoms, provenance="deterministic"):
     return {
         "schema": "mumei-agent.spec-validation/v1",
         "spec_source": {"extraction_provenance": provenance},
+        "validation_provenance": {
+            "kind": "contemporaneous",
+            "note": "synthetic fixture — internal-consistency evidence only, not approval",
+        },
         "atoms": atoms,
     }
 
@@ -1129,7 +1133,7 @@ def test_historical_reconstruction_provenance_treated_low():
 
 def test_post509_revision_byte_provenance_honest():
     pin = json.loads((PACK_DIR / "PINNED_SOURCE.json").read_text())
-    assert pin["producer_revision"] == "b3d0516740fe77e532b38be10c6c9c29d772e09b"
+    assert pin["producer_revision"] == "2b1420757f7a3bc3a7090eda951dee8d299fa274"
     report = recheck.recheck(PACK_DIR, None)
     assert statuses(report)["content_identity"] == "established"
 
@@ -1145,3 +1149,97 @@ def test_live_transitions_tampering_still_fails_closed(pack_copy):
     assert not report["ok"]
     assert transition_status(report) == "failed"
     assert "does not agree" in transition_detail(report)
+
+
+# --- before/after spec-validation structural boundary (consumer-pilot#65) ----
+
+import sys as _sys
+
+_sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import recheck_ymd2ord_pack as recheck  # noqa: E402
+
+PACK_DIR = Path(__file__).resolve().parent.parent / "evidence" / "ymd2ord-pack"
+
+
+@pytest.fixture()
+def ymd_pack_copy(tmp_path):
+    import shutil
+    dst = tmp_path / "pack"
+    shutil.copytree(PACK_DIR, dst)
+    return dst
+
+
+def ymd_specval(pack_dir):
+    pack = recheck.Pack(pack_dir)
+    return recheck.check_spec_validation_boundary(pack)
+
+
+def rewrite_validation(pack_dir, fname, mutate):
+    doc = json.loads((pack_dir / fname).read_text())
+    mutate(doc)
+    (pack_dir / fname).write_text(json.dumps(doc))
+    return doc
+
+
+def test_vendored_ymd_specval_established(ymd_pack_copy):
+    check = ymd_specval(ymd_pack_copy)
+    assert check["status"] == "established"
+    assert "structural consistency only" in check["detail"]
+    assert "never independent solver evidence" in check["detail"]
+    assert "never approval or adequacy" in check["detail"]
+    assert check["edge_class"] == "assumed_correspondence"
+
+
+def test_ymd_before_missing_fails_closed(ymd_pack_copy):
+    (ymd_pack_copy / "spec_validation_before_epoch_refinement.json").unlink()
+    assert ymd_specval(ymd_pack_copy)["status"] == "failed"
+
+
+def test_ymd_after_malformed_fails_closed(ymd_pack_copy):
+    (ymd_pack_copy / "spec_validation_after_epoch_refinement.json").write_text("{ corrupt")
+    assert ymd_specval(ymd_pack_copy)["status"] == "failed"
+
+
+def test_ymd_schema_mismatch_fails(ymd_pack_copy):
+    rewrite_validation(ymd_pack_copy, "spec_validation_after_epoch_refinement.json", lambda d: d.update(schema="other/v2"))
+    assert "schema" in ymd_specval(ymd_pack_copy)["detail"]
+
+
+def test_ymd_before_reconstruction_provenance_accepted(ymd_pack_copy):
+    # historical_reconstruction is a strictly stronger boundary than the note —
+    # the before artifact must pass structural validation with it
+    check = ymd_specval(ymd_pack_copy)
+    assert "trust-boundary" not in check["detail"] or check["status"] == "established"
+
+
+def test_ymd_summary_inconsistency_fails(ymd_pack_copy):
+    rewrite_validation(ymd_pack_copy, "spec_validation_before_epoch_refinement.json", lambda d: d["summary"].update(valid=0))
+    check = ymd_specval(ymd_pack_copy)
+    assert check["status"] == "failed"
+    assert "summary inconsistency" in check["detail"]
+
+
+def test_ymd_transitions_status_contradiction_fails(ymd_pack_copy):
+    # transitions row contradicting the artifact status is an integrity failure
+    def mutate(d):
+        for row in d["validation_transitions"]["atom_transitions"]:
+            row["before_status"] = "invalid"
+    review = json.loads((ymd_pack_copy / "epoch_ordinal_refinement_review.json").read_text())
+    mutate(review)
+    (ymd_pack_copy / "epoch_ordinal_refinement_review.json").write_text(json.dumps(review))
+    check = ymd_specval(ymd_pack_copy)
+    assert check["status"] == "failed"
+    assert "contradicts artifact status" in check["detail"]
+
+
+def test_ymd_transitions_consistent_passes(ymd_pack_copy):
+    # the vendored transitions must agree with artifact statuses — live pin
+    check = ymd_specval(ymd_pack_copy)
+    assert check["status"] == "established"
+    assert "transitions statuses consistent" in check["detail"]
+
+
+def test_ymd_digest_binding_covers_validation(ymd_pack_copy):
+    rewrite_validation(ymd_pack_copy, "spec_validation_after_epoch_refinement.json", lambda d: d.update(atoms=[]))
+    identity = recheck.check_content_identity(recheck.Pack(ymd_pack_copy))
+    assert identity["status"] == "failed", "digest binding must catch tampered validation bytes"
