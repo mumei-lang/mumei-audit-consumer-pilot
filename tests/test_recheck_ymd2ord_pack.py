@@ -706,3 +706,56 @@ def test_metadata_digest_tampering_still_fails_independently(pack_copy):
     report = recheck.recheck(pack_copy, None)
     assert not report["ok"]
     assert statuses(report)["content_identity"] == "failed"
+
+
+# --- live taxonomy-version agreement (consumer-pilot#53) ---------------------
+
+
+def test_real_pack_version_agreement_is_live_no_fallback_note():
+    report = recheck.recheck(PACK_DIR, None)
+    detail = meta_detail(report)
+    assert meta_status(report) == "established"
+    assert "declares no taxonomy version" not in detail
+    assert recheck.CONSUMER_TAXONOMY_VERSION in detail
+
+
+def test_consumer_pin_matches_post507_emission_independently():
+    pack_doc = json.loads((PACK_DIR / "pack.json").read_text())
+    assert pack_doc["producer_metadata_taxonomy_version"] == recheck.CONSUMER_TAXONOMY_VERSION
+    import hashlib
+    independent = "consumer-taxonomy-sha256:" + hashlib.sha256(
+        "|".join(sorted(recheck.CONSUMER_KNOWN_CLASSES)).encode("utf-8")
+    ).hexdigest()[:16]
+    assert independent == pack_doc["producer_metadata_taxonomy_version"]
+
+
+def test_plausible_but_wrong_version_degrades_not_passes(pack_copy):
+    def forged(doc):
+        doc["producer_metadata_taxonomy_version"] = "consumer-taxonomy-sha256:1111111111111111"
+    rewrite_pack(pack_copy, forged)
+    report = recheck.recheck(pack_copy, None)
+    assert report["ok"]
+    assert meta_status(report) == "not_established"
+    assert "structural-only" in meta_detail(report)
+
+
+def test_degraded_version_leaves_other_checks_untouched(pack_copy):
+    """degradation changes only producer_metadata — every other check keeps the
+    exact status it has on the real pack in this environment (solver-dependent
+    checks included)."""
+    baseline = {c["name"]: c["status"] for c in recheck.recheck(PACK_DIR, None)["checks"]}
+    def forged(doc):
+        doc["producer_metadata_taxonomy_version"] = "consumer-taxonomy-sha256:1111111111111111"
+    rewrite_pack(pack_copy, forged)
+    report = recheck.recheck(pack_copy, None)
+    assert report["ok"]
+    for c in report["checks"]:
+        if c["name"] != "producer_metadata":
+            assert c["status"] == baseline[c["name"]], c["name"]
+
+
+def test_version_field_byte_provenance_honest():
+    pin = json.loads((PACK_DIR / "PINNED_SOURCE.json").read_text())
+    assert pin["producer_revision"] == "647b067c72a96d62086cd8e680d534f6de088b54"
+    report = recheck.recheck(PACK_DIR, None)
+    assert statuses(report)["content_identity"] == "established"
