@@ -72,17 +72,48 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+# decision/approval-shaped tokens (#91 round 2): exact-list matching is
+# launderable — `approved_by`, camelCase `approvalStatus`, and nested
+# `meta.decision` all escape it. Keys are normalized (camelCase→snake,
+# lowercase, separator split) and any segment CONTAINING a token fails closed —
+# negated forms like `unapproved` fail closed too, since a review-preparation
+# packet is never decision evidence in either direction.
+DECISION_SURFACE_TOKENS = (
+    "approval", "approved", "accepted", "rejected", "decided", "adopted",
+    "decision", "outcome", "verdict", "resolution", "signoff",
+)
+
+# canonical packet-schema keys that legitimately contain a decision token —
+# `decision_question` is the question being prepared for a human, never a
+# decision surface. The allowlist is exact-match only and additive-extension
+# requires producer schema changes plus consumer review, never silent passage.
+CANONICAL_TOKEN_KEYS = frozenset({"decision_question"})
+
+
+def _key_segments(key: str) -> list[str]:
+    import re as _re
+    snake = _re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", key).lower()
+    return [seg for seg in _re.split(r"[^a-z0-9]+", snake) if seg]
+
+
+def key_is_decision_shaped(key: str) -> bool:
+    if key in CANONICAL_TOKEN_KEYS or key.lower() in CANONICAL_TOKEN_KEYS:
+        return False
+    segments = _key_segments(key)
+    return any(token in seg for seg in segments for token in DECISION_SURFACE_TOKENS)
+
+
 def approval_shaped_keys_anywhere(node: object, path: str = "") -> list[str]:
-    """Every key in the packet object tree matching the fabricated-decision
-    vocabulary, with its location. Nesting never launders an approval surface —
-    a key buried inside an innocuous object is the same machine-readable claim.
-    Values are not scanned here: canonical alternative labels (accept/reject)
-    are values, and legitimate review vocabulary must not false-positive."""
+    """Every key in the packet object tree matching the decision/approval-shaped
+    token vocabulary after normalization, with its location. Nesting, camelCase,
+    separator variation, and affixes never launder an approval surface. Values
+    are not scanned here: canonical alternative labels (accept/reject) are
+    values, and legitimate review vocabulary must not false-positive."""
     hits: list[str] = []
     if isinstance(node, dict):
         for key, value in node.items():
             where = f"{path}.{key}" if path else str(key)
-            if isinstance(key, str) and key.lower() in FABRICATED_DECISION_KEYS:
+            if isinstance(key, str) and key_is_decision_shaped(key):
                 hits.append(where)
             hits.extend(approval_shaped_keys_anywhere(value, where))
     elif isinstance(node, list):
@@ -191,7 +222,7 @@ def recheck(bundle: Path = BUNDLE) -> dict:
             if packet.get("state") != "pending_human_decision":
                 lane_problems.append(f"{prefix}: state must be exactly pending_human_decision — anything else is a fabricated decision")
             for where in approval_shaped_keys_anywhere(packet):
-                lane_problems.append(f"{prefix}: fabricated decision key '{where}' present — nesting never launders an approval surface")
+                lane_problems.append(f"{prefix}: decision/approval-shaped key '{where}' present — nesting, casing, or affixes never launder an approval surface")
             for key in STATUS_SURFACE_KEYS:
                 # presence at any value type is a decision surface — a non-string
                 # value (object/null/bool) is not an escape hatch

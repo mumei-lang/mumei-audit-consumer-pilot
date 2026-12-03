@@ -10,10 +10,18 @@ producer-side hardening in mumei-demo#546/#547.
 
 ## Boundary decisions (documented per issue requirement)
 
-1. **Approval-shaped keys rejected recursively.** `approved`, `accepted`, `rejected`,
-   `decided`, `adopted`, `approval_status`, `human_approval` join the fabricated-decision
-   vocabulary, and the scan walks the whole packet object tree — a key nested inside an
-   innocuous object or list is the same machine-readable claim. Nesting never launders.
+1. **Approval-shaped keys rejected recursively, token-inclusion based.** Keys are
+   normalized (camelCase→snake, lowercase, separator split) and any segment containing
+   a decision/approval-shaped token (`approval`/`approved`/`accepted`/`rejected`/`decided`/
+   `adopted`/`decision`/`outcome`/`verdict`/`resolution`/`signoff`) fails closed — exact-list
+   matching is launderable through affixes (`approved_by`), casing (`approvalStatus`),
+   separators, and nesting (`meta.decision`), all reproduced and pinned by negative tests.
+   Negated forms (`unapproved`) fail closed too: a review-preparation packet is never
+   decision evidence in either direction. The one canonical exception is exact-key
+   `decision_question` — the schema-pinned name of the question being prepared, never a
+   decision surface; extending that allowlist requires producer schema change plus
+   consumer review, never silent passage. The scan walks the whole packet object tree —
+   a key nested inside an innocuous object or list is the same machine-readable claim.
 2. **Canonical alternatives unaffected.** `accept`/`reject` appear only as *values* of
    `alternatives[].alternative` — legitimate review options a human may later choose.
    The scan rejects keys, never values, so no false positive is possible; this is

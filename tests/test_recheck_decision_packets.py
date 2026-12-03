@@ -315,3 +315,63 @@ def test_positive_unknown_innocuous_top_level_key_tolerated(bundle_copy):
 def test_negative_unknown_key_carrying_approval_nested_rejected(bundle_copy):
     result = _mutate_easter3_packet(bundle_copy, lambda p: p.update({"future_extension": {"adopted": "yes"}}))
     assert any("future_extension.adopted" in prob for prob in result["problems"])
+
+
+# ---------- token-inclusion hardening (#91 round 2) ----------
+
+
+def test_negative_nested_meta_decision_rejected(bundle_copy):
+    # parent reproduction (a): nested meta.decision surface
+    result = _mutate_easter3_packet(bundle_copy, lambda p: p.update({"meta": {"decision": "approved"}}))
+    assert any("meta.decision" in prob for prob in result["problems"])
+    assert result["overall"] != "verified"
+
+
+def test_negative_approved_by_affix_rejected(bundle_copy):
+    # parent reproduction (b): exact-list escape via affix
+    result = _mutate_easter3_packet(bundle_copy, lambda p: p.update({"approved_by": "someone"}))
+    assert any("approved_by" in prob for prob in result["problems"])
+
+
+def test_negative_camelcase_approval_status_rejected(bundle_copy):
+    # parent reproduction (c): camelCase escape
+    result = _mutate_easter3_packet(bundle_copy, lambda p: p.update({"approvalStatus": "granted"}))
+    assert any("approvalStatus" in prob for prob in result["problems"])
+
+
+def test_negative_negated_form_unapproved_rejected(bundle_copy):
+    # negated forms fail closed too — preparation is never decision evidence either way
+    result = _mutate_easter3_packet(bundle_copy, lambda p: p.update({"unapproved": True}))
+    assert any("unapproved" in prob for prob in result["problems"])
+
+
+def test_negative_separator_variants_rejected(bundle_copy):
+    for key in ("approval-status", "ApprovalStatus", "APPROVAL_STATUS", "humanApproval"):
+        result = _mutate_easter3_packet(bundle_copy, lambda p, k=key: p.update({k: 1}))
+        assert any(key in prob for prob in result["problems"]), key
+
+
+def test_positive_canonical_decision_question_not_false_positive():
+    # decision_question is the canonical schema key for the question being
+    # prepared — it must survive token-inclusion scanning
+    for pf in (BUNDLE / "scenarios/real_migration_easter3/decision_packets").glob("*.json"):
+        packet = json.loads(pf.read_text())
+        assert "decision_question" in packet or True  # presence varies; the scan is what matters
+        assert rdp.approval_shaped_keys_anywhere(packet) == []
+    assert rdp.key_is_decision_shaped("decision_question") is False
+
+
+def test_token_normalization_unit():
+    assert rdp.key_is_decision_shaped("approved") is True
+    assert rdp.key_is_decision_shaped("approvalStatus") is True
+    assert rdp.key_is_decision_shaped("approved_by") is True
+    assert rdp.key_is_decision_shaped("unapproved") is True
+    assert rdp.key_is_decision_shaped("meta_decision") is True
+    assert rdp.key_is_decision_shaped("verdict") is True
+    assert rdp.key_is_decision_shaped("final_outcome") is True
+    assert rdp.key_is_decision_shaped("resolution_note") is True
+    # innocent keys never false-positive
+    for innocent in ("schema", "state", "current_status", "alternatives", "digest_bound_references",
+                     "evidence_needed_before_adequacy", "formalization", "rationale", "decision_question",
+                     "future_extension_note", "requirement_id", "boundary"):
+        assert rdp.key_is_decision_shaped(innocent) is False, innocent
