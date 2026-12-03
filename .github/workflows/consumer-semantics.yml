@@ -1,0 +1,40 @@
+name: Consumer semantics boundary tests
+
+# Lane-independent structural consumer semantics: spec-validation boundary,
+# requirement roll-up, regeneration provenance, refinement-candidate boundary.
+# These are synthetic-fixture structural tests — no vendored artifact freshness,
+# no producer execution, no toolchain needed.
+#
+# Note: test_spec_validation_rollup.py and test_refinement_candidates_boundary.py
+# existed before this workflow but were not wired into any CI lane — dead
+# evidence. They are consumer-semantics tests exactly in this workflow's scope,
+# so they are included here rather than left orphaned.
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/consumer-semantics.yml
+      - scripts/spec_validation_boundary.py
+      - scripts/refinement_candidates_boundary.py
+      - tests/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  boundary-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install pytest
+      - run: >-
+          python3 -m pytest
+          tests/test_regeneration_provenance.py
+          tests/test_spec_validation_rollup.py
+          tests/test_refinement_candidates_boundary.py
+          -q

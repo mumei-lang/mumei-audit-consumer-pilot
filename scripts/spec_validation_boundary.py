@@ -4,6 +4,16 @@ Single canonical owner of the structural-consistency rules so the easter3 and
 payment-ledger re-check harnesses do not duplicate them. This is structural
 consistency only — never independent solver evidence, and never executed
 producer logic.
+
+consumer-pilot#71 adds the regeneration-provenance semantics for the additive
+``*_reqlinked.json`` artifacts (mumei-demo#521): post-hoc regeneration is pinned
+as a distinct contemporaneity class, never contemporaneous. Interaction with
+mumei-demo#525 (honest approval-provenance relabeling): when the producer
+relabels traceability inputs and regenerates the reqlinked artifacts, the input
+digests change and approval_state values shift toward ``unreviewed``. Neither
+matters to consumer semantics: digests are re-vendored as opaque pins and
+approval_state is producer-declared mirrored metadata in both directions —
+never approval, adequacy, or correctness evidence, before or after relabeling.
 """
 from __future__ import annotations
 
@@ -139,6 +149,129 @@ def validate_requirement_rollup(doc: dict) -> list[str]:
     return problems
 
 
+REGENERATION_KIND = "regeneration_with_traceability"
+PROVENANCE_KINDS = {"contemporaneous", "historical_reconstruction", REGENERATION_KIND}
+# inputs the producer regeneration provenance must pin by digest (mumei-demo#521)
+REQUIRED_REGENERATION_INPUTS = ("spec", "traceability", "original_validation")
+
+
+def validation_contemporaneity(doc: dict) -> str:
+    """Contemporaneity class of a spec-validation artifact.
+
+    Consumers must use this classifier rather than reading the raw provenance
+    kind: post-hoc regeneration is a distinct class and must never be labeled —
+    or read as — contemporaneous, however fresh the regeneration is.
+    """
+    kind = (doc.get("validation_provenance") or {}).get("kind")
+    if kind == "contemporaneous":
+        return "contemporaneous"
+    if kind == "historical_reconstruction":
+        return "historical_reconstruction"
+    if kind == REGENERATION_KIND:
+        return "post_hoc_regeneration"
+    return "unknown"
+
+
+def _is_hex_digest(value) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and all(c in "0123456789abcdef" for c in value)
+    )
+
+
+def _is_stable_relative_path(value) -> bool:
+    """Repo-relative evidence path: never absolute, never escaping, never scratch."""
+    if not isinstance(value, str) or not value:
+        return False
+    if value.startswith("/") or "\\" in value or (len(value) > 1 and value[1] == ":"):
+        return False
+    parts = value.split("/")
+    if ".." in parts:
+        return False
+    # machine-specific scratch or staging paths are not portable evidence
+    return parts[0] not in {"tmp", "var", "run", "home", "Users"}
+
+
+def validate_regeneration_provenance(doc: dict) -> list[str]:
+    """Fail-closed shape validation for regeneration provenance (consumer-pilot#71).
+
+    Applies only when the provenance kind is regeneration_with_traceability.
+    Structural pinning only: the consumer validates that every input is
+    digest-bound with a stable relative path — never that the input content is
+    correct, and never by executing producer logic.
+    """
+    problems: list[str] = []
+    provenance = doc.get("validation_provenance")
+    if not isinstance(provenance, dict):
+        return ["regeneration provenance block missing or malformed — post-hoc evidence must carry explicit provenance"]
+    note = provenance.get("note", "")
+    if not isinstance(note, str) or "post-hoc" not in note:
+        problems.append(
+            "regeneration provenance note must say post-hoc — regeneration must never be readable as contemporaneous"
+        )
+    inputs = provenance.get("inputs")
+    if not isinstance(inputs, dict):
+        problems.append("regeneration provenance inputs missing or malformed — digest-bound inputs are the anti-history-rewriting pin")
+        return problems
+    for key in REQUIRED_REGENERATION_INPUTS:
+        entry = inputs.get(key)
+        if not isinstance(entry, dict):
+            problems.append(f"regeneration input {key!r} missing or malformed — every input must be pinned")
+            continue
+        digest = entry.get("sha256")
+        if not _is_hex_digest(digest):
+            problems.append(f"regeneration input {key!r}: sha256 missing or not 64 lowercase hex — digest binding must be machine-verifiable")
+        path = entry.get("path")
+        if not _is_stable_relative_path(path):
+            problems.append(
+                f"regeneration input {key!r}: path {path!r} is not a stable repo-relative reference — "
+                "absolute/scratch paths are not portable evidence"
+            )
+    # the original-validation pin is what makes the regeneration additive rather
+    # than history rewriting: it must reference a distinct artifact
+    original = inputs.get("original_validation") if isinstance(inputs.get("original_validation"), dict) else {}
+    spec = inputs.get("spec") if isinstance(inputs.get("spec"), dict) else {}
+    if original.get("path") and original.get("path") == spec.get("path"):
+        problems.append("original_validation and spec pinned to the same path — the original must be a distinct validation artifact")
+    return problems
+
+
+def resolve_digest_bindings(doc: dict, root) -> list[str]:
+    """Digest-resolution check against a filesystem root, when files are present.
+
+    Missing files mean the binding is unresolved — the artifact's evidence edge
+    degrades, but this is never whole-chain silent acceptance and never a
+    whole-chain failure. Returns problems only for bindings that ARE resolvable
+    and mismatch; unresolved bindings are reported as degradations, not errors.
+    """
+    import hashlib
+    from pathlib import Path
+
+    problems: list[str] = []
+    inputs = (doc.get("validation_provenance") or {}).get("inputs")
+    if not isinstance(inputs, dict):
+        return problems
+    for key in REQUIRED_REGENERATION_INPUTS:
+        entry = inputs.get(key)
+        if not isinstance(entry, dict):
+            continue
+        path = entry.get("path")
+        digest = entry.get("sha256")
+        if not _is_stable_relative_path(path) or not _is_hex_digest(digest):
+            continue  # shape problems already reported fail-closed elsewhere
+        candidate = Path(root) / path
+        if not candidate.is_file():
+            continue  # unresolved: degrade-only, never fabricated resolution
+        actual = hashlib.sha256(candidate.read_bytes()).hexdigest()
+        if actual != digest:
+            problems.append(
+                f"regeneration input {key!r}: digest mismatch — pinned input bytes do not match; "
+                "the regeneration provenance chain is inconsistent"
+            )
+    return problems
+
+
 def validate_spec_validation_doc(doc: dict) -> tuple[list[str], int, int]:
     """Structural consistency problems for a parsed spec-validation artifact.
 
@@ -159,6 +292,11 @@ def validate_spec_validation_doc(doc: dict) -> tuple[list[str], int, int]:
     note = provenance.get("note", "")
     if "not approval" not in note and provenance.get("kind") != "historical_reconstruction":
         problems.append("trust-boundary note missing — validation must never read as approval/adequacy/extraction fidelity")
+    kind = provenance.get("kind")
+    if kind not in PROVENANCE_KINDS:
+        problems.append(f"validation provenance kind outside vocabulary: {kind!r} — unknown provenance fails closed")
+    elif kind == REGENERATION_KIND:
+        problems.extend(validate_regeneration_provenance(doc))
     atoms = doc.get("atoms", [])
     if not atoms:
         problems.append("spec-validation artifact carries no atoms")
