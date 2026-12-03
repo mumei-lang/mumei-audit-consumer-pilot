@@ -20,6 +20,8 @@ on:
       - evidence/reqlinked-validation/**
       - scripts/recheck_refinement_candidates.py
       - evidence/refinement-candidates/**
+      - scripts/recheck_payment_readiness.py
+      - evidence/payment-readiness/**
       - tests/**
   workflow_dispatch:
 
@@ -43,4 +45,5 @@ jobs:
           tests/test_refinement_candidates_boundary.py
           tests/test_recheck_reqlinked_validation.py
           tests/test_recheck_refinement_candidates.py
+          tests/test_recheck_payment_readiness.py
           -q

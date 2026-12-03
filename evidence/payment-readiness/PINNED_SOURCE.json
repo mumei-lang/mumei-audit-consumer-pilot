@@ -1,0 +1,44 @@
+{
+  "schema": "mumei-audit-consumer-pilot.payment-readiness-pin/v0",
+  "producer_repo": "mumei-lang/mumei-demo",
+  "producer_commit": "549755f0c28842cb01e6fefa15a4abdcb2252b06",
+  "vendored_at": "2026-12-04",
+  "note": "byte-for-byte vendoring of the merged payment-ledger readiness packaging (#539/#540); producer scripts never execute consumer-side",
+  "files": [
+    {
+      "path": "scenarios/real_migration_payment_ledger/readiness_report.json",
+      "sha256": "2d8345378e964cb02a8e8cffc18f3d50d0836c1af56b37e043ff870818c0a364",
+      "bytes": 18286
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/requirements.json",
+      "sha256": "940f2efdda187ae14abf332606fb59d22ce969766903d532a1c72ad39244a204",
+      "bytes": 7699
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
+      "sha256": "917c2a81f3b1f68101bea195c0718d75dc790dd9a9a8780c27704a3611bba433",
+      "bytes": 10286
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/spec_refinement_candidates.json",
+      "sha256": "7fe42503c9031f1f8604a3edfcb1e26742488415cb584183b6d252979dd36813",
+      "bytes": 809
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/mutation_controls.json",
+      "sha256": "14dfffcfbd6589cd44e467fe25b8de1142f0b99b5b26f3f807b3d586cb1fcfce",
+      "bytes": 3887
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/agent_traceability.json",
+      "sha256": "0b427e8373ce09b470621d2dc074fa5fb837aec2fd9b1be6f57c1adee1fa8934",
+      "bytes": 6827
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/evidence/pack.json",
+      "sha256": "61b299f75df7594145b0f9f10e527b277700fcfe6d973334774cae16cf5acbd1",
+      "bytes": 5565
+    }
+  ]
+}
