@@ -1,0 +1,550 @@
+#!/usr/bin/env python3
+"""Independent consumer re-check of the pinned `_ymd2ord` evidence pack.
+
+This harness is consumer-owned: it does not invoke or depend on any
+mumei-demo producer script. Everything it establishes is one of:
+
+- content identity (artifact sha256 recomputed here),
+- finite observation (consumer-side recomputation or an explicitly
+  supplied trusted mumei binary rerun),
+- structural consistency of producer-declared classifications (which
+  never upgrades them to independent evidence).
+
+Host semantic equivalence and business/domain adequacy are never
+established by this harness. Assumed constructor correspondence stays
+assumed. Pre-1970 observation rows are finite observations outside the
+reviewed contract and never expand the formal domain.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+REPORT_SCHEMA = "mumei-audit-consumer-pilot.ymd2ord-recheck/v0"
+
+REQUIREMENT_IDS = [f"R{i}" for i in range(1, 12)]
+REQUIREMENT_STATUSES = {
+    "formalized",
+    "unformalized",
+    "rejected",
+    "assumed",
+    "needs_review",
+}
+MUTATION_EXPECTED = {"rejected": "rejecting", "accepted_fidelity_gap": "insensitive"}
+
+# Edges this harness never establishes, by design.
+NEVER_ESTABLISHED = [
+    "host_semantic_equivalence",
+    "business_domain_adequacy",
+    "assumed_constructor_correspondence",
+    "invalid_date_host_behavior",
+    "pre_1970_contract_domain",
+]
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def load_json_bytes(data: bytes, what: str) -> dict:
+    try:
+        return json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"{what} is not valid JSON: {exc}") from exc
+
+
+def consumer_ordinal(year: int, month: int, day: int) -> int:
+    """Consumer-owned epoch-day ordinal arithmetic, written from the
+    proleptic Gregorian calendar definition — not copied from the reviewed
+    contract text. Cross-checked against `datetime.date` below; the two
+    implementations are independent of each other and of the producer."""
+    y = year - 1
+    days_before_year = y * 365 + y // 4 - y // 100 + y // 400
+    # Cumulative non-leap month lengths, indexed honestly per month.
+    month_lengths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    days_before_month = sum(month_lengths[: month - 1])
+    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    leap_day = 1 if (month > 2 and leap) else 0
+    ordinal_from_epoch = days_before_year + days_before_month + leap_day + day - 719163
+    return ordinal_from_epoch
+
+
+def datetime_ordinal(year: int, month: int, day: int) -> int:
+    """Second independent implementation: the Python standard library's
+    own proleptic Gregorian calendar, consumerside and never producer
+    derived."""
+    return (datetime.date(year, month, day) - datetime.date(1970, 1, 1)).days
+
+
+def valid_gregorian(year: int, month: int, day: int) -> bool:
+    try:
+        datetime.date(year, month, day)
+    except ValueError:
+        return False
+    return True
+
+
+def in_reviewed_domain(year: int, month: int, day: int) -> bool:
+    return 1970 <= year <= 9999 and valid_gregorian(year, month, day)
+
+
+class Pack:
+    """The vendored pack directory: raw bytes per artifact basename, with
+    the basename mapping being an explicit consumer-side decision — the
+    pack records repo-relative producer paths, and this consumer pins the
+    same bytes under basenames in its own evidence directory."""
+
+    def __init__(self, directory: Path):
+        self.directory = directory
+        self.files: dict[str, bytes] = {}
+        if directory.is_dir():
+            for child in sorted(directory.iterdir()):
+                if child.is_file():
+                    self.files[child.name] = child.read_bytes()
+
+    def get(self, basename: str) -> bytes | None:
+        return self.files.get(basename)
+
+
+def check_content_identity(pack: Pack) -> dict:
+    pack_json_raw = pack.get("pack.json")
+    if pack_json_raw is None:
+        return {
+            "name": "content_identity",
+            "edge_class": "content_identity",
+            "status": "failed",
+            "detail": "pack.json is missing from the evidence directory",
+            "artifacts": [],
+        }
+    try:
+        pack_doc = load_json_bytes(pack_json_raw, "pack.json")
+    except ValueError as exc:
+        return {
+            "name": "content_identity",
+            "edge_class": "content_identity",
+            "status": "failed",
+            "detail": str(exc),
+            "artifacts": [],
+        }
+    rows = []
+    ok = True
+    for artifact in pack_doc.get("artifacts", []):
+        basename = Path(artifact["path"]).name
+        data = pack.get(basename)
+        if data is None:
+            rows.append({"id": artifact["id"], "status": "failed", "detail": "artifact missing"})
+            ok = False
+            continue
+        actual = sha256_bytes(data)
+        match = actual == artifact["sha256"]
+        rows.append(
+            {
+                "id": artifact["id"],
+                "status": "established" if match else "failed",
+                "detail": "digest recomputed consumer-side"
+                if match
+                else "digest mismatch: artifact bytes are not what the pack pins",
+            }
+        )
+        ok = ok and match
+    return {
+        "name": "content_identity",
+        "edge_class": "content_identity",
+        "status": "established" if ok else "failed",
+        "detail": "every artifact digest recomputed independently",
+        "artifacts": rows,
+    }
+
+
+def check_requirement_matrix(pack: Pack) -> dict:
+    raw = pack.get("requirements.json")
+    if raw is None:
+        return {
+            "name": "requirement_matrix",
+            "edge_class": "assumed_correspondence",
+            "status": "failed",
+            "detail": "requirements.json missing",
+        }
+    try:
+        doc = load_json_bytes(raw, "requirements.json")
+    except ValueError as exc:
+        return {
+            "name": "requirement_matrix",
+            "edge_class": "assumed_correspondence",
+            "status": "failed",
+            "detail": str(exc),
+        }
+    problems = []
+    requirements = {entry["id"]: entry for entry in doc.get("requirements", [])}
+    missing = [rid for rid in REQUIREMENT_IDS if rid not in requirements]
+    if missing:
+        problems.append(f"missing requirement rows: {', '.join(missing)}")
+    for rid, entry in requirements.items():
+        if entry.get("status") not in REQUIREMENT_STATUSES:
+            problems.append(f"{rid}: unknown status {entry.get('status')!r}")
+        if not entry.get("rationale"):
+            problems.append(f"{rid}: rationale missing")
+        if not entry.get("requirement"):
+            problems.append(f"{rid}: requirement text missing")
+    decisions = doc.get("domain_decisions", [])
+    decision_ids = {entry.get("requirement_id") for entry in decisions}
+    for expected in ("R2", "R3", "R11"):
+        if expected not in decision_ids:
+            problems.append(f"domain decision for {expected} missing")
+    for entry in decisions:
+        if entry.get("contract_treatment") not in {
+            "caller_assumption",
+            "host_enforcement",
+            "deliberate_refinement",
+        }:
+            problems.append(
+                f"domain decision {entry.get('requirement_id')}: "
+                f"unknown contract_treatment {entry.get('contract_treatment')!r}"
+            )
+    return {
+        "name": "requirement_matrix",
+        # The classification decisions are producer judgments; this check
+        # is structural consistency only and never upgrades them.
+        "edge_class": "assumed_correspondence",
+        "status": "established" if not problems else "failed",
+        "detail": "structural consistency of the producer-declared requirement matrix"
+        if not problems
+        else "; ".join(problems),
+    }
+
+
+def check_host_observations(pack: Pack) -> dict:
+    raw = pack.get("requirements.json")
+    if raw is None:
+        return {
+            "name": "host_observations",
+            "edge_class": "finite_observation",
+            "status": "failed",
+            "detail": "requirements.json missing",
+        }
+    doc = load_json_bytes(raw, "requirements.json")
+    rows = []
+    problems = []
+    outside_rows = []
+    for obs in doc.get("host_observations", []):
+        year, month, day = obs["input"]
+        expected = obs["output"]
+        edge = obs.get("edge", "")
+        inside = in_reviewed_domain(year, month, day)
+        reference = consumer_ordinal(year, month, day)
+        crosscheck = datetime_ordinal(year, month, day)
+        if reference != crosscheck:
+            problems.append(
+                f"consumer reference arithmetic disagrees with datetime at {obs['input']}: "
+                f"{reference} vs {crosscheck} — the harness itself is broken"
+            )
+            continue
+        if edge == "finite_observation":
+            if not inside:
+                problems.append(
+                    f"{obs['input']}: marked finite_observation but outside the reviewed contract domain"
+                )
+                continue
+            match = expected == reference
+            rows.append(
+                {
+                    "input": obs["input"],
+                    "status": "established" if match else "failed",
+                    "detail": "producer-reported observation matches independent consumer arithmetic"
+                    if match
+                    else f"observation {expected} != independent arithmetic {reference}",
+                }
+            )
+            if not match:
+                problems.append(f"{obs['input']}: observation contradicts independent arithmetic")
+        elif edge == "finite_observation_outside_reviewed_contract":
+            if inside:
+                problems.append(
+                    f"{obs['input']}: marked outside-contract but inside the reviewed domain"
+                )
+                continue
+            # Never domain-expanding: the row is reported as an outside
+            # observation only, even when extended arithmetic happens to
+            # agree with it.
+            outside_rows.append(
+                {
+                    "input": obs["input"],
+                    "observed": expected,
+                    "extended_arithmetic": reference,
+                    "status": "established",
+                    "detail": "finite observation outside the reviewed contract; "
+                    "never evidence for the formal domain",
+                }
+            )
+        else:
+            problems.append(f"{obs['input']}: unknown edge {edge!r}")
+    if not rows:
+        # A pack with no in-domain observations is degraded evidence, not a
+        # vacuous pass: consistency of nothing establishes nothing.
+        problems.append("no in-domain host observation rows present")
+    ok = not problems and all(row["status"] == "established" for row in rows)
+    return {
+        "name": "host_observations",
+        "edge_class": "finite_observation",
+        "status": "established" if ok else "failed",
+        "detail": "in-domain observations consistent with two independent consumer arithmetic implementations"
+        if ok
+        else "; ".join(problems),
+        "in_domain_rows": rows,
+        "outside_contract_rows": outside_rows,
+    }
+
+
+def check_boundary_monotonicity(pack: Pack) -> dict:
+    """Adjacent-date monotonicity is unformalized in the producer matrix
+    (R7). The consumer can still check the producer-reported observations
+    for internal consistency with it — finite evidence, honestly bounded."""
+    raw = pack.get("requirements.json")
+    if raw is None:
+        return {
+            "name": "boundary_monotonicity",
+            "edge_class": "finite_observation",
+            "status": "not_established",
+            "detail": "requirements.json missing",
+        }
+    doc = load_json_bytes(raw, "requirements.json")
+    problems = []
+    rows = sorted(
+        (tuple(obs["input"]), obs["output"])
+        for obs in doc.get("host_observations", [])
+        if obs.get("edge") == "finite_observation"
+    )
+    for (y1, m1, d1), out1 in rows:
+        try:
+            nxt = datetime.date(y1, m1, d1) + datetime.timedelta(days=1)
+        except OverflowError:
+            continue
+        for (y2, m2, d2), out2 in rows:
+            if (y2, m2, d2) == (nxt.year, nxt.month, nxt.day):
+                if out2 - out1 != 1:
+                    problems.append(
+                        f"adjacent rows {(y1, m1, d1)} → {(y2, m2, d2)} differ by {out2 - out1}, not 1"
+                    )
+    return {
+        "name": "boundary_monotonicity",
+        "edge_class": "finite_observation",
+        "status": "established" if not problems else "failed",
+        "detail": "producer-reported adjacent observations are internally monotone-consistent"
+        if not problems
+        else "; ".join(problems),
+    }
+
+
+def check_weak_true_true_provenance(pack: Pack) -> dict:
+    pack_doc = load_json_bytes(pack.get("pack.json") or b"{}", "pack.json")
+    artifact = next(
+        (a for a in pack_doc.get("artifacts", []) if a["id"] == "generated_weak_true_true_provenance"),
+        None,
+    )
+    problems = []
+    if artifact is None:
+        problems.append("the weak true/true provenance artifact is not declared in the pack")
+    else:
+        if artifact.get("role") != "provenance_only":
+            problems.append("weak artifact role is not provenance_only")
+        if artifact.get("adoption_evidence") is not False:
+            problems.append("weak artifact is marked as adoption evidence — provenance laundering")
+    raw = pack.get("generated_weak_true_true.mm")
+    if raw is None:
+        problems.append("generated_weak_true_true.mm missing")
+    else:
+        text = raw.decode("utf-8", errors="replace")
+        # Consumer-owned vacuity inspection: the artifact is provenance
+        # precisely because its contract is vacuous. If it ever carried a
+        # non-vacuous contract, the provenance label would be wrong.
+        if "requires: true" not in text or "ensures: true" not in text:
+            problems.append(
+                "the artifact labeled weak true/true provenance is not actually vacuous — "
+                "the provenance label does not match the bytes"
+            )
+    return {
+        "name": "weak_true_true_provenance",
+        "edge_class": "content_identity",
+        "status": "established" if not problems else "failed",
+        "detail": "weak artifact is provenance-only, never adoption evidence"
+        if not problems
+        else "; ".join(problems),
+    }
+
+
+def check_mutation_matrix_structure(pack: Pack) -> dict:
+    raw_matrix = pack.get("mutation_controls.json")
+    raw_contract = pack.get("ymd2ord.mm")
+    if raw_matrix is None or raw_contract is None:
+        return {
+            "name": "mutation_matrix_structure",
+            "edge_class": "content_identity",
+            "status": "failed",
+            "detail": "mutation matrix or contract artifact missing",
+        }, None
+    doc = load_json_bytes(raw_matrix, "mutation_controls.json")
+    contract = raw_contract.decode("utf-8", errors="replace")
+    problems = []
+    mutations = doc.get("mutations", [])
+    if len(mutations) < 7:
+        problems.append(f"expected at least the 7 analysis mutations, found {len(mutations)}")
+    for mutation in mutations:
+        expected = mutation.get("expected")
+        if expected not in MUTATION_EXPECTED:
+            problems.append(f"{mutation.get('id')}: unknown expected value {expected!r}")
+            continue
+        # Structural consistency a tampered matrix cannot pass offline:
+        # the declared expectation must agree with the declared sensitivity,
+        # and the pre-image pattern must exist in the pinned contract.
+        if mutation.get("sensitivity") != MUTATION_EXPECTED[expected]:
+            problems.append(
+                f"{mutation['id']}: expected {expected} inconsistent with sensitivity "
+                f"{mutation.get('sensitivity')}"
+            )
+        if mutation.get("old") not in contract:
+            problems.append(f"{mutation['id']}: pre-image pattern absent from the pinned contract")
+        if mutation.get("old") == mutation.get("new"):
+            problems.append(f"{mutation['id']}: mutation is a no-op")
+    gap_rows = [m for m in mutations if m.get("expected") == "accepted_fidelity_gap"]
+    if len(gap_rows) != 1 or not gap_rows[0].get("interpretation"):
+        problems.append("the accepted fidelity gap row must be exactly one row with a recorded interpretation")
+    status = "established" if not problems else "failed"
+    return {
+        "name": "mutation_matrix_structure",
+        "edge_class": "content_identity",
+        "status": status,
+        "detail": "mutation matrix internally consistent and anchored to the pinned contract"
+        if not problems
+        else "; ".join(problems),
+    }, (doc if not problems else None)
+
+
+def rerun_with_mumei(pack: Pack, mumei_bin: str | None, matrix: dict | None) -> list[dict]:
+    if mumei_bin is None:
+        return [
+            {
+                "name": "mumei_verification",
+                "edge_class": "finite_observation",
+                "status": "not_established",
+                "detail": "no trusted mumei binary was explicitly supplied",
+            },
+            {
+                "name": "mutation_control_rerun",
+                "edge_class": "finite_observation",
+                "status": "not_established",
+                "detail": "no trusted mumei binary was explicitly supplied",
+            },
+        ]
+    rows = []
+    with tempfile.TemporaryDirectory() as tmp:
+        target = Path(tmp) / "ymd2ord.mm"
+        target.write_bytes(pack.get("ymd2ord.mm") or b"")
+        proc = subprocess.run(
+            [mumei_bin, "verify", str(target), "--json"],
+            cwd=tmp,
+            text=True,
+            capture_output=True,
+            check=False,
+            timeout=120,
+        )
+        rows.append(
+            {
+                "name": "mumei_verification",
+                "edge_class": "finite_observation",
+                "status": "established" if proc.returncode == 0 else "failed",
+                "detail": "consumer reran mumei verify on the digest-pinned contract with the supplied binary"
+                if proc.returncode == 0
+                else (proc.stderr or proc.stdout).strip()[:400],
+            }
+        )
+        if matrix is not None:
+            contract = (pack.get("ymd2ord.mm") or b"").decode("utf-8")
+            mismatches = []
+            for mutation in matrix["mutations"]:
+                probe = Path(tmp) / f"{mutation['id']}.mm"
+                probe.write_text(contract.replace(mutation["old"], mutation["new"], 1), encoding="utf-8")
+                proc = subprocess.run(
+                    [mumei_bin, "verify", str(probe), "--json"],
+                    cwd=tmp,
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                    timeout=120,
+                )
+                if mutation["expected"] == "rejected" and proc.returncode == 0:
+                    mismatches.append(f"{mutation['id']}: should-reject mutation verified")
+                if mutation["expected"] == "accepted_fidelity_gap" and proc.returncode != 0:
+                    mismatches.append(f"{mutation['id']}: fidelity-gap mutation unexpectedly failed")
+            rows.append(
+                {
+                    "name": "mutation_control_rerun",
+                    "edge_class": "finite_observation",
+                    "status": "established" if not mismatches else "failed",
+                    "detail": "mutation matrix independently rerun with the supplied binary"
+                    if not mismatches
+                    else "; ".join(mismatches),
+                }
+            )
+    return rows
+
+
+def recheck(directory: Path, mumei_bin: str | None) -> dict:
+    pack = Pack(directory)
+    checks = [
+        check_content_identity(pack),
+        check_requirement_matrix(pack),
+        check_host_observations(pack),
+        check_boundary_monotonicity(pack),
+        check_weak_true_true_provenance(pack),
+    ]
+    structure, matrix = check_mutation_matrix_structure(pack)
+    checks.append(structure)
+    checks.extend(rerun_with_mumei(pack, mumei_bin, matrix))
+    never = [
+        {"edge": name, "status": "not_established", "detail": "never established by design"}
+        for name in NEVER_ESTABLISHED
+    ]
+    ok = all(check["status"] in {"established", "not_established"} for check in checks) and all(
+        check["status"] == "established"
+        for check in checks
+        if check["name"] in {"content_identity", "requirement_matrix", "host_observations", "weak_true_true_provenance", "mutation_matrix_structure"}
+    )
+    return {
+        "schema": REPORT_SCHEMA,
+        "ok": ok,
+        "checks": checks,
+        "never_established": never,
+        "independence_disclosure": (
+            "content identity, reference arithmetic, matrix structural consistency and "
+            "boundary consistency are independent consumer recomputation. mumei verification "
+            "and mutation reruns depend on trusting the explicitly supplied mumei binary; "
+            "without it they are not_established, never silently skipped."
+        ),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pack-dir", type=Path, required=True)
+    parser.add_argument("--mumei-bin", type=Path, default=None)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    report = recheck(args.pack_dir, str(args.mumei_bin) if args.mumei_bin else None)
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        for check in report["checks"]:
+            print(f"{check['status']:>15} [{check['edge_class']}] {check['name']}: {check['detail'][:100]}")
+        print(f"overall: {'PASS' if report['ok'] else 'FAIL'}")
+    return 0 if report["ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

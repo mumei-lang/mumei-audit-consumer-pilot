@@ -1,0 +1,27 @@
+name: ymd2ord evidence pack consumer re-check
+
+on: [pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run offline consumer re-check
+        run: python3 scripts/recheck_ymd2ord_pack.py --pack-dir evidence/ymd2ord-pack --json > recheck-report.json
+      - name: Run negative-control test suite
+        run: |
+          python3 -m pip install pytest
+          python3 -m pytest tests/test_recheck_ymd2ord_pack.py -q
+      - name: Upload re-check report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ymd2ord-recheck-report
+          path: recheck-report.json
