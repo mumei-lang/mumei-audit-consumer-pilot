@@ -963,6 +963,231 @@ def check_producer_metadata(pack: Pack) -> dict:
     return {"name": name, "edge_class": edge_class, "status": "established", "detail": detail}
 
 
+# --- refinement validation transitions (consumer-pilot#55) -------------------
+# Independent recomputation of the producer's validation_transitions block:
+# the consumer never executes producer comparison code and never trusts the
+# producer-emitted classification. It re-derives atom/check transitions from
+# the vendored spec-validation artifacts and compares fail-closed.
+
+SPEC_VALIDATION_SCHEMA = "mumei-agent.spec-validation/v1"
+VALIDATION_STATUSES_VOCAB = {"valid", "warning", "invalid", "unknown", "not_checkable"}
+_NO_POSITIVE = {"unknown", "not_checkable"}
+_POSITIVE = {"valid", "warning", "invalid"}
+TRANSITION_CLASSIFICATIONS = {
+    "contradiction_fixed", "contradiction_introduced", "contradiction_no_longer_observed",
+    "warning_introduced", "warning_resolved", "checkability_gained", "checkability_lost",
+    "no_positive_evidence_unchanged", "unchanged", "status_changed",
+    "atom_added", "atom_removed", "malformed_check_status",
+}
+
+
+def _status_transitions(before_status: str, after_status: str) -> list[str]:
+    out: list[str] = []
+    if before_status != "invalid" and after_status == "invalid":
+        out.append("contradiction_introduced")
+    if before_status == "invalid" and after_status == "valid":
+        out.append("contradiction_fixed")
+    elif before_status == "invalid" and after_status != "invalid":
+        out.append("contradiction_no_longer_observed")
+    if before_status != "warning" and after_status == "warning":
+        out.append("warning_introduced")
+    if before_status == "warning" and after_status == "valid":
+        out.append("warning_resolved")
+    if before_status in _NO_POSITIVE and after_status in _POSITIVE:
+        out.append("checkability_gained")
+    if before_status in _POSITIVE and after_status in _NO_POSITIVE:
+        out.append("checkability_lost")
+    if not out:
+        if before_status == after_status and before_status in _NO_POSITIVE:
+            out.append("no_positive_evidence_unchanged")
+        elif before_status == after_status:
+            out.append("unchanged")
+        else:
+            out.append("status_changed")
+    return out
+
+
+def _validation_atom_index(artifact) -> tuple[dict | None, str | None]:
+    if not isinstance(artifact, dict):
+        return None, "validation artifact is not a JSON object"
+    if artifact.get("schema") != SPEC_VALIDATION_SCHEMA:
+        return None, "validation artifact schema mismatch"
+    atoms = artifact.get("atoms")
+    if not isinstance(atoms, list):
+        return None, "validation artifact atoms missing"
+    indexed: dict = {}
+    for atom in atoms:
+        if not isinstance(atom, dict) or not isinstance(atom.get("atom"), str):
+            return None, "malformed atom entry"
+        if atom.get("status") not in VALIDATION_STATUSES_VOCAB:
+            return None, "atom status outside vocabulary"
+        if atom["atom"] in indexed:
+            return None, "duplicate atom"
+        indexed[atom["atom"]] = atom
+    return indexed, None
+
+
+def recompute_validation_transitions(before: dict, after: dict) -> list[dict]:
+    """Consumer-independent recomputation of atom/check transitions."""
+    transitions: list[dict] = []
+    for name in sorted(set(before) | set(after)):
+        b = before.get(name)
+        a = after.get(name)
+        if b is None:
+            transitions.append({"atom": name, "before_status": None, "after_status": a["status"], "classifications": ["atom_added"]})
+            continue
+        if a is None:
+            transitions.append({"atom": name, "before_status": b["status"], "after_status": None, "classifications": ["atom_removed"]})
+            continue
+        entry = {
+            "atom": name,
+            "before_status": b["status"],
+            "after_status": a["status"],
+            "classifications": _status_transitions(b["status"], a["status"]),
+        }
+        check_transitions = []
+        bchecks = b.get("checks") if isinstance(b.get("checks"), dict) else {}
+        achecks = a.get("checks") if isinstance(a.get("checks"), dict) else {}
+        for check_name in sorted(set(bchecks) | set(achecks)):
+            bc = bchecks.get(check_name) if isinstance(bchecks.get(check_name), dict) else {}
+            ac = achecks.get(check_name) if isinstance(achecks.get(check_name), dict) else {}
+            bs = bc.get("status", "not_established")
+            as_ = ac.get("status", "not_established")
+            if bs == as_:
+                continue
+            if bs == "not_established" and as_ in _POSITIVE | {"unknown"}:
+                cc = ["checkability_gained"]
+            elif bs in _POSITIVE | {"unknown"} and as_ == "not_established":
+                cc = ["checkability_lost"]
+            elif bs == "not_established" and as_ == "not_checkable":
+                cc = ["status_changed"]
+            elif bs == "not_checkable" and as_ == "not_established":
+                cc = ["status_changed"]
+            elif bs not in VALIDATION_STATUSES_VOCAB or as_ not in VALIDATION_STATUSES_VOCAB:
+                cc = ["malformed_check_status"]
+            else:
+                cc = _status_transitions(bs, as_)
+            check_transitions.append({"check": check_name, "before_status": bs, "after_status": as_, "classifications": cc})
+        if check_transitions:
+            entry["check_transitions"] = check_transitions
+        transitions.append(entry)
+    return transitions
+
+
+def _transitions_equal(producer: list, recomputed: list) -> bool:
+    return json.dumps(producer, sort_keys=True) == json.dumps(recomputed, sort_keys=True)
+
+
+def check_refinement_validation_transitions(pack: Pack) -> dict:
+    name = "refinement_validation_transitions"
+    edge_class = "producer_declared"
+    review_raw = pack.get("epoch_ordinal_refinement_review.json")
+    if review_raw is None:
+        return {"name": name, "edge_class": edge_class, "status": "not_established", "detail": "refinement review artifact absent — legacy evidence unaffected"}
+    try:
+        review = load_json_bytes(review_raw, "refinement review")
+    except ValueError:
+        return {"name": name, "edge_class": edge_class, "status": "not_established", "detail": "refinement review unparseable — byte-level checks report malformed evidence independently"}
+    transitions_block = review.get("validation_transitions") if isinstance(review, dict) else None
+    if transitions_block is None:
+        return {"name": name, "edge_class": edge_class, "status": "not_established", "detail": "legacy refinement review without validation_transitions — backward-compatible not_established"}
+
+    # approval laundering vector: the transitions block must never carry approval semantics
+    def contains_approval(obj) -> bool:
+        if isinstance(obj, dict):
+            return "approval" in obj or any(contains_approval(v) for v in obj.values())
+        if isinstance(obj, list):
+            return any(contains_approval(v) for v in obj)
+        return False
+    if contains_approval(transitions_block):
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "approval key embedded in validation_transitions — transition evidence is never approval"}
+
+    # discover spec-validation artifacts by schema scan — no naming convention trusted
+    validation_docs = []
+    for fname, raw in sorted(pack.files.items()):
+        if not fname.endswith(".json"):
+            continue
+        try:
+            doc = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            continue
+        if isinstance(doc, dict) and doc.get("schema") == SPEC_VALIDATION_SCHEMA:
+            validation_docs.append((fname, doc))
+    if len(validation_docs) != 2:
+        return {
+            "name": name,
+            "edge_class": edge_class,
+            "status": "not_established",
+            "detail": f"expected exactly 2 spec-validation artifacts for pairing, found {len(validation_docs)} — transition evidence unavailable; refinement/byte-level evidence unaffected",
+        }
+    (name_a, doc_a), (name_b, doc_b) = validation_docs
+    atoms_a, err_a = _validation_atom_index(doc_a)
+    atoms_b, err_b = _validation_atom_index(doc_b)
+    if atoms_a is None or atoms_b is None:
+        return {
+            "name": name,
+            "edge_class": edge_class,
+            "status": "not_established",
+            "detail": f"validation artifact malformed ({err_a or err_b}) — explicit not_established; existing refinement evidence unaffected",
+        }
+
+    producer_transitions = transitions_block.get("atom_transitions")
+    if not isinstance(producer_transitions, list):
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "producer atom_transitions missing or not a list — malformed transitions block"}
+
+    # both orderings: filenames are untrusted, so accept the pairing when exactly
+    # one ordering matches, or when both match (symmetric transition sets).
+    fwd = recompute_validation_transitions(atoms_a, atoms_b)
+    rev = recompute_validation_transitions(atoms_b, atoms_a)
+    match_fwd = _transitions_equal(producer_transitions, fwd)
+    match_rev = _transitions_equal(producer_transitions, rev)
+    if not match_fwd and not match_rev:
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "independent recomputation does not agree with producer transitions — fabricated or drifted transition evidence fails closed"}
+
+    # summary consistency: counts must match the producer transitions themselves
+    summary = transitions_block.get("summary")
+    if not isinstance(summary, dict):
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "established comparison requires a summary object"}
+    if summary.get("total_atoms") != len(producer_transitions):
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "summary total_atoms inconsistent with transitions"}
+    counts = summary.get("classification_counts")
+    if not isinstance(counts, dict):
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "classification_counts missing"}
+    recomputed_counts: dict[str, int] = {}
+    for entry in producer_transitions:
+        for classification in entry.get("classifications", []):
+            if classification not in TRANSITION_CLASSIFICATIONS:
+                return {"name": name, "edge_class": edge_class, "status": "failed", "detail": f"transition classification '{classification}' outside pinned vocabulary"}
+            recomputed_counts[classification] = recomputed_counts.get(classification, 0) + 1
+    stripped = {k: v for k, v in counts.items() if v}
+    if stripped != recomputed_counts:
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "classification_counts inconsistent with transitions"}
+
+    provenance_note = ""
+    before_prov = transitions_block.get("before_extraction_provenance")
+    after_prov = transitions_block.get("after_extraction_provenance")
+    if before_prov or after_prov:
+        provenance_note = f"; extraction provenance before={before_prov} after={after_prov} (metadata only, never approval)"
+    ordering = "both orderings symmetric" if match_fwd and match_rev else ("forward pairing" if match_fwd else "reverse pairing")
+    directionality = ""
+    if not (match_fwd and match_rev):
+        directionality = (
+            "; directionality is producer-claimed only — the vendored artifact pair is unordered, "
+            "so a direction-inverted fabrication is indistinguishable from honest reversal without "
+            "ordering provenance"
+        )
+    return {
+        "name": name,
+        "edge_class": edge_class,
+        "status": "established",
+        "detail": (
+            f"independent recomputation agrees with producer transitions ({ordering}, "
+            f"{len(producer_transitions)} atoms) — internal specification-quality transition evidence only, "
+            "never approval/adequacy/host equivalence" + provenance_note + directionality
+        ),
+    }
+
+
 def recheck(directory: Path, mumei_bin: str | None) -> dict:
     pack = Pack(directory)
     checks = [
@@ -975,6 +1200,7 @@ def recheck(directory: Path, mumei_bin: str | None) -> dict:
         check_agent_spec_quality_boundary(pack),
         check_epoch_refinement_boundary(pack),
         check_producer_metadata(pack),
+        check_refinement_validation_transitions(pack),
     ]
     structure, matrix = check_mutation_matrix_structure(pack)
     checks.append(structure)
