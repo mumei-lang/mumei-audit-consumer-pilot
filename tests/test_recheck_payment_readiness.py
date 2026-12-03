@@ -224,6 +224,41 @@ class TestApprovalSmuggling:
         approval_problems = [p for p in lane_report["lane"]["problems"] if "signoff" in p or "adopted" in p]
         assert approval_problems == [], approval_problems
 
+    def test_approved_pending_marker_substring_fails(self, tmp_path) -> None:
+        # "pending" appearing mid-string in an affirmative claim is NOT a negation
+        bundle = mirror(tmp_path)
+        def m(doc):
+            doc["reviewer_signoff"] = "approved pending final confirmation"
+        mutate_json(bundle, LANE + "/readiness_report.json", m)
+        report = recheck.run(bundle)
+        assert report["status"] == "fail"
+        assert any("signoff" in p for p in report["lane"]["problems"])
+
+    def test_approved_but_not_final_fails(self, tmp_path) -> None:
+        bundle = mirror(tmp_path)
+        def m(doc):
+            doc["reviewer_signoff"] = "approved but not final"
+        mutate_json(bundle, LANE + "/readiness_report.json", m)
+        report = recheck.run(bundle)
+        assert report["status"] == "fail"
+        assert any("signoff" in p for p in report["lane"]["problems"])
+
+    def test_exact_negation_word_allowed(self, tmp_path) -> None:
+        bundle = mirror(tmp_path)
+        def m(doc):
+            doc["reviewer_signoff"] = "unreviewed"
+        mutate_json(bundle, LANE + "/readiness_report.json", m)
+        report = recheck.run(bundle)
+        assert not any("signoff" in p for p in report["lane"]["problems"])
+
+    def test_negation_prefix_allowed(self, tmp_path) -> None:
+        bundle = mirror(tmp_path)
+        def m(doc):
+            doc["reviewer_signoff"] = "never performed — no reviewer exists"
+        mutate_json(bundle, LANE + "/readiness_report.json", m)
+        report = recheck.run(bundle)
+        assert not any("signoff" in p for p in report["lane"]["problems"])
+
 
 class TestSemanticEquivalenceOverclaim:
     def test_semantic_equivalence_claimed_fails(self, tmp_path) -> None:

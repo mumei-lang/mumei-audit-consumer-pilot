@@ -239,7 +239,11 @@ def check_readiness(bundle_root: Path) -> dict:
     # affirmative states fail closed (same direction as the mumei-agent
     # canonical scan)
     APPROVAL_KEY_TOKENS = ("approv", "adopt", "reviewer", "signoff", "sign-off", "human")
-    NEGATION_MARKERS = ("unreviewed", "no human", "no review", "not ", "never", "none", "false", "pending", "absent")
+    # explicit negation only: exact negation words or a clearly negated opening.
+    # A marker appearing mid-string ("approved pending final confirmation") is
+    # NOT a negation — fail closed.
+    EXACT_NEGATIONS = {"unreviewed", "none", "absent", "pending", "false", "no", "not", "never"}
+    NEGATION_PREFIXES = ("no ", "not ", "never ")
 
     def _is_negated_value(value) -> bool:
         if value is False or value is None:
@@ -248,7 +252,12 @@ def check_readiness(bundle_root: Path) -> dict:
             low = value.strip().lower()
             if not low:
                 return True
-            return any(marker in low for marker in NEGATION_MARKERS)
+            if low in EXACT_NEGATIONS:
+                return True
+            if low.startswith(NEGATION_PREFIXES):
+                return True
+            first_word = low.split()[0].strip(".,;—-–") if low.split() else ""
+            return first_word in EXACT_NEGATIONS
         if isinstance(value, dict):
             state = value.get("state")
             if isinstance(state, str):
