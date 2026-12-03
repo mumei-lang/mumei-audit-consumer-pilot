@@ -708,6 +708,129 @@ def check_agent_spec_quality_boundary(pack: Pack) -> dict:
     }
 
 
+def _snapshot(entry: dict | None) -> dict | None:
+    if entry is None:
+        return None
+    raw_links = entry.get("linked_clauses", [])
+    if not isinstance(raw_links, list):
+        raw_links = []
+    links = sorted(
+        (dict(link) for link in raw_links if isinstance(link, dict)),
+        key=lambda link: (link.get("atom", ""), link.get("clause_type", ""), link.get("clause_text", "")),
+    )
+    return {"status": entry.get("status"), "linked_clauses": links}
+
+
+def check_epoch_refinement_boundary(pack: Pack) -> dict:
+    """Independently validate the epoch-ordinal refinement chain boundary.
+
+    This is structural consistency validation over pinned bytes. It never
+    treats artifact creation as approval and never closes host-equivalence
+    or business-adequacy gaps."""
+    name = "epoch_refinement_boundary"
+    edge_class = "assumed_correspondence"
+    missing = [n for n in ("agent_traceability_before_epoch_refinement.json", "agent_traceability.json", "epoch_ordinal_refinement_review.json") if pack.get(n) is None]
+    if missing:
+        return {"name": name, "edge_class": edge_class, "status": "not_established", "detail": "refinement artifacts absent: " + ", ".join(missing)}
+    try:
+        before = load_json_bytes(pack.get("agent_traceability_before_epoch_refinement.json") or b"{}", "before traceability")
+        after = load_json_bytes(pack.get("agent_traceability.json") or b"{}", "after traceability")
+        review = load_json_bytes(pack.get("epoch_ordinal_refinement_review.json") or b"{}", "refinement review")
+    except ValueError as exc:
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": str(exc)}
+    if not all(isinstance(doc, dict) for doc in (before, after, review)):
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "refinement artifacts must be JSON objects"}
+
+    problems: list[str] = []
+    if before.get("schema") != "mumei-agent.requirement-traceability/v1" or after.get("schema") != "mumei-agent.requirement-traceability/v1":
+        problems.append("before/after traceability schema mismatch")
+    if review.get("schema") != "mumei-agent.spec-refinement-review/v1":
+        problems.append("unexpected refinement review schema")
+    before_prov = before.get("provenance", {})
+    after_prov = after.get("provenance", {})
+    if not isinstance(before_prov, dict) or before_prov.get("kind") != "reviewer-curated-retrospective-reconstruction":
+        problems.append("retrospective provenance hidden or recast")
+    if not isinstance(after_prov, dict) or after_prov.get("kind") != "reviewer-curated":
+        problems.append("after provenance is not reviewer-curated")
+    boundary = review.get("evidence_boundary", "")
+    if not isinstance(boundary, str) or not all(x in boundary for x in ("not approval", "host semantic equivalence", "business-domain adequacy")):
+        problems.append("refinement evidence boundary missing or weakened")
+
+    def trace_entries(doc: dict, label: str) -> dict:
+        raw = doc.get("requirements", [])
+        if not isinstance(raw, list):
+            problems.append(f"{label} requirements must be a list")
+            return {}
+        entries = {}
+        for item in raw:
+            if not isinstance(item, dict):
+                problems.append(f"{label} requirement entries must be objects")
+                continue
+            rid = item.get("requirement_id")
+            if rid in entries:
+                problems.append(f"{label} duplicate requirement id: {rid}")
+            entries[rid] = item
+        return entries
+
+    before_entries = trace_entries(before, "before")
+    after_entries = trace_entries(after, "after")
+    for item in before_entries.values():
+        approval = item.get("approval", {})
+        if not isinstance(approval, dict) or approval.get("state") != "unreviewed":
+            problems.append("retrospective before artifact fabricates historical approval")
+            break
+    refinements = review.get("refinements", []) if isinstance(review.get("refinements"), list) else []
+    review_entries = {e.get("requirement_id"): e for e in refinements if isinstance(e, dict)}
+    expected_ids = set(before_entries) | set(after_entries)
+    if not expected_ids or set(review_entries) != expected_ids or len(review_entries) != len(refinements):
+        problems.append("refinement entries do not cover exactly the before/after requirement ids without duplication")
+    for rid in expected_ids & set(review_entries):
+        entry = review_entries[rid]
+        if entry.get("before") != _snapshot(before_entries.get(rid)) or entry.get("after") != _snapshot(after_entries.get(rid)):
+            problems.append(f"{rid}: linkage snapshot inconsistent")
+        approval = entry.get("approval", {})
+        if not isinstance(approval, dict) or approval.get("state") not in {"unreviewed", "human_reviewed", "rejected"}:
+            problems.append(f"{rid}: approval state outside refinement vocabulary")
+        elif approval.get("state") in {"human_reviewed", "rejected"} and not approval.get("actor"):
+            problems.append(f"{rid}: reviewed/rejected approval without actor")
+    modified = sorted(rid for rid, entry in review_entries.items() if entry.get("change_type") == "modified")
+    if modified != ["REQ-R4"]:
+        problems.append(f"epoch chain must modify exactly REQ-R4, found {modified}")
+    r4 = review_entries.get("REQ-R4", {})
+    if r4.get("weakening") is not True or not r4.get("rationale"):
+        problems.append("REQ-R4 possible-weakening flag or rationale missing")
+    r4_approval = r4.get("approval", {})
+    if not isinstance(r4_approval, dict) or r4_approval.get("state") != "unreviewed":
+        problems.append("REQ-R4 artifact creation must remain unreviewed")
+    def first_clause_text(snapshot: dict | None) -> str:
+        links = (snapshot or {}).get("linked_clauses", [])
+        if not isinstance(links, list) or not links or not isinstance(links[0], dict):
+            return ""
+        return links[0].get("clause_text", "")
+
+    before_text = first_clause_text(r4.get("before"))
+    after_text = first_clause_text(r4.get("after"))
+    if "719162" not in before_text or "719163" in before_text:
+        problems.append("before epoch constant missing or contaminated")
+    if "719163" not in after_text or "719162" in after_text:
+        problems.append("after epoch constant missing or contaminated")
+    impacted = {(item.get("direction"), item.get("clause_text")) for item in r4.get("impacted_clauses", []) if isinstance(item, dict)} if isinstance(r4.get("impacted_clauses"), list) else set()
+    if ("removed", before_text) not in impacted or ("added", after_text) not in impacted:
+        problems.append("REQ-R4 impacted clauses do not preserve exact removed/added linkage")
+    refs = r4.get("evidence_refs", [])
+    if not isinstance(refs, list) or not refs or any(not isinstance(ref, str) or ref.startswith("/") or ".." in ref for ref in refs):
+        problems.append("REQ-R4 evidence references malformed or unsafe")
+    elif not any(ref.endswith("mutation_controls.json") for ref in refs):
+        problems.append("REQ-R4 shifted-epoch mutation evidence reference missing")
+
+    return {
+        "name": name,
+        "edge_class": edge_class,
+        "status": "failed" if problems else "established",
+        "detail": "; ".join(problems) if problems else "refinement chain integrity structurally validated; it remains non-approval refinement evidence only",
+    }
+
+
 def recheck(directory: Path, mumei_bin: str | None) -> dict:
     pack = Pack(directory)
     checks = [
@@ -718,6 +841,7 @@ def recheck(directory: Path, mumei_bin: str | None) -> dict:
         check_weak_true_true_provenance(pack),
         check_agent_traceability_boundary(pack),
         check_agent_spec_quality_boundary(pack),
+        check_epoch_refinement_boundary(pack),
     ]
     structure, matrix = check_mutation_matrix_structure(pack)
     checks.append(structure)

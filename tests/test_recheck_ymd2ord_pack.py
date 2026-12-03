@@ -401,3 +401,141 @@ def test_honest_gap_rows_are_not_failures():
     assert statuses["REQ-R11"] == "needs_review"
     check = _trace_check(recheck.recheck(PACK_DIR, None))
     assert check["status"] == "established"
+
+
+# --- epoch ordinal refinement boundary (consumer-pilot#45) ------------------
+
+
+def _refinement_check(report):
+    return next(c for c in report["checks"] if c["name"] == "epoch_refinement_boundary")
+
+
+def _pack_with_refinement_mutation(tmp_path, mutate, filename="epoch_ordinal_refinement_review.json"):
+    tree = tmp_path / "pack"
+    shutil.copytree(PACK_DIR, tree)
+    fixture = tree / filename
+    doc = json.loads(fixture.read_text(encoding="utf-8"))
+    mutate(doc)
+    fixture.write_text(json.dumps(doc), encoding="utf-8")
+    return tree
+
+
+def test_refinement_boundary_established_on_post497_pack():
+    report = recheck.recheck(PACK_DIR, None)
+    check = _refinement_check(report)
+    assert check["status"] == "established"
+    assert check["edge_class"] == "assumed_correspondence"
+    assert "non-approval" in check["detail"]
+    assert report["ok"] is True
+
+
+def test_refinement_linkage_typo_fails_closed(tmp_path):
+    def mutate(doc):
+        r4 = next(r for r in doc["refinements"] if r["requirement_id"] == "REQ-R4")
+        r4["after"]["linked_clauses"][0]["clause_text"] = r4["after"]["linked_clauses"][0]["clause_text"].replace("719163", "719164")
+    tree = _pack_with_refinement_mutation(tmp_path, mutate)
+    check = _refinement_check(recheck.recheck(tree, None))
+    assert check["status"] == "failed"
+    assert "inconsistent" in check["detail"] or "after epoch constant" in check["detail"]
+
+
+def test_refinement_silent_requirement_drop_fails_closed(tmp_path):
+    def mutate(doc):
+        doc["refinements"] = [r for r in doc["refinements"] if r["requirement_id"] != "REQ-R7"]
+    tree = _pack_with_refinement_mutation(tmp_path, mutate)
+    check = _refinement_check(recheck.recheck(tree, None))
+    assert check["status"] == "failed"
+    assert "cover exactly" in check["detail"]
+
+
+def test_refinement_missing_rationale_fails_closed(tmp_path):
+    def mutate(doc):
+        r4 = next(r for r in doc["refinements"] if r["requirement_id"] == "REQ-R4")
+        del r4["rationale"]
+    tree = _pack_with_refinement_mutation(tmp_path, mutate)
+    check = _refinement_check(recheck.recheck(tree, None))
+    assert check["status"] == "failed"
+    assert "rationale" in check["detail"]
+
+
+def test_refinement_actorless_human_review_fails_closed(tmp_path):
+    def mutate(doc):
+        r4 = next(r for r in doc["refinements"] if r["requirement_id"] == "REQ-R4")
+        r4["approval"] = {"state": "human_reviewed"}
+    tree = _pack_with_refinement_mutation(tmp_path, mutate)
+    check = _refinement_check(recheck.recheck(tree, None))
+    assert check["status"] == "failed"
+    assert "actor" in check["detail"] or "must remain unreviewed" in check["detail"]
+
+
+def test_refinement_retrospective_provenance_cannot_be_hidden(tmp_path):
+    def mutate(doc):
+        doc["provenance"]["kind"] = "reviewer-curated"
+    tree = _pack_with_refinement_mutation(tmp_path, mutate, "agent_traceability_before_epoch_refinement.json")
+    check = _refinement_check(recheck.recheck(tree, None))
+    assert check["status"] == "failed"
+    assert "retrospective" in check["detail"]
+
+
+def test_refinement_boundary_weakening_fails_closed(tmp_path):
+    def mutate(doc):
+        doc["evidence_boundary"] = "this artifact approves the specification correction"
+    tree = _pack_with_refinement_mutation(tmp_path, mutate)
+    check = _refinement_check(recheck.recheck(tree, None))
+    assert check["status"] == "failed"
+    assert "boundary" in check["detail"]
+
+
+def test_refinement_missing_mutation_evidence_reference_fails_closed(tmp_path):
+    def mutate(doc):
+        r4 = next(r for r in doc["refinements"] if r["requirement_id"] == "REQ-R4")
+        r4["evidence_refs"] = [r for r in r4["evidence_refs"] if not r.endswith("mutation_controls.json")]
+    tree = _pack_with_refinement_mutation(tmp_path, mutate)
+    check = _refinement_check(recheck.recheck(tree, None))
+    assert check["status"] == "failed"
+    assert "mutation evidence" in check["detail"]
+
+
+def test_refinement_malformed_json_fails_closed(tmp_path):
+    tree = tmp_path / "pack"
+    shutil.copytree(PACK_DIR, tree)
+    (tree / "epoch_ordinal_refinement_review.json").write_text("{not json")
+    check = _refinement_check(recheck.recheck(tree, None))
+    assert check["status"] == "failed"
+
+
+def test_refinement_missing_artifact_is_not_established_not_success(tmp_path):
+    tree = tmp_path / "pack"
+    shutil.copytree(PACK_DIR, tree)
+    (tree / "epoch_ordinal_refinement_review.json").unlink()
+    check = _refinement_check(recheck.recheck(tree, None))
+    assert check["status"] == "not_established"
+    assert "absent" in check["detail"]
+
+
+def test_refinement_before_approval_fabrication_fails_closed(tmp_path):
+    def mutate(doc):
+        doc["requirements"][0]["approval"] = {"state": "approved", "actor": "retroactive"}
+    tree = _pack_with_refinement_mutation(tmp_path, mutate, "agent_traceability_before_epoch_refinement.json")
+    check = _refinement_check(recheck.recheck(tree, None))
+    assert check["status"] == "failed"
+    assert "historical approval" in check["detail"]
+
+
+def test_refinement_impacted_clause_tampering_fails_closed(tmp_path):
+    def mutate(doc):
+        r4 = next(r for r in doc["refinements"] if r["requirement_id"] == "REQ-R4")
+        r4["impacted_clauses"] = []
+    tree = _pack_with_refinement_mutation(tmp_path, mutate)
+    check = _refinement_check(recheck.recheck(tree, None))
+    assert check["status"] == "failed"
+    assert "impacted clauses" in check["detail"]
+
+
+def test_refinement_duplicate_traceability_id_fails_closed(tmp_path):
+    def mutate(doc):
+        doc["requirements"].append(dict(doc["requirements"][0]))
+    tree = _pack_with_refinement_mutation(tmp_path, mutate, "agent_traceability_before_epoch_refinement.json")
+    check = _refinement_check(recheck.recheck(tree, None))
+    assert check["status"] == "failed"
+    assert "duplicate requirement id" in check["detail"]
