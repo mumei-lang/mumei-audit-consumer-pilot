@@ -1,0 +1,393 @@
+#!/usr/bin/env python3
+"""Live consumer validation of the payment-ledger readiness packaging (consumer-pilot#77).
+
+The deterministic readiness report (mumei-demo#539/#540) is vendored
+byte-for-byte under ``evidence/payment-readiness/`` at the producer commit
+recorded in ``PINNED_SOURCE.json``. This harness validates it consumer-side —
+never executing producer scripts, parsing artifacts as data only:
+
+- byte-identical vendoring and PINNED_SOURCE integrity, fail-closed
+  (shape, required coverage, stable paths, duplicates, digest and size binding)
+- digest-bound inputs resolved against vendored bytes; mismatches are
+  evidence-chain inconsistencies, never silently accepted
+- the requirements→traceability→validation→refinement-candidates digest chain
+  independently recomputed from vendored bytes (not trusted from the report)
+- readiness vocabulary and boundary negations; ``ready_for_human_review`` is
+  never consumable as approval, correctness, production/business adequacy,
+  or semantic equivalence
+- open business decisions visible with decision text; unformalized rows are
+  modeling limitations, never misclassified as business decisions
+- traceability coverage independently recounted from the vendored
+  traceability artifact — including the zero-linked-clause facts for
+  REQ-P6/REQ-P7/REQ-L6/REQ-L3/REQ-L5 — never read as approval or correctness
+- mutation sensitivity independently recounted from the vendored mutation
+  artifact — finite sensitivity evidence only, never correctness
+- approval smuggling, semantic-equivalence overclaim, hidden open decisions,
+  misclassified limitations, tampered coverage and weakened boundary wording
+  all fail closed
+
+What this establishes: internal consistency of the producer packaging only.
+Nothing here is approval, correctness, production or business adequacy, or
+host semantic equivalence — those remain unestablished by construction.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BUNDLE = ROOT / "evidence" / "payment-readiness"
+
+REPORT_SCHEMA = "mumei-audit-consumer-pilot.payment-readiness-recheck/v0"
+PIN_SCHEMA = "mumei-audit-consumer-pilot.payment-readiness-pin/v0"
+PRODUCER_SCHEMA = "mumei-demo.payment-readiness/v0"
+
+LANE_DIR = "scenarios/real_migration_payment_ledger"
+REPORT_REL = f"{LANE_DIR}/readiness_report.json"
+REQUIREMENTS_REL = f"{LANE_DIR}/requirements.json"
+VALIDATION_REL = f"{LANE_DIR}/spec_validation_current_reqlinked.json"
+CANDIDATES_REL = f"{LANE_DIR}/spec_refinement_candidates.json"
+MUTATION_REL = f"{LANE_DIR}/mutation_controls.json"
+TRACEABILITY_REL = f"{LANE_DIR}/agent_traceability.json"
+PACK_REL = f"{LANE_DIR}/evidence/pack.json"
+
+VENDORED_FILES = [REPORT_REL, REQUIREMENTS_REL, VALIDATION_REL, CANDIDATES_REL, MUTATION_REL, TRACEABILITY_REL, PACK_REL]
+
+NEVER_ESTABLISHED = [
+    "approval",
+    "correctness",
+    "production_adequacy",
+    "business_adequacy",
+    "semantic_equivalence",
+    "traceability_coverage_as_approval",
+    "mutation_acceptance_as_correctness",
+]
+
+REQUIRED_BOUNDARY_NEGATIONS = ["never approval", "correctness", "adequacy", "semantic equivalence"]
+READINESS_VOCABULARY = {"ready_for_human_review", "not_ready", "not_established"}
+OPEN_BUSINESS_DECISION_IDS = {"P1", "P6", "P7", "L2", "L6"}
+UNFORMALIZED_LIMITATION_IDS = {"L3", "L5"}
+ZERO_LINKED_FACTS = {"REQ-P6", "REQ-P7", "REQ-L6", "REQ-L3", "REQ-L5"}
+
+
+def _is_hex40(value) -> bool:
+    return isinstance(value, str) and len(value) == 40 and all(c in "0123456789abcdef" for c in value)
+
+
+def _is_hex64(value) -> bool:
+    return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+
+
+def _is_stable_relative_path(value) -> bool:
+    if not isinstance(value, str) or not value:
+        return False
+    if value.startswith("/") or "\\" in value or (len(value) > 1 and value[1] == ":"):
+        return False
+    if ".." in value.split("/"):
+        return False
+    return value.split("/")[0] not in {"tmp", "var", "run", "home", "Users"}
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _load_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def validate_pinned_source(pin: object, bundle_root: Path) -> tuple[list[str], object]:
+    """Fail-closed vendoring-record validation — same hardening contract as
+    the reqlinked/refinement harnesses."""
+    problems: list[str] = []
+    if not isinstance(pin, dict):
+        return ["PINNED_SOURCE is not a JSON object — vendoring record malformed"], None
+    if pin.get("schema") != PIN_SCHEMA:
+        problems.append("PINNED_SOURCE schema missing or unexpected — vendoring record must declare its shape")
+    if pin.get("producer_repo") != "mumei-lang/mumei-demo":
+        problems.append("PINNED_SOURCE producer_repo is not mumei-lang/mumei-demo — fixed-lane validation fails closed on any other repo identity")
+    producer_commit = pin.get("producer_commit")
+    if not _is_hex40(producer_commit):
+        problems.append("PINNED_SOURCE producer_commit missing or not 40 lowercase hex — the consumed commit must be machine-verifiable")
+        producer_commit = None
+    if not isinstance(pin.get("vendored_at"), str) or not pin.get("vendored_at"):
+        problems.append("PINNED_SOURCE vendored_at missing — the vendoring date is evidence metadata")
+    files = pin.get("files")
+    if not isinstance(files, list) or not files:
+        problems.append("PINNED_SOURCE files missing or not a non-empty list — nothing is pinned")
+        return problems, producer_commit
+
+    seen: set[str] = set()
+    recorded: set[str] = set()
+    for index, entry in enumerate(files):
+        if not isinstance(entry, dict):
+            problems.append(f"PINNED_SOURCE files[{index}] is not an object")
+            continue
+        path = entry.get("path")
+        if not _is_stable_relative_path(path):
+            problems.append(f"PINNED_SOURCE files[{index}].path {path!r} is not a stable repo-relative reference")
+            continue
+        if path in seen:
+            problems.append(f"PINNED_SOURCE duplicate path entry: {path!r}")
+        seen.add(path)
+        recorded.add(path)
+        digest = entry.get("sha256")
+        if not _is_hex64(digest):
+            problems.append(f"PINNED_SOURCE {path}: sha256 missing or not 64 lowercase hex")
+        size = entry.get("bytes")
+        if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+            problems.append(f"PINNED_SOURCE {path}: bytes missing or not a non-negative integer")
+        fpath = bundle_root / path
+        if not fpath.is_file():
+            problems.append(f"PINNED_SOURCE file missing: {path}")
+            continue
+        actual = fpath.read_bytes()
+        if _is_hex64(digest) and hashlib.sha256(actual).hexdigest() != digest:
+            problems.append(f"PINNED_SOURCE digest mismatch: {path} — vendored bytes diverge from the vendoring record")
+        if isinstance(size, int) and not isinstance(size, bool) and size >= 0 and len(actual) != size:
+            problems.append(f"PINNED_SOURCE size mismatch: {path}")
+
+    for required in VENDORED_FILES:
+        if required not in recorded:
+            problems.append(f"PINNED_SOURCE required entry omitted: {required}")
+    return problems, producer_commit
+
+
+def check_readiness(bundle_root: Path) -> dict:
+    problems: list[str] = []
+    report_path = bundle_root / REPORT_REL
+    if not report_path.is_file():
+        return {"status": "fail", "problems": [f"vendored artifact missing: {REPORT_REL} — vendoring chain broken"], "independent_recomputations": {}}
+    try:
+        report = _load_json(report_path)
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        return {"status": "fail", "problems": [f"vendored readiness report is not parseable: {exc} — fail closed"], "independent_recomputations": {}}
+
+    recomputed: dict[str, object] = {}
+
+    # --- schema and readiness vocabulary
+    if report.get("schema") != PRODUCER_SCHEMA:
+        problems.append(f"report schema {report.get('schema')!r} is not the pinned {PRODUCER_SCHEMA!r}")
+    readiness = report.get("readiness")
+    if readiness not in READINESS_VOCABULARY:
+        problems.append(f"readiness value {readiness!r} outside the pinned vocabulary — never silently accept new readiness claims")
+
+    # --- digest-bound inputs resolve against vendored bytes
+    inputs = report.get("inputs") or {}
+    for key in ("requirements", "validation_reqlinked", "refinement_candidates", "mutation_controls", "traceability"):
+        ref = inputs.get(key) or {}
+        path = ref.get("path")
+        digest = ref.get("sha256")
+        if not _is_stable_relative_path(path):
+            problems.append(f"inputs.{key}: path is not a stable repo-relative reference — fail closed")
+            continue
+        if not _is_hex64(digest):
+            problems.append(f"inputs.{key}: sha256 missing or malformed — digest binding must be explicit")
+            continue
+        target = bundle_root / path
+        if not target.is_file():
+            problems.append(f"inputs.{key}: referenced input is not resolvable in the vendored bundle")
+            continue
+        if _sha256(target) != digest:
+            problems.append(f"inputs.{key}: digest mismatch — pinned input bytes do not match vendored bytes")
+
+    # --- chain independently recomputed from vendored bytes
+    try:
+        requirements = _load_json(bundle_root / REQUIREMENTS_REL)
+        validation = _load_json(bundle_root / VALIDATION_REL)
+        candidates = _load_json(bundle_root / CANDIDATES_REL)
+        mutation = _load_json(bundle_root / MUTATION_REL)
+        traceability = _load_json(bundle_root / TRACEABILITY_REL)
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        return {"status": "fail", "problems": problems + [f"vendored chain input not parseable: {exc}"], "independent_recomputations": recomputed}
+
+    req_digest = _sha256(bundle_root / REQUIREMENTS_REL)
+    val_digest = _sha256(bundle_root / VALIDATION_REL)
+    tr_digest = _sha256(bundle_root / TRACEABILITY_REL)
+    cand_val_pin = ((candidates.get("inputs") or {}).get("validation") or {}).get("sha256")
+    if cand_val_pin != val_digest:
+        problems.append("chain: refinement candidates pin a validation digest inconsistent with vendored validation bytes")
+    tr_pin = (((validation.get("validation_provenance") or {}).get("inputs") or {}).get("traceability") or {}).get("sha256")
+    if tr_pin != tr_digest:
+        problems.append("chain: reqlinked validation pins a traceability digest inconsistent with vendored traceability bytes")
+    req_pin = (traceability.get("provenance") or {}).get("requirements_sha256")
+    if req_pin != req_digest:
+        problems.append("chain: traceability requirements_sha256 pin inconsistent with vendored requirements bytes — root link broken")
+    recomputed["chain_digests_match"] = not any("chain:" in p for p in problems)
+
+    # --- readiness may never be consumed as approval/correctness/adequacy/semantic-equivalence
+    boundary = report.get("boundary") or ""
+    for negation in REQUIRED_BOUNDARY_NEGATIONS:
+        if negation not in boundary:
+            problems.append(f"boundary missing required negation {negation!r} — weakening-to-pass language fails closed")
+    note = report.get("readiness_note") or ""
+    if readiness == "ready_for_human_review" and "never approval" not in note:
+        problems.append("readiness_note does not pin never-approval — ready_for_human_review must never read as approval")
+    approval_field = str(report.get("approval") or "")
+    if "unreviewed" not in approval_field and "none" not in approval_field.lower():
+        problems.append("approval field does not record the absence of review — approval smuggling fails closed")
+    # approval smuggling anywhere: approval_state must be unreviewed wherever present
+    def _walk_approval(node, where):
+        if isinstance(node, dict):
+            if "approval_state" in node and node["approval_state"] != "unreviewed":
+                problems.append(f"approval_state at {where} is {node['approval_state']!r} — approval fabrication")
+            for k, v in node.items():
+                _walk_approval(v, f"{where}.{k}")
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                _walk_approval(v, f"{where}[{i}]")
+    _walk_approval(report, "report")
+    sem = str(report.get("semantic_equivalence") or "")
+    if "not_established" not in sem:
+        problems.append("semantic_equivalence is not not_established — finite observations must never upgrade to semantic equivalence")
+
+    # --- open business decisions visible with decision text; limitations not misclassified
+    decisions = {d.get("requirement_id"): d for d in (report.get("open_business_decisions") or [])}
+    for required in OPEN_BUSINESS_DECISION_IDS:
+        if required not in decisions:
+            problems.append(f"open business decision {required} missing or hidden — visibility is mandatory")
+            continue
+        d = decisions[required]
+        if not d.get("business_decision") and not d.get("decision") and not d.get("rationale"):
+            problems.append(f"open business decision {required} carries no decision/rationale text — hiding undecided-ness is fabrication")
+    limitations = {d.get("requirement_id") for d in (report.get("unformalized_modeling_limitations") or [])}
+    if not UNFORMALIZED_LIMITATION_IDS.issubset(limitations):
+        problems.append("unformalized modeling limitations (L3/L5) not surfaced in their own class — misclassification fails closed")
+    for lid in UNFORMALIZED_LIMITATION_IDS:
+        if lid in decisions:
+            problems.append(f"unformalized limitation {lid} misclassified as a business decision — classifications must not be conflated")
+    # independent cross-check against vendored requirements.json
+    src_reqs = {r["id"]: r for r in (requirements.get("requirements") or [])}
+    for rid in OPEN_BUSINESS_DECISION_IDS:
+        if src_reqs.get(rid, {}).get("status") != "needs_review":
+            problems.append(f"independent recompute: {rid} is not needs_review in vendored requirements — report diverges from source evidence")
+    for rid in UNFORMALIZED_LIMITATION_IDS:
+        if src_reqs.get(rid, {}).get("status") != "unformalized":
+            problems.append(f"independent recompute: {rid} is not unformalized in vendored requirements — report diverges from source evidence")
+
+    # --- traceability coverage independently recounted from vendored artifact
+    cov = report.get("traceability_coverage") or {}
+    per = {e.get("requirement_id"): e for e in (cov.get("per_requirement") or [])}
+    src_rows = {t.get("requirement_id"): t for t in (traceability.get("requirements") or [])}
+    mismatches = []
+    for rid, src in src_rows.items():
+        actual_count = len(src.get("linked_clauses") or [])
+        reported = per.get(rid, {}).get("linked_clause_count")
+        if reported != actual_count:
+            mismatches.append(f"{rid}: report {reported} != independent recount {actual_count}")
+    recomputed["traceability_coverage_recount_mismatches"] = mismatches
+    if mismatches:
+        problems.append("traceability coverage in report diverges from independent recount of vendored artifact: " + "; ".join(mismatches))
+    for rid in ZERO_LINKED_FACTS:
+        if rid in per and per[rid].get("linked_clause_count") != 0:
+            problems.append(f"{rid} reported with linked clauses — the zero-coverage fact must stay visible, never hidden")
+    cov_note = cov.get("note") or ""
+    if "never" not in cov_note or "approval" not in cov_note:
+        problems.append("traceability coverage note does not pin never-approval — coverage must never read as approval or correctness")
+
+    # --- mutation sensitivity independently recounted
+    ev = report.get("mutation_evidence") or {}
+    rows = mutation.get("mutations") or []
+    total = len(rows)
+    rejecting = sum(1 for r in rows if (r.get("sensitivity") or "") == "rejecting")
+    insensitive = sum(1 for r in rows if (r.get("sensitivity") or "") == "insensitive")
+    recomputed["mutation_recount"] = {"total": total, "rejecting": rejecting, "insensitive": insensitive}
+    if ev.get("total_controls") != total or ev.get("rejecting_controls") != rejecting or ev.get("insensitive_controls") != insensitive:
+        problems.append("mutation sensitivity counts diverge from independent recount of vendored mutation artifact")
+    expected_accepted = sorted(r.get("id") for r in rows if r.get("expected") == "accepted" and r.get("sensitivity") == "insensitive")
+    if sorted(ev.get("accepted_control_ids") or []) != expected_accepted:
+        problems.append("accepted/insensitive control ids diverge from independent recount — finite sensitivity evidence must not be miscounted")
+    caution = ev.get("accepted_control_caution") or ""
+    if "never correctness" not in caution and "never correctness evidence" not in caution:
+        problems.append("accepted-control caution does not pin never-correctness — mutation acceptance must never read as correctness")
+
+    # --- pack cross-pin for the readiness artifact
+    report_digest = _sha256(report_path)
+    pack_pin = {"status": "not_checked", "detail": "pack.json not vendored"}
+    pack_path = bundle_root / PACK_REL
+    if pack_path.is_file():
+        try:
+            pack = _load_json(pack_path)
+            entries = [e for e in (pack.get("artifacts") or []) if isinstance(e, dict) and e.get("id") == "readiness_report"]
+            if len(entries) == 1:
+                if entries[0].get("sha256") == report_digest:
+                    pack_pin = {"status": "consistent", "detail": "artifact digest matches producer pack entry"}
+                else:
+                    pack_pin = {"status": "inconsistent", "detail": "digest mismatch"}
+                    problems.append("pack cross-pin mismatch for readiness_report — evidence chain inconsistent")
+            elif not entries:
+                pack_pin = {"status": "inconsistent", "detail": "no pack entry"}
+                problems.append("no pack entry for readiness_report — the artifact must be digest-pinned")
+            else:
+                problems.append("multiple pack entries for readiness_report — pinning must be unambiguous")
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            problems.append("vendored pack.json is not parseable — cross-pin impossible")
+
+    return {
+        "status": "fail" if problems else "pass",
+        "problems": problems,
+        "readiness_observed": readiness,
+        "artifact_sha256": report_digest,
+        "pack_cross_pin": pack_pin,
+        "independent_recomputations": recomputed,
+    }
+
+
+def run(bundle_root: Path) -> dict:
+    pin_path = bundle_root / "PINNED_SOURCE.json"
+    producer_commit = None
+    problems_top: list[str] = []
+    if pin_path.is_file():
+        try:
+            pin = json.loads(pin_path.read_text(encoding="utf-8"))
+            pin_problems, producer_commit = validate_pinned_source(pin, bundle_root)
+            problems_top.extend(pin_problems)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            problems_top.append("PINNED_SOURCE.json is not parseable as UTF-8 JSON — vendoring evidence broken")
+    else:
+        problems_top.append("PINNED_SOURCE.json missing — no evidence of which producer bytes were consumed")
+
+    lane = check_readiness(bundle_root)
+    return {
+        "schema": REPORT_SCHEMA,
+        "producer_commit_consumed": producer_commit,
+        "lane": lane,
+        "status": "fail" if (lane["status"] != "pass" or problems_top) else "pass",
+        "top_level_problems": problems_top,
+        "boundary": (
+            "internal consistency of the vendored readiness packaging only. ready_for_human_review is "
+            "reviewer-ready packaging — never approval, correctness, production or business adequacy, or "
+            "semantic equivalence. Traceability coverage and mutation sensitivity are finite structural "
+            "facts, never approval or correctness evidence. Open business decisions remain open."
+        ),
+        "never_established": NEVER_ESTABLISHED,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", action="store_true", help="emit the full JSON report")
+    parser.add_argument("--bundle", type=Path, default=BUNDLE, help="vendored bundle root (testing override)")
+    args = parser.parse_args()
+
+    report = run(args.bundle)
+    if args.json:
+        print(json.dumps(report, indent=2, sort_keys=True))
+    else:
+        lane = report["lane"]
+        print(f"payment-readiness live validation: {report['status']} (producer commit {report['producer_commit_consumed']})")
+        print(f"  readiness observed: {lane.get('readiness_observed')} — pack cross-pin {lane.get('pack_cross_pin', {}).get('status')}")
+        for p in lane.get("problems") or []:
+            print(f"  problem: {p}")
+        for p in report["top_level_problems"]:
+            print(f"  problem: {p}")
+        print(f"  boundary: {report['boundary']}")
+    return 0 if report["status"] == "pass" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
