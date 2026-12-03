@@ -1,0 +1,596 @@
+{
+  "additive_evidence_applicability": {
+    "escape_evidence": "not_applicable \u2014 this slice replays validation outcomes deterministically; spec-only escape analysis is verifier-executed evidence about atom-shaped drafts, which replayed text drafts are not. never zero, never strength",
+    "witness_evidence": "not_applicable \u2014 witness sensitivity requires a concrete witness with verified provenance around verifier-executed mutation analysis; the deterministic fixture supplies neither. absent-state evidence, never zero"
+  },
+  "created_at": "2026-12-03T22:12:07.054067+00:00",
+  "input_digests": {
+    "fixture_sha256": "a9c0601a4aa555f31443f393733e49a16e5ad8b90c3ee25e88a43e3d9fa0251f"
+  },
+  "interpretation_ceiling": "this report measures the iteration process on deterministic replayed inputs only \u2014 a validated replacement is never adoption, approval, correctness, defect detection, semantic equivalence, false-acceptance resolution, or specification adequacy; evidence absence is never zero and never strength; no acceptance-rate target exists and nothing herein is tuned against known benchmark outcomes",
+  "negative_results": [
+    {
+      "detail": "stop_reason no_progress_cap \u2014 exhausting a bound or cap is never evidence of defect or quality",
+      "kind": "bound_or_cap_stop",
+      "row": "no-progress-cap"
+    },
+    {
+      "detail": "stop_reason no_progress_cap \u2014 exhausting a bound or cap is never evidence of defect or quality",
+      "kind": "bound_or_cap_stop",
+      "row": "sparse-burden"
+    },
+    {
+      "detail": "stop_reason backend_failure_cap \u2014 exhausting a bound or cap is never evidence of defect or quality",
+      "kind": "bound_or_cap_stop",
+      "row": "infrastructure-failure"
+    }
+  ],
+  "overall": "measured",
+  "reviewer_burden": {
+    "ceiling": "reviewer burden measures structural reading-and-judgment load only \u2014 it never means approval, correctness, adequacy, defect detection, or semantic equivalence, and a low burden never licenses skipping review",
+    "component_vocabulary": {
+      "clause_diff_review": "clauses added/removed/modified between base spec and replacement draft \u2014 each must be read and judged against domain intent",
+      "rationale_review": "a present rationale is a claim to verify, never to trust \u2014 presence is load",
+      "terminal_state_review": "terminal states that cannot close without a human decision",
+      "unresolved_domain_questions": "questions the draft itself flags as requiring domain judgment \u2014 non-delegable",
+      "validation_transitions_review": "validation outcome transitions with both before and after non-null"
+    },
+    "components": {
+      "clause_diff_review": {
+        "drafts_established": 0,
+        "drafts_not_established": 1,
+        "load": 0,
+        "note": "counts only resolved drafts with established component evidence \u2014 partial coverage is visible, never silent"
+      },
+      "rationale_review": {
+        "drafts_established": 1,
+        "drafts_not_established": 0,
+        "load": 1,
+        "note": "counts only resolved drafts with established component evidence \u2014 partial coverage is visible, never silent"
+      },
+      "terminal_state_review": {
+        "drafts_established": 1,
+        "drafts_not_established": 0,
+        "load": 1,
+        "note": "counts only resolved drafts with established component evidence \u2014 partial coverage is visible, never silent"
+      },
+      "unresolved_domain_questions": {
+        "drafts_established": 0,
+        "drafts_not_established": 1,
+        "load": 0,
+        "note": "counts only resolved drafts with established component evidence \u2014 partial coverage is visible, never silent"
+      },
+      "validation_transitions_review": {
+        "drafts_established": 0,
+        "drafts_not_established": 1,
+        "load": 0,
+        "note": "counts only resolved drafts with established component evidence \u2014 partial coverage is visible, never silent"
+      }
+    },
+    "denominator": {
+      "drafts_resolved": 1,
+      "drafts_total": 13,
+      "drafts_unresolved": 11,
+      "duplicates_collapsed": 1
+    },
+    "interpretation_note": "burden numbers measure structure a reviewer must read and judge; the same burden with different content is different difficulty \u2014 these numbers are never a proxy for review time, correctness, or approval readiness",
+    "resolution_failures": [
+      {
+        "indices": [
+          0
+        ],
+        "reason": "referenced artifact is not parseable JSON"
+      },
+      {
+        "indices": [
+          2,
+          3
+        ],
+        "reason": "referenced artifact is not parseable JSON"
+      },
+      {
+        "indices": [
+          4
+        ],
+        "reason": "referenced artifact is not parseable JSON"
+      },
+      {
+        "indices": [
+          5
+        ],
+        "reason": "referenced artifact is not parseable JSON"
+      },
+      {
+        "indices": [
+          6
+        ],
+        "reason": "referenced artifact is not parseable JSON"
+      },
+      {
+        "indices": [
+          7
+        ],
+        "reason": "referenced artifact is not parseable JSON"
+      },
+      {
+        "indices": [
+          8
+        ],
+        "reason": "referenced artifact is not parseable JSON"
+      },
+      {
+        "indices": [
+          9
+        ],
+        "reason": "referenced artifact is not parseable JSON"
+      },
+      {
+        "indices": [
+          10
+        ],
+        "reason": "referenced artifact is not parseable JSON"
+      },
+      {
+        "indices": [
+          11
+        ],
+        "reason": "referenced artifact is not parseable JSON"
+      },
+      {
+        "indices": [
+          12
+        ],
+        "reason": "referenced artifact is not parseable JSON"
+      }
+    ],
+    "schema": "mumei-agent.replacement-draft-burden/v1",
+    "status": "partially_established",
+    "total_load": {
+      "clause_diff_review": 0,
+      "rationale_review": 1,
+      "terminal_state_review": 1,
+      "unresolved_domain_questions": 0,
+      "validation_transitions_review": 0
+    }
+  },
+  "rows": [
+    {
+      "row_id": "clean-termination",
+      "series": {
+        "accounting": {
+          "admission_failures": {},
+          "infrastructure": {},
+          "semantic": {
+            "validated_replacement": 1
+          }
+        },
+        "boundary": "multi-round measurement outcomes are measurement of the iteration process only \u2014 a validated replacement is never adoption, correctness, approval, defect detection, or semantic equivalence; stopping early is never evidence of quality; exhausting the bound is never evidence of defect",
+        "burden_coverage": {
+          "covered_versions": 2,
+          "missing_versions": [],
+          "partial": false,
+          "total_versions": 2
+        },
+        "burden_established": true,
+        "burden_per_version": [
+          {
+            "burden": 4,
+            "version_index": 0
+          },
+          {
+            "burden": 9,
+            "version_index": 1
+          }
+        ],
+        "burden_series": [
+          4,
+          9
+        ],
+        "committed_draft_refs": [
+          {
+            "ref": {
+              "path": "committed-drafts/committed-draft-clean-termination-v0-a4fd22270d23.json",
+              "sha256": "a4fd22270d230132ef747b0c939f593b16d63a91a80f71be699d33a5fd794b43"
+            },
+            "version_index": 0
+          },
+          {
+            "ref": {
+              "path": "committed-drafts/committed-draft-clean-termination-v1-161c32077391.json",
+              "sha256": "161c32077391af03b3848d97bd09c6045f0afd73fe3c3279ed30ba5cab289576"
+            },
+            "version_index": 1
+          }
+        ],
+        "initial_draft_sha256": "a4fd22270d230132ef747b0c939f593b16d63a91a80f71be699d33a5fd794b43",
+        "rounds": [
+          {
+            "draft_sha256": "161c32077391af03b3848d97bd09c6045f0afd73fe3c3279ed30ba5cab289576",
+            "generation_outcome": "bytes_obtained",
+            "parent_draft_sha256": "a4fd22270d230132ef747b0c939f593b16d63a91a80f71be699d33a5fd794b43",
+            "parent_version_index": 0,
+            "semantic_outcome": "validated_replacement",
+            "terminal_state": "draft_candidate_for_review",
+            "validation_outcome": "validation_completed",
+            "version_index": 1
+          }
+        ],
+        "schema": "mumei-agent.multi-round-measurement/v0",
+        "series_validation_problems": [],
+        "stop_reason": "terminal_state_final",
+        "versions": 2
+      }
+    },
+    {
+      "row_id": "stationary-fixpoint",
+      "series": {
+        "accounting": {
+          "admission_failures": {},
+          "infrastructure": {},
+          "semantic": {
+            "validated_no_progress": 1
+          }
+        },
+        "boundary": "multi-round measurement outcomes are measurement of the iteration process only \u2014 a validated replacement is never adoption, correctness, approval, defect detection, or semantic equivalence; stopping early is never evidence of quality; exhausting the bound is never evidence of defect",
+        "burden_coverage": {
+          "covered_versions": 2,
+          "missing_versions": [],
+          "partial": false,
+          "total_versions": 2
+        },
+        "burden_established": true,
+        "burden_per_version": [
+          {
+            "burden": 2,
+            "version_index": 0
+          },
+          {
+            "burden": 2,
+            "version_index": 1
+          }
+        ],
+        "burden_series": [
+          2,
+          2
+        ],
+        "committed_draft_refs": [
+          {
+            "ref": {
+              "path": "committed-drafts/committed-draft-stationary-fixpoint-v0-76241b2b6627.json",
+              "sha256": "76241b2b662701f7e05a1ed991485ef0fb8558a6db7f6e8345ba343d36d1cb47"
+            },
+            "version_index": 0
+          },
+          {
+            "ref": {
+              "path": "committed-drafts/committed-draft-stationary-fixpoint-v1-76241b2b6627.json",
+              "sha256": "76241b2b662701f7e05a1ed991485ef0fb8558a6db7f6e8345ba343d36d1cb47"
+            },
+            "version_index": 1
+          }
+        ],
+        "initial_draft_sha256": "76241b2b662701f7e05a1ed991485ef0fb8558a6db7f6e8345ba343d36d1cb47",
+        "rounds": [
+          {
+            "draft_sha256": "76241b2b662701f7e05a1ed991485ef0fb8558a6db7f6e8345ba343d36d1cb47",
+            "generation_outcome": "bytes_obtained",
+            "parent_draft_sha256": "76241b2b662701f7e05a1ed991485ef0fb8558a6db7f6e8345ba343d36d1cb47",
+            "parent_version_index": 0,
+            "semantic_outcome": "validated_no_progress",
+            "terminal_state": "no_progress",
+            "validation_outcome": "validation_completed",
+            "version_index": 1
+          }
+        ],
+        "schema": "mumei-agent.multi-round-measurement/v0",
+        "series_validation_problems": [],
+        "stop_reason": "no_progress_stationary",
+        "versions": 2
+      }
+    },
+    {
+      "row_id": "no-progress-cap",
+      "series": {
+        "accounting": {
+          "admission_failures": {},
+          "infrastructure": {},
+          "semantic": {
+            "validated_no_progress": 2
+          }
+        },
+        "boundary": "multi-round measurement outcomes are measurement of the iteration process only \u2014 a validated replacement is never adoption, correctness, approval, defect detection, or semantic equivalence; stopping early is never evidence of quality; exhausting the bound is never evidence of defect",
+        "burden_coverage": {
+          "covered_versions": 3,
+          "missing_versions": [],
+          "partial": false,
+          "total_versions": 3
+        },
+        "burden_established": true,
+        "burden_per_version": [
+          {
+            "burden": 3,
+            "version_index": 0
+          },
+          {
+            "burden": 5,
+            "version_index": 1
+          },
+          {
+            "burden": 6,
+            "version_index": 2
+          }
+        ],
+        "burden_series": [
+          3,
+          5,
+          6
+        ],
+        "committed_draft_refs": [
+          {
+            "ref": {
+              "path": "committed-drafts/committed-draft-no-progress-cap-v0-6c6f311dff0e.json",
+              "sha256": "6c6f311dff0e1301fb4b8433bc133a18ddcd56c4f0d4ce170eedee4c81da668f"
+            },
+            "version_index": 0
+          },
+          {
+            "ref": {
+              "path": "committed-drafts/committed-draft-no-progress-cap-v1-7750fe703325.json",
+              "sha256": "7750fe7033250f24799ce2ec0f4a923278251a645399c62dc6f023d5fae397a5"
+            },
+            "version_index": 1
+          },
+          {
+            "ref": {
+              "path": "committed-drafts/committed-draft-no-progress-cap-v2-8bf790061566.json",
+              "sha256": "8bf7900615666511f7a498f21528ad83ddcafd479fc58127a0f27b22ef594653"
+            },
+            "version_index": 2
+          }
+        ],
+        "initial_draft_sha256": "6c6f311dff0e1301fb4b8433bc133a18ddcd56c4f0d4ce170eedee4c81da668f",
+        "rounds": [
+          {
+            "draft_sha256": "7750fe7033250f24799ce2ec0f4a923278251a645399c62dc6f023d5fae397a5",
+            "generation_outcome": "bytes_obtained",
+            "parent_draft_sha256": "6c6f311dff0e1301fb4b8433bc133a18ddcd56c4f0d4ce170eedee4c81da668f",
+            "parent_version_index": 0,
+            "semantic_outcome": "validated_no_progress",
+            "terminal_state": "no_progress",
+            "validation_outcome": "validation_completed",
+            "version_index": 1
+          },
+          {
+            "draft_sha256": "8bf7900615666511f7a498f21528ad83ddcafd479fc58127a0f27b22ef594653",
+            "generation_outcome": "bytes_obtained",
+            "parent_draft_sha256": "7750fe7033250f24799ce2ec0f4a923278251a645399c62dc6f023d5fae397a5",
+            "parent_version_index": 1,
+            "semantic_outcome": "validated_no_progress",
+            "terminal_state": "no_progress",
+            "validation_outcome": "validation_completed",
+            "version_index": 2
+          }
+        ],
+        "schema": "mumei-agent.multi-round-measurement/v0",
+        "series_validation_problems": [],
+        "stop_reason": "no_progress_cap",
+        "versions": 3
+      }
+    },
+    {
+      "row_id": "sparse-burden",
+      "series": {
+        "accounting": {
+          "admission_failures": {},
+          "infrastructure": {},
+          "semantic": {
+            "validated_no_progress": 2
+          }
+        },
+        "boundary": "multi-round measurement outcomes are measurement of the iteration process only \u2014 a validated replacement is never adoption, correctness, approval, defect detection, or semantic equivalence; stopping early is never evidence of quality; exhausting the bound is never evidence of defect",
+        "burden_coverage": {
+          "covered_versions": 2,
+          "missing_versions": [
+            1
+          ],
+          "partial": true,
+          "total_versions": 3
+        },
+        "burden_established": false,
+        "burden_per_version": [
+          {
+            "burden": 10,
+            "version_index": 0
+          },
+          {
+            "burden": null,
+            "version_index": 1
+          },
+          {
+            "burden": 30,
+            "version_index": 2
+          }
+        ],
+        "burden_series": [
+          10,
+          30
+        ],
+        "committed_draft_refs": [
+          {
+            "ref": {
+              "path": "committed-drafts/committed-draft-sparse-burden-v0-28d30731298a.json",
+              "sha256": "28d30731298ade00198ef6958a602da544221b5723e466d531ed16871d915c5d"
+            },
+            "version_index": 0
+          },
+          {
+            "ref": {
+              "path": "committed-drafts/committed-draft-sparse-burden-v1-b4a3d126b2c4.json",
+              "sha256": "b4a3d126b2c4c173fbfd4c045bbbc2ff3462426e6326fc0d0386fbde25c8516f"
+            },
+            "version_index": 1
+          },
+          {
+            "ref": {
+              "path": "committed-drafts/committed-draft-sparse-burden-v2-0b5b55a8507c.json",
+              "sha256": "0b5b55a8507c82e86111758b37ae812d52d0d08f142755915f60bada82eb0150"
+            },
+            "version_index": 2
+          }
+        ],
+        "initial_draft_sha256": "28d30731298ade00198ef6958a602da544221b5723e466d531ed16871d915c5d",
+        "rounds": [
+          {
+            "draft_sha256": "b4a3d126b2c4c173fbfd4c045bbbc2ff3462426e6326fc0d0386fbde25c8516f",
+            "generation_outcome": "bytes_obtained",
+            "parent_draft_sha256": "28d30731298ade00198ef6958a602da544221b5723e466d531ed16871d915c5d",
+            "parent_version_index": 0,
+            "semantic_outcome": "validated_no_progress",
+            "terminal_state": "no_progress",
+            "validation_outcome": "validation_completed",
+            "version_index": 1
+          },
+          {
+            "draft_sha256": "0b5b55a8507c82e86111758b37ae812d52d0d08f142755915f60bada82eb0150",
+            "generation_outcome": "bytes_obtained",
+            "parent_draft_sha256": "b4a3d126b2c4c173fbfd4c045bbbc2ff3462426e6326fc0d0386fbde25c8516f",
+            "parent_version_index": 1,
+            "semantic_outcome": "validated_no_progress",
+            "terminal_state": "no_progress",
+            "validation_outcome": "validation_completed",
+            "version_index": 2
+          }
+        ],
+        "schema": "mumei-agent.multi-round-measurement/v0",
+        "series_validation_problems": [],
+        "stop_reason": "no_progress_cap",
+        "versions": 3
+      }
+    },
+    {
+      "row_id": "infrastructure-failure",
+      "series": {
+        "accounting": {
+          "admission_failures": {},
+          "infrastructure": {
+            "backend_failure": 2
+          },
+          "semantic": {}
+        },
+        "boundary": "multi-round measurement outcomes are measurement of the iteration process only \u2014 a validated replacement is never adoption, correctness, approval, defect detection, or semantic equivalence; stopping early is never evidence of quality; exhausting the bound is never evidence of defect",
+        "burden_coverage": {
+          "covered_versions": 1,
+          "missing_versions": [],
+          "partial": false,
+          "total_versions": 1
+        },
+        "burden_established": true,
+        "burden_per_version": [
+          {
+            "burden": 1,
+            "version_index": 0
+          }
+        ],
+        "burden_series": [
+          1
+        ],
+        "committed_draft_refs": [
+          {
+            "ref": {
+              "path": "committed-drafts/committed-draft-infrastructure-failure-v0-44b0bf6f3ef0.json",
+              "sha256": "44b0bf6f3ef02717efdc8dc936a0e30dce8040bf73ad757be946cc55c1c6c872"
+            },
+            "version_index": 0
+          }
+        ],
+        "initial_draft_sha256": "44b0bf6f3ef02717efdc8dc936a0e30dce8040bf73ad757be946cc55c1c6c872",
+        "rounds": [
+          {
+            "generation_outcome": "backend_failure",
+            "parent_draft_sha256": "44b0bf6f3ef02717efdc8dc936a0e30dce8040bf73ad757be946cc55c1c6c872",
+            "parent_version_index": 0,
+            "version_index": 1
+          },
+          {
+            "generation_outcome": "backend_failure",
+            "parent_draft_sha256": "44b0bf6f3ef02717efdc8dc936a0e30dce8040bf73ad757be946cc55c1c6c872",
+            "parent_version_index": 0,
+            "version_index": 1
+          }
+        ],
+        "schema": "mumei-agent.multi-round-measurement/v0",
+        "series_validation_problems": [],
+        "stop_reason": "backend_failure_cap",
+        "versions": 1
+      }
+    },
+    {
+      "row_id": "admission-stops-clean",
+      "series": {
+        "accounting": {
+          "admission_failures": {},
+          "infrastructure": {},
+          "semantic": {
+            "validated_replacement": 1
+          }
+        },
+        "boundary": "multi-round measurement outcomes are measurement of the iteration process only \u2014 a validated replacement is never adoption, correctness, approval, defect detection, or semantic equivalence; stopping early is never evidence of quality; exhausting the bound is never evidence of defect",
+        "burden_coverage": {
+          "covered_versions": 2,
+          "missing_versions": [],
+          "partial": false,
+          "total_versions": 2
+        },
+        "burden_established": true,
+        "burden_per_version": [
+          {
+            "burden": 2,
+            "version_index": 0
+          },
+          {
+            "burden": 4,
+            "version_index": 1
+          }
+        ],
+        "burden_series": [
+          2,
+          4
+        ],
+        "committed_draft_refs": [
+          {
+            "ref": {
+              "path": "committed-drafts/committed-draft-admission-stops-clean-v0-351d2b7361fb.json",
+              "sha256": "351d2b7361fbb264882e7f51451276902c603ce4b3d380736a15de5d8d71fddb"
+            },
+            "version_index": 0
+          },
+          {
+            "ref": {
+              "path": "committed-drafts/committed-draft-admission-stops-clean-v1-92e392857da7.json",
+              "sha256": "92e392857da7df2df9596823d2d25bdef5ba1844840e0614c1e0a96ce4ada354"
+            },
+            "version_index": 1
+          }
+        ],
+        "initial_draft_sha256": "351d2b7361fbb264882e7f51451276902c603ce4b3d380736a15de5d8d71fddb",
+        "rounds": [
+          {
+            "draft_sha256": "92e392857da7df2df9596823d2d25bdef5ba1844840e0614c1e0a96ce4ada354",
+            "generation_outcome": "bytes_obtained",
+            "parent_draft_sha256": "351d2b7361fbb264882e7f51451276902c603ce4b3d380736a15de5d8d71fddb",
+            "parent_version_index": 0,
+            "semantic_outcome": "validated_replacement",
+            "terminal_state": "no_progress",
+            "validation_outcome": "validation_completed",
+            "version_index": 1
+          }
+        ],
+        "schema": "mumei-agent.multi-round-measurement/v0",
+        "series_validation_problems": [],
+        "stop_reason": "admission_not_justified",
+        "versions": 2
+      }
+    }
+  ],
+  "schema": "mumei-agent.multi-round-fixture-measurement/v1"
+}
