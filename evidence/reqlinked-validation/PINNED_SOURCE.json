@@ -1,0 +1,85 @@
+{
+  "boundary": "vendored bytes are producer outputs consumed as untrusted input \u2014 digest pins are evidence-chain integrity bindings, never approval, correctness, adequacy, or semantic-equivalence evidence",
+  "files": [
+    {
+      "bytes": 5252,
+      "path": "scenarios/real_migration_easter3/agent_traceability.json",
+      "sha256": "a75371ecdced8a8a583452656faa83ac071b88b3850c8df7b350ed92e1d28a38"
+    },
+    {
+      "bytes": 3991,
+      "path": "scenarios/real_migration_easter3/evidence/pack.json",
+      "sha256": "23e34a673c5b31194bb8194301b28fa7ff685c1f66a45ffabaacaa782bebb551"
+    },
+    {
+      "bytes": 653,
+      "path": "scenarios/real_migration_easter3/mumei/easter3.mm",
+      "sha256": "887f3f356707cd4b3c0fc5792a24ed36dfe00432269d9144067dba0117c09315"
+    },
+    {
+      "bytes": 2227,
+      "path": "scenarios/real_migration_easter3/spec_validation_current.json",
+      "sha256": "7548c2e89f1181ee1dfe7899a38654807a21a0b6f31ae473d88e0cf3c60b1028"
+    },
+    {
+      "bytes": 6730,
+      "path": "scenarios/real_migration_easter3/spec_validation_current_reqlinked.json",
+      "sha256": "d221d9652f3a6a3857c4a25b38750134a47cf1a60db8d60c280f06d6e313451f"
+    },
+    {
+      "bytes": 6730,
+      "path": "scenarios/real_migration_payment_ledger/agent_traceability.json",
+      "sha256": "f32ee77ffc5836cc04b1a1b35959e955f3dc93b4cdc34b6a4d8eb41ebd6195c1"
+    },
+    {
+      "bytes": 4439,
+      "path": "scenarios/real_migration_payment_ledger/evidence/pack.json",
+      "sha256": "12383b5812fada7816cdcd3bac929768cf53c42d1980630811fb5e5698aaa41e"
+    },
+    {
+      "bytes": 2125,
+      "path": "scenarios/real_migration_payment_ledger/mumei/payment_ledger.mm",
+      "sha256": "88742dd64cc3211ed3a5204b853b4c806265aa8272421da031127de5b20f3951"
+    },
+    {
+      "bytes": 5638,
+      "path": "scenarios/real_migration_payment_ledger/spec_validation_current.json",
+      "sha256": "4201694806037ecf1744d56306a9ab73583fb7ae4a5a241bbb0628704fc82e4a"
+    },
+    {
+      "bytes": 10286,
+      "path": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
+      "sha256": "8ec75b8f2e3e80145ee7623a52ebde16ad3dc94a67ec68d60933a6ada485d64c"
+    },
+    {
+      "bytes": 7269,
+      "path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
+      "sha256": "15a2b8baf79c10a5b9b58aa97c47a20ba06e55e65d02fb91c4a82d041bcfb3b2"
+    },
+    {
+      "bytes": 6883,
+      "path": "scenarios/real_migration_ymd2ord/evidence/pack.json",
+      "sha256": "81584382773dace5a0f673eb04c5a2602134abda024feeb9f5ebe846dd6353d0"
+    },
+    {
+      "bytes": 2677,
+      "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
+      "sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a"
+    },
+    {
+      "bytes": 3802,
+      "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement.json",
+      "sha256": "a08563bbc44ed638b9fd25c25c31094f8933af5bbb1f0c9532f150a93a47ef0e"
+    },
+    {
+      "bytes": 7869,
+      "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
+      "sha256": "922e93f617deea188d5ab22b40a3190d545a127c5500e552718571f4bef15b06"
+    }
+  ],
+  "method": "byte-for-byte vendoring of the regenerated requirement-linked validation artifacts and their digest-pinned provenance inputs (mumei-demo#521 regeneration chain, post-#525 relabeling) \u2014 producer scripts never executed consumer-side",
+  "producer_commit": "f634b475bd36f79ce5c3682ac26b9595bc921a1e",
+  "producer_repo": "mumei-lang/mumei-demo",
+  "schema": "mumei-audit-consumer-pilot.reqlinked-validation-pin/v0",
+  "vendored_at": "2026-12-03"
+}
