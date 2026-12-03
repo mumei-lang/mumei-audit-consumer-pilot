@@ -18,15 +18,21 @@ def validate_spec_validation_doc(doc: dict) -> tuple[list[str], int, int]:
     """Structural consistency problems for a parsed spec-validation artifact.
 
     Returns (problems, atom_count, warning_count). Fail-closed controls:
-    schema pinned; trust-boundary provenance note present; statuses/bases inside
+    schema pinned; trust-boundary provenance present; statuses/bases inside
     vocabulary and never collapsed; findings inconsistent with a clean status;
     atom status cleaner than its worst check; summary consistent with content.
+
+    Trust boundary: either the provenance note carries the explicit
+    "not approval" boundary, or the provenance kind is historical_reconstruction
+    — a strictly stronger downgrade label, since reconstruction evidence can
+    never be read as approval either. Anything else fails closed.
     """
     problems: list[str] = []
     if doc.get("schema") != SCHEMA:
         problems.append("unexpected spec-validation schema — integrity violation")
-    note = (doc.get("validation_provenance") or {}).get("note", "")
-    if "not approval" not in note:
+    provenance = doc.get("validation_provenance") or {}
+    note = provenance.get("note", "")
+    if "not approval" not in note and provenance.get("kind") != "historical_reconstruction":
         problems.append("trust-boundary note missing — validation must never read as approval/adequacy/extraction fidelity")
     atoms = doc.get("atoms", [])
     if not atoms:

@@ -1078,6 +1078,101 @@ def _transitions_equal(producer: list, recomputed: list) -> bool:
     return json.dumps(producer, sort_keys=True) == json.dumps(recomputed, sort_keys=True)
 
 
+def check_spec_validation_boundary(pack: Pack) -> dict:
+    """Structural consistency validation of the before/after spec-validation artifacts.
+
+    Shares the canonical rules via spec_validation_boundary (consumer-pilot#63)
+    — no producer scripts, no solver execution, structural consistency only,
+    never independent solver evidence. Additionally cross-checks that the
+    refinement review's atom_transitions statuses are consistent with the
+    artifact statuses — a transition row contradicting its source artifacts is
+    an integrity failure even when the recomputation check passes, because the
+    recomputation proves internal agreement, not consistency with the pinned
+    before/after validation status vocabulary."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from spec_validation_boundary import validate_spec_validation_doc, structural_detail
+    problems: list[str] = []
+    docs: dict[str, dict] = {}
+    missing: list[str] = []
+    for label, fname in (("before", "spec_validation_before_epoch_refinement.json"),
+                         ("after", "spec_validation_after_epoch_refinement.json")):
+        raw = pack.get(fname)
+        if raw is None:
+            missing.append(label)
+            continue
+        try:
+            doc = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            problems.append(f"{label} spec-validation artifact malformed — fails closed")
+            continue
+        if not isinstance(doc, dict):
+            problems.append(f"{label} spec-validation artifact is not a JSON object")
+            continue
+        docs[label] = doc
+        sub, count, _warnings = validate_spec_validation_doc(doc)
+        problems.extend(f"{label}: {p}" for p in sub)
+
+    if len(missing) == 2 and not docs:
+        # pre-#509 packs had no validation artifacts at all: complete absence
+        # mirrors the transitions check's backward-compatible not_established.
+        # Partial absence is never legacy — a pack that pinned one artifact
+        # must have both, so one-sided absence is an integrity failure.
+        return {
+            "name": "spec_validation_boundary",
+            "edge_class": "assumed_correspondence",
+            "status": "not_established",
+            "detail": ("before/after spec-validation artifacts absent — legacy pre-#509 pack shape, "
+                       "backward-compatible not_established; nothing validated or invalidated"),
+        }
+    for label in missing:
+        problems.append(f"{label} spec-validation artifact missing while its counterpart is present — "
+                        "partial absence is not a legacy pack shape")
+
+    problems.extend(_transitions_artifact_consistency(pack, docs))
+
+    atom_total = sum(len(d.get("atoms", [])) for d in docs.values())
+    detail = "; ".join(problems) if problems else (
+        f"before/after spec-validation structural consistency validated ({atom_total} atoms over 2 artifacts), "
+        "transitions statuses consistent with source artifacts — structural consistency only, "
+        "never independent solver evidence, never approval or adequacy"
+    )
+    return {
+        "name": "spec_validation_boundary",
+        "edge_class": "assumed_correspondence",
+        "status": "failed" if problems else "established",
+        "detail": detail,
+    }
+
+
+def _transitions_artifact_consistency(pack: Pack, docs: dict) -> list[str]:
+    problems: list[str] = []
+    if len(docs) != 2:
+        return problems  # artifact-level failures already reported; nothing consistent to cross-check
+    review_raw = pack.get("epoch_ordinal_refinement_review.json")
+    if review_raw is None:
+        return problems  # legacy absence handled by the transitions check itself
+    try:
+        review = json.loads(review_raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return problems
+    transitions = review.get("validation_transitions") if isinstance(review, dict) else None
+    if not isinstance(transitions, dict) or transitions.get("status") != "established":
+        return problems
+    before_atoms = {a.get("atom"): a.get("status") for a in docs["before"].get("atoms", []) if isinstance(a, dict)}
+    after_atoms = {a.get("atom"): a.get("status") for a in docs["after"].get("atoms", []) if isinstance(a, dict)}
+    for row in transitions.get("atom_transitions", []) or []:
+        if not isinstance(row, dict):
+            continue
+        atom = row.get("atom")
+        b_status = row.get("before_status")
+        a_status = row.get("after_status")
+        if atom in before_atoms and before_atoms[atom] != b_status:
+            problems.append(f"{atom}: transitions before_status {b_status!r} contradicts artifact status {before_atoms[atom]!r}")
+        if atom in after_atoms and after_atoms[atom] != a_status:
+            problems.append(f"{atom}: transitions after_status {a_status!r} contradicts artifact status {after_atoms[atom]!r}")
+    return problems
+
+
 def check_refinement_validation_transitions(pack: Pack) -> dict:
     name = "refinement_validation_transitions"
     edge_class = "producer_declared"
@@ -1200,6 +1295,7 @@ def recheck(directory: Path, mumei_bin: str | None) -> dict:
         check_agent_spec_quality_boundary(pack),
         check_epoch_refinement_boundary(pack),
         check_producer_metadata(pack),
+        check_spec_validation_boundary(pack),
         check_refinement_validation_transitions(pack),
     ]
     structure, matrix = check_mutation_matrix_structure(pack)
