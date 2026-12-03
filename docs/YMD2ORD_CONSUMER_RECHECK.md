@@ -46,6 +46,17 @@ whatever it fetches.
 ## Provenance
 
 `evidence/ymd2ord-pack/PINNED_SOURCE.json` records the producer revision
-(`mumei-lang/mumei-demo` commit `887572d12cf002c1bce48a4e3bbcdc0fa44de771`).
+(`mumei-lang/mumei-demo` commit `042f926` — see PINNED_SOURCE.json for the full revision).
 The basename mapping from producer repo-relative paths is a consumer-side
 decision documented in the harness.
+
+## Additive agent specification-quality evidence
+
+Following mumei-demo#486 the vendored pack (producer revision `042f926`) includes the pinned `agent_spec_quality_ymd2ord.py` producer script with role `additive_evidence_producer` and `adoption_evidence: false`. The re-check validates the boundary structurally — never by executing the script:
+
+- approval-laundering control: a pack entry marking generated evidence as adoption evidence is a hard failure
+- pinned-script boundary markers: schema constant, `deterministic-generation` provenance, explicit `not_established` handling must be present in the vendored bytes
+- vendored generated artifacts (when present) are strictly validated: correct schema, documented status vocabulary, trust-boundary text verbatim; malformed, overclaiming or boundary-weakened content fails closed
+- absent generated artifacts are explicit `not_established` — never failure, never success
+
+This evidence is contract-strength evidence only. It is not host semantic equivalence, not business adequacy, not human approval — and it does not close the valid-month host/adequacy gap, which no specification-quality evidence can close by nature.
