@@ -68,6 +68,7 @@ def result(name: str, edge: str, problems: list[str], success: str, missing: boo
 CHECK_EDGE_CLASSES = {
     "content_identity": "content_identity",
     "template_provenance": "content_identity",
+    "pinned_source_provenance": "content_identity",
     "requirement_matrix": "content_identity",
     "host_observations": "finite_observation",
     "mutation_matrix": "content_identity",
@@ -93,6 +94,20 @@ def check_content_identity(pack: Pack) -> dict:
     artifacts = doc.get("artifacts", [])
     if not isinstance(artifacts, list) or not artifacts:
         problems.append("artifacts missing or not a list")
+    expected_artifacts = [
+        "requirements_artifact",
+        "reviewed_contract",
+        "fixture_documentation",
+        "template_split_cents_provenance",
+        "mutation_control_matrix",
+        "curated_traceability",
+    ]
+    artifact_ids = [a.get("id") for a in artifacts if isinstance(a, dict)] if isinstance(artifacts, list) else []
+    if artifact_ids != expected_artifacts:
+        problems.append("artifact ids do not match the pinned payment-ledger evidence set exactly once and in order")
+    basenames = [Path(str(a.get("path", ""))).name for a in artifacts if isinstance(a, dict)] if isinstance(artifacts, list) else []
+    if len(basenames) != len(set(basenames)):
+        problems.append("artifact basenames are duplicated")
     for artifact in artifacts if isinstance(artifacts, list) else []:
         if not isinstance(artifact, dict):
             problems.append("artifact row is not an object")
@@ -109,6 +124,21 @@ def check_content_identity(pack: Pack) -> dict:
     if not isinstance(never, list) or set(never) != set(NEVER_ESTABLISHED) or len(never) != len(NEVER_ESTABLISHED):
         problems.append("pack never_established boundary is missing, weakened, or duplicated")
     return result("content_identity", "content_identity", problems, "all artifact digests match the pinned pack bytes")
+
+
+def check_pinned_source_provenance(pack: Pack) -> dict:
+    doc = load_json(pack.get("PINNED_SOURCE.json"), "PINNED_SOURCE.json")
+    problems = []
+    if doc.get("schema") != "mumei-audit-consumer-pilot.pinned-evidence-source/v0":
+        problems.append("unexpected pinned-source schema")
+    if doc.get("producer_repository") != "mumei-lang/mumei-demo":
+        problems.append("unexpected producer repository")
+    revision = doc.get("producer_revision", "")
+    if not isinstance(revision, str) or len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision):
+        problems.append("producer revision is not an immutable lowercase 40-hex commit")
+    if doc.get("producer_paths_prefix") != "scenarios/real_migration_payment_ledger/":
+        problems.append("unexpected producer path prefix")
+    return result("pinned_source_provenance", "content_identity", problems, "consumer acquisition provenance is explicit and immutably revision-pinned")
 
 
 def check_template_provenance(pack: Pack) -> dict:
@@ -148,6 +178,12 @@ def check_requirement_matrix(pack: Pack) -> dict:
     boundary = doc.get("evidence_boundary", "")
     if not isinstance(boundary, str) or "mathematical validation never evidences their adequacy" not in boundary or "not host semantic-equivalence proof" not in boundary:
         problems.append("evidence boundary omits business-adequacy or host-equivalence exclusion")
+    for rid in ("P1", "L4"):
+        if by_id.get(rid, {}).get("status") != "formalized":
+            problems.append(f"negative-amount boundary row {rid} is not visibly formalized")
+    for rid in ("L3", "L5"):
+        if by_id.get(rid, {}).get("status") != "unformalized":
+            problems.append(f"account auto-creation boundary row {rid} is not visibly unformalized")
     for rid in ("X1", "X2", "X3", "X4"):
         if by_id.get(rid, {}).get("status") != "rejected":
             problems.append(f"unsupported edge {rid} is not rejected")
@@ -216,9 +252,14 @@ def check_mutation_matrix(pack: Pack) -> dict:
             problems.append(f"{row.get('id')} fidelity-gap mutation was laundered into rejection evidence")
         if row.get("id") not in {"M2", "M7"} and expected != "rejected":
             problems.append(f"{row.get('id')} rejecting control missing")
+        atom = row.get("atom", "")
+        if not isinstance(atom, str) or f"atom {atom}" not in contract:
+            problems.append(f"{row.get('id')} mutation atom missing from reviewed contract")
         old = row.get("old", "")
         if not isinstance(old, str) or old not in contract:
             problems.append(f"{row.get('id')} mutation target text absent from reviewed contract")
+        elif contract.count(old) != 1:
+            problems.append(f"{row.get('id')} mutation target text is not atom-unique")
     boundary = doc.get("evidence_boundary", "")
     if "not host semantic-equivalence proof" not in boundary:
         problems.append("mutation boundary omits host-equivalence exclusion")
@@ -287,6 +328,7 @@ def recheck(directory: Path) -> dict:
     pack = Pack(directory)
     checks = [safe(fn, pack) for fn in (
         check_content_identity,
+        check_pinned_source_provenance,
         check_template_provenance,
         check_requirement_matrix,
         check_host_observations,

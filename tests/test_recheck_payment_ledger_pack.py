@@ -231,3 +231,53 @@ def test_traceability_unknown_atom_linkage_fails_closed(tmp_path):
     report = recheck.recheck(dst)
     assert check(report, "traceability_boundary")["status"] == "failed"
     assert "unknown atom" in check(report, "traceability_boundary")["detail"]
+
+
+def test_mutation_target_must_be_atom_unique(tmp_path):
+    dst = tree(tmp_path)
+    contract = (dst / "payment_ledger.mm").read_text()
+    target = "amount_cents / recipient_count"
+    (dst / "payment_ledger.mm").write_text(contract + "\n" + target + "\n")
+    report = recheck.recheck(dst)
+    assert check(report, "mutation_matrix")["status"] == "failed"
+    assert "not atom-unique" in check(report, "mutation_matrix")["detail"]
+
+
+def test_account_auto_creation_boundary_laundering_fails_closed(tmp_path):
+    def mutate(doc):
+        row = next(r for r in doc["requirements"] if r["id"] == "L3")
+        row["status"] = "formalized"
+    dst = tree(tmp_path)
+    mutate_json(dst / "requirements.json", mutate)
+    report = recheck.recheck(dst)
+    assert check(report, "requirement_matrix")["status"] == "failed"
+    assert "account auto-creation" in check(report, "requirement_matrix")["detail"]
+
+
+def test_negative_amount_boundary_laundering_fails_closed(tmp_path):
+    def mutate(doc):
+        row = next(r for r in doc["requirements"] if r["id"] == "L4")
+        row["status"] = "unformalized"
+    dst = tree(tmp_path)
+    mutate_json(dst / "requirements.json", mutate)
+    report = recheck.recheck(dst)
+    assert check(report, "requirement_matrix")["status"] == "failed"
+    assert "negative-amount" in check(report, "requirement_matrix")["detail"]
+
+
+def test_silent_pack_artifact_omission_fails_closed(tmp_path):
+    def mutate(doc):
+        doc["artifacts"] = [a for a in doc["artifacts"] if a["id"] != "curated_traceability"]
+    dst = tree(tmp_path)
+    mutate_json(dst / "pack.json", mutate)
+    report = recheck.recheck(dst)
+    assert check(report, "content_identity")["status"] == "failed"
+    assert "artifact ids" in check(report, "content_identity")["detail"]
+
+
+def test_unpinned_or_mutable_source_revision_fails_closed(tmp_path):
+    dst = tree(tmp_path)
+    mutate_json(dst / "PINNED_SOURCE.json", lambda d: d.update({"producer_revision": "main"}))
+    report = recheck.recheck(dst)
+    assert check(report, "pinned_source_provenance")["status"] == "failed"
+    assert "40-hex" in check(report, "pinned_source_provenance")["detail"]
