@@ -10,3 +10,4 @@ proof_graph.json
 # refresh/review policy.
 *.proof.json
 *.proof-cert.json
+__pycache__/
