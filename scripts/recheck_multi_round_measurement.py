@@ -49,7 +49,7 @@ PRODUCER_REPORT_SCHEMA = "mumei-agent.multi-round-fixture-measurement/v1"
 PRODUCER_SERIES_SCHEMA = "mumei-agent.multi-round-measurement/v0"
 
 FIXTURE_REL = "fixtures/multi_round_measurement_fixture.json"
-REPORT_REL = "measurement-output/report.json"
+REPORT_REL = "measurement-output/measurement_report.json"
 ANALYSIS_DOC_REL = "docs/analysis/2026-12-04-multi-round-fixture-measurement.md"
 
 # terminal states and stop reasons, independently restated consumer-side from
