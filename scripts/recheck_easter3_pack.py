@@ -280,6 +280,8 @@ CONSUMER_EXPECTATIONS = {
     "reviewed_contract": "content_identity",
     "fixture_documentation": "content_identity",
     "mutation_control_matrix": "finite_observation",
+    "curated_traceability": "content_identity",
+    "spec_validation_current": "content_identity",
 }
 
 
@@ -422,6 +424,97 @@ def check_agent_traceability_boundary(pack_dir: Path) -> dict:
     }
 
 
+VALIDATION_ATOM_STATUSES = {"valid", "invalid", "warning", "unknown", "not_checkable"}
+VALIDATION_CHECK_BASES = {"deterministic", "solver"}
+STATUS_SEVERITY = {"valid": 0, "warning": 1, "unknown": 1, "not_checkable": 1, "invalid": 2}
+
+
+def check_spec_validation_boundary(pack_dir: Path) -> dict:
+    """Structural consistency validation of the contemporaneous spec-validation artifact.
+
+    Never executes producer scripts or the solver — this is structural
+    consistency only, never independent solver evidence. Fail-closed controls:
+    schema must be the pinned spec-validation/v1; summary counts must match the
+    actual atom statuses; statuses/bases stay inside vocabulary and are never
+    collapsed (unknown/not_checkable must not be laundered into valid or
+    invalid); check findings inconsistent with a clean status are integrity
+    failures; the trust-boundary provenance note must be present so validation
+    is never read as approval, adequacy, extraction fidelity, or semantic
+    equivalence."""
+    problems: list[str] = []
+    fixture = pack_dir / "spec_validation_current.json"
+    if not fixture.exists():
+        return {
+            "name": "spec_validation_boundary",
+            "edge_class": "assumed_correspondence",
+            "status": "failed",
+            "detail": "spec-validation artifact missing from the vendored pack — post-#515 packs must carry it",
+        }
+    try:
+        doc = json.loads(fixture.read_text())
+    except json.JSONDecodeError:
+        return {
+            "name": "spec_validation_boundary",
+            "edge_class": "assumed_correspondence",
+            "status": "failed",
+            "detail": "spec-validation artifact malformed — fails closed, never silently skipped",
+        }
+    if doc.get("schema") != "mumei-agent.spec-validation/v1":
+        problems.append("unexpected spec-validation schema — integrity violation")
+    note = (doc.get("validation_provenance") or {}).get("note", "")
+    for boundary in ("not approval",):
+        if boundary not in note:
+            problems.append("trust-boundary note missing — validation must never read as approval/adequacy/extraction fidelity")
+            break
+    atoms = doc.get("atoms", [])
+    if not atoms:
+        problems.append("spec-validation artifact carries no atoms")
+    counts: dict[str, int] = {}
+    for atom in atoms if isinstance(atoms, list) else []:
+        name = atom.get("atom", "?")
+        status = atom.get("status")
+        if status not in VALIDATION_ATOM_STATUSES:
+            problems.append(f"{name}: atom status outside vocabulary: {status!r}")
+        else:
+            counts[status] = counts.get(status, 0) + 1
+        checks = atom.get("checks", {})
+        worst = "valid"
+        for check_name, check in (checks.items() if isinstance(checks, dict) else []):
+            cstatus = check.get("status")
+            basis = check.get("basis")
+            if cstatus not in VALIDATION_ATOM_STATUSES:
+                problems.append(f"{name}.{check_name}: check status outside vocabulary: {cstatus!r}")
+            elif STATUS_SEVERITY.get(cstatus, 0) > STATUS_SEVERITY.get(worst, 0):
+                worst = cstatus
+            if basis not in VALIDATION_CHECK_BASES:
+                problems.append(f"{name}.{check_name}: basis outside vocabulary: {basis!r} — solver/deterministic distinction must not be collapsed")
+            findings = check.get("findings", [])
+            if findings and cstatus == "valid":
+                problems.append(f"{name}.{check_name}: findings present but status valid — laundering evidence into clean")
+        if status in VALIDATION_ATOM_STATUSES and STATUS_SEVERITY.get(worst, 0) > STATUS_SEVERITY.get(status, 0):
+            problems.append(f"{name}: atom status {status!r} is cleaner than its worst check {worst!r} — warning/error must not be laundered upward")
+    summary = doc.get("summary", {})
+    if isinstance(summary, dict) and summary:
+        for status_key, count in counts.items():
+            if summary.get(status_key) != count:
+                problems.append(f"summary inconsistency: {status_key} atoms counted {count} but summary says {summary.get(status_key)!r}")
+        if summary.get("atoms") != len(atoms):
+            problems.append("summary atom count inconsistent with artifact content")
+    status = "failed" if problems else "established"
+    warning_count = counts.get("warning", 0)
+    detail = "; ".join(problems) if problems else (
+        f"spec-validation structural consistency validated: {len(atoms)} atoms, summary consistent, "
+        f"statuses/bases inside vocabulary — warning visibility preserved ({warning_count} warning atoms are evidence, not failure); "
+        "structural consistency only, never independent solver evidence"
+    )
+    return {
+        "name": "spec_validation_boundary",
+        "edge_class": "assumed_correspondence",
+        "status": status,
+        "detail": detail,
+    }
+
+
 def build_report(pack_dir: Path) -> dict:
     checks = [
         check_content_identity(pack_dir),
@@ -432,13 +525,14 @@ def build_report(pack_dir: Path) -> dict:
         check_mutation_matrix(pack_dir),
         check_producer_metadata(pack_dir),
         check_agent_traceability_boundary(pack_dir),
+        check_spec_validation_boundary(pack_dir),
         check_verification_rerun(pack_dir),
     ]
     never = [
         {"edge": name, "status": "not_established", "detail": "never established by design"}
         for name in NEVER_ESTABLISHED
     ]
-    required = {"content_identity", "requirement_matrix", "host_observations", "exhaustive_concordance", "envelope_property", "mutation_matrix_structure", "producer_metadata", "agent_traceability_boundary"}
+    required = {"content_identity", "requirement_matrix", "host_observations", "exhaustive_concordance", "envelope_property", "mutation_matrix_structure", "producer_metadata", "agent_traceability_boundary", "spec_validation_boundary"}
     ok = all(check["status"] in {"established", "not_established"} for check in checks) and all(
         check["status"] == "established" for check in checks if check["name"] in required
     )

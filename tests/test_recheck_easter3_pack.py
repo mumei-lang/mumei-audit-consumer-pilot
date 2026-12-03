@@ -433,3 +433,115 @@ def test_never_established_boundary_unchanged_by_traceability(pack_copy):
     assert "host_semantic_equivalence" in names
     assert "business_domain_adequacy" in names
     assert all(n["status"] == "not_established" for n in report["never_established"])
+
+
+# --- spec-validation structural boundary (consumer-pilot#61) -----------------
+
+def specval_check(pack_dir):
+    return recheck.check_spec_validation_boundary(pack_dir)
+
+
+def rewrite_specval(pack_dir, mutate):
+    doc = json.loads((pack_dir / "spec_validation_current.json").read_text())
+    mutate(doc)
+    (pack_dir / "spec_validation_current.json").write_text(json.dumps(doc))
+    return doc
+
+
+def test_vendored_specval_established(pack_copy):
+    check = specval_check(pack_copy)
+    assert check["status"] == "established"
+    assert "structural consistency only" in check["detail"]
+    assert "never independent solver evidence" in check["detail"]
+    assert "warning visibility preserved" in check["detail"]
+    assert check["edge_class"] == "assumed_correspondence"
+
+
+def test_specval_missing_fails_closed(pack_copy):
+    (pack_copy / "spec_validation_current.json").unlink()
+    assert specval_check(pack_copy)["status"] == "failed"
+
+
+def test_specval_malformed_fails_closed(pack_copy):
+    (pack_copy / "spec_validation_current.json").write_text("{ corrupt")
+    assert specval_check(pack_copy)["status"] == "failed"
+
+
+def test_specval_schema_mismatch_fails(pack_copy):
+    rewrite_specval(pack_copy, lambda d: d.update(schema="other/v2"))
+    assert "schema" in specval_check(pack_copy)["detail"]
+
+
+def test_warning_to_valid_laundering_fails(pack_copy):
+    # the atom's postcondition_vacuity check carries the warning; laundering it
+    # into valid must fail — but note findings are embedded in the check itself,
+    # so simulate laundering at atom level: status valid while check stays warning
+    rewrite_specval(pack_copy, lambda d: d["atoms"][0].update(status="valid"))
+    check = specval_check(pack_copy)
+    assert check["status"] == "failed"
+    assert "laundered" in check["detail"]
+
+
+def test_findings_with_clean_status_is_laundering(pack_copy):
+    def mutate(d):
+        checks = d["atoms"][0]["checks"]
+        key = next(iter(checks))
+        checks[key]["findings"] = ["some finding"]
+        checks[key]["status"] = "valid"
+    rewrite_specval(pack_copy, mutate)
+    assert "laundering evidence into clean" in specval_check(pack_copy)["detail"]
+
+
+def test_basis_outside_vocabulary_fails(pack_copy):
+    def mutate(d):
+        checks = d["atoms"][0]["checks"]
+        key = next(iter(checks))
+        checks[key]["basis"] = "solver-ish"
+    rewrite_specval(pack_copy, mutate)
+    check = specval_check(pack_copy)
+    assert check["status"] == "failed"
+    assert "must not be collapsed" in check["detail"]
+
+
+def test_unknown_status_not_collapsed(pack_copy):
+    # an honest unknown status must be accepted as-is (not collapsed), and the
+    # summary must agree with it
+    def mutate(d):
+        checks = d["atoms"][0]["checks"]
+        key = next(iter(checks))
+        checks[key]["status"] = "unknown"
+        checks[key]["findings"] = []
+    rewrite_specval(pack_copy, mutate)
+    check = specval_check(pack_copy)
+    # atom status warning stays consistent since postcondition_vacuity is still warning;
+    # the unknown check must not itself trigger a vocabulary violation
+    assert "outside vocabulary" not in check["detail"]
+
+
+def test_summary_inconsistency_fails(pack_copy):
+    rewrite_specval(pack_copy, lambda d: d["summary"].update(warning=0, valid=1))
+    check = specval_check(pack_copy)
+    assert check["status"] == "failed"
+    assert "summary inconsistency" in check["detail"]
+
+
+def test_trust_boundary_removal_fails(pack_copy):
+    rewrite_specval(pack_copy, lambda d: d["validation_provenance"].update(note="validation evidence"))
+    check = specval_check(pack_copy)
+    assert check["status"] == "failed"
+    assert "trust-boundary" in check["detail"]
+
+
+def test_overclaim_vocabulary_in_detail_absent(pack_copy):
+    # the check detail itself must never claim independent solver evidence
+    check = specval_check(pack_copy)
+    detail_lower = check["detail"].lower()
+    assert "independent solver evidence" in detail_lower  # only as a negation
+    assert "never independent solver evidence" in detail_lower
+
+
+def test_digest_binding_covers_specval(pack_copy):
+    # tampered bytes must be caught by the content-identity digest check
+    rewrite_specval(pack_copy, lambda d: d.update(atoms=[]))
+    identity = recheck.check_content_identity(pack_copy)
+    assert identity["status"] == "failed", "digest binding must catch tampered spec-validation bytes"
