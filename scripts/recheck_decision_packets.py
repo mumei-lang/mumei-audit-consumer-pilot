@@ -83,11 +83,12 @@ DECISION_SURFACE_TOKENS = (
     "decision", "outcome", "verdict", "resolution", "signoff",
 )
 
-# canonical packet-schema keys that legitimately contain a decision token —
+# canonical packet-schema key that legitimately contains a decision token —
 # `decision_question` is the question being prepared for a human, never a
-# decision surface. The allowlist is exact-match only and additive-extension
-# requires producer schema changes plus consumer review, never silent passage.
-CANONICAL_TOKEN_KEYS = frozenset({"decision_question"})
+# decision surface. The exception is exactly the top-level, case-sensitive key
+# and nothing else: a nested `meta.decision_question` or a case variant like
+# `Decision_Question` is not the schema key and fails closed (#91 round 3).
+CANONICAL_TOP_LEVEL_EXCEPTION = "decision_question"
 
 
 def _key_segments(key: str) -> list[str]:
@@ -96,8 +97,8 @@ def _key_segments(key: str) -> list[str]:
     return [seg for seg in _re.split(r"[^a-z0-9]+", snake) if seg]
 
 
-def key_is_decision_shaped(key: str) -> bool:
-    if key in CANONICAL_TOKEN_KEYS or key.lower() in CANONICAL_TOKEN_KEYS:
+def key_is_decision_shaped(key: str, *, top_level_exact_canonical: bool = False) -> bool:
+    if top_level_exact_canonical and key == CANONICAL_TOP_LEVEL_EXCEPTION:
         return False
     segments = _key_segments(key)
     return any(token in seg for seg in segments for token in DECISION_SURFACE_TOKENS)
@@ -106,14 +107,17 @@ def key_is_decision_shaped(key: str) -> bool:
 def approval_shaped_keys_anywhere(node: object, path: str = "") -> list[str]:
     """Every key in the packet object tree matching the decision/approval-shaped
     token vocabulary after normalization, with its location. Nesting, camelCase,
-    separator variation, and affixes never launder an approval surface. Values
-    are not scanned here: canonical alternative labels (accept/reject) are
-    values, and legitimate review vocabulary must not false-positive."""
+    separator variation, and affixes never launder an approval surface. The
+    canonical `decision_question` exception applies only at the exact top-level
+    case-sensitive position. Values are not scanned here: canonical alternative
+    labels (accept/reject) are values, and legitimate review vocabulary must not
+    false-positive."""
     hits: list[str] = []
     if isinstance(node, dict):
         for key, value in node.items():
             where = f"{path}.{key}" if path else str(key)
-            if isinstance(key, str) and key_is_decision_shaped(key):
+            top_level = not path
+            if isinstance(key, str) and key_is_decision_shaped(key, top_level_exact_canonical=top_level):
                 hits.append(where)
             hits.extend(approval_shaped_keys_anywhere(value, where))
     elif isinstance(node, list):

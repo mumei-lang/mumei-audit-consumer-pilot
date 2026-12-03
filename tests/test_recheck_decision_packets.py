@@ -358,7 +358,8 @@ def test_positive_canonical_decision_question_not_false_positive():
         packet = json.loads(pf.read_text())
         assert "decision_question" in packet or True  # presence varies; the scan is what matters
         assert rdp.approval_shaped_keys_anywhere(packet) == []
-    assert rdp.key_is_decision_shaped("decision_question") is False
+    assert rdp.key_is_decision_shaped("decision_question", top_level_exact_canonical=True) is False
+    assert rdp.key_is_decision_shaped("decision_question") is True  # non-top-level position never excepted
 
 
 def test_token_normalization_unit():
@@ -372,6 +373,37 @@ def test_token_normalization_unit():
     assert rdp.key_is_decision_shaped("resolution_note") is True
     # innocent keys never false-positive
     for innocent in ("schema", "state", "current_status", "alternatives", "digest_bound_references",
-                     "evidence_needed_before_adequacy", "formalization", "rationale", "decision_question",
+                     "evidence_needed_before_adequacy", "formalization", "rationale",
                      "future_extension_note", "requirement_id", "boundary"):
         assert rdp.key_is_decision_shaped(innocent) is False, innocent
+
+
+# ---------- canonical exception precision (#91 round 3) ----------
+
+
+def test_negative_nested_decision_question_rejected(bundle_copy):
+    # parent reproduction (a): nested meta.decision_question is not the schema key
+    result = _mutate_easter3_packet(bundle_copy, lambda p: p.update({"meta": {"decision_question": "approved"}}))
+    assert any("meta.decision_question" in prob for prob in result["problems"])
+    assert result["overall"] != "verified"
+
+
+def test_negative_case_variant_decision_question_rejected(bundle_copy):
+    # parent reproduction (b): Decision_Question case variant is not the schema key
+    result = _mutate_easter3_packet(bundle_copy, lambda p: p.update({"Decision_Question": "approved"}))
+    assert any("Decision_Question" in prob for prob in result["problems"])
+    assert result["overall"] != "verified"
+
+
+def test_positive_top_level_decision_question_exact_allowed():
+    assert rdp.key_is_decision_shaped("decision_question", top_level_exact_canonical=True) is False
+    # but nested position or case variants never are
+    assert rdp.key_is_decision_shaped("decision_question", top_level_exact_canonical=False) is True
+    assert rdp.key_is_decision_shaped("Decision_Question", top_level_exact_canonical=True) is True
+
+
+def test_scanner_path_precision():
+    # end-to-end path semantics: top-level canonical passes, anything else fails
+    assert rdp.approval_shaped_keys_anywhere({"decision_question": "what should the human decide?"}) == []
+    assert rdp.approval_shaped_keys_anywhere({"meta": {"decision_question": "x"}}) == ["meta.decision_question"]
+    assert rdp.approval_shaped_keys_anywhere({"Decision_Question": "x"}) == ["Decision_Question"]

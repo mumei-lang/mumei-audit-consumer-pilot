@@ -17,9 +17,11 @@ producer-side hardening in mumei-demo#546/#547.
    matching is launderable through affixes (`approved_by`), casing (`approvalStatus`),
    separators, and nesting (`meta.decision`), all reproduced and pinned by negative tests.
    Negated forms (`unapproved`) fail closed too: a review-preparation packet is never
-   decision evidence in either direction. The one canonical exception is exact-key
-   `decision_question` — the schema-pinned name of the question being prepared, never a
-   decision surface; extending that allowlist requires producer schema change plus
+   decision evidence in either direction. The one canonical exception is the
+   top-level, case-sensitive exact key `decision_question` — the schema-pinned name of
+   the question being prepared, never a decision surface. A nested
+   `meta.decision_question` or case variant `Decision_Question` is not the schema key
+   and fails closed; extending the exception requires producer schema change plus
    consumer review, never silent passage. The scan walks the whole packet object tree —
    a key nested inside an innocuous object or list is the same machine-readable claim.
 2. **Canonical alternatives unaffected.** `accept`/`reject` appear only as *values* of
