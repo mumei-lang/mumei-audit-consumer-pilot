@@ -95,6 +95,24 @@ def check_registration(manifest: dict, repo_root: Path, problems: list) -> list:
     return lanes
 
 
+def validate_success_shape(success: object) -> list[str]:
+    """Fail-closed shape validation of the manifest success extraction (#87).
+
+    ``success`` is trusted registration metadata, but a malformed shape must
+    produce machine-readable registration problems — never an AttributeError
+    traceback mid-run and never silently-executed lanes."""
+    problems: list[str] = []
+    if not isinstance(success, dict):
+        return [f"success must be an object, got {type(success).__name__}"]
+    field = success.get("field")
+    if not isinstance(field, str) or not field:
+        problems.append("success.field must be a non-empty string")
+    values = success.get("values")
+    if not isinstance(values, list) or not values:
+        problems.append("success.values must be a non-empty list")
+    return problems
+
+
 def extract_json(stdout: str) -> dict | None:
     try:
         data = json.loads(stdout)
@@ -204,6 +222,11 @@ def run_unified(manifest_path: Path = MANIFEST, repo_root: Path = ROOT) -> dict:
         for lane in lanes:
             if not isinstance(lane, dict) or any(not lane.get(key) for key in required_keys):
                 problems.append(f"malformed manifest lane entry (missing or empty required key): {str(lane)[:120]}")
+                continue
+            shape_problems = validate_success_shape(lane.get("success"))
+            if shape_problems:
+                for problem in shape_problems:
+                    problems.append(f"lane {lane.get('lane_id')!r}: {problem} — malformed success extraction must never execute the lane")
                 continue
             report["lanes"].append(run_lane(lane, repo_root))
 
