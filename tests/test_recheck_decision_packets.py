@@ -218,3 +218,20 @@ def test_negative_missing_pin_file(tmp_path):
     report = rdp.recheck(empty)
     assert report["overall"] == "not_established"
     assert any("PINNED_SOURCE" in p for p in report["problems"])
+
+
+def test_negative_malformed_pin_json(bundle_copy):
+    (bundle_copy / "PINNED_SOURCE.json").write_bytes(b"{not valid json")
+    report = rdp.recheck(bundle_copy)
+    assert report["overall"] == "not_established"
+    assert any("malformed JSON" in p and "never crash" in p for p in report["problems"])
+
+
+def test_negative_malformed_requirements_json(bundle_copy):
+    req = bundle_copy / "scenarios/real_migration_easter3/requirements.json"
+    req.write_bytes(b"[broken")
+    repin(bundle_copy)
+    report = rdp.recheck(bundle_copy)
+    assert report["overall"] != "verified"
+    assert any("malformed" in p and "not_established" in p for p in report["problems"])
+    assert report["lanes"]["real_migration_easter3"]["status"] == "not_established"

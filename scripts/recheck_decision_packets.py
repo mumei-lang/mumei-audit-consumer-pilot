@@ -85,7 +85,14 @@ def recheck(bundle: Path = BUNDLE) -> dict:
     if not pin_path.exists():
         problems.append("PINNED_SOURCE.json missing — provenance boundary absent")
         return report
-    pin = json.loads(pin_path.read_text())
+    try:
+        pin = json.loads(pin_path.read_text())
+    except json.JSONDecodeError as exc:
+        problems.append(f"PINNED_SOURCE.json is malformed JSON — untrusted bytes must never crash the verifier: {exc}")
+        return report
+    if not isinstance(pin, dict):
+        problems.append("PINNED_SOURCE.json is not an object")
+        return report
     if pin.get("schema") != PIN_SCHEMA:
         problems.append(f"pin schema must be {PIN_SCHEMA}")
 
@@ -117,7 +124,13 @@ def recheck(bundle: Path = BUNDLE) -> dict:
             lane_problems.append("requirements artifact missing — coverage cannot be established")
             report["lanes"][lane] = {"status": "not_established", "problems": lane_problems}
             continue
-        requirements = json.loads(req_path.read_text())["requirements"]
+        try:
+            requirements = json.loads(req_path.read_text())["requirements"]
+        except (json.JSONDecodeError, KeyError, TypeError) as exc:
+            lane_problems.append(f"requirements artifact malformed — coverage not_established, never assumed: {exc}")
+            report["lanes"][lane] = {"status": "not_established", "problems": lane_problems}
+            problems.extend(lane_problems)
+            continue
         open_rows = sorted(r["id"] for r in requirements if r.get("status") in OPEN_STATUSES)
         closed_rows = sorted(r["id"] for r in requirements if r.get("status") not in OPEN_STATUSES)
         total_open += len(open_rows)
