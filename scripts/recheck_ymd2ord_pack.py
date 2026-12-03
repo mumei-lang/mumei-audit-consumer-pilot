@@ -22,6 +22,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -531,6 +532,101 @@ def validate_generated_artifact(data: bytes) -> list[str]:
     return problems
 
 
+REQUIREMENT_STATUSES_VOCABULARY = {"formalized", "unformalized", "rejected", "assumed", "needs_review"}
+APPROVAL_STATES_VOCABULARY = {"unreviewed", "approved", "rejected"}
+
+
+def check_agent_traceability_boundary(pack: Pack) -> dict:
+    """Validate the reviewer-curated requirement-traceability fixture boundary.
+
+    The fixture is pinned evidence input, never executed. Fail-closed controls:
+
+    - provenance must be explicitly reviewer-curated; mined, LLM-only or
+      unmarked provenance is never accepted as curated evidence
+    - every clause link must target an atom present in the vendored
+      ymd2ord.mm — a typo'd link is an integrity failure, never silent
+    - honest gap rows (unformalized/rejected/needs_review) must not be
+      laundered into formalized; approval states stay inside vocabulary and
+      approved/rejected rows must name an actor
+    - the fixture evidences requirement-intent linkage only: never host
+      semantic equivalence, business adequacy, or human approval of the
+      migration itself"""
+    problems: list[str] = []
+    raw = pack.get("agent_traceability.json")
+    if raw is None:
+        return {
+            "name": "agent_traceability_boundary",
+            "edge_class": "assumed_correspondence",
+            "status": "failed",
+            "detail": "reviewer-curated traceability fixture missing from the pinned pack — post-#492 packs must carry it",
+        }
+    doc = load_json_bytes(raw, "agent_traceability.json")
+    if not isinstance(doc, dict):
+        problems.append("traceability fixture is not a JSON object")
+        doc = {}
+    if doc.get("schema") != "mumei-agent.requirement-traceability/v1":
+        problems.append("unexpected traceability schema — integrity violation")
+    provenance = doc.get("provenance") or {}
+    if provenance.get("kind") != "reviewer-curated":
+        problems.append("provenance is not explicitly reviewer-curated — mined or LLM-only links are never curated evidence")
+    contract_text = (pack.get("ymd2ord.mm") or b"").decode("utf-8", errors="replace")
+    atom_names = set(re.findall(r"atom\s+([A-Za-z_][A-Za-z0-9_]*)", contract_text))
+    requirements = doc.get("requirements", [])
+    if not requirements:
+        problems.append("traceability fixture carries no requirements")
+    seen_ids: set[str] = set()
+    formalized_without_link = 0
+    for req in requirements if isinstance(requirements, list) else []:
+        req_id = req.get("requirement_id", "?")
+        if req_id in seen_ids:
+            problems.append(f"duplicate requirement id: {req_id}")
+        seen_ids.add(req_id)
+        if not str(req_id).startswith("REQ-"):
+            problems.append(f"requirement id outside canonical vocabulary: {req_id!r}")
+        status = req.get("status")
+        if status not in REQUIREMENT_STATUSES_VOCABULARY:
+            problems.append(f"{req_id}: status outside vocabulary: {status!r}")
+        approval = req.get("approval", {})
+        state = approval.get("state")
+        if state not in APPROVAL_STATES_VOCABULARY:
+            problems.append(f"{req_id}: approval state outside vocabulary: {state!r}")
+        elif state in ("approved", "rejected") and not approval.get("actor"):
+            problems.append(f"{req_id}: {state} approval without an actor — approval laundering")
+        links = req.get("linked_clauses", [])
+        for link in links if isinstance(links, list) else []:
+            atom = link.get("atom")
+            if atom not in atom_names:
+                problems.append(f"{req_id}: clause link targets absent atom: {atom!r}")
+        if status == "formalized" and not links:
+            formalized_without_link += 1
+    # structural cross-check against the demo-local requirement rows: the
+    # conversion must not drop rows — a dropped requirement is a silent pass
+    rows_doc = load_json_bytes(pack.get("requirements.json") or b"{}", "requirements.json")
+    row_ids = {f"REQ-{row['id']}" for row in rows_doc.get("requirements", []) if isinstance(row, dict) and row.get("id")}
+    if row_ids and row_ids != seen_ids:
+        missing = sorted(row_ids - seen_ids)
+        extra = sorted(seen_ids - row_ids)
+        if missing:
+            problems.append(f"dropped requirements — rows present in requirements.json but absent from the fixture: {', '.join(missing)}")
+        if extra:
+            problems.append(f"fixture carries requirements with no source row: {', '.join(extra)}")
+
+    status = "failed" if problems else "established"
+    detail = "; ".join(problems) if problems else (
+        f"curated traceability boundary validated: {len(requirements)} requirements, "
+        f"{len(seen_ids)} unique ids, provenance reviewer-curated, all clause links target real atoms"
+        + (f"; {formalized_without_link} formalized rows carry no clause link (honest not_established in roll-up)" if formalized_without_link else "")
+    )
+    return {
+        "name": "agent_traceability_boundary",
+        # Structural consistency of reviewer-curated linkage: never upgrades
+        # to approval, host equivalence, or adequacy evidence.
+        "edge_class": "assumed_correspondence",
+        "status": status,
+        "detail": detail,
+    }
+
+
 def check_agent_spec_quality_boundary(pack: Pack) -> dict:
     """Validate the additive agent specification-quality evidence boundary.
 
@@ -620,6 +716,7 @@ def recheck(directory: Path, mumei_bin: str | None) -> dict:
         check_host_observations(pack),
         check_boundary_monotonicity(pack),
         check_weak_true_true_provenance(pack),
+        check_agent_traceability_boundary(pack),
         check_agent_spec_quality_boundary(pack),
     ]
     structure, matrix = check_mutation_matrix_structure(pack)

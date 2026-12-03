@@ -1,8 +1,8 @@
 {
   "schema": "mumei-audit-consumer-pilot.pinned-evidence-source/v0",
   "producer_repository": "mumei-lang/mumei-demo",
-  "producer_revision": "042f926",
+  "producer_revision": "c150322",
   "producer_paths_prefix": "scenarios/real_migration_ymd2ord/",
   "pinned_at": "2026-12-03",
-  "note": "Bytes vendored byte-for-byte from the pinned producer revision. The pack's own sha256 pins are the integrity boundary; this file records provenance only. The basename mapping (producer repo-relative path to vendored basename) is a consumer-side decision. Refresh adds the agent spec-quality producer script, pinned from the repo root scripts/ path as pinned evidence input."
+  "note": "Bytes vendored byte-for-byte from the pinned producer revision. The pack's own sha256 pins are the integrity boundary; this file records provenance only. Refresh c150322 (post-mumei-demo#492) adds the reviewer-curated requirement-traceability fixture as a pinned evidence input alongside the producer script."
 }

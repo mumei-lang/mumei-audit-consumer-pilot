@@ -22,6 +22,7 @@ FILES = [
     "mutation_controls.json",
     "mumei/ymd2ord.mm",
     "generated_weak_true_true.mm",
+    "agent_traceability.json",
     "README.md",
 ]
 

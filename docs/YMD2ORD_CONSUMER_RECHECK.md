@@ -60,3 +60,15 @@ Following mumei-demo#486 the vendored pack (producer revision `042f926`) include
 - absent generated artifacts are explicit `not_established` — never failure, never success
 
 This evidence is contract-strength evidence only. It is not host semantic equivalence, not business adequacy, not human approval — and it does not close the valid-month host/adequacy gap, which no specification-quality evidence can close by nature.
+
+## Reviewer-curated traceability boundary (post-mumei-demo#492)
+
+The refreshed pack (producer revision `c150322`) vendors `agent_traceability.json` — a reviewer-curated `mumei-agent.requirement-traceability/v1` fixture converted from the demo-local requirement rows. The `agent_traceability_boundary` re-check validates, structurally and never by execution:
+
+- provenance is explicitly `reviewer-curated`; mined, LLM-only or unmarked provenance fails closed
+- every clause link targets an atom present in the vendored `ymd2ord.mm` — a typo'd link is an integrity failure
+- requirement ids cross-check against the demo-local rows — a dropped requirement is a silent pass and therefore a failure
+- approval states stay inside vocabulary and `approved`/`rejected` rows must name an actor
+
+Honest gap rows (`unformalized`, `needs_review`) are evidence, not failures: the check establishes on the real pack precisely because it carries them. Fidelity `needs_review` caused by unformalized requirements is neither failure nor approval — it is the honest state of the evidence. The fixture evidences requirement-intent linkage only: never host semantic equivalence, business adequacy, the valid-month gap, or human approval of the migration.
+
