@@ -71,7 +71,10 @@ def load_manifest(manifest_path: Path, problems: list) -> dict | None:
 
 def check_registration(manifest: dict, repo_root: Path, problems: list) -> list:
     """Fail-closed lane registration: stale, missing, and duplicate entries."""
-    lanes = manifest["lanes"]
+    lanes = [lane for lane in manifest["lanes"] if isinstance(lane, dict)]
+    malformed = len(manifest["lanes"]) - len(lanes)
+    if malformed:
+        problems.append(f"{malformed} manifest lane entry is not an object — malformed registration is never lane evidence")
     ids = [lane.get("lane_id") for lane in lanes]
     for lid in ids:
         if ids.count(lid) != 1:
@@ -121,7 +124,11 @@ def run_lane(lane: dict, repo_root: Path) -> dict:
         result["outcome"] = "not_established"
         problems.append(f"pin file malformed JSON: {exc}")
         return result
-    if isinstance(pin, dict) and pin.get("schema") != lane.get("pin_schema"):
+    if not isinstance(pin, dict):
+        result["outcome"] = "not_established"
+        problems.append("pin file is valid JSON but not an object — a malformed trusted boundary must never fail open")
+        return result
+    if pin.get("schema") != lane.get("pin_schema"):
         result["outcome"] = "not_established"
         problems.append(
             f"pin schema mismatch: vendored pin is {pin.get('schema')!r}, manifest expects {lane.get('pin_schema')!r} — stale or migrated producer pin rejected"

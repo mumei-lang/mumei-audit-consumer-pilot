@@ -161,6 +161,40 @@ class TestNegativeRegistration:
         assert any("manifest missing" in p for p in report["registration_problems"])
 
 
+class TestNegativeNonObjectInputs:
+    def test_negative_non_object_lane_entries_do_not_crash(self, tmp_path):
+        root = make_repo(tmp_path, PASSING_LANE)
+        write_manifest(root, ["bad", lane_entry()])
+        report = run(root)
+        assert report["overall"] != "verified"
+        assert any("not an object" in p for p in report["registration_problems"])
+
+    def test_negative_all_non_object_lanes_fail_closed(self, tmp_path):
+        root = make_repo(tmp_path, PASSING_LANE)
+        write_manifest(root, ["bad"])
+        report = run(root)
+        assert report["overall"] != "verified"
+        assert any("not an object" in p for p in report["registration_problems"])
+
+    def test_negative_non_object_pin_never_runs_lane(self, tmp_path):
+        root = make_repo(tmp_path, PASSING_LANE)
+        (root / "evidence" / "fake" / "PINNED_SOURCE.json").write_text(json.dumps([]))
+        write_manifest(root, [lane_entry()])
+        report = run(root)
+        lane = report["lanes"][0]
+        assert lane["outcome"] == "not_established"
+        assert lane["executed"] is False
+        assert any("not an object" in p for p in lane["problems"])
+
+    def test_negative_scalar_pin_fail_closed(self, tmp_path):
+        root = make_repo(tmp_path, PASSING_LANE)
+        (root / "evidence" / "fake" / "PINNED_SOURCE.json").write_text("42")
+        write_manifest(root, [lane_entry()])
+        report = run(root)
+        assert report["lanes"][0]["outcome"] == "not_established"
+        assert report["lanes"][0]["executed"] is False
+
+
 class TestNegativeMissingEvidence:
     def test_negative_missing_evidence_never_counts_as_success(self, tmp_path):
         root = make_repo(tmp_path, PASSING_LANE, with_evidence=False, with_pin=False)
