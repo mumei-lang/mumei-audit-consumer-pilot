@@ -110,8 +110,13 @@ def validate_packet_content(packet: object, lane: str, rid: str, problems: list[
     for where in rdp.approval_shaped_keys_anywhere(packet):
         problems.append(f"{prefix}: decision/approval-shaped key '{where}' present — a packet carrying decision content is fabricated approval, never review preparation")
     alts = packet.get("alternatives")
-    if not isinstance(alts, list) or [a.get("alternative") for a in alts if isinstance(a, dict)] != CANONICAL_ALTERNATIVES:
-        problems.append(f"{prefix}: alternatives must be exactly the canonical five in order")
+    if (
+        not isinstance(alts, list)
+        or len(alts) != len(CANONICAL_ALTERNATIVES)
+        or any(not isinstance(a, dict) for a in alts)
+        or [a.get("alternative") for a in alts] != CANONICAL_ALTERNATIVES
+    ):
+        problems.append(f"{prefix}: alternatives must be exactly the canonical five objects in order — extra or malformed items never pass")
     # circular-digest resolution is one-way: the pack pins packets, so a packet
     # digest-pinning the pack would be an unsatisfiable cycle — and its absence
     # here is structural, never incidental
@@ -165,6 +170,15 @@ def recheck_lane(bundle: Path, lane: str) -> list[str]:
     for edge in packet_edges:
         validate_edge(edge, lane, problems)
         rid = str(edge.get("id", ""))[len(EDGE_PREFIX):]
+        expected_path = f"scenarios/{lane}/decision_packets/{rid}.json"
+        edge_path = edge.get("path")
+        if edge_path != expected_path:
+            problems.append(
+                f"{lane}/decision_packet_{rid}: edge path must be exactly {expected_path} — "
+                f"got {edge_path!r}; a wrong or traversal-prone path never counts as pinning the canonical packet file"
+            )
+        elif ".." in str(edge_path).split("/") or str(edge_path).startswith("/"):
+            problems.append(f"{lane}/decision_packet_{rid}: edge path must be lane-relative without traversal")
         packet_path = lane_dir / "decision_packets" / f"{rid}.json"
         if not packet_path.exists():
             problems.append(f"{lane}: edge {edge.get('id')} points at missing packet file — pinned absence is not evidence")

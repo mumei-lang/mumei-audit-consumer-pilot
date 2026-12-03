@@ -258,3 +258,57 @@ def test_no_traceback_on_malformed_inputs(bundle_copy, capsys):
     rce.recheck(bundle_copy)
     err = capsys.readouterr().err
     assert "Traceback" not in err
+
+
+def test_negative_alternatives_non_dict_extra_with_consistent_digest(bundle_copy):
+    # parent reproduction: append "junk" to alternatives, keep packet digest consistent
+    pkt_path = bundle_copy / "scenarios" / LANE / "decision_packets/R2.json"
+    packet = json.loads(pkt_path.read_text())
+    packet["alternatives"] = list(packet["alternatives"]) + ["junk"]
+    pkt_path.write_text(json.dumps(packet, indent=2, sort_keys=True) + "\n")
+    pack = load_pack(bundle_copy, LANE)
+    for a in packet_edges(pack):
+        if a["id"] == "decision_packet_R2":
+            a["sha256"] = rce.sha256(pkt_path.read_bytes())
+    write_pack(bundle_copy, LANE, pack)
+    repin(bundle_copy)
+    result = rce.recheck(bundle_copy)
+    assert any("canonical five" in p for p in result["problems"])
+    assert not any("digest mismatch" in p for p in result["problems"])
+
+
+def test_negative_alternatives_extra_dict_with_consistent_digest(bundle_copy):
+    pkt_path = bundle_copy / "scenarios" / LANE / "decision_packets/R2.json"
+    packet = json.loads(pkt_path.read_text())
+    packet["alternatives"] = list(packet["alternatives"]) + [{"alternative": "approve_anyway"}]
+    pkt_path.write_text(json.dumps(packet, indent=2, sort_keys=True) + "\n")
+    pack = load_pack(bundle_copy, LANE)
+    for a in packet_edges(pack):
+        if a["id"] == "decision_packet_R2":
+            a["sha256"] = rce.sha256(pkt_path.read_bytes())
+    write_pack(bundle_copy, LANE, pack)
+    repin(bundle_copy)
+    result = rce.recheck(bundle_copy)
+    assert any("canonical five" in p for p in result["problems"])
+
+
+def test_negative_edge_path_wrong_file_with_consistent_pin(bundle_copy):
+    # parent reproduction: rewrite edge path to WRONG.json
+    def m(pack):
+        packet_edges(pack)[0]["path"] = "scenarios/real_migration_easter3/decision_packets/WRONG.json"
+    result = mutate_pack(bundle_copy, LANE, m)
+    assert any("edge path must be exactly" in p for p in result["problems"])
+
+
+def test_negative_edge_path_traversal(bundle_copy):
+    def m(pack):
+        packet_edges(pack)[0]["path"] = "scenarios/../real_migration_easter3/decision_packets/R2.json"
+    result = mutate_pack(bundle_copy, LANE, m)
+    assert any("edge path must be exactly" in p for p in result["problems"])
+
+
+def test_negative_edge_path_missing(bundle_copy):
+    def m(pack):
+        del packet_edges(pack)[0]["path"]
+    result = mutate_pack(bundle_copy, LANE, m)
+    assert any("edge path" in p for p in result["problems"])
