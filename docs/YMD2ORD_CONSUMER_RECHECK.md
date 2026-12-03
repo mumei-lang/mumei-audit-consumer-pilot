@@ -80,3 +80,15 @@ The refreshed pack (producer revision `3b36006`) also vendors the specification-
 The before artifact is valid only when explicitly marked `reviewer-curated-retrospective-reconstruction`; hiding that provenance or recasting it as historical curated evidence fails closed. Refinement entries must remain honestly unreviewed unless a human decision is explicitly recorded with an actor. Artifact creation is never approval.
 
 This check establishes structural refinement-chain integrity only. It does not approve the correction, prove host semantic equivalence, establish business-domain adequacy, or close the valid-month fidelity gap.
+
+
+## Producer edge-classification metadata cross-check (post-mumei-demo#503)
+
+The refreshed pack (producer revision `29e4ad7`) carries additive `producer_classification` fields on every artifact. The `producer_metadata` re-check cross-checks them as **producer_declared input only** — semantic drift detection, never independent evidence:
+
+- agreement passes; a strictly weaker claim passes with an `agree_conservative` note; a strictly stronger claim is `producer_overclaim` and fails
+- vocabulary outside the consumer-pinned taxonomy, terminal absence classes (`unsupported`/`not_established`) as positive claims, and malformed metadata all fail closed
+- absent metadata passes as `not_established` — pre-metadata packs remain backward compatible
+- **taxonomy-version pinning**: the consumer pins the taxonomy version it implements as a content digest over its pinned vocabulary (`consumer-taxonomy-sha256:<digest>`), so a taxonomy change is visible in the pin itself. If producer metadata ever declares a mismatching taxonomy version, the cross-check degrades to structural-only checking (the pre-metadata baseline) with an explicit note — never failing previously passable evidence. Unversioned producer metadata is cross-checked under the consumer-pinned taxonomy with a note, since additive-optional emission predates versioning
+
+The consumer's expectations are derived consumer-side from artifact roles — pinned bytes expect `content_identity`; only the mutation matrix expects `finite_observation` because its rows are genuinely rerun through real verification. Nothing in this lane ever upgrades a producer claim into independent evidence or semantic equality, and no consumer edge class changes because of metadata content.

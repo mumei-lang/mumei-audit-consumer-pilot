@@ -539,3 +539,170 @@ def test_refinement_duplicate_traceability_id_fails_closed(tmp_path):
     check = _refinement_check(recheck.recheck(tree, None))
     assert check["status"] == "failed"
     assert "duplicate requirement id" in check["detail"]
+
+
+# --- producer edge-classification metadata cross-check (consumer-pilot#47) --
+
+
+def meta_status(report):
+    return statuses(report)["producer_metadata"]
+
+
+def meta_detail(report):
+    return next(c for c in report["checks"] if c["name"] == "producer_metadata")["detail"]
+
+
+def rewrite_pack(pack_copy, mutate):
+    doc = json.loads((pack_copy / "pack.json").read_text())
+    mutate(doc)
+    (pack_copy / "pack.json").write_text(json.dumps(doc), encoding="utf-8")
+    return pack_copy
+
+
+def test_real_pack_metadata_agrees_and_stays_producer_declared():
+    report = recheck.recheck(PACK_DIR, None)
+    assert report["ok"]
+    check = next(c for c in report["checks"] if c["name"] == "producer_metadata")
+    assert check["status"] == "established"
+    assert check["edge_class"] == "producer_declared"
+    assert "9 producer claims cross-checked" in check["detail"]
+
+
+def test_metadata_absent_is_not_established_note_not_failure(pack_copy):
+    def strip_all(doc):
+        for artifact in doc["artifacts"]:
+            artifact.pop("producer_classification", None)
+    rewrite_pack(pack_copy, strip_all)
+    report = recheck.recheck(pack_copy, None)
+    # backward compatibility: pre-metadata packs still pass
+    assert report["ok"]
+    assert meta_status(report) == "established"
+    assert "not_established" in meta_detail(report)
+
+
+def test_agree_conservative_weaker_claim_passes(pack_copy):
+    def weaken(doc):
+        for artifact in doc["artifacts"]:
+            if artifact["id"] == "mutation_control_matrix":
+                artifact["producer_classification"] = "content_identity"
+    rewrite_pack(pack_copy, weaken)
+    report = recheck.recheck(pack_copy, None)
+    assert report["ok"]
+    assert "agree_conservative" in meta_detail(report)
+
+
+def test_producer_overclaim_fails(pack_copy):
+    def overclaim(doc):
+        for artifact in doc["artifacts"]:
+            if artifact["id"] == "reviewed_contract":
+                artifact["producer_classification"] = "semantic_equality"
+    rewrite_pack(pack_copy, overclaim)
+    report = recheck.recheck(pack_copy, None)
+    assert not report["ok"]
+    assert meta_status(report) == "failed"
+    assert "producer_overclaim" in meta_detail(report)
+
+
+def test_unknown_vocabulary_fails_closed(pack_copy):
+    def unknown(doc):
+        doc["artifacts"][0]["producer_classification"] = "host_semantic_equivalence"
+    rewrite_pack(pack_copy, unknown)
+    report = recheck.recheck(pack_copy, None)
+    assert not report["ok"]
+    assert meta_status(report) == "failed"
+    assert "outside consumer-pinned vocabulary" in meta_detail(report)
+
+
+def test_terminal_absence_class_as_positive_claim_fails(pack_copy):
+    def terminal(doc):
+        doc["artifacts"][0]["producer_classification"] = "not_established"
+    rewrite_pack(pack_copy, terminal)
+    report = recheck.recheck(pack_copy, None)
+    assert not report["ok"]
+    assert "terminal absence class" in meta_detail(report)
+
+
+def test_malformed_metadata_fails_closed(pack_copy):
+    # unparseable pack.json
+    (pack_copy / "pack.json").write_text("{not json", encoding="utf-8")
+    report = recheck.recheck(pack_copy, None)
+    assert not report["ok"]
+    assert meta_status(report) == "failed"
+
+
+def test_non_string_claim_is_malformed(pack_copy):
+    def wrong_type(doc):
+        doc["artifacts"][0]["producer_classification"] = 42
+    rewrite_pack(pack_copy, wrong_type)
+    report = recheck.recheck(pack_copy, None)
+    assert not report["ok"]
+    assert "malformed" in meta_detail(report)
+
+
+def test_taxonomy_version_mismatch_degrades_to_structural_only(pack_copy):
+    def mismatch(doc):
+        doc["producer_metadata_taxonomy_version"] = "some-other-taxonomy-v99"
+    rewrite_pack(pack_copy, mismatch)
+    report = recheck.recheck(pack_copy, None)
+    # degradation never fails previously passable evidence
+    assert report["ok"]
+    assert meta_status(report) == "not_established"
+    assert "structural-only" in meta_detail(report)
+    assert "taxonomy-version mismatch" in meta_detail(report)
+
+
+def test_taxonomy_version_match_runs_crosscheck(pack_copy):
+    def match(doc):
+        doc["producer_metadata_taxonomy_version"] = recheck.CONSUMER_TAXONOMY_VERSION
+    rewrite_pack(pack_copy, match)
+    report = recheck.recheck(pack_copy, None)
+    assert report["ok"]
+    assert meta_status(report) == "established"
+    assert "9 producer claims cross-checked" in meta_detail(report)
+
+
+def test_taxonomy_version_non_string_is_malformed(pack_copy):
+    def wrong_type(doc):
+        doc["producer_metadata_taxonomy_version"] = 42
+    rewrite_pack(pack_copy, wrong_type)
+    report = recheck.recheck(pack_copy, None)
+    assert not report["ok"]
+    assert "malformed" in meta_detail(report)
+
+
+def test_taxonomy_version_pin_is_content_derived():
+    # the pin must visibly change when the pinned vocabulary changes — it is a
+    # content digest, not a freeform label
+    assert recheck.CONSUMER_TAXONOMY_VERSION.startswith("consumer-taxonomy-sha256:")
+    import hashlib
+    expected = hashlib.sha256("|".join(sorted(recheck.CONSUMER_KNOWN_CLASSES)).encode("utf-8")).hexdigest()[:16]
+    assert recheck.CONSUMER_TAXONOMY_VERSION == "consumer-taxonomy-sha256:" + expected
+    # vocabulary pins the contract classes exactly
+    assert recheck.CONSUMER_KNOWN_CLASSES == {
+        "content_identity", "semantic_equality", "translation_validation",
+        "finite_observation", "producer_declared", "assumed_correspondence",
+        "unsupported", "not_established",
+    }
+
+
+def test_metadata_overclaim_does_not_reclassify_consumer_edges(pack_copy):
+    # even when metadata fails, no consumer edge class changes — metadata is input only
+    def overclaim(doc):
+        for artifact in doc["artifacts"]:
+            artifact["producer_classification"] = "translation_validation"
+    rewrite_pack(pack_copy, overclaim)
+    report = recheck.recheck(pack_copy, None)
+    assert not report["ok"]
+    by_name = {c["name"]: c for c in report["checks"]}
+    assert by_name["content_identity"]["edge_class"] == "content_identity"
+    assert by_name["content_identity"]["status"] == "established"
+    assert by_name["requirement_matrix"]["edge_class"] == "assumed_correspondence"
+
+
+def test_metadata_digest_tampering_still_fails_independently(pack_copy):
+    # digest integrity is orthogonal to metadata: tampering fails content identity
+    target = pack_copy / "ymd2ord.mm"
+    target.write_bytes(target.read_bytes() + b"\n")
+    report = recheck.recheck(pack_copy, None)
+    assert not report["ok"]
+    assert statuses(report)["content_identity"] == "failed"
