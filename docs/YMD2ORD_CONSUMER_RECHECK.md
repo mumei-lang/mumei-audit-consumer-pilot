@@ -46,7 +46,7 @@ whatever it fetches.
 ## Provenance
 
 `evidence/ymd2ord-pack/PINNED_SOURCE.json` records the producer revision
-(`mumei-lang/mumei-demo` commit `042f926` — see PINNED_SOURCE.json for the full revision).
+(`mumei-lang/mumei-demo` commit `3b36006` — see PINNED_SOURCE.json for the full revision).
 The basename mapping from producer repo-relative paths is a consumer-side
 decision documented in the harness.
 
@@ -72,3 +72,11 @@ The refreshed pack (producer revision `c150322`) vendors `agent_traceability.jso
 
 Honest gap rows (`unformalized`, `needs_review`) are evidence, not failures: the check establishes on the real pack precisely because it carries them. Fidelity `needs_review` caused by unformalized requirements is neither failure nor approval — it is the honest state of the evidence. The fixture evidences requirement-intent linkage only: never host semantic equivalence, business adequacy, the valid-month gap, or human approval of the migration.
 
+
+## Epoch-ordinal refinement boundary (post-mumei-demo#497)
+
+The refreshed pack (producer revision `3b36006`) also vendors the specification-refinement chain for the `719162` → `719163` correction: a retrospective pre-correction traceability artifact, the current curated traceability artifact, and a `mumei-agent.spec-refinement-review/v1` review artifact. The `epoch_refinement_boundary` re-check validates exact requirement coverage, before/after linkage snapshots, the single modified REQ-R4 entry, epoch constants, rationale and approval semantics, evidence-reference shape, and the boundary text.
+
+The before artifact is valid only when explicitly marked `reviewer-curated-retrospective-reconstruction`; hiding that provenance or recasting it as historical curated evidence fails closed. Refinement entries must remain honestly unreviewed unless a human decision is explicitly recorded with an actor. Artifact creation is never approval.
+
+This check establishes structural refinement-chain integrity only. It does not approve the correction, prove host semantic equivalence, establish business-domain adequacy, or close the valid-month fidelity gap.

@@ -23,6 +23,8 @@ FILES = [
     "mumei/ymd2ord.mm",
     "generated_weak_true_true.mm",
     "agent_traceability.json",
+    "agent_traceability_before_epoch_refinement.json",
+    "epoch_ordinal_refinement_review.json",
     "README.md",
 ]
 
