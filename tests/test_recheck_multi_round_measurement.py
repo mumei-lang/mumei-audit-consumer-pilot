@@ -16,7 +16,7 @@ import recheck_multi_round_measurement as rc  # noqa: E402
 
 
 def _report():
-    return json.loads((rc.BUNDLE / "measurement-output/report.json").read_text())
+    return json.loads((rc.BUNDLE / "measurement-output/measurement_report.json").read_text())
 
 
 def _problems(report):
