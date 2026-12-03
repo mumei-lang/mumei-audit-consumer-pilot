@@ -1059,9 +1059,7 @@ def recompute_validation_transitions(before: dict, after: dict) -> list[dict]:
                 cc = ["checkability_gained"]
             elif bs in _POSITIVE | {"unknown"} and as_ == "not_established":
                 cc = ["checkability_lost"]
-            elif bs == "not_established" and as_ == "not_checkable":
-                cc = ["status_changed"]
-            elif bs == "not_checkable" and as_ == "not_established":
+            elif (bs, as_) in (("not_established", "not_checkable"), ("not_checkable", "not_established")):
                 cc = ["status_changed"]
             elif bs not in VALIDATION_STATUSES_VOCAB or as_ not in VALIDATION_STATUSES_VOCAB:
                 cc = ["malformed_check_status"]
@@ -1120,7 +1118,7 @@ def check_refinement_validation_transitions(pack: Pack) -> dict:
             "status": "not_established",
             "detail": f"expected exactly 2 spec-validation artifacts for pairing, found {len(validation_docs)} — transition evidence unavailable; refinement/byte-level evidence unaffected",
         }
-    (name_a, doc_a), (name_b, doc_b) = validation_docs
+    doc_a, doc_b = validation_docs[0][1], validation_docs[1][1]
     atoms_a, err_a = _validation_atom_index(doc_a)
     atoms_b, err_b = _validation_atom_index(doc_b)
     if atoms_a is None or atoms_b is None:
