@@ -25,6 +25,13 @@ FILES = [
     "README.md",
 ]
 
+# Pinned evidence inputs outside the scenario prefix: (repo-relative path, vendored basename).
+# The producer script is vendored as pinned bytes whose integrity the re-check validates —
+# never executed by this consumer.
+EXTRA_FILES = [
+    ("scripts/agent_spec_quality_ymd2ord.py", "agent_spec_quality_ymd2ord.py"),
+]
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -40,6 +47,13 @@ def main() -> int:
         with urllib.request.urlopen(url, timeout=30) as response:
             target.write_bytes(response.read())
         print(f"fetched {relative}")
+    root_base = f"https://raw.githubusercontent.com/mumei-lang/mumei-demo/{revision}/"
+    for repo_path, basename in EXTRA_FILES:
+        url = root_base + repo_path
+        target = args.output / basename
+        with urllib.request.urlopen(url, timeout=30) as response:
+            target.write_bytes(response.read())
+        print(f"fetched {repo_path}")
     print("re-run scripts/recheck_ymd2ord_pack.py to validate the fetched bytes")
     return 0
 

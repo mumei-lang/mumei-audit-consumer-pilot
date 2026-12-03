@@ -5,7 +5,7 @@
     {
       "id": "requirements_artifact",
       "path": "scenarios/real_migration_ymd2ord/requirements.json",
-      "sha256": "6cb421b26ec5be3e346f19140b892dabaebf9d36c51d292da0685413c8f363ee",
+      "sha256": "441683c837804bd1654796d3417af184b413fbe6fc0f1cfd2c9a1c0667a52b14",
       "edge_class": "content_identity"
     },
     {
@@ -17,7 +17,7 @@
     {
       "id": "fixture_documentation",
       "path": "scenarios/real_migration_ymd2ord/README.md",
-      "sha256": "ac2bd22ac7dfc1fefdf28ba6a549e5fec3714506ce5534c40711b7b106d2a8d6",
+      "sha256": "98d0e79daf92ae5582155c1afd031e0107a8226256b6227140f78a68d3913ae2",
       "edge_class": "content_identity"
     },
     {
@@ -37,6 +37,15 @@
       "role": "mutation_sensitivity_matrix",
       "adoption_evidence": false,
       "producer_note": "Mutation rows are finite sensitivity controls; the insensitive precondition mutation is a fidelity gap, not host behavior evidence."
+    },
+    {
+      "id": "agent_spec_quality_producer",
+      "path": "scripts/agent_spec_quality_ymd2ord.py",
+      "sha256": "0c352fbda23a71689891a69045dfb8ae1afbb30a293e99c2afe734b4cf80f4e5",
+      "edge_class": "content_identity",
+      "role": "additive_evidence_producer",
+      "adoption_evidence": false,
+      "producer_note": "Produces additive agent specification-quality evidence (spec-validation, deterministic mutation sensitivity, contract-fidelity) when a sibling mumei-agent checkout and verifier binary are available. The generated artifact is environment-dependent and therefore intentionally not digest-pinned; the consumer re-derives it and validates classification integrity instead. Generated evidence is never approval evidence."
     }
   ],
   "producer_boundary": "This pack pins fixture content. Consumer re-checks establish identity and finite observations only; they do not establish host semantic equivalence or business-domain adequacy.",

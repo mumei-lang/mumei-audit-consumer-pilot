@@ -495,6 +495,123 @@ def rerun_with_mumei(pack: Pack, mumei_bin: str | None, matrix: dict | None) -> 
     return rows
 
 
+FIDELITY_STATUSES_VOCABULARY = {"supported", "weak", "unsupported", "contradicted", "needs_review"}
+
+
+def validate_generated_artifact(data: bytes) -> list[str]:
+    """Strict validation of a vendored generated agent-spec-quality artifact.
+
+    Returns a list of problems; empty means the artifact respects its
+    documented boundary. This consumer never executes producer scripts —
+    validation here is structural: schema, vocabulary, provenance, and the
+    trust-boundary text that must survive verbatim."""
+    problems: list[str] = []
+    try:
+        artifact = json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return [f"generated artifact is not valid JSON: {exc}"]
+    if artifact.get("schema") != "mumei-demo.ymd2ord-agent-spec-quality/v0":
+        problems.append("generated artifact schema is missing or wrong")
+        return problems
+    if artifact.get("status") == "not_established":
+        return problems  # honest unavailability is valid content
+    if artifact.get("provenance") != "deterministic-generation":
+        problems.append("generated artifact provenance is not deterministic-generation")
+    fidelity = artifact.get("contract_fidelity") or {}
+    if fidelity.get("schema") != "mumei-agent.contract-fidelity/v1":
+        problems.append("embedded contract-fidelity schema missing or wrong")
+    boundary = fidelity.get("trust_boundary", "")
+    if "not semantic equivalence" not in boundary:
+        problems.append("trust boundary weakened: semantic-equivalence disclaimer missing")
+    if "adequacy" not in boundary:
+        problems.append("trust boundary weakened: adequacy disclaimer missing")
+    for contract in fidelity.get("contracts", []):
+        if contract.get("status") not in FIDELITY_STATUSES_VOCABULARY:
+            problems.append(f"contract status outside documented vocabulary: {contract.get('status')!r}")
+    return problems
+
+
+def check_agent_spec_quality_boundary(pack: Pack) -> dict:
+    """Validate the additive agent specification-quality evidence boundary.
+
+    Three independent fail-closed controls:
+
+    - approval laundering: the pack entry for the producer must keep
+      adoption_evidence false; marking generated evidence as adoption
+      evidence is a hard failure, never a warning.
+    - pinned producer-script boundary: the vendored script bytes (already
+      digest-validated by content_identity) must carry the documented
+      boundary markers — schema, deterministic-generation provenance,
+      explicit not_established handling. Structural consistency only; this
+      consumer never executes the script.
+    - optional vendored generated artifact: when absent the additive
+      evidence is explicitly not_established (never failure, never success);
+      when present it is strictly validated and malformed, overclaiming or
+      boundary-weakened content fails closed."""
+    problems: list[str] = []
+    notes: list[str] = []
+
+    pack_doc = load_json_bytes(pack.get("pack.json") or b"{}", "pack.json")
+    entry = next(
+        (a for a in pack_doc.get("artifacts", []) if a.get("id") == "agent_spec_quality_producer"),
+        None,
+    )
+    if entry is None:
+        problems.append("pack carries no agent_spec_quality_producer entry")
+    else:
+        if entry.get("adoption_evidence") is not False:
+            problems.append(
+                "approval laundering: generated-evidence producer entry is not pinned adoption_evidence false"
+            )
+        if entry.get("role") != "additive_evidence_producer":
+            problems.append(f"unexpected producer role: {entry.get('role')!r}")
+
+    script_raw = pack.get("agent_spec_quality_ymd2ord.py")
+    if script_raw is None:
+        problems.append("pinned producer script missing from evidence directory")
+    else:
+        script_text = script_raw.decode("utf-8", errors="replace")
+        for marker, label in [
+            ("mumei-demo.ymd2ord-agent-spec-quality/v0", "artifact schema constant"),
+            ("deterministic-generation", "provenance marker"),
+            ("not_established", "fail-closed unavailability handling"),
+        ]:
+            if marker not in script_text:
+                problems.append(f"pinned producer script is missing the {label}")
+        # note: negated boundary discussions ("never approval", "not host
+        # semantic-equivalence evidence") legitimately mention those terms, so
+        # laundering detection is limited to unambiguous positive markers
+        for laundering in ("adoption_evidence = True", 'adoption_evidence": true', "adoption_evidence: true"):
+            if laundering in script_text:
+                problems.append(f"pinned producer script carries an approval-laundering marker: {laundering!r}")
+
+    generated = pack.get("agent-spec-quality.json")
+    if generated is None:
+        notes.append("no vendored generated artifact: additive agent evidence is not_established here")
+        artifact_state = "not_established"
+    else:
+        artifact_problems = validate_generated_artifact(generated)
+        problems.extend(artifact_problems)
+        artifact_state = "validated" if not artifact_problems else "failed"
+
+    status = "failed" if problems else "established"
+    detail = "; ".join(problems) if problems else (
+        "additive evidence boundary validated structurally: producer pinned as non-adoption evidence, "
+        "script boundary markers present, "
+        + ("generated artifact absent (explicitly not_established)" if artifact_state == "not_established" else "generated artifact classification valid")
+    )
+    return {
+        "name": "agent_spec_quality_boundary",
+        # Structural consistency of producer-declared artifacts: this edge
+        # never upgrades generated content to independent evidence, approval,
+        # host semantic equivalence, or adequacy.
+        "edge_class": "assumed_correspondence",
+        "status": status,
+        "detail": detail,
+        "generated_artifact": artifact_state,
+    }
+
+
 def recheck(directory: Path, mumei_bin: str | None) -> dict:
     pack = Pack(directory)
     checks = [
@@ -503,6 +620,7 @@ def recheck(directory: Path, mumei_bin: str | None) -> dict:
         check_host_observations(pack),
         check_boundary_monotonicity(pack),
         check_weak_true_true_provenance(pack),
+        check_agent_spec_quality_boundary(pack),
     ]
     structure, matrix = check_mutation_matrix_structure(pack)
     checks.append(structure)

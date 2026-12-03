@@ -192,3 +192,113 @@ def test_empty_observation_rows_do_not_vacuously_pass(pack_copy):
     report = recheck.recheck(pack_copy, None)
     assert not report["ok"]
     assert statuses(report)["host_observations"] == "failed"
+
+
+# --- additive agent specification-quality boundary (consumer-pilot#35) -----
+
+VALID_GENERATED_ARTIFACT = {
+    "schema": "mumei-demo.ymd2ord-agent-spec-quality/v0",
+    "status": "established",
+    "provenance": "deterministic-generation",
+    "contract_fidelity": {
+        "schema": "mumei-agent.contract-fidelity/v1",
+        "trust_boundary": (
+            "supported never means adequacy to business reality — mutation rejection is "
+            "sensitivity evidence, not semantic equivalence."
+        ),
+        "contracts": [{"contract": "c", "status": "needs_review"}],
+    },
+}
+
+
+def test_agent_boundary_established_on_refreshed_pack():
+    report = recheck.recheck(PACK_DIR, None)
+    check = next(c for c in report["checks"] if c["name"] == "agent_spec_quality_boundary")
+    assert check["status"] == "established"
+    # the vendored pack carries no generated artifact — the additive evidence
+    # is honestly not_established, neither failure nor success
+    assert check["generated_artifact"] == "not_established"
+
+
+def test_missing_generated_artifact_is_explicitly_not_established():
+    report = recheck.recheck(PACK_DIR, None)
+    check = next(c for c in report["checks"] if c["name"] == "agent_spec_quality_boundary")
+    assert check["status"] == "established"  # structural boundary still validated
+    assert "not_established" in check["detail"]
+    assert report["ok"]
+
+
+def test_positive_control_valid_generated_artifact_accepted(pack_copy):
+    (pack_copy / "agent-spec-quality.json").write_text(json.dumps(VALID_GENERATED_ARTIFACT))
+    report = recheck.recheck(pack_copy, None)
+    check = next(c for c in report["checks"] if c["name"] == "agent_spec_quality_boundary")
+    assert check["generated_artifact"] == "validated"
+    assert check["status"] == "established"
+
+
+def test_malformed_generated_artifact_fails_closed(pack_copy):
+    (pack_copy / "agent-spec-quality.json").write_text("{not json")
+    report = recheck.recheck(pack_copy, None)
+    check = next(c for c in report["checks"] if c["name"] == "agent_spec_quality_boundary")
+    assert check["status"] == "failed"
+    assert not report["ok"]
+
+
+def test_wrong_schema_generated_artifact_fails_closed(pack_copy):
+    bad = dict(VALID_GENERATED_ARTIFACT, schema="something-else/v9")
+    (pack_copy / "agent-spec-quality.json").write_text(json.dumps(bad))
+    report = recheck.recheck(pack_copy, None)
+    check = next(c for c in report["checks"] if c["name"] == "agent_spec_quality_boundary")
+    assert check["status"] == "failed"
+
+
+def test_trust_boundary_weakening_fails_closed(pack_copy):
+    weakened = json.loads(json.dumps(VALID_GENERATED_ARTIFACT))
+    weakened["contract_fidelity"]["trust_boundary"] = "this evidence proves semantic equivalence"
+    (pack_copy / "agent-spec-quality.json").write_text(json.dumps(weakened))
+    report = recheck.recheck(pack_copy, None)
+    check = next(c for c in report["checks"] if c["name"] == "agent_spec_quality_boundary")
+    assert check["status"] == "failed"
+    assert "weakened" in check["detail"]
+
+
+def test_overclaiming_vocabulary_fails_closed(pack_copy):
+    overclaim = json.loads(json.dumps(VALID_GENERATED_ARTIFACT))
+    overclaim["contract_fidelity"]["contracts"] = [{"contract": "c", "status": "approved"}]
+    (pack_copy / "agent-spec-quality.json").write_text(json.dumps(overclaim))
+    report = recheck.recheck(pack_copy, None)
+    check = next(c for c in report["checks"] if c["name"] == "agent_spec_quality_boundary")
+    assert check["status"] == "failed"
+    assert "vocabulary" in check["detail"]
+
+
+def test_approval_laundering_pack_entry_fails_closed(pack_copy):
+    pack_doc = json.loads((pack_copy / "pack.json").read_text())
+    for artifact in pack_doc["artifacts"]:
+        if artifact["id"] == "agent_spec_quality_producer":
+            artifact["adoption_evidence"] = True
+    # note: this deliberately breaks the pack digest too, but the boundary
+    # check must independently fail — laundering is never masked as a digest issue
+    (pack_copy / "pack.json").write_text(json.dumps(pack_doc))
+    # recompute the pack entry's own bytes into the directory so content_identity
+    # reflects what a producer would publish; the laundering check is what matters
+    report = recheck.recheck(pack_copy, None)
+    check = next(c for c in report["checks"] if c["name"] == "agent_spec_quality_boundary")
+    assert check["status"] == "failed"
+    assert "laundering" in check["detail"]
+
+
+def test_missing_producer_script_fails_closed(pack_copy):
+    (pack_copy / "agent_spec_quality_ymd2ord.py").unlink()
+    report = recheck.recheck(pack_copy, None)
+    check = next(c for c in report["checks"] if c["name"] == "agent_spec_quality_boundary")
+    assert check["status"] == "failed"
+
+
+def test_producer_script_missing_boundary_marker_fails_closed(pack_copy):
+    script = pack_copy / "agent_spec_quality_ymd2ord.py"
+    script.write_text(script.read_text().replace("deterministic-generation", "redacted"))
+    report = recheck.recheck(pack_copy, None)
+    check = next(c for c in report["checks"] if c["name"] == "agent_spec_quality_boundary")
+    assert check["status"] == "failed"
+    assert "provenance marker" in check["detail"]
