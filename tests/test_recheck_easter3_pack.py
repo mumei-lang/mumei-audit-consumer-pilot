@@ -312,3 +312,124 @@ def test_consumer_edges_never_upgraded_by_producer_claims(tmp_path):
     assert by_name["mutation_matrix_structure"]["edge_class"] == "content_identity"
     # and the overclaim still failed
     assert by_name["producer_metadata"]["status"] == "failed"
+
+
+# --- curated traceability boundary (consumer-pilot#59) -----------------------
+
+import shutil
+import sys as _sys
+
+_sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import recheck_easter3_pack as recheck  # noqa: E402
+
+PACK_DIR = Path(__file__).resolve().parent.parent / "evidence" / "easter3-pack"
+
+
+@pytest.fixture()
+def pack_copy(tmp_path):
+    dst = tmp_path / "pack"
+    shutil.copytree(PACK_DIR, dst)
+    return dst
+
+
+def traceability_check(pack_dir):
+    return recheck.check_agent_traceability_boundary(pack_dir)
+
+
+def rewrite_traceability(pack_dir, mutate):
+    doc = json.loads((pack_dir / "agent_traceability.json").read_text())
+    mutate(doc)
+    (pack_dir / "agent_traceability.json").write_text(json.dumps(doc))
+    return doc
+
+
+def test_vendored_pack_traceability_established(pack_copy):
+    check = traceability_check(pack_copy)
+    assert check["status"] == "established"
+    assert "structural consistency only" in check["detail"]
+    # structural consistency never upgrades beyond assumed_correspondence
+    assert check["edge_class"] == "assumed_correspondence"
+
+
+def test_missing_fixture_fails_closed(pack_copy):
+    (pack_copy / "agent_traceability.json").unlink()
+    assert traceability_check(pack_copy)["status"] == "failed"
+
+
+def test_malformed_fixture_fails_closed(pack_copy):
+    (pack_copy / "agent_traceability.json").write_text("{ corrupt")
+    assert traceability_check(pack_copy)["status"] == "failed"
+
+
+def test_wrong_schema_fails(pack_copy):
+    rewrite_traceability(pack_copy, lambda d: d.update(schema="evil/v9"))
+    assert "schema" in traceability_check(pack_copy)["detail"]
+
+
+def test_non_curated_provenance_fails(pack_copy):
+    rewrite_traceability(pack_copy, lambda d: d["provenance"].update(kind="llm-mined"))
+    check = traceability_check(pack_copy)
+    assert check["status"] == "failed"
+    assert "reviewer-curated" in check["detail"]
+
+
+def test_clause_text_not_verbatim_fails(pack_copy):
+    def mutate(d):
+        row = next(r for r in d["requirements"] if r["linked_clauses"])
+        row["linked_clauses"][0]["clause_text"] = "result / 100 == 99"
+    rewrite_traceability(pack_copy, mutate)
+    check = traceability_check(pack_copy)
+    assert check["status"] == "failed"
+    assert "verbatim" in check["detail"]
+
+
+def test_clause_link_typo_atom_fails(pack_copy):
+    def mutate(d):
+        row = next(r for r in d["requirements"] if r["linked_clauses"])
+        row["linked_clauses"][0]["atom"] = "easter3_month_day_typo"
+    rewrite_traceability(pack_copy, mutate)
+    assert "absent atom" in traceability_check(pack_copy)["detail"]
+
+
+def test_status_divergence_from_requirements_fails(pack_copy):
+    rewrite_traceability(pack_copy, lambda d: [r.update(status="formalized") for r in d["requirements"] if r["requirement_id"] == "REQ-R2"])
+    check = traceability_check(pack_copy)
+    assert check["status"] == "failed"
+    assert "never upgrades" in check["detail"]
+
+
+def test_dropped_requirement_fails(pack_copy):
+    rewrite_traceability(pack_copy, lambda d: d.update(requirements=d["requirements"][1:]))
+    assert "dropped" in traceability_check(pack_copy)["detail"]
+
+
+def test_needs_review_approved_is_laundering(pack_copy):
+    rewrite_traceability(pack_copy, lambda d: [r["approval"].update(state="approved", actor="x") for r in d["requirements"] if r["status"] == "needs_review"])
+    check = traceability_check(pack_copy)
+    assert check["status"] == "failed"
+    assert "unreviewed never approves" in check["detail"]
+
+
+def test_approval_without_actor_fails(pack_copy):
+    def mutate(d):
+        row = next(r for r in d["requirements"] if r["approval"]["state"] == "approved")
+        row["approval"] = {"state": "approved"}
+    rewrite_traceability(pack_copy, mutate)
+    assert "laundering" in traceability_check(pack_copy)["detail"]
+
+
+def test_fabricated_link_on_rejected_row_still_verbatim_checked(pack_copy):
+    # injecting a fabricated link into a rejected row: verbatim control must judge the text
+    def mutate(d):
+        row = next(r for r in d["requirements"] if r["status"] == "rejected")
+        row["linked_clauses"] = [{"atom": "easter3_month_day", "clause_type": "ensures", "clause_text": "totally fabricated"}]
+    rewrite_traceability(pack_copy, mutate)
+    assert traceability_check(pack_copy)["status"] == "failed"
+
+
+def test_never_established_boundary_unchanged_by_traceability(pack_copy):
+    report = recheck.build_report(pack_copy)
+    names = [n["edge"] for n in report["never_established"]]
+    assert "host_semantic_equivalence" in names
+    assert "business_domain_adequacy" in names
+    assert all(n["status"] == "not_established" for n in report["never_established"])

@@ -19,6 +19,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -325,6 +326,102 @@ def check_producer_metadata(pack_dir: Path) -> dict:
     return {"name": "producer_metadata", "edge_class": "producer_declared", "status": "established", "detail": detail}
 
 
+REQUIREMENT_STATUSES_VOCABULARY = {"formalized", "unformalized", "rejected", "assumed", "needs_review"}
+APPROVAL_STATES_VOCABULARY = {"unreviewed", "approved", "rejected"}
+
+
+def check_agent_traceability_boundary(pack_dir: Path) -> dict:
+    """Structural consistency validation of the reviewer-curated traceability fixture.
+
+    Pinned evidence input, never executed. Fail-closed controls: provenance
+    must be explicitly reviewer-curated; every clause link must target a real
+    atom in the vendored easter3.mm AND its clause text must appear verbatim
+    in the contract bytes; statuses must mirror the vendored requirements.json
+    exactly; approval states stay inside vocabulary and approved/rejected rows
+    must name an actor. Structural consistency only — never upgrades curated
+    linkage to independent adequacy, approval, correctness, or requirement truth."""
+    problems: list[str] = []
+    fixture = pack_dir / "agent_traceability.json"
+    if not fixture.exists():
+        return {
+            "name": "agent_traceability_boundary",
+            "edge_class": "assumed_correspondence",
+            "status": "failed",
+            "detail": "reviewer-curated traceability fixture missing from the vendored pack — post-#517 packs must carry it",
+        }
+    try:
+        doc = json.loads(fixture.read_text())
+    except json.JSONDecodeError:
+        doc = None
+    if not isinstance(doc, dict):
+        return {
+            "name": "agent_traceability_boundary",
+            "edge_class": "assumed_correspondence",
+            "status": "failed",
+            "detail": "traceability fixture malformed — fails closed, never silently skipped",
+        }
+    if doc.get("schema") != "mumei-agent.requirement-traceability/v1":
+        problems.append("unexpected traceability schema — integrity violation")
+    provenance = doc.get("provenance") or {}
+    if provenance.get("kind") != "reviewer-curated":
+        problems.append("provenance is not explicitly reviewer-curated — mined or LLM-only links are never curated evidence")
+    contract_text = (pack_dir / "easter3.mm").read_text() if (pack_dir / "easter3.mm").exists() else ""
+    atom_names = set(re.findall(r"atom\s+([A-Za-z_][A-Za-z0-9_]*)", contract_text))
+    requirements = doc.get("requirements", [])
+    if not requirements:
+        problems.append("traceability fixture carries no requirements")
+    seen: dict[str, dict] = {}
+    for req in requirements if isinstance(requirements, list) else []:
+        req_id = req.get("requirement_id", "?")
+        if req_id in seen:
+            problems.append(f"duplicate requirement id: {req_id}")
+        seen[req_id] = req
+        status = req.get("status")
+        if status not in REQUIREMENT_STATUSES_VOCABULARY:
+            problems.append(f"{req_id}: status outside vocabulary: {status!r}")
+        approval = req.get("approval", {})
+        state = approval.get("state")
+        if state not in APPROVAL_STATES_VOCABULARY:
+            problems.append(f"{req_id}: approval state outside vocabulary: {state!r}")
+        elif state in ("approved", "rejected") and not approval.get("actor"):
+            problems.append(f"{req_id}: {state} approval without an actor — approval laundering")
+        if status == "needs_review" and state == "approved":
+            problems.append(f"{req_id}: needs_review row approved — unreviewed never approves")
+        for link in req.get("linked_clauses", []) or []:
+            atom = link.get("atom")
+            if atom not in atom_names:
+                problems.append(f"{req_id}: clause link targets absent atom: {atom!r}")
+            text = link.get("clause_text", "")
+            if not text or text not in contract_text:
+                problems.append(f"{req_id}: linked clause text not verbatim in easter3.mm — fabricated or drifted link")
+    # status mirror: traceability statuses must equal requirements.json exactly —
+    # curation never upgrades a status, and divergence is an integrity failure
+    rows_doc = json.loads((pack_dir / "requirements.json").read_text()) if (pack_dir / "requirements.json").exists() else {}
+    rows = {f"REQ-{r['id']}": r for r in rows_doc.get("requirements", []) if isinstance(r, dict) and r.get("id")}
+    if rows:
+        missing = sorted(set(rows) - set(seen))
+        extra = sorted(set(seen) - set(rows))
+        if missing:
+            problems.append(f"dropped requirements — silent pass is never allowed: {', '.join(missing)}")
+        if extra:
+            problems.append(f"fixture carries requirements with no source row: {', '.join(extra)}")
+        for req_id in sorted(set(rows) & set(seen)):
+            if seen[req_id].get("status") != rows[req_id].get("status"):
+                problems.append(f"{req_id}: status diverges from requirements.json — curation never upgrades")
+    status = "failed" if problems else "established"
+    detail = "; ".join(problems) if problems else (
+        f"curated traceability boundary validated: {len(requirements)} requirements mirror requirements.json exactly, "
+        "provenance reviewer-curated, every linked clause verbatim in easter3.mm — structural consistency only, "
+        "never independent adequacy or approval"
+    )
+    return {
+        "name": "agent_traceability_boundary",
+        "edge_class": "assumed_correspondence",
+        "status": status,
+        "detail": detail,
+    }
+
+
 def build_report(pack_dir: Path) -> dict:
     checks = [
         check_content_identity(pack_dir),
@@ -334,13 +431,14 @@ def build_report(pack_dir: Path) -> dict:
         check_envelope_property(),
         check_mutation_matrix(pack_dir),
         check_producer_metadata(pack_dir),
+        check_agent_traceability_boundary(pack_dir),
         check_verification_rerun(pack_dir),
     ]
     never = [
         {"edge": name, "status": "not_established", "detail": "never established by design"}
         for name in NEVER_ESTABLISHED
     ]
-    required = {"content_identity", "requirement_matrix", "host_observations", "exhaustive_concordance", "envelope_property", "mutation_matrix_structure", "producer_metadata"}
+    required = {"content_identity", "requirement_matrix", "host_observations", "exhaustive_concordance", "envelope_property", "mutation_matrix_structure", "producer_metadata", "agent_traceability_boundary"}
     ok = all(check["status"] in {"established", "not_established"} for check in checks) and all(
         check["status"] == "established" for check in checks if check["name"] in required
     )

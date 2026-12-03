@@ -1,7 +1,7 @@
 {
   "schema": "mumei-audit-consumer-pilot.pinned-source/v0",
   "producer_repo": "mumei-lang/mumei-demo",
-  "producer_revision": "aec134bffe738b598aa1f29d2cad3ae01626846e",
+  "producer_revision": "893516f73c1cb33852fae5d11955918b7d6e030d",
   "producer_paths_prefix": "scenarios/real_migration_easter3/",
   "note": "Vendored bytes plus sha256 pins in pack.json are the integrity boundary; fetching is optional and never required by the re-check harness."
 }
