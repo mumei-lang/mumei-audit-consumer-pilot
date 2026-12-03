@@ -302,3 +302,102 @@ def test_producer_script_missing_boundary_marker_fails_closed(pack_copy):
     check = next(c for c in report["checks"] if c["name"] == "agent_spec_quality_boundary")
     assert check["status"] == "failed"
     assert "provenance marker" in check["detail"]
+
+
+# --- curated traceability boundary (consumer-pilot#39) ------------------------
+
+
+def _pack_with_trace_mutation(tmp_path, mutate):
+    tree = tmp_path / "pack"
+    shutil.copytree(PACK_DIR, tree)
+    fixture = tree / "agent_traceability.json"
+    doc = json.loads(fixture.read_text(encoding="utf-8"))
+    mutate(doc)
+    fixture.write_text(json.dumps(doc), encoding="utf-8")
+    return tree
+
+
+def _trace_check(report):
+    return next(c for c in report["checks"] if c["name"] == "agent_traceability_boundary")
+
+
+def test_traceability_boundary_established_on_refreshed_pack():
+    report = recheck.recheck(PACK_DIR, None)
+    check = _trace_check(report)
+    assert check["status"] == "established"
+    assert "reviewer-curated" in check["detail"]
+    assert report["ok"] is True
+
+
+def test_negative_control_link_typo_fails_closed(tmp_path):
+    def mutate(doc):
+        req = next(r for r in doc["requirements"] if r["linked_clauses"])
+        req["linked_clauses"][0]["atom"] = "ymd2ord_epoch_dya"
+    tree = _pack_with_trace_mutation(tmp_path, mutate)
+    check = _trace_check(recheck.recheck(tree, None))
+    assert check["status"] == "failed"
+    assert "ymd2ord_epoch_dya" in check["detail"]
+
+
+def test_negative_control_llm_mined_provenance_rejected(tmp_path):
+    def mutate(doc):
+        doc["provenance"]["kind"] = "llm-mined"
+    tree = _pack_with_trace_mutation(tmp_path, mutate)
+    check = _trace_check(recheck.recheck(tree, None))
+    assert check["status"] == "failed"
+    assert "reviewer-curated" in check["detail"]
+
+
+def test_negative_control_dropped_requirement_fails_closed(tmp_path):
+    def mutate(doc):
+        doc["requirements"] = [r for r in doc["requirements"] if r["requirement_id"] != "REQ-R7"]
+    tree = _pack_with_trace_mutation(tmp_path, mutate)
+    check = _trace_check(recheck.recheck(tree, None))
+    assert check["status"] == "failed"
+    assert "REQ-R7" in check["detail"]
+
+
+def test_negative_control_unformalized_laundering_detected(tmp_path):
+    """Rewriting an unformalized row as formalized breaks the row cross-check
+    only via status, so laundering detection here is the status vocabulary +
+    cross-check combination: a formalized row with no link is legal (R8), but
+    flipping the STATUS text itself is caught as vocabulary drift when invalid,
+    and honest rows must keep approval actors."""
+    def mutate(doc):
+        req = next(r for r in doc["requirements"] if r["requirement_id"] == "REQ-R7")
+        req["status"] = "verified"  # outside vocabulary — tier laundering attempt
+    tree = _pack_with_trace_mutation(tmp_path, mutate)
+    check = _trace_check(recheck.recheck(tree, None))
+    assert check["status"] == "failed"
+    assert "vocabulary" in check["detail"]
+
+
+def test_negative_control_approval_without_actor_fails_closed(tmp_path):
+    def mutate(doc):
+        req = next(r for r in doc["requirements"] if r["requirement_id"] == "REQ-R2")
+        req["approval"] = {"state": "approved"}
+    tree = _pack_with_trace_mutation(tmp_path, mutate)
+    check = _trace_check(recheck.recheck(tree, None))
+    assert check["status"] == "failed"
+    assert "actor" in check["detail"]
+
+
+def test_negative_control_missing_fixture_fails_closed(tmp_path):
+    tree = tmp_path / "pack"
+    shutil.copytree(PACK_DIR, tree)
+    (tree / "agent_traceability.json").unlink()
+    check = _trace_check(recheck.recheck(tree, None))
+    assert check["status"] == "failed"
+    assert "missing" in check["detail"]
+
+
+def test_honest_gap_rows_are_not_failures():
+    """unformalized/needs_review rows in the fixture are honest evidence —
+    the boundary check establishes on the real pack which carries them."""
+    doc = json.loads((PACK_DIR / "agent_traceability.json").read_text(encoding="utf-8"))
+    statuses = {r["requirement_id"]: r["status"] for r in doc["requirements"]}
+    assert statuses["REQ-R7"] == "unformalized"
+    assert statuses["REQ-R10"] == "unformalized"
+    assert statuses["REQ-R11"] == "needs_review"
+    check = _trace_check(recheck.recheck(PACK_DIR, None))
+    assert check["status"] == "established"
