@@ -482,3 +482,67 @@ def test_business_rows_unaffected_by_metadata_upgrade_attempt(tmp_path):
     # requirement matrix check still pins needs_review on P6/P7/L2/L6
     matrix = check(report, "requirement_matrix")
     assert matrix["status"] == "established"
+
+
+# --- live taxonomy-version agreement (consumer-pilot#53) ---------------------
+
+
+def test_real_pack_version_agreement_is_live_no_fallback_note():
+    """post-#507 pack declares the version; full matching runs without the
+    unversioned-emission fallback note."""
+    report = recheck.recheck(PACK)
+    detail = meta_detail(report)
+    assert check(report, "producer_metadata")["status"] == "established"
+    assert "declares no taxonomy version" not in detail
+    assert recheck.CONSUMER_TAXONOMY_VERSION in detail
+
+
+def test_consumer_pin_is_independently_computed_not_copied():
+    """the consumer expectation derives from the consumer-pinned vocabulary —
+    never read from the pack. A pack declaring a different-looking string that
+    happens to match nothing degrades rather than passes."""
+    pack_doc = json.loads((PACK / "pack.json").read_text())
+    emitted = pack_doc["producer_metadata_taxonomy_version"]
+    # agreement is real because both sides derive the same vocabulary digest
+    assert emitted == recheck.CONSUMER_TAXONOMY_VERSION
+    # and the consumer value is computable without touching the pack at all
+    import hashlib
+    independent = "consumer-taxonomy-sha256:" + hashlib.sha256(
+        "|".join(sorted(recheck.CONSUMER_KNOWN_CLASSES)).encode("utf-8")
+    ).hexdigest()[:16]
+    assert independent == emitted
+
+
+def test_plausible_but_wrong_version_degrades_not_passes(tmp_path):
+    dst = tree(tmp_path)
+    def forged(doc):
+        # well-formed but not the consumer-pinned derivation
+        doc["producer_metadata_taxonomy_version"] = "consumer-taxonomy-sha256:1111111111111111"
+    rewrite_pack(dst, forged)
+    report = recheck.recheck(dst)
+    assert report["ok"]
+    assert check(report, "producer_metadata")["status"] == "not_established"
+    assert "structural-only" in meta_detail(report)
+
+
+def test_degraded_version_leaves_other_checks_untouched(tmp_path):
+    """structural-only degradation never reclassifies or weakens any other edge."""
+    dst = tree(tmp_path)
+    def forged(doc):
+        doc["producer_metadata_taxonomy_version"] = "consumer-taxonomy-sha256:1111111111111111"
+    rewrite_pack(dst, forged)
+    report = recheck.recheck(dst)
+    assert report["ok"]
+    for c in report["checks"]:
+        if c["name"] != "producer_metadata":
+            assert c["status"] == "established", c["name"]
+    assert {r["edge"] for r in report["never_established"]} == set(recheck.NEVER_ESTABLISHED)
+
+
+def test_version_field_byte_provenance_honest():
+    """the vendored pack is byte-for-byte the post-#507 producer revision —
+    digests still verify and the pin names that revision."""
+    pin = json.loads((PACK / "PINNED_SOURCE.json").read_text())
+    assert pin["producer_revision"] == "647b067c72a96d62086cd8e680d534f6de088b54"
+    report = recheck.recheck(PACK)
+    assert check(report, "content_identity")["status"] == "established"
