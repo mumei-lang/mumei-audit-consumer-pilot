@@ -209,11 +209,15 @@ def recheck_series(series: object, row_id: object) -> list[str]:
                 problems.append(f"{prefix}: version {idx} committed but version {idx - 1} never did — lineage anchor unverifiable, never assumed")
             elif parent != committed[idx - 1]:
                 problems.append(f"{prefix}: version {idx} parent digest does not bind version {idx - 1} — lineage gap")
-    # terminal states inside canonical vocabulary wherever present
+    # terminal states are mandatory on completed validation — a missing or
+    # null state is malformed input reading as a semantic outcome downstream,
+    # and the consumer enforces this independently of the producer fixture validator
     for r in rounds:
         if isinstance(r, dict) and r.get("validation_outcome") == "validation_completed":
             ts = r.get("terminal_state")
-            if ts is not None and ts not in CANONICAL_TERMINAL_STATES:
+            if ts is None:
+                problems.append(f"{prefix}: validation_completed round missing terminal_state — malformed evidence must never read as a semantic outcome")
+            elif ts not in CANONICAL_TERMINAL_STATES:
                 problems.append(f"{prefix}: round terminal_state {ts!r} outside canonical vocabulary")
 
     # --- accounting partition independently recounted from round-level data.

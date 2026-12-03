@@ -126,6 +126,35 @@ class TestLineage:
         assert any("committed twice" in p for p in _problems(report))
 
 
+class TestTerminalStateEnforcement:
+    def test_negative_terminal_state_missing_key(self):
+        report = _report()
+        def drop(series):
+            for rd in series["rounds"]:
+                if rd.get("validation_outcome") == "validation_completed":
+                    rd.pop("terminal_state", None)
+        _mutate_row(report, "clean-termination", drop)
+        assert any("missing terminal_state" in p for p in _problems(report))
+
+    def test_negative_terminal_state_null(self):
+        report = _report()
+        def nullify(series):
+            for rd in series["rounds"]:
+                if rd.get("validation_outcome") == "validation_completed":
+                    rd["terminal_state"] = None
+        _mutate_row(report, "clean-termination", nullify)
+        assert any("missing terminal_state" in p for p in _problems(report))
+
+    def test_negative_terminal_state_unknown_vocabulary(self):
+        report = _report()
+        def bogus(series):
+            for rd in series["rounds"]:
+                if rd.get("validation_outcome") == "validation_completed":
+                    rd["terminal_state"] = "invented_state"
+        _mutate_row(report, "clean-termination", bogus)
+        assert any("outside canonical vocabulary" in p for p in _problems(report))
+
+
 class TestAccountingPartition:
     def test_negative_infrastructure_recount_mismatch(self):
         report = _report()
