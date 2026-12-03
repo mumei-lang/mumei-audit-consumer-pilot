@@ -35,7 +35,12 @@ negative tests, and the positive control is the vendored honest absence.
 3. Applicability honesty strengthened: `additive_evidence_applicability` must
    explicitly cover both `escape_evidence` and `witness_evidence` as `not_applicable`
    — silence would read as zero rather than absence.
-4. `outcomes.provenance_boundary` machine-readable: `established` / `not_established`.
+4. `outcomes.provenance_present` (count) is separated from `outcomes.provenance_boundary`
+   (three-way): zero provenance blocks observed → `not_applicable` (a finite negative
+   observation — "nothing malformed was found" — is never an established boundary,
+   and this pack generates no verifier provenance at all); blocks present and all
+   valid → `established`; any malformed → `not_established`. `not_applicable` never
+   collapses into the established vocabulary.
 
 ## Negative tests (`tests/test_recheck_multi_round_measurement.py`, 20 new)
 

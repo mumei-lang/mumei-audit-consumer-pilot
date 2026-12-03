@@ -401,22 +401,26 @@ def validate_v2_provenance(prov: object, where: str) -> list[str]:
     return problems
 
 
-def scan_for_provenance(node: object, where: str, problems: list[str]) -> None:
+def scan_for_provenance(node: object, where: str, problems: list[str], count: list[int] | None = None) -> None:
     """Walk vendored bytes: every verifier_provenance block is validated as exact
     v2; every flat v1-shaped provenance is fail-closed. Absence is honest — this
-    scan never fabricates presence."""
+    scan never fabricates presence. ``count`` (a one-element list) tallies the
+    provenance blocks actually observed so callers can distinguish a finite
+    negative observation (nothing malformed) from an established boundary."""
     if isinstance(node, dict):
         keys = set(node.keys())
         if "verifier_provenance" in keys:
+            if count is not None:
+                count[0] += 1
             problems.extend(validate_v2_provenance(node["verifier_provenance"], where))
         elif keys & {"mumei_bin_present", "mumei_bin_sha256"} or ("mumei_source_commit" in keys and "epistemic_typing" not in keys):
             problems.append(f"{where}: flat v1-shaped provenance keys present without v2 typing — schema drift / downgraded provenance rejected")
         for key, value in node.items():
             if key != "verifier_provenance":
-                scan_for_provenance(value, f"{where}.{key}", problems)
+                scan_for_provenance(value, f"{where}.{key}", problems, count)
     elif isinstance(node, list):
         for i, item in enumerate(node):
-            scan_for_provenance(item, f"{where}[{i}]", problems)
+            scan_for_provenance(item, f"{where}[{i}]", problems, count)
 
 
 def recheck_report(report: object, bundle_root: Path) -> tuple[list[str], dict]:
@@ -496,8 +500,23 @@ def recheck_report(report: object, bundle_root: Path) -> tuple[list[str], dict]:
     # v2 verifier provenance boundary: scan all vendored report bytes — any
     # provenance block present must be exact v2; flat v1 shapes are schema drift;
     # absence is honest (the replay path never executes a verifier)
-    scan_for_provenance(report, "report", problems)
-    outcomes["provenance_boundary"] = "not_established" if any("provenance" in p or "established block" in p or "inferred" in p for p in problems) else "established"
+    provenance_count = [0]
+    problems_before_scan = len(problems)
+    scan_for_provenance(report, "report", problems, provenance_count)
+    scan_problems = len(problems) - problems_before_scan
+    # epistemic separation (#90 review): "nothing malformed was found" over zero
+    # observed provenance blocks is a finite negative observation, never an
+    # established boundary — the vendored replay pack generates no verifier
+    # provenance at all, so the honest outcome is not_applicable, separated from
+    # both established (blocks present AND all valid) and not_established
+    # (malformed provenance present)
+    outcomes["provenance_present"] = provenance_count[0]
+    if scan_problems:
+        outcomes["provenance_boundary"] = "not_established"
+    elif provenance_count[0] == 0:
+        outcomes["provenance_boundary"] = "not_applicable"
+    else:
+        outcomes["provenance_boundary"] = "established"
 
     # forbidden positive claims across the whole report blob — verdict-position scan
     blob = json.dumps(report).lower()

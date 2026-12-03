@@ -459,10 +459,43 @@ class TestProvenanceScanInReport:
         problems = _problems(report)
         assert any("escape_evidence" in p for p in problems)
 
-    def test_negative_provenance_boundary_outcome_machine_readable(self):
+    def test_provenance_boundary_three_way_epistemic_split(self):
+        # absent provenance: finite negative observation, never "established"
         report = _report()
         _, outcomes = rc.recheck_report(report, rc.BUNDLE)
-        assert outcomes["provenance_boundary"] == "established"
+        assert outcomes["provenance_present"] == 0
+        assert outcomes["provenance_boundary"] == "not_applicable"
+        # malformed provenance present: not_established
+        report = _report()
         report["rows"][0]["verifier_provenance"] = {"mumei_bin_present": True}
         _, outcomes = rc.recheck_report(report, rc.BUNDLE)
+        assert outcomes["provenance_present"] == 1
         assert outcomes["provenance_boundary"] == "not_established"
+        # valid provenance present: established — and not vacuously
+        report = _report()
+        report["rows"][0]["verifier_provenance"] = _v2_provenance()
+        _, outcomes = rc.recheck_report(report, rc.BUNDLE)
+        assert outcomes["provenance_present"] == 1
+        assert outcomes["provenance_boundary"] == "established"
+
+    def test_provenance_present_counts_multiple_blocks(self):
+        report = _report()
+        report["rows"][0]["verifier_provenance"] = _v2_provenance()
+        report["rows"][1]["verifier_provenance"] = _v2_provenance()
+        _, outcomes = rc.recheck_report(report, rc.BUNDLE)
+        assert outcomes["provenance_present"] == 2
+        assert outcomes["provenance_boundary"] == "established"
+
+    def test_negative_mixed_valid_and_malformed_is_not_established(self):
+        report = _report()
+        report["rows"][0]["verifier_provenance"] = _v2_provenance()
+        report["rows"][1]["verifier_provenance"] = {"mumei_bin_present": True}
+        _, outcomes = rc.recheck_report(report, rc.BUNDLE)
+        assert outcomes["provenance_present"] == 2
+        assert outcomes["provenance_boundary"] == "not_established"
+
+    def test_not_applicable_never_collapses_to_established_vocabulary(self):
+        report = _report()
+        _, outcomes = rc.recheck_report(report, rc.BUNDLE)
+        assert outcomes["provenance_boundary"] != "established"
+        assert "not_applicable" in outcomes["provenance_boundary"]
