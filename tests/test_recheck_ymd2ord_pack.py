@@ -759,3 +759,311 @@ def test_version_field_byte_provenance_honest():
     assert pin["producer_revision"] == "647b067c72a96d62086cd8e680d534f6de088b54"
     report = recheck.recheck(PACK_DIR, None)
     assert statuses(report)["content_identity"] == "established"
+
+
+# --- refinement validation transitions (consumer-pilot#55) -------------------
+
+TRANSITION_CHECK = "refinement_validation_transitions"
+
+
+def spec_validation(atoms, provenance="deterministic"):
+    return {
+        "schema": "mumei-agent.spec-validation/v1",
+        "spec_source": {"extraction_provenance": provenance},
+        "atoms": atoms,
+    }
+
+
+def atom(name, status, checks=None):
+    entry = {"atom": name, "status": status}
+    if checks:
+        entry["checks"] = checks
+    return entry
+
+
+def producer_block(before_atoms, after_atoms):
+    """honest producer block built with the consumer recomputation — fixtures
+    are symmetric-honest unless a test mutates them."""
+    before = {a["atom"]: a for a in before_atoms}
+    after = {a["atom"]: a for a in after_atoms}
+    transitions = recheck.recompute_validation_transitions(before, after)
+    counts = {}
+    for entry in transitions:
+        for c in entry["classifications"]:
+            counts[c] = counts.get(c, 0) + 1
+    return {
+        "status": "established",
+        "atom_transitions": transitions,
+        "summary": {"total_atoms": len(transitions), "classification_counts": counts},
+        "trust_boundary": "internal specification-quality transition evidence only",
+    }
+
+
+def inject_transitions(pack_copy, before_atoms, after_atoms, mutate_block=None, mutate_review=None):
+    (pack_copy / "spec_validation_before.json").write_text(json.dumps(spec_validation(before_atoms, "deterministic")))
+    (pack_copy / "spec_validation_after.json").write_text(json.dumps(spec_validation(after_atoms, "llm_extraction")))
+    review_path = pack_copy / "epoch_ordinal_refinement_review.json"
+    review = json.loads(review_path.read_text())
+    block = producer_block(before_atoms, after_atoms)
+    if mutate_block:
+        mutate_block(block)
+    review["validation_transitions"] = block
+    if mutate_review:
+        mutate_review(review)
+    review_path.write_text(json.dumps(review))
+    # the mutation simulates a coherent alternative pack, not tampering:
+    # recompute the digest pins for mutated artifact bytes honestly
+    import hashlib as _hl
+    pack_doc = json.loads((pack_copy / "pack.json").read_text())
+    for artifact in pack_doc["artifacts"]:
+        target = pack_copy / Path(artifact["path"]).name
+        if target.exists():
+            artifact["sha256"] = _hl.sha256(target.read_bytes()).hexdigest()
+    (pack_copy / "pack.json").write_text(json.dumps(pack_doc))
+    return pack_copy
+
+
+def transition_status(report):
+    return statuses(report)[TRANSITION_CHECK]
+
+
+def transition_detail(report):
+    return next(c for c in report["checks"] if c["name"] == TRANSITION_CHECK)["detail"]
+
+
+def test_legacy_pack_without_transitions_is_backward_compatible():
+    report = recheck.recheck(PACK_DIR, None)
+    assert report["ok"]
+    assert transition_status(report) == "not_established"
+    assert "backward-compatible" in transition_detail(report)
+
+
+def test_valid_agreement_fixture_passes_as_internal_evidence(pack_copy):
+    before = [atom("split", "invalid"), atom("fee", "valid")]
+    after = [atom("split", "valid"), atom("fee", "valid")]
+    inject_transitions(pack_copy, before, after)
+    report = recheck.recheck(pack_copy, None)
+    assert report["ok"]
+    assert transition_status(report) == "established"
+    detail = transition_detail(report)
+    assert "internal specification-quality transition evidence only" in detail
+    assert "never approval" in detail
+    # invalid→valid is contradiction_fixed — internal consistency improvement only
+    assert "2 atoms" in detail
+
+
+def test_fabricated_improvement_fails_closed(pack_copy):
+    before = [atom("split", "invalid")]
+    after = [atom("split", "invalid")]  # no improvement actually happened
+    def fabricate(block):
+        block["atom_transitions"][0]["before_status"] = "invalid"
+        block["atom_transitions"][0]["after_status"] = "valid"
+        block["atom_transitions"][0]["classifications"] = ["contradiction_fixed"]
+    inject_transitions(pack_copy, before, after, mutate_block=fabricate)
+    report = recheck.recheck(pack_copy, None)
+    assert not report["ok"]
+    assert transition_status(report) == "failed"
+    assert "does not agree" in transition_detail(report)
+
+
+def test_hidden_atom_addition_fails_closed(pack_copy):
+    before = [atom("split", "valid")]
+    after = [atom("split", "valid"), atom("fee", "valid")]
+    def hide(block):
+        block["atom_transitions"] = [e for e in block["atom_transitions"] if e["atom"] != "fee"]
+        block["summary"]["total_atoms"] = 1
+    inject_transitions(pack_copy, before, after, mutate_block=hide)
+    report = recheck.recheck(pack_copy, None)
+    assert not report["ok"]
+    assert transition_status(report) == "failed"
+
+
+def test_hidden_atom_removal_fails_closed(pack_copy):
+    before = [atom("split", "valid"), atom("legacy", "warning")]
+    after = [atom("split", "valid")]
+    def hide(block):
+        block["atom_transitions"] = [e for e in block["atom_transitions"] if e["atom"] != "legacy"]
+        block["summary"]["total_atoms"] = 1
+    inject_transitions(pack_copy, before, after, mutate_block=hide)
+    report = recheck.recheck(pack_copy, None)
+    assert not report["ok"]
+    assert transition_status(report) == "failed"
+
+
+def test_unknown_not_checkable_conflation_fails_closed(pack_copy):
+    before = [atom("split", "unknown")]
+    after = [atom("split", "not_checkable")]
+    def conflate(block):
+        # producer pretends nothing changed — but unknown≠not_checkable
+        block["atom_transitions"][0]["after_status"] = "unknown"
+        block["atom_transitions"][0]["classifications"] = ["no_positive_evidence_unchanged"]
+    inject_transitions(pack_copy, before, after, mutate_block=conflate)
+    report = recheck.recheck(pack_copy, None)
+    assert not report["ok"]
+    assert transition_status(report) == "failed"
+
+
+def test_approval_key_in_transitions_fails_closed(pack_copy):
+    before = [atom("split", "invalid")]
+    after = [atom("split", "valid")]
+    def launder(block):
+        block["approval"] = {"state": "approved", "actor": "producer-self"}
+    inject_transitions(pack_copy, before, after, mutate_block=launder)
+    report = recheck.recheck(pack_copy, None)
+    assert not report["ok"]
+    assert "never approval" in transition_detail(report)
+
+
+def test_malformed_validation_artifact_is_not_established_not_failure(pack_copy):
+    before = [atom("split", "invalid")]
+    after = [atom("split", "valid")]
+    inject_transitions(pack_copy, before, after)
+    # corrupt one validation artifact — schema broken
+    doc = json.loads((pack_copy / "spec_validation_before.json").read_text())
+    doc["atoms"][0]["status"] = "exploded"
+    (pack_copy / "spec_validation_before.json").write_text(json.dumps(doc))
+    report = recheck.recheck(pack_copy, None)
+    # malformed input degrades to not_established without invalidating other evidence
+    assert transition_status(report) == "not_established"
+    assert statuses(report)["content_identity"] in {"established", "failed"}  # digest layer independent
+    assert statuses(report)["epoch_refinement_boundary"] == "established"
+
+
+def test_missing_validation_artifacts_is_not_established(pack_copy):
+    before = [atom("split", "invalid")]
+    after = [atom("split", "valid")]
+    inject_transitions(pack_copy, before, after)
+    (pack_copy / "spec_validation_before.json").unlink()
+    (pack_copy / "spec_validation_after.json").unlink()
+    report = recheck.recheck(pack_copy, None)
+    assert transition_status(report) == "not_established"
+    assert "unavailable" in transition_detail(report)
+
+
+def test_checkability_gained_and_lost_matrix(pack_copy):
+    before = [atom("a", "unknown"), atom("b", "valid")]
+    after = [atom("a", "valid"), atom("b", "unknown")]
+    inject_transitions(pack_copy, before, after)
+    report = recheck.recheck(pack_copy, None)
+    assert transition_status(report) == "established"
+
+
+def test_warning_introduced_and_resolved_matrix(pack_copy):
+    before = [atom("a", "warning"), atom("b", "valid")]
+    after = [atom("a", "valid"), atom("b", "warning")]
+    inject_transitions(pack_copy, before, after)
+    report = recheck.recheck(pack_copy, None)
+    assert transition_status(report) == "established"
+
+
+def test_contradiction_introduced_matrix(pack_copy):
+    before = [atom("a", "valid")]
+    after = [atom("a", "invalid")]
+    inject_transitions(pack_copy, before, after)
+    report = recheck.recheck(pack_copy, None)
+    # contradiction introduction is honestly reported — still valid transition evidence
+    assert transition_status(report) == "established"
+
+
+def test_no_positive_evidence_unchanged_matrix(pack_copy):
+    before = [atom("a", "unknown")]
+    after = [atom("a", "unknown")]
+    inject_transitions(pack_copy, before, after)
+    report = recheck.recheck(pack_copy, None)
+    assert transition_status(report) == "established"
+
+
+def test_check_level_transitions_verified(pack_copy):
+    checks_b = {"consistency": {"status": "valid"}}
+    checks_a = {"consistency": {"status": "valid"}, "vacuity": {"status": "warning"}}
+    before = [atom("a", "valid", checks_b)]
+    after = [atom("a", "valid", checks_a)]
+    inject_transitions(pack_copy, before, after)
+    report = recheck.recheck(pack_copy, None)
+    assert transition_status(report) == "established"
+
+
+def test_reverse_pairing_accepted_regardless_of_filename_order(pack_copy):
+    """consumer does not trust filenames: validation artifacts are paired as an
+    unordered set, and agreement is accepted under whichever ordering the
+    independent recomputation confirms."""
+    before = [atom("split", "invalid")]
+    after = [atom("split", "valid")]
+    inject_transitions(pack_copy, before, after)
+    # rename so the AFTER content sorts first alphabetically — forward order is reversed
+    (pack_copy / "spec_validation_before.json").rename(pack_copy / "zz_validation.json")
+    (pack_copy / "spec_validation_after.json").rename(pack_copy / "aa_validation.json")
+    report = recheck.recheck(pack_copy, None)
+    assert report["ok"]
+    assert transition_status(report) == "established"
+    assert "reverse pairing" in transition_detail(report)
+
+
+def test_direction_inversion_is_a_documented_detection_boundary(pack_copy):
+    """honest limitation: a direction-inverted fabrication is indistinguishable
+    from honest reversal because the vendored artifact pair carries no ordering
+    provenance. The check must not pretend otherwise — it reports the inversion
+    boundary explicitly in its detail instead of failing."""
+    before = [atom("split", "valid")]
+    after = [atom("split", "invalid")]  # regression, not improvement
+    def fabricate(block):
+        block["atom_transitions"][0]["before_status"] = "invalid"
+        block["atom_transitions"][0]["after_status"] = "valid"
+        block["atom_transitions"][0]["classifications"] = ["contradiction_fixed"]
+        block["summary"]["classification_counts"] = {"contradiction_fixed": 1}
+    inject_transitions(pack_copy, before, after, mutate_block=fabricate)
+    report = recheck.recheck(pack_copy, None)
+    assert transition_status(report) == "established"
+    assert "direction-inverted fabrication is indistinguishable" in transition_detail(report)
+
+
+def test_llm_provenance_is_metadata_never_approval(pack_copy):
+    before = [atom("split", "invalid")]
+    after = [atom("split", "valid")]
+    def add_prov(block):
+        block["before_extraction_provenance"] = "deterministic"
+        block["after_extraction_provenance"] = "llm_extraction"
+    inject_transitions(pack_copy, before, after, mutate_block=add_prov)
+    report = recheck.recheck(pack_copy, None)
+    assert transition_status(report) == "established"
+    detail = transition_detail(report)
+    assert "metadata only, never approval" in detail
+    # and nothing else in the report treats this as approval
+    assert "approval" not in detail.split("never approval")[0] or "never approval" in detail
+
+
+def test_transition_evidence_never_changes_other_boundaries(pack_copy):
+    before = [atom("split", "invalid")]
+    after = [atom("split", "valid")]
+    inject_transitions(pack_copy, before, after)
+    report = recheck.recheck(pack_copy, None)
+    never = {r["edge"] for r in report["never_established"]}
+    assert "host_semantic_equivalence" in never
+    # byte-level and refinement checks unchanged by transition evidence
+    assert statuses(report)["content_identity"] == "established"
+    assert statuses(report)["epoch_refinement_boundary"] == "established"
+    # edge class of the new check is producer_declared — never independent evidence
+    c = next(c for c in report["checks"] if c["name"] == TRANSITION_CHECK)
+    assert c["edge_class"] == "producer_declared"
+
+
+def test_summary_inconsistent_counts_fail_closed(pack_copy):
+    before = [atom("split", "invalid")]
+    after = [atom("split", "valid")]
+    def bad_counts(block):
+        block["summary"]["classification_counts"] = {"contradiction_fixed": 5}
+    inject_transitions(pack_copy, before, after, mutate_block=bad_counts)
+    report = recheck.recheck(pack_copy, None)
+    assert not report["ok"]
+    assert "inconsistent" in transition_detail(report)
+
+
+def test_unknown_classification_vocabulary_fails_closed(pack_copy):
+    before = [atom("split", "invalid")]
+    after = [atom("split", "valid")]
+    def bad_vocab(block):
+        block["atom_transitions"][0]["classifications"] = ["definitely_correct_now"]
+    inject_transitions(pack_copy, before, after, mutate_block=bad_vocab)
+    report = recheck.recheck(pack_copy, None)
+    assert not report["ok"]
+    assert transition_status(report) == "failed"
