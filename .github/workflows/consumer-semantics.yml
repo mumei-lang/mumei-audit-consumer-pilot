@@ -50,4 +50,5 @@ jobs:
           tests/test_recheck_payment_readiness.py
           tests/test_recheck_replacement_measurement.py
           tests/test_recheck_multi_round_measurement.py
+          tests/test_recheck_decision_packets.py
           -q

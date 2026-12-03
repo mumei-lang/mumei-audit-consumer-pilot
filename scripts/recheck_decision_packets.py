@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Independent consumer re-check of human decision packets (consumer-pilot#82).
+
+The packets (mumei-demo#543, schema ``mumei-demo.human-decision-packet/v0``)
+are vendored byte-for-byte under ``evidence/decision-packets/`` at the producer
+commit recorded in ``PINNED_SOURCE.json``. They are producer-side review
+preparation — never human decisions. This harness treats them as untrusted
+bytes and independently verifies, fail-closed:
+
+- vendored bytes match the sha256 pins in PINNED_SOURCE.json (integrity boundary)
+- packet schema is exactly the pinned v0 schema (stale/migrated schema rejected)
+- every digest-bound reference resolves inside the bundle and its sha256
+  matches the vendored bytes — never trusted from producer text
+- coverage: exactly one packet per open (needs_review/unformalized) row of the
+  vendored requirements artifacts; no packet exists for any closed row
+- state is exactly ``pending_human_decision`` and no approval-shaped key or
+  approval/adequacy/correctness vocabulary exists in the machine status surface
+- alternatives are exactly the canonical five with non-empty consequences
+- absent references carry explicit absence reasons — evidence absence is
+  never zero and never strength
+
+This harness is an independent reimplementation: it does not import or execute
+producer validation code. What it establishes is internal consistency and
+honest labeling of the producer packaging — review readiness only, never human
+approval, correctness, adequacy, business suitability, or semantic equivalence.
+Deeper semantic verification of the referenced validation artifacts is
+``not_established`` here: it is covered (for the lanes where it exists) by the
+independent reqlinked-validation recheck lane, and absence of that coverage is
+reported, never silently treated as verification.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BUNDLE = ROOT / "evidence" / "decision-packets"
+
+REPORT_SCHEMA = "mumei-audit-consumer-pilot.decision-packets-recheck/v0"
+PACKET_SCHEMA = "mumei-demo.human-decision-packet/v0"
+PIN_SCHEMA = "mumei-audit-consumer-pilot.decision-packets-pin/v0"
+
+LANES = ["real_migration_easter3", "real_migration_ymd2ord", "real_migration_payment_ledger"]
+OPEN_STATUSES = {"needs_review", "unformalized"}
+
+CANONICAL_ALTERNATIVES = ["accept", "reject", "narrow_domain", "defer", "reformulate"]
+
+FABRICATED_DECISION_KEYS = {"decision_record", "approval", "human_decision", "signoff", "sign_off"}
+STATUS_SURFACE_KEYS = {"state", "decision", "outcome", "verdict", "resolution", "status_override"}
+PROHIBITED_STATUS_VOCABULARY = [
+    "approved", "approval", "adequate", "adequacy", "correct", "correctness",
+    "business_suitable", "semantically_equivalent", "semantic_equivalence",
+    "resolved", "accepted", "rejected", "endorsed",
+]
+
+REQUIRED_REFERENCE_LABELS = {"requirement_artifact", "traceability_artifact", "validation_evidence", "source_scenario_documentation"}
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def recheck(bundle: Path = BUNDLE) -> dict:
+    report = {
+        "schema": REPORT_SCHEMA,
+        "overall": "not_established",
+        "problems": [],
+        "lanes": {},
+        "coverage": {},
+        "limitations": [],
+        "boundary": (
+            "consumer re-check of producer review-preparation packets only — packet validity "
+            "is review readiness, never human approval, correctness, adequacy, business "
+            "suitability, or semantic equivalence; absence of evidence is never zero and "
+            "never strength"
+        ),
+    }
+    problems = report["problems"]
+
+    pin_path = bundle / "PINNED_SOURCE.json"
+    if not pin_path.exists():
+        problems.append("PINNED_SOURCE.json missing — provenance boundary absent")
+        return report
+    try:
+        pin = json.loads(pin_path.read_text())
+    except json.JSONDecodeError as exc:
+        problems.append(f"PINNED_SOURCE.json is malformed JSON — untrusted bytes must never crash the verifier: {exc}")
+        return report
+    if not isinstance(pin, dict):
+        problems.append("PINNED_SOURCE.json is not an object")
+        return report
+    if pin.get("schema") != PIN_SCHEMA:
+        problems.append(f"pin schema must be {PIN_SCHEMA}")
+
+    # 1. vendored bytes match pins
+    pinned = {f["path"]: f["sha256"] for f in pin.get("files", [])}
+    for rel, digest in sorted(pinned.items()):
+        path = bundle / rel
+        if not path.exists():
+            problems.append(f"pinned file missing: {rel}")
+        elif sha256(path.read_bytes()) != digest:
+            problems.append(f"pinned file digest mismatch (tampered or stale): {rel}")
+    stray = []
+    for path in sorted(bundle.rglob("*")):
+        if path.is_file() and path.name != "PINNED_SOURCE.json":
+            rel = str(path.relative_to(bundle))
+            if rel not in pinned:
+                stray.append(rel)
+    for rel in stray:
+        problems.append(f"unpinned file present in bundle: {rel} — undeclared bytes are not evidence")
+
+    # 2. per-lane packet verification
+    total_open = 0
+    total_packets = 0
+    for lane in LANES:
+        lane_dir = bundle / "scenarios" / lane
+        lane_problems = []
+        req_path = lane_dir / "requirements.json"
+        if not req_path.exists():
+            lane_problems.append("requirements artifact missing — coverage cannot be established")
+            report["lanes"][lane] = {"status": "not_established", "problems": lane_problems}
+            continue
+        try:
+            requirements = json.loads(req_path.read_text())["requirements"]
+        except (json.JSONDecodeError, KeyError, TypeError) as exc:
+            lane_problems.append(f"requirements artifact malformed — coverage not_established, never assumed: {exc}")
+            report["lanes"][lane] = {"status": "not_established", "problems": lane_problems}
+            problems.extend(lane_problems)
+            continue
+        open_rows = sorted(r["id"] for r in requirements if r.get("status") in OPEN_STATUSES)
+        closed_rows = sorted(r["id"] for r in requirements if r.get("status") not in OPEN_STATUSES)
+        total_open += len(open_rows)
+
+        packet_dir = lane_dir / "decision_packets"
+        packet_files = sorted(packet_dir.glob("*.json")) if packet_dir.exists() else []
+        packet_ids = sorted(p.stem for p in packet_files)
+        total_packets += len(packet_ids)
+
+        for rid in open_rows:
+            if rid not in packet_ids:
+                lane_problems.append(f"open row {rid} has no packet — omitted open row")
+        for pid in packet_ids:
+            if pid not in open_rows:
+                lane_problems.append(f"packet {pid} exists for a row that is not open — fabricated or stale packet")
+            if packet_ids.count(pid) != 1:
+                lane_problems.append(f"packet {pid} duplicated")
+        for rid in closed_rows:
+            if rid in packet_ids:
+                lane_problems.append(f"closed row {rid} has a packet — fabricated approval surface")
+
+        for pf in packet_files:
+            try:
+                packet = json.loads(pf.read_text())
+            except json.JSONDecodeError as exc:
+                lane_problems.append(f"{pf.name}: malformed JSON: {exc}")
+                continue
+            prefix = f"{lane}/{pf.name}"
+            if packet.get("schema") != PACKET_SCHEMA:
+                lane_problems.append(f"{prefix}: schema must be exactly {PACKET_SCHEMA} — stale or migrated schema rejected")
+            if packet.get("state") != "pending_human_decision":
+                lane_problems.append(f"{prefix}: state must be exactly pending_human_decision — anything else is a fabricated decision")
+            for key in FABRICATED_DECISION_KEYS:
+                if key in packet:
+                    lane_problems.append(f"{prefix}: fabricated decision key '{key}' present")
+            for key in STATUS_SURFACE_KEYS:
+                if key != "state" and isinstance(packet.get(key), str):
+                    lane_problems.append(f"{prefix}: decision-surface key '{key}' must not exist in a review packet")
+            surface = json.dumps({k: v for k, v in packet.items() if k in STATUS_SURFACE_KEYS or k == "state"}).lower()
+            for word in PROHIBITED_STATUS_VOCABULARY:
+                if word in surface:
+                    lane_problems.append(f"{prefix}: approval-shaped vocabulary '{word}' in machine status surface")
+            alts = packet.get("alternatives")
+            if not isinstance(alts, list) or [a.get("alternative") for a in alts] != CANONICAL_ALTERNATIVES:
+                lane_problems.append(f"{prefix}: alternatives must be exactly the canonical five in order")
+            elif any(not a.get("consequences") for a in alts):
+                lane_problems.append(f"{prefix}: alternative without consequences")
+            if packet.get("current_status") not in OPEN_STATUSES:
+                lane_problems.append(f"{prefix}: current_status is not an open status")
+            refs = packet.get("digest_bound_references")
+            if not isinstance(refs, list) or not refs:
+                lane_problems.append(f"{prefix}: digest_bound_references missing")
+                continue
+            labels = [r.get("label") for r in refs]
+            missing_labels = REQUIRED_REFERENCE_LABELS - set(labels)
+            if missing_labels:
+                lane_problems.append(f"{prefix}: missing required reference labels {sorted(missing_labels)}")
+            if labels.count("validation_evidence") > 1:
+                lane_problems.append(f"{prefix}: duplicate validation_evidence labels are ambiguous")
+            for ref in refs:
+                if ref.get("present"):
+                    target = bundle / ref.get("path", "")
+                    if not target.exists():
+                        lane_problems.append(f"{prefix}: referenced artifact missing from bundle: {ref.get('path')}")
+                    elif sha256(target.read_bytes()) != ref.get("sha256"):
+                        lane_problems.append(f"{prefix}: digest mismatch for {ref.get('path')} — reference does not bind the vendored bytes")
+                else:
+                    if ref.get("label") in REQUIRED_REFERENCE_LABELS:
+                        lane_problems.append(f"{prefix}: required reference {ref.get('label')} absent — absence of mandatory evidence fails closed")
+                    if not ref.get("absence_reason"):
+                        lane_problems.append(f"{prefix}: absent reference {ref.get('label')} without explicit absence_reason — absence must never read as zero")
+
+        report["lanes"][lane] = {
+            "status": "verified" if not lane_problems else "failed",
+            "open_rows": len(open_rows),
+            "packets": len(packet_ids),
+            "problems": lane_problems,
+        }
+        problems.extend(lane_problems)
+
+    report["coverage"] = {
+        "open_rows_total": total_open,
+        "packets_total": total_packets,
+        "coverage_exact": total_open == total_packets and not problems,
+    }
+    report["limitations"] = [
+        "not_established: semantic verification of the referenced validation artifacts is not re-performed here — it is covered, for lanes where it exists, by the independent reqlinked-validation recheck lane; this lane verifies digest binding and structural honesty only",
+        "not_established: no human decision exists or is implied — the packets are preparation for a decision that has not happened",
+        "packet markdown files are vendored for inspection but only the machine-readable packets are verified",
+    ]
+    if not problems:
+        report["overall"] = "verified"
+    return report
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report", type=Path, default=None)
+    args = parser.parse_args()
+    report = recheck()
+    rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    if args.report:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(rendered)
+    else:
+        print(rendered, end="")
+    if report["overall"] != "verified":
+        print("decision-packets recheck FAILED", file=sys.stderr)
+        return 1
+    print("decision-packets recheck clean", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
