@@ -25,6 +25,8 @@ FILES = [
     "agent_traceability.json",
     "agent_traceability_before_epoch_refinement.json",
     "epoch_ordinal_refinement_review.json",
+    "spec_validation_before_epoch_refinement.json",
+    "spec_validation_after_epoch_refinement.json",
     "README.md",
 ]
 

@@ -879,6 +879,8 @@ CONSUMER_PRODUCER_METADATA_EXPECTATIONS = {
     "epoch_refinement_before_traceability": "content_identity",
     "reviewer_curated_traceability": "content_identity",
     "epoch_ordinal_refinement_review": "content_identity",
+    "spec_validation_before_epoch_refinement": "content_identity",
+    "spec_validation_after_epoch_refinement": "content_identity",
 }
 
 

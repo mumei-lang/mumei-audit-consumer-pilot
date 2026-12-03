@@ -565,7 +565,7 @@ def test_real_pack_metadata_agrees_and_stays_producer_declared():
     check = next(c for c in report["checks"] if c["name"] == "producer_metadata")
     assert check["status"] == "established"
     assert check["edge_class"] == "producer_declared"
-    assert "9 producer claims cross-checked" in check["detail"]
+    assert "11 producer claims cross-checked" in check["detail"]
 
 
 def test_metadata_absent_is_not_established_note_not_failure(pack_copy):
@@ -658,7 +658,7 @@ def test_taxonomy_version_match_runs_crosscheck(pack_copy):
     report = recheck.recheck(pack_copy, None)
     assert report["ok"]
     assert meta_status(report) == "established"
-    assert "9 producer claims cross-checked" in meta_detail(report)
+    assert "11 producer claims cross-checked" in meta_detail(report)
 
 
 def test_taxonomy_version_non_string_is_malformed(pack_copy):
@@ -756,7 +756,7 @@ def test_degraded_version_leaves_other_checks_untouched(pack_copy):
 
 def test_version_field_byte_provenance_honest():
     pin = json.loads((PACK_DIR / "PINNED_SOURCE.json").read_text())
-    assert pin["producer_revision"] == "647b067c72a96d62086cd8e680d534f6de088b54"
+    assert pin["producer_revision"] == "b3d0516740fe77e532b38be10c6c9c29d772e09b"
     report = recheck.recheck(PACK_DIR, None)
     assert statuses(report)["content_identity"] == "established"
 
@@ -800,8 +800,8 @@ def producer_block(before_atoms, after_atoms):
 
 
 def inject_transitions(pack_copy, before_atoms, after_atoms, mutate_block=None, mutate_review=None):
-    (pack_copy / "spec_validation_before.json").write_text(json.dumps(spec_validation(before_atoms, "deterministic")))
-    (pack_copy / "spec_validation_after.json").write_text(json.dumps(spec_validation(after_atoms, "llm_extraction")))
+    (pack_copy / "spec_validation_before_epoch_refinement.json").write_text(json.dumps(spec_validation(before_atoms, "deterministic")))
+    (pack_copy / "spec_validation_after_epoch_refinement.json").write_text(json.dumps(spec_validation(after_atoms, "llm_extraction")))
     review_path = pack_copy / "epoch_ordinal_refinement_review.json"
     review = json.loads(review_path.read_text())
     block = producer_block(before_atoms, after_atoms)
@@ -831,8 +831,27 @@ def transition_detail(report):
     return next(c for c in report["checks"] if c["name"] == TRANSITION_CHECK)["detail"]
 
 
-def test_legacy_pack_without_transitions_is_backward_compatible():
-    report = recheck.recheck(PACK_DIR, None)
+def test_legacy_pack_without_transitions_is_backward_compatible(pack_copy):
+    """pre-#509 packs had no validation_transitions: stripping the block and
+    the validation artifacts simulates that legacy shape honestly."""
+    review_path = pack_copy / "epoch_ordinal_refinement_review.json"
+    review = json.loads(review_path.read_text())
+    del review["validation_transitions"]
+    review_path.write_text(json.dumps(review))
+    (pack_copy / "spec_validation_before_epoch_refinement.json").unlink()
+    (pack_copy / "spec_validation_after_epoch_refinement.json").unlink()
+    # a coherent pre-#509 pack also lacks the artifact entries — dropping the
+    # files without the entries would be tampering, not a legacy pack
+    pack_doc = json.loads((pack_copy / "pack.json").read_text())
+    pack_doc["artifacts"] = [a for a in pack_doc["artifacts"] if not a["id"].startswith("spec_validation")]
+    # the edited review is re-pinned honestly — a real legacy pack pins its own bytes
+    import hashlib as _hl
+    for artifact in pack_doc["artifacts"]:
+        target = pack_copy / Path(artifact["path"]).name
+        if target.exists():
+            artifact["sha256"] = _hl.sha256(target.read_bytes()).hexdigest()
+    (pack_copy / "pack.json").write_text(json.dumps(pack_doc))
+    report = recheck.recheck(pack_copy, None)
     assert report["ok"]
     assert transition_status(report) == "not_established"
     assert "backward-compatible" in transition_detail(report)
@@ -919,9 +938,9 @@ def test_malformed_validation_artifact_is_not_established_not_failure(pack_copy)
     after = [atom("split", "valid")]
     inject_transitions(pack_copy, before, after)
     # corrupt one validation artifact — schema broken
-    doc = json.loads((pack_copy / "spec_validation_before.json").read_text())
+    doc = json.loads((pack_copy / "spec_validation_before_epoch_refinement.json").read_text())
     doc["atoms"][0]["status"] = "exploded"
-    (pack_copy / "spec_validation_before.json").write_text(json.dumps(doc))
+    (pack_copy / "spec_validation_before_epoch_refinement.json").write_text(json.dumps(doc))
     report = recheck.recheck(pack_copy, None)
     # malformed input degrades to not_established without invalidating other evidence
     assert transition_status(report) == "not_established"
@@ -933,8 +952,8 @@ def test_missing_validation_artifacts_is_not_established(pack_copy):
     before = [atom("split", "invalid")]
     after = [atom("split", "valid")]
     inject_transitions(pack_copy, before, after)
-    (pack_copy / "spec_validation_before.json").unlink()
-    (pack_copy / "spec_validation_after.json").unlink()
+    (pack_copy / "spec_validation_before_epoch_refinement.json").unlink()
+    (pack_copy / "spec_validation_after_epoch_refinement.json").unlink()
     report = recheck.recheck(pack_copy, None)
     assert transition_status(report) == "not_established"
     assert "unavailable" in transition_detail(report)
@@ -984,15 +1003,12 @@ def test_check_level_transitions_verified(pack_copy):
 
 
 def test_reverse_pairing_accepted_regardless_of_filename_order(pack_copy):
-    """consumer does not trust filenames: validation artifacts are paired as an
-    unordered set, and agreement is accepted under whichever ordering the
-    independent recomputation confirms."""
+    """the vendored filenames sort after-content first alphabetically, so the
+    honest improvement fixture exercises reverse pairing with no manipulation:
+    the consumer accepts whichever ordering independent recomputation confirms."""
     before = [atom("split", "invalid")]
     after = [atom("split", "valid")]
     inject_transitions(pack_copy, before, after)
-    # rename so the AFTER content sorts first alphabetically — forward order is reversed
-    (pack_copy / "spec_validation_before.json").rename(pack_copy / "zz_validation.json")
-    (pack_copy / "spec_validation_after.json").rename(pack_copy / "aa_validation.json")
     report = recheck.recheck(pack_copy, None)
     assert report["ok"]
     assert transition_status(report) == "established"
@@ -1067,3 +1083,65 @@ def test_unknown_classification_vocabulary_fails_closed(pack_copy):
     report = recheck.recheck(pack_copy, None)
     assert not report["ok"]
     assert transition_status(report) == "failed"
+
+
+# --- live validation transitions on the real pack (consumer-pilot#57) --------
+
+
+def test_real_pack_transitions_are_live_and_independently_recomputed():
+    report = recheck.recheck(PACK_DIR, None)
+    assert report["ok"]
+    c = next(c for c in report["checks"] if c["name"] == "refinement_validation_transitions")
+    assert c["status"] == "established"
+    assert "independent recomputation agrees" in c["detail"]
+    assert "3 atoms" in c["detail"]
+
+
+def test_real_pack_unchanged_result_is_not_treated_as_improvement():
+    """the honest transition result is all-unchanged: the epoch correction fixed
+    semantic constant correctness that validation cannot see. This must never
+    be represented as improvement evidence."""
+    report = recheck.recheck(PACK_DIR, None)
+    detail = transition_detail(report)
+    assert "internal specification-quality transition evidence only" in detail
+    assert "improvement" not in detail
+    review = json.loads((PACK_DIR / "epoch_ordinal_refinement_review.json").read_text())
+    counts = review["validation_transitions"]["summary"]["classification_counts"]
+    assert counts == {"unchanged": 3}
+    # and no fabricated positive movement anywhere in the real block
+    positive_movement = {"contradiction_fixed", "warning_resolved", "checkability_gained"}
+    for entry in review["validation_transitions"]["atom_transitions"]:
+        assert not (set(entry["classifications"]) & positive_movement)
+
+
+def test_historical_reconstruction_provenance_treated_low():
+    """the before-validation is a labeled historical reconstruction — the check
+    stays producer_declared and never upgrades to independent evidence."""
+    before = json.loads((PACK_DIR / "spec_validation_before_epoch_refinement.json").read_text())
+    assert before["validation_provenance"]["kind"] == "historical_reconstruction"
+    report = recheck.recheck(PACK_DIR, None)
+    c = next(c for c in report["checks"] if c["name"] == "refinement_validation_transitions")
+    assert c["edge_class"] == "producer_declared"
+    # never established edges untouched by live transition evidence
+    never = {r["edge"] for r in report["never_established"]}
+    assert "host_semantic_equivalence" in never
+
+
+def test_post509_revision_byte_provenance_honest():
+    pin = json.loads((PACK_DIR / "PINNED_SOURCE.json").read_text())
+    assert pin["producer_revision"] == "b3d0516740fe77e532b38be10c6c9c29d772e09b"
+    report = recheck.recheck(PACK_DIR, None)
+    assert statuses(report)["content_identity"] == "established"
+
+
+def test_live_transitions_tampering_still_fails_closed(pack_copy):
+    """on the live pack: mutating a validation artifact's atom status breaks
+    agreement with the producer block and fails closed."""
+    before_path = pack_copy / "spec_validation_before_epoch_refinement.json"
+    doc = json.loads(before_path.read_text())
+    doc["atoms"][0]["status"] = "invalid"
+    before_path.write_text(json.dumps(doc))
+    report = recheck.recheck(pack_copy, None)
+    assert not report["ok"]
+    assert transition_status(report) == "failed"
+    assert "does not agree" in transition_detail(report)
