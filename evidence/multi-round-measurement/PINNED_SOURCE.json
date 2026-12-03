@@ -1,0 +1,89 @@
+{
+  "files": [
+    {
+      "bytes": 6288,
+      "path": "docs/analysis/2026-12-04-multi-round-fixture-measurement.md",
+      "sha256": "aea9217612b13946c9a3745b4a179f11f330b7d4b91368da2e16fffab73c1551"
+    },
+    {
+      "bytes": 6533,
+      "path": "fixtures/multi_round_measurement_fixture.json",
+      "sha256": "a9c0601a4aa555f31443f393733e49a16e5ad8b90c3ee25e88a43e3d9fa0251f"
+    },
+    {
+      "bytes": 18,
+      "path": "measurement-output/committed-drafts/committed-draft-admission-stops-clean-v0-351d2b7361fb.json",
+      "sha256": "351d2b7361fbb264882e7f51451276902c603ce4b3d380736a15de5d8d71fddb"
+    },
+    {
+      "bytes": 18,
+      "path": "measurement-output/committed-drafts/committed-draft-admission-stops-clean-v1-92e392857da7.json",
+      "sha256": "92e392857da7df2df9596823d2d25bdef5ba1844840e0614c1e0a96ce4ada354"
+    },
+    {
+      "bytes": 32,
+      "path": "measurement-output/committed-drafts/committed-draft-clean-termination-v0-a4fd22270d23.json",
+      "sha256": "a4fd22270d230132ef747b0c939f593b16d63a91a80f71be699d33a5fd794b43"
+    },
+    {
+      "bytes": 251,
+      "path": "measurement-output/committed-drafts/committed-draft-clean-termination-v1-161c32077391.json",
+      "sha256": "161c32077391af03b3848d97bd09c6045f0afd73fe3c3279ed30ba5cab289576"
+    },
+    {
+      "bytes": 14,
+      "path": "measurement-output/committed-drafts/committed-draft-infrastructure-failure-v0-44b0bf6f3ef0.json",
+      "sha256": "44b0bf6f3ef02717efdc8dc936a0e30dce8040bf73ad757be946cc55c1c6c872"
+    },
+    {
+      "bytes": 12,
+      "path": "measurement-output/committed-drafts/committed-draft-no-progress-cap-v0-6c6f311dff0e.json",
+      "sha256": "6c6f311dff0e1301fb4b8433bc133a18ddcd56c4f0d4ce170eedee4c81da668f"
+    },
+    {
+      "bytes": 12,
+      "path": "measurement-output/committed-drafts/committed-draft-no-progress-cap-v1-7750fe703325.json",
+      "sha256": "7750fe7033250f24799ce2ec0f4a923278251a645399c62dc6f023d5fae397a5"
+    },
+    {
+      "bytes": 12,
+      "path": "measurement-output/committed-drafts/committed-draft-no-progress-cap-v2-8bf790061566.json",
+      "sha256": "8bf7900615666511f7a498f21528ad83ddcafd479fc58127a0f27b22ef594653"
+    },
+    {
+      "bytes": 15,
+      "path": "measurement-output/committed-drafts/committed-draft-sparse-burden-v0-28d30731298a.json",
+      "sha256": "28d30731298ade00198ef6958a602da544221b5723e466d531ed16871d915c5d"
+    },
+    {
+      "bytes": 15,
+      "path": "measurement-output/committed-drafts/committed-draft-sparse-burden-v1-b4a3d126b2c4.json",
+      "sha256": "b4a3d126b2c4c173fbfd4c045bbbc2ff3462426e6326fc0d0386fbde25c8516f"
+    },
+    {
+      "bytes": 15,
+      "path": "measurement-output/committed-drafts/committed-draft-sparse-burden-v2-0b5b55a8507c.json",
+      "sha256": "0b5b55a8507c82e86111758b37ae812d52d0d08f142755915f60bada82eb0150"
+    },
+    {
+      "bytes": 20,
+      "path": "measurement-output/committed-drafts/committed-draft-stationary-fixpoint-v0-76241b2b6627.json",
+      "sha256": "76241b2b662701f7e05a1ed991485ef0fb8558a6db7f6e8345ba343d36d1cb47"
+    },
+    {
+      "bytes": 20,
+      "path": "measurement-output/committed-drafts/committed-draft-stationary-fixpoint-v1-76241b2b6627.json",
+      "sha256": "76241b2b662701f7e05a1ed991485ef0fb8558a6db7f6e8345ba343d36d1cb47"
+    },
+    {
+      "bytes": 22273,
+      "path": "measurement-output/report.json",
+      "sha256": "d9853707e5ea4298f33f3c83816114350ff96565b343f6e3cfb975a1332d6d95"
+    }
+  ],
+  "generation_note": "fixture and analysis doc are vendored byte-for-byte from the producer commit; measurement-output/ is the deterministic regeneration of scripts/run_multi_round_fixture_measurement.py at that commit over the vendored fixture \u2014 execution provenance, never a producer claim",
+  "producer_commit": "a4b8976591206cf83ac2e6484e6277b03cfb37ff",
+  "producer_repo": "mumei-lang/mumei-agent",
+  "schema": "mumei-audit-consumer-pilot.multi-round-measurement-pin/v0",
+  "vendored_at": "2026-12-04"
+}

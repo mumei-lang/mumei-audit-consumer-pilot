@@ -1,0 +1,11 @@
+{
+  "ensures": [
+    "result >= 0"
+  ],
+  "rationale": "narrows the postcondition to close the vacuity candidate",
+  "requires": [
+    "amount > 0"
+  ],
+  "schema": "mumei-agent.replacement-draft/v1",
+  "terminal_state": "draft_candidate_for_review"
+}
