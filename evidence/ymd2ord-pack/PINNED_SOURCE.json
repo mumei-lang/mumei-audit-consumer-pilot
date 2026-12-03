@@ -1,8 +1,8 @@
 {
   "schema": "mumei-audit-consumer-pilot.pinned-evidence-source/v0",
   "producer_repository": "mumei-lang/mumei-demo",
-  "producer_revision": "647b067c72a96d62086cd8e680d534f6de088b54",
+  "producer_revision": "b3d0516740fe77e532b38be10c6c9c29d772e09b",
   "producer_paths_prefix": "scenarios/real_migration_ymd2ord/",
   "pinned_at": "2026-12-03",
-  "note": "Bytes vendored byte-for-byte from the pinned producer revision. The pack's own sha256 pins are the integrity boundary; this file records provenance only. Refresh 647b067 (post-mumei-demo#507) adds additive producer_metadata_taxonomy_version emission to the pack manifest."
+  "note": "Bytes vendored byte-for-byte from the pinned producer revision. The pack's own sha256 pins are the integrity boundary; this file records provenance only. Refresh b3d0516 (post-mumei-demo#509) adds live validation_transitions to the refinement review plus the full before/after spec-validation artifacts the consumer independently recomputes from."
 }
