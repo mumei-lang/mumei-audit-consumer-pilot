@@ -208,16 +208,20 @@ def check_readiness(bundle_root: Path) -> dict:
     req_digest = _sha256(bundle_root / REQUIREMENTS_REL)
     val_digest = _sha256(bundle_root / VALIDATION_REL)
     tr_digest = _sha256(bundle_root / TRACEABILITY_REL)
+    chain_consistent = True
     cand_val_pin = ((candidates.get("inputs") or {}).get("validation") or {}).get("sha256")
     if cand_val_pin != val_digest:
+        chain_consistent = False
         problems.append("chain: refinement candidates pin a validation digest inconsistent with vendored validation bytes")
     tr_pin = (((validation.get("validation_provenance") or {}).get("inputs") or {}).get("traceability") or {}).get("sha256")
     if tr_pin != tr_digest:
+        chain_consistent = False
         problems.append("chain: reqlinked validation pins a traceability digest inconsistent with vendored traceability bytes")
     req_pin = (traceability.get("provenance") or {}).get("requirements_sha256")
     if req_pin != req_digest:
+        chain_consistent = False
         problems.append("chain: traceability requirements_sha256 pin inconsistent with vendored requirements bytes — root link broken")
-    recomputed["chain_digests_match"] = not any("chain:" in p for p in problems)
+    recomputed["chain_digests_match"] = chain_consistent
 
     # --- readiness may never be consumed as approval/correctness/adequacy/semantic-equivalence
     boundary = report.get("boundary") or ""
@@ -230,13 +234,41 @@ def check_readiness(bundle_root: Path) -> dict:
     approval_field = str(report.get("approval") or "")
     if "unreviewed" not in approval_field and "none" not in approval_field.lower():
         problems.append("approval field does not record the absence of review — approval smuggling fails closed")
-    # approval smuggling anywhere: approval_state must be unreviewed wherever present
+    # approval smuggling scan — key-variant tolerant: any key naming an
+    # approval-like concept must carry an explicit negation; unknown
+    # affirmative states fail closed (same direction as the mumei-agent
+    # canonical scan)
+    APPROVAL_KEY_TOKENS = ("approv", "adopt", "reviewer", "signoff", "sign-off", "human")
+    NEGATION_MARKERS = ("unreviewed", "no human", "no review", "not ", "never", "none", "false", "pending", "absent")
+
+    def _is_negated_value(value) -> bool:
+        if value is False or value is None:
+            return True
+        if isinstance(value, str):
+            low = value.strip().lower()
+            if not low:
+                return True
+            return any(marker in low for marker in NEGATION_MARKERS)
+        if isinstance(value, dict):
+            state = value.get("state")
+            if isinstance(state, str):
+                return _is_negated_value(state)
+            return False
+        return False
+
     def _walk_approval(node, where):
         if isinstance(node, dict):
-            if "approval_state" in node and node["approval_state"] != "unreviewed":
-                problems.append(f"approval_state at {where} is {node['approval_state']!r} — approval fabrication")
-            for k, v in node.items():
-                _walk_approval(v, f"{where}.{k}")
+            for key, value in node.items():
+                low_key = str(key).lower()
+                if any(token in low_key for token in APPROVAL_KEY_TOKENS):
+                    if isinstance(value, bool) and value:
+                        problems.append(f"{where}.{key}: affirmative boolean true on approval-like key — approval fabrication, fail closed")
+                    elif isinstance(value, (bool, type(None))):
+                        pass  # explicit false/absent is an explicit negation
+                    elif isinstance(value, (str, dict)) and not _is_negated_value(value):
+                        problems.append(f"{where}.{key}: approval-like key carries a non-negated value — unknown affirmative states fail closed")
+                    # approval_state exactly unreviewed is the canonical negation and passes via markers
+                _walk_approval(value, f"{where}.{key}")
         elif isinstance(node, list):
             for i, v in enumerate(node):
                 _walk_approval(v, f"{where}[{i}]")

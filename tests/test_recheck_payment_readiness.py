@@ -160,7 +160,7 @@ class TestApprovalSmuggling:
         mutate_json(bundle, LANE + "/readiness_report.json", m)
         report = recheck.run(bundle)
         assert report["status"] == "fail"
-        assert any("approval fabrication" in p for p in report["lane"]["problems"])
+        assert any("approval" in p for p in report["lane"]["problems"])
 
     def test_approval_field_records_review_fails(self, tmp_path) -> None:
         bundle = mirror(tmp_path)
@@ -178,7 +178,51 @@ class TestApprovalSmuggling:
         mutate_json(bundle, LANE + "/readiness_report.json", m)
         report = recheck.run(bundle)
         assert report["status"] == "fail"
-        assert any("approval fabrication" in p for p in report["lane"]["problems"])
+        assert any("approval" in p for p in report["lane"]["problems"])
+
+    def test_approved_true_boolean_fails(self, tmp_path) -> None:
+        bundle = mirror(tmp_path)
+        def m(doc):
+            doc["approved"] = True
+        mutate_json(bundle, LANE + "/readiness_report.json", m)
+        report = recheck.run(bundle)
+        assert report["status"] == "fail"
+        assert any("affirmative boolean" in p for p in report["lane"]["problems"])
+
+    def test_reviewer_signoff_key_fails(self, tmp_path) -> None:
+        bundle = mirror(tmp_path)
+        def m(doc):
+            doc["traceability_coverage"]["reviewer_signoff"] = "reviewed and signed off by alice"
+        mutate_json(bundle, LANE + "/readiness_report.json", m)
+        report = recheck.run(bundle)
+        assert report["status"] == "fail"
+
+    def test_human_approved_key_fails(self, tmp_path) -> None:
+        bundle = mirror(tmp_path)
+        def m(doc):
+            doc["human_approved"] = True
+        mutate_json(bundle, LANE + "/readiness_report.json", m)
+        report = recheck.run(bundle)
+        assert report["status"] == "fail"
+
+    def test_adopted_true_fails(self, tmp_path) -> None:
+        bundle = mirror(tmp_path)
+        def m(doc):
+            doc["open_business_decisions"][0]["adopted"] = True
+        mutate_json(bundle, LANE + "/readiness_report.json", m)
+        report = recheck.run(bundle)
+        assert report["status"] == "fail"
+
+    def test_explicit_negation_allowed(self, tmp_path) -> None:
+        # explicit negations on approval-like keys are honest metadata — must not fail
+        bundle = mirror(tmp_path)
+        def m(doc):
+            doc["reviewer_signoff"] = "no human review recorded"
+            doc["adopted"] = False
+        mutate_json(bundle, LANE + "/readiness_report.json", m)
+        lane_report = recheck.run(bundle)
+        approval_problems = [p for p in lane_report["lane"]["problems"] if "signoff" in p or "adopted" in p]
+        assert approval_problems == [], approval_problems
 
 
 class TestSemanticEquivalenceOverclaim:
