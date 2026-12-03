@@ -20,6 +20,7 @@ FILES = [
     "requirements.json",
     "mutation_controls.json",
     "agent_traceability.json",
+    "spec_validation_current.json",
     "mumei/payment_ledger.mm",
     "template_split_cents_provenance.mm",
     "README.md",

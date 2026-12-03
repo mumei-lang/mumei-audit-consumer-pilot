@@ -303,7 +303,7 @@ def test_real_pack_metadata_agrees_and_stays_producer_declared():
     c = check(report, "producer_metadata")
     assert c["status"] == "established"
     assert c["edge_class"] == "producer_declared"
-    assert "6 producer claims cross-checked" in c["detail"]
+    assert "7 producer claims cross-checked" in c["detail"]
 
 
 def test_metadata_absent_is_backward_compatible_not_established(tmp_path):
@@ -417,7 +417,7 @@ def test_taxonomy_version_match_runs_crosscheck(tmp_path):
     report = recheck.recheck(dst)
     assert report["ok"]
     assert check(report, "producer_metadata")["status"] == "established"
-    assert "6 producer claims cross-checked" in meta_detail(report)
+    assert "7 producer claims cross-checked" in meta_detail(report)
 
 
 def test_taxonomy_version_non_string_is_malformed(tmp_path):
@@ -543,6 +543,110 @@ def test_version_field_byte_provenance_honest():
     """the vendored pack is byte-for-byte the post-#507 producer revision —
     digests still verify and the pin names that revision."""
     pin = json.loads((PACK / "PINNED_SOURCE.json").read_text())
-    assert pin["producer_revision"] == "647b067c72a96d62086cd8e680d534f6de088b54"
+    assert pin["producer_revision"] == "eb87ab1c2526934208c7e74163c13976a634bb2d"
     report = recheck.recheck(PACK)
     assert check(report, "content_identity")["status"] == "established"
+
+
+# --- spec-validation structural boundary (consumer-pilot#63) -----------------
+
+import shutil
+import sys as _sys
+
+_sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import recheck_payment_ledger_pack as recheck  # noqa: E402
+
+PACK_DIR = Path(__file__).resolve().parent.parent / "evidence" / "payment-ledger-pack"
+
+
+@pytest.fixture()
+def payment_pack_copy(tmp_path):
+    dst = tmp_path / "pack"
+    shutil.copytree(PACK_DIR, dst)
+    return dst
+
+
+def payment_specval(pack_dir):
+    pack = recheck.Pack(pack_dir)
+    return recheck.check_spec_validation_boundary(pack)
+
+
+def rewrite_payment_specval(pack_dir, mutate):
+    doc = json.loads((pack_dir / "spec_validation_current.json").read_text())
+    mutate(doc)
+    (pack_dir / "spec_validation_current.json").write_text(json.dumps(doc))
+    return doc
+
+
+def test_vendored_payment_specval_established(payment_pack_copy):
+    check = payment_specval(payment_pack_copy)
+    assert check["status"] == "established"
+    assert "structural consistency only" in check["detail"]
+    assert "never independent solver evidence" in check["detail"]
+    # payment validation is clean (valid) — unlike easter3's warning; both are honest
+    assert "5 atoms" in check["detail"]
+
+
+def test_payment_specval_missing_fails_closed(payment_pack_copy):
+    (payment_pack_copy / "spec_validation_current.json").unlink()
+    assert payment_specval(payment_pack_copy)["status"] == "failed"
+
+
+def test_payment_specval_malformed_fails_closed(payment_pack_copy):
+    (payment_pack_copy / "spec_validation_current.json").write_text("{ corrupt")
+    assert payment_specval(payment_pack_copy)["status"] == "failed"
+
+
+def test_payment_specval_schema_mismatch_fails(payment_pack_copy):
+    rewrite_payment_specval(payment_pack_copy, lambda d: d.update(schema="other/v2"))
+    assert "schema" in payment_specval(payment_pack_copy)["detail"]
+
+
+def test_payment_warning_laundering_fails(payment_pack_copy):
+    def mutate(d):
+        atom = d["atoms"][0]
+        checks = atom["checks"]
+        key = next(iter(checks))
+        checks[key]["status"] = "warning"
+        checks[key]["findings"] = ["a finding"]
+    rewrite_payment_specval(payment_pack_copy, mutate)
+    check = payment_specval(payment_pack_copy)
+    assert check["status"] == "failed"
+    assert "laundered" in check["detail"]
+
+
+def test_payment_basis_collapse_fails(payment_pack_copy):
+    def mutate(d):
+        checks = d["atoms"][0]["checks"]
+        key = next(iter(checks))
+        checks[key]["basis"] = "hybrid"
+    rewrite_payment_specval(payment_pack_copy, mutate)
+    assert "must not be collapsed" in payment_specval(payment_pack_copy)["detail"]
+
+
+def test_payment_summary_inconsistency_fails(payment_pack_copy):
+    rewrite_payment_specval(payment_pack_copy, lambda d: d["summary"].update(valid=0))
+    assert "summary inconsistency" in payment_specval(payment_pack_copy)["detail"]
+
+
+def test_payment_trust_boundary_removal_fails(payment_pack_copy):
+    rewrite_payment_specval(payment_pack_copy, lambda d: d["validation_provenance"].update(note="validation"))
+    assert "trust-boundary" in payment_specval(payment_pack_copy)["detail"]
+
+
+def test_shared_module_single_owner():
+    # consumer-pilot#63: no duplicated rule logic — both lanes delegate to the
+    # shared canonical module
+    easter3_src = (Path(__file__).resolve().parent.parent / "scripts" / "recheck_easter3_pack.py").read_text()
+    payment_src = (Path(__file__).resolve().parent.parent / "scripts" / "recheck_payment_ledger_pack.py").read_text()
+    assert "validate_spec_validation_doc" in easter3_src
+    assert "validate_spec_validation_doc" in payment_src
+    # the severity/vocabulary tables must live only in the shared module
+    assert "STATUS_SEVERITY" not in easter3_src
+    assert "STATUS_SEVERITY" not in payment_src
+
+
+def test_payment_digest_binding_covers_specval(payment_pack_copy):
+    rewrite_payment_specval(payment_pack_copy, lambda d: d.update(atoms=[]))
+    identity = recheck.check_content_identity(recheck.Pack(payment_pack_copy))
+    assert identity["status"] == "failed", "digest binding must catch tampered validation bytes"

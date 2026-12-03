@@ -106,6 +106,7 @@ CONSUMER_PRODUCER_METADATA_EXPECTATIONS = {
     "template_split_cents_provenance": "content_identity",
     "mutation_control_matrix": "finite_observation",
     "curated_traceability": "content_identity",
+    "spec_validation_current": "content_identity",
 }
 
 
@@ -133,6 +134,7 @@ def check_content_identity(pack: Pack) -> dict:
         "template_split_cents_provenance",
         "mutation_control_matrix",
         "curated_traceability",
+        "spec_validation_current",
     ]
     artifact_ids = [a.get("id") for a in artifacts if isinstance(a, dict)] if isinstance(artifacts, list) else []
     if artifact_ids != expected_artifacts:
@@ -341,6 +343,48 @@ def check_traceability_boundary(pack: Pack) -> dict:
     return result("traceability_boundary", "assumed_correspondence", problems, "curated traceability is structurally consistent and business rows remain honestly unreviewed")
 
 
+def check_spec_validation_boundary(pack: Pack) -> dict:
+    """Structural consistency validation of the contemporaneous spec-validation artifact.
+
+    Shares the canonical rules with the easter3 lane via spec_validation_boundary
+    (consumer-pilot#63 — no duplicated rule logic). Never executes producer
+    scripts or the solver — structural consistency only, never independent
+    solver evidence."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from spec_validation_boundary import validate_spec_validation_doc, structural_detail
+    raw = pack.get("spec_validation_current.json")
+    if raw is None:
+        return {
+            "name": "spec_validation_boundary",
+            "edge_class": "assumed_correspondence",
+            "status": "failed",
+            "detail": "spec-validation artifact missing from the vendored pack — post-#515 packs must carry it",
+        }
+    try:
+        doc = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return {
+            "name": "spec_validation_boundary",
+            "edge_class": "assumed_correspondence",
+            "status": "failed",
+            "detail": "spec-validation artifact malformed — fails closed, never silently skipped",
+        }
+    if not isinstance(doc, dict):
+        return {
+            "name": "spec_validation_boundary",
+            "edge_class": "assumed_correspondence",
+            "status": "failed",
+            "detail": "spec-validation artifact is not a JSON object — fails closed",
+        }
+    problems, atom_count, warning_count = validate_spec_validation_doc(doc)
+    return {
+        "name": "spec_validation_boundary",
+        "edge_class": "assumed_correspondence",
+        "status": "failed" if problems else "established",
+        "detail": structural_detail(problems, atom_count, warning_count),
+    }
+
+
 def check_documented_boundaries(pack: Pack) -> dict:
     readme = (pack.get("README.md") or b"").decode("utf-8", errors="replace").lower()
     contract = (pack.get("payment_ledger.mm") or b"").decode("utf-8", errors="replace")
@@ -441,6 +485,7 @@ def recheck(directory: Path) -> dict:
         check_host_observations,
         check_mutation_matrix,
         check_traceability_boundary,
+        check_spec_validation_boundary,
         check_documented_boundaries,
         check_producer_metadata,
     )]
