@@ -283,3 +283,96 @@ class TestMeasurabilityLossHonesty:
         report = recheck.run(bundle)
         assert report["status"] == "fail"
         assert any("classification laundering" in p for p in report["lane"]["problems"])
+
+
+class TestRowShapeFailClosed:
+    def test_missing_bool_key_fails_not_crashes(self, tmp_path) -> None:
+        bundle = mirror(tmp_path)
+        def m(doc):
+            del doc["rows"][0]["is_false_acceptance"]
+        mutate_json(bundle, EV + "/measurement_report.json", m)
+        report = recheck.run(bundle)
+        assert report["status"] == "fail"
+
+    def test_wrong_bool_type_fails_not_crashes(self, tmp_path) -> None:
+        bundle = mirror(tmp_path)
+        def m(doc):
+            doc["rows"][0]["is_correct_behavior"] = "yes"
+        mutate_json(bundle, EV + "/measurement_report.json", m)
+        report = recheck.run(bundle)
+        assert report["status"] == "fail"
+
+    def test_non_dict_row_fails_not_crashes(self, tmp_path) -> None:
+        bundle = mirror(tmp_path)
+        def m(doc):
+            doc["rows"][0] = "not-a-row"
+        mutate_json(bundle, EV + "/measurement_report.json", m)
+        report = recheck.run(bundle)
+        assert report["status"] == "fail"
+        assert any("non-dict row" in p for p in report["lane"]["problems"])
+
+    def test_missing_run_and_id_fail_not_crash(self, tmp_path) -> None:
+        bundle = mirror(tmp_path)
+        rows_path = bundle / (EV + "/measurement_rows_input.json")
+        rows = json.loads(rows_path.read_text())
+        rows[0].pop("id")
+        rows[1].pop("run")
+        rows_path.write_text(json.dumps(rows, indent=2, sort_keys=True) + "\n")
+        report = recheck.run(bundle)
+        assert report["status"] == "fail"
+        assert any("malformed row shape" in p for p in report["lane"]["problems"])
+
+    def test_missing_bool_key_in_input_rows_fails(self, tmp_path) -> None:
+        bundle = mirror(tmp_path)
+        rows_path = bundle / (EV + "/measurement_rows_input.json")
+        rows = json.loads(rows_path.read_text())
+        del rows[0]["routed_to_review"]
+        rows_path.write_text(json.dumps(rows, indent=2, sort_keys=True) + "\n")
+        report = recheck.run(bundle)
+        assert report["status"] == "fail"
+
+
+class TestUnpinnedExtraFiles:
+    def test_extra_unpinned_artifact_fails_closed(self, tmp_path) -> None:
+        bundle = mirror(tmp_path)
+        rogue = bundle / (EV + "/candidates_v1/injected_extra.json")
+        rogue.write_text('{"schema": "mumei-agent.spec-refinement-candidates/v1", "candidates": []}\n')
+        report = recheck.run(bundle)
+        assert report["status"] == "fail"
+        assert any("unpinned" in p for p in report["top_level_problems"])
+
+
+class TestMachineReadableEvidenceGrade:
+    def test_grade_field_missing_fails(self, tmp_path) -> None:
+        bundle = mirror(tmp_path)
+        def m(doc):
+            del doc["measurement_disclosure"]["evidence_grade"]
+        mutate_json(bundle, EV + "/measurement_config.json", m)
+        report = recheck.run(bundle)
+        assert report["status"] == "fail"
+        assert any("evidence-grade weakening" in p for p in report["lane"]["problems"])
+
+    def test_grade_weakened_to_single_shot_claim_fails(self, tmp_path) -> None:
+        bundle = mirror(tmp_path)
+        def m(doc):
+            doc["measurement_disclosure"]["evidence_grade"] = "untouched single-shot pre-registered measurement"
+        mutate_json(bundle, EV + "/measurement_config.json", m)
+        report = recheck.run(bundle)
+        assert report["status"] == "fail"
+        assert any("evidence-grade weakening" in p for p in report["lane"]["problems"])
+
+    def test_witness_scaffolding_disclosure_removed_fails(self, tmp_path) -> None:
+        bundle = mirror(tmp_path)
+        def m(doc):
+            doc["measurement_disclosure"]["evidence_grade"] = (
+                "this is a REMEDIATED second execution, not an untouched single-shot pre-registered measurement"
+            )
+        mutate_json(bundle, EV + "/measurement_config.json", m)
+        report = recheck.run(bundle)
+        assert report["status"] == "fail"
+        assert any("witness" in p for p in report["lane"]["problems"])
+
+    def test_real_grade_passes_positive(self, tmp_path) -> None:
+        bundle = mirror(tmp_path)
+        report = recheck.run(bundle)
+        assert not any("evidence-grade" in p for p in report["lane"]["problems"])

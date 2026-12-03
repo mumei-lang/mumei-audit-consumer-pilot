@@ -177,6 +177,40 @@ def validate_pinned_source(pin: object, bundle_root: Path) -> tuple[list[str], o
     return problems, producer_commit
 
 
+ROW_REQUIRED_BOOLS = ("is_false_acceptance", "is_correct_behavior", "routed_to_review", "iteration_justified")
+
+
+def _validate_rows(rows: object, label: str, problems: list[str]) -> list[dict]:
+    """Rows are untrusted producer data: validate shape fail-closed and return
+    sanitized dicts so no downstream access can raise KeyError/AttributeError."""
+    if not isinstance(rows, list):
+        problems.append(f"{label}: rows is not a list — malformed artifact")
+        return []
+    bad = []
+    out: list[dict] = []
+    for idx, r in enumerate(rows):
+        if not isinstance(r, dict):
+            bad.append((idx, "non-dict row"))
+            out.append({})
+            continue
+        row_bad = []
+        if not isinstance(r.get("id"), str):
+            row_bad.append("id missing/not str")
+        if not isinstance(r.get("run"), int) or isinstance(r.get("run"), bool):
+            row_bad.append("run missing/not int")
+        for b in ROW_REQUIRED_BOOLS:
+            if b in r and not isinstance(r.get(b), bool):
+                row_bad.append(f"{b} not bool")
+            elif b not in r and label == "measurement_rows_input":
+                row_bad.append(f"{b} missing")
+        if row_bad:
+            bad.append((r.get("id", idx), ",".join(row_bad)))
+        out.append(r)
+    if bad:
+        problems.append(f"{label}: malformed row shape fail-closed — {bad[:3]}")
+    return out
+
+
 def check_measurement(bundle_root: Path) -> dict:
     problems: list[str] = []
     recomputed: dict[str, object] = {}
@@ -235,6 +269,8 @@ def check_measurement(bundle_root: Path) -> dict:
             problems.append(f"enrichment added non-evidence keys {sorted(extra_keys - {'evidence_refs'})} — separation must add digest-bound references only")
         recomputed["derivation_enrichment_separation"] = not mismatches and not (extra_keys - {"evidence_refs"})
 
+    rows_input = _validate_rows(rows_input, "measurement_rows_input", problems)
+
     # --- rows derivation independently recomputed from vendored loop report
     loop_rows = {(r.get("id"), r.get("run")): r for r in (loop_report.get("rows") or [])}
     deriv_mismatch = []
@@ -262,7 +298,7 @@ def check_measurement(bundle_root: Path) -> dict:
     recomputed["row_count"] = len(rows_input)
 
     # --- 4. routing counts independently recounted from report rows
-    rep_rows = report.get("rows") or []
+    rep_rows = _validate_rows(report.get("rows") or [], "measurement_report.rows", problems)
     def baseline_routed(r):
         return r["baseline_routed_to_review"] if "baseline_routed_to_review" in r else r.get("routed_to_review")
     fa_rows = [r for r in rep_rows if r.get("is_false_acceptance")]
@@ -282,9 +318,9 @@ def check_measurement(bundle_root: Path) -> dict:
             cases[r["id"]].append(r)
     disc = []
     for cid, crs in cases.items():
-        fa_routed = any(r["is_false_acceptance"] and r.get("routed_to_review") for r in crs)
-        c_exists = any(r["is_correct_behavior"] for r in crs)
-        c_routed = any(r["is_correct_behavior"] and r.get("routed_to_review") for r in crs)
+        fa_routed = any(r.get("is_false_acceptance") and r.get("routed_to_review") for r in crs)
+        c_exists = any(r.get("is_correct_behavior") for r in crs)
+        c_routed = any(r.get("is_correct_behavior") and r.get("routed_to_review") for r in crs)
         if fa_routed and c_exists and not c_routed:
             disc.append(cid)
     recount["strict_discriminatory_cases"] = len(disc)
@@ -396,7 +432,15 @@ def check_measurement(bundle_root: Path) -> dict:
         problems.append(f"v1 candidates inputs pins unresolvable: {v1_input_bad[:3]} — canonical chain broken")
     recomputed["v1_inputs_resolved"] = not v1_input_bad
 
-    # --- 6. evidence-grade disclosure
+    # --- 6. evidence-grade disclosure: machine-readable grade in measurement_config
+    grade = ((config.get("measurement_disclosure") or {}).get("evidence_grade")) or ""
+    if not isinstance(grade, str) or "REMEDIATED second execution" not in grade:
+        problems.append("evidence-grade weakening: measurement_disclosure.evidence_grade does not carry the REMEDIATED second execution disclosure — silent single-shot presentation is grade laundering")
+    elif "not an untouched single-shot" not in grade:
+        problems.append("evidence-grade weakening: the grade must explicitly negate untouched single-shot pre-registration")
+    elif "witness" not in grade:
+        problems.append("evidence-grade weakening: witness/render scaffolding disclosure missing from the machine-readable grade")
+    # analysis doc confirmation is auxiliary to the machine-readable field
     doc_path = bundle_root / ANALYSIS_DOC_REL
     doc_text = doc_path.read_text(encoding="utf-8") if doc_path.is_file() else ""
     if "remediated second execution" not in doc_text:
@@ -435,6 +479,15 @@ def run(bundle_root: Path) -> dict:
             pin = json.loads(pin_path.read_text(encoding="utf-8"))
             pin_problems, producer_commit = validate_pinned_source(pin, bundle_root)
             problems_top.extend(pin_problems)
+            recorded = {f.get("path") for f in pin.get("files") or [] if isinstance(f, dict)}
+            actual = {
+                str(p.relative_to(bundle_root))
+                for p in bundle_root.rglob("*")
+                if p.is_file() and p.name != "PINNED_SOURCE.json"
+            }
+            extra = sorted(actual - recorded)
+            if extra:
+                problems_top.append(f"unpinned vendored files present — vendoring record incomplete, fail closed: {extra[:3]}")
         except (json.JSONDecodeError, UnicodeDecodeError):
             problems_top.append("PINNED_SOURCE.json is not parseable as UTF-8 JSON — vendoring evidence broken")
     else:
