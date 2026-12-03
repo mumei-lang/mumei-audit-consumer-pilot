@@ -46,7 +46,7 @@ whatever it fetches.
 ## Provenance
 
 `evidence/ymd2ord-pack/PINNED_SOURCE.json` records the producer revision
-(`mumei-lang/mumei-demo` commit `887572d12cf002c1bce48a4e3bbcdc0fa44de771`).
+(`mumei-lang/mumei-demo` commit `042f926` — see PINNED_SOURCE.json for the full revision).
 The basename mapping from producer repo-relative paths is a consumer-side
 decision documented in the harness.
 
