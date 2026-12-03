@@ -328,8 +328,8 @@ def check_producer_metadata(pack_dir: Path) -> dict:
     return {"name": "producer_metadata", "edge_class": "producer_declared", "status": "established", "detail": detail}
 
 
-REQUIREMENT_STATUSES_VOCABULARY = {"formalized", "unformalized", "rejected", "assumed", "needs_review"}
-APPROVAL_STATES_VOCABULARY = {"unreviewed", "approved", "rejected"}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from spec_validation_boundary import APPROVAL_STATES_VOCABULARY, REQUIREMENT_STATUSES_VOCABULARY  # noqa: E402
 
 
 def check_agent_traceability_boundary(pack_dir: Path) -> dict:
