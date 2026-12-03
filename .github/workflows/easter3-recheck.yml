@@ -1,0 +1,21 @@
+name: easter3 evidence pack consumer re-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 scripts/recheck_easter3_pack.py --pack-dir evidence/easter3-pack --json > recheck-report.json
+      - run: python3 -m pytest tests/test_recheck_easter3_pack.py -q
+      - uses: actions/upload-artifact@v4
+        with:
+          name: easter3-recheck-report
+          path: recheck-report.json
