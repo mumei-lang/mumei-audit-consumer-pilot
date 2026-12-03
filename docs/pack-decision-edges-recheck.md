@@ -29,7 +29,17 @@ the scan exists to prevent — documented as a deliberate choice, not an oversig
    `evidence/pack.json` is structural failure;
 6. malformed JSON anywhere (requirements/pack/packet/pin) fails closed into
    problems, never crashes;
-7. absence is missing/not_established, never zero.
+7. packet alternatives are exactly the five canonical dict objects in order —
+   non-dict or extra items fail closed even with consistent digests;
+8. edge path is exactly the canonical lane-relative
+   `scenarios/<lane>/decision_packets/<rid>.json` — wrong, missing or
+   traversal-shaped paths fail closed;
+9. pin integrity is fail-closed via the shared consumer-internal
+   `validate_pin_integrity`: exact pin schema, files-entry shape (non-object
+   entries are problems, never AttributeErrors), digest recomputation, and
+   stray unpinned file detection. The decision-packets lane keeps its own
+   equivalent inline validation — left unchanged to avoid regression risk.
+10. absence is missing/not_established, never zero.
 
 ## Unified manifest integration — yes, recommended and done
 
@@ -49,13 +59,14 @@ stale-registration fail-closed check exists precisely to prevent unregistered la
 - Unknown keys in packets/edges are tolerated (never read as decision evidence);
   approval-shaped keys inside them are still caught by the recursive scan.
 
-## Negative tests (22 in tests/test_recheck_pack_decision_edges.py)
+## Negative tests (32 in tests/test_recheck_pack_decision_edges.py)
 
 omitted edge, closed-row edge, stale edge after status flip, digest mismatch,
 approval-shaped role, weakened negation list, stronger edge class, decision-shaped
 packet content with consistent digest (the key laundering case), nested decision key,
 flipped packet state, circular packet-to-pack reference, malformed pack/requirements/
 packet JSON, missing packet file, missing pack.json, duplicate edge ids, reordered
-canonical alternatives, copied-lane requirement-status laundering, no-traceback
-structural test. Positive controls: vendored evidence verifies clean, exact-once
+canonical alternatives, copied-lane requirement-status laundering, no-traceback structural tests,
+alternatives non-dict/extra with consistent digest, wrong/missing/traversal edge
+path, pin string-entry crash reproduction, wrong pin schema, stray unpinned file. Positive controls: vendored evidence verifies clean, exact-once
 counts verified.
