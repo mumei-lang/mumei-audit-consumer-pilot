@@ -1,0 +1,55 @@
+{
+  "boundary": "vendored bytes are producer outputs consumed as untrusted input \u2014 candidates are review prompts only, never adopted rewrites, approval, correctness, adequacy, intent/extraction fidelity, or semantic-equivalence evidence",
+  "files": [
+    {
+      "bytes": 4570,
+      "path": "scenarios/real_migration_easter3/evidence/pack.json",
+      "sha256": "9459184ebf59481682d3e214dca8b6b8f58bbfe6b4e9756fd5f7e88959a197b4"
+    },
+    {
+      "bytes": 1813,
+      "path": "scenarios/real_migration_easter3/spec_refinement_candidates.json",
+      "sha256": "10b6e32ac5dec48aeafd0c179d5ef640eb95cd69e646a290d514d0c8bd091652"
+    },
+    {
+      "bytes": 6730,
+      "path": "scenarios/real_migration_easter3/spec_validation_current_reqlinked.json",
+      "sha256": "d221d9652f3a6a3857c4a25b38750134a47cf1a60db8d60c280f06d6e313451f"
+    },
+    {
+      "bytes": 5025,
+      "path": "scenarios/real_migration_payment_ledger/evidence/pack.json",
+      "sha256": "fbbedf82279881c87a73b45916c5e8a7fef68e0beb3fd20c5b75d0c62cc60aed"
+    },
+    {
+      "bytes": 809,
+      "path": "scenarios/real_migration_payment_ledger/spec_refinement_candidates.json",
+      "sha256": "587ada4be31faddfa2e67c1583639ac78f30f2feb733cd70095b0da9d17c9add"
+    },
+    {
+      "bytes": 10286,
+      "path": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
+      "sha256": "8ec75b8f2e3e80145ee7623a52ebde16ad3dc94a67ec68d60933a6ada485d64c"
+    },
+    {
+      "bytes": 7462,
+      "path": "scenarios/real_migration_ymd2ord/evidence/pack.json",
+      "sha256": "44a49c9dd95a2f4dc473bf402b398b5f51861f44e5cbde307592cf85e48741c9"
+    },
+    {
+      "bytes": 817,
+      "path": "scenarios/real_migration_ymd2ord/spec_refinement_candidates.json",
+      "sha256": "5143ae4e600818c9249ddf77a355234ac731f127855053b0a6088eebd8a3617b"
+    },
+    {
+      "bytes": 7869,
+      "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
+      "sha256": "922e93f617deea188d5ab22b40a3190d545a127c5500e552718571f4bef15b06"
+    }
+  ],
+  "method": "byte-for-byte vendoring of the deterministic refinement-candidate artifacts and their digest-pinned validation inputs (mumei-demo#531/#536) \u2014 producer scripts never executed consumer-side",
+  "producer_commit": "8cbcc1e3956a630f6db56b944cd9b84c368b1bf5",
+  "producer_repo": "mumei-lang/mumei-demo",
+  "schema": "mumei-audit-consumer-pilot.refinement-candidates-pin/v0",
+  "vendored_at": "2026-12-03"
+}

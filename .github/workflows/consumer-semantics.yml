@@ -18,6 +18,8 @@ on:
       - scripts/refinement_candidates_boundary.py
       - scripts/recheck_reqlinked_validation.py
       - evidence/reqlinked-validation/**
+      - scripts/recheck_refinement_candidates.py
+      - evidence/refinement-candidates/**
       - tests/**
   workflow_dispatch:
 
@@ -40,4 +42,5 @@ jobs:
           tests/test_spec_validation_rollup.py
           tests/test_refinement_candidates_boundary.py
           tests/test_recheck_reqlinked_validation.py
+          tests/test_recheck_refinement_candidates.py
           -q
