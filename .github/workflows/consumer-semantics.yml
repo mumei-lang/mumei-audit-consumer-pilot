@@ -24,6 +24,9 @@ on:
       - evidence/payment-readiness/**
       - scripts/recheck_replacement_measurement.py
       - evidence/replacement-measurement/**
+      - scripts/run_consumer_recheck.py
+      - scripts/recheck_manifest.json
+      - evidence/**/PINNED_SOURCE.json
       - tests/**
   workflow_dispatch:
 
@@ -51,4 +54,6 @@ jobs:
           tests/test_recheck_replacement_measurement.py
           tests/test_recheck_multi_round_measurement.py
           tests/test_recheck_decision_packets.py
+          tests/test_unified_recheck.py
           -q
+      - run: python3 scripts/run_consumer_recheck.py --report unified-recheck-report.json
