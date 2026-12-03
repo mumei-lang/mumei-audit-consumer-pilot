@@ -17,7 +17,7 @@ For the first real consumer pilot, follow the [fresh consumer pilot runbook](htt
 
 ## Independent migration-evidence re-checks
 
-This repository also vendors digest-pinned producer evidence packs and re-checks them consumer-side without executing producer scripts. See `docs/YMD2ORD_CONSUMER_RECHECK.md`, `docs/easter3-recheck.md`, and `docs/PAYMENT_LEDGER_CONSUMER_RECHECK.md` for what each lane establishes and what remains unestablished. `docs/REQLINKED_CONSUMER_RECHECK.md` covers the live validation of the regenerated requirement-linked validation artifacts.
+This repository also vendors digest-pinned producer evidence packs and re-checks them consumer-side without executing producer scripts. See `docs/YMD2ORD_CONSUMER_RECHECK.md`, `docs/easter3-recheck.md`, and `docs/PAYMENT_LEDGER_CONSUMER_RECHECK.md` for what each lane establishes and what remains unestablished. `docs/REQLINKED_CONSUMER_RECHECK.md` covers the live validation of the regenerated requirement-linked validation artifacts. `docs/REFINEMENT_CANDIDATES_CONSUMER_RECHECK.md` covers the live validation of the refinement-candidate artifacts.
 
 ## Ten-minute path
 
