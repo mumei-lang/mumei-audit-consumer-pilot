@@ -1,0 +1,8 @@
+{
+  "schema": "mumei-audit-consumer-pilot.pinned-evidence-source/v0",
+  "producer_repository": "mumei-lang/mumei-demo",
+  "producer_revision": "9c2879304f6ebd1f7f0cce0426b7cf66461f6467",
+  "producer_paths_prefix": "scenarios/real_migration_payment_ledger/",
+  "pinned_at": "2026-12-03",
+  "note": "Bytes vendored byte-for-byte from the pinned producer revision. The pack's own sha256 pins are the integrity boundary; this file records provenance only."
+}
