@@ -3,7 +3,7 @@
     "escape_evidence": "not_applicable \u2014 this slice replays validation outcomes deterministically; spec-only escape analysis is verifier-executed evidence about atom-shaped drafts, which replayed text drafts are not. never zero, never strength",
     "witness_evidence": "not_applicable \u2014 witness sensitivity requires a concrete witness with verified provenance around verifier-executed mutation analysis; the deterministic fixture supplies neither. absent-state evidence, never zero"
   },
-  "created_at": "2026-12-03T22:12:07.054067+00:00",
+  "created_at": "2026-12-03T23:10:24.673352+00:00",
   "input_digests": {
     "fixture_sha256": "a9c0601a4aa555f31443f393733e49a16e5ad8b90c3ee25e88a43e3d9fa0251f"
   },

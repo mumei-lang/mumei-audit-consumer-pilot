@@ -78,11 +78,11 @@
     {
       "bytes": 22273,
       "path": "measurement-output/measurement_report.json",
-      "sha256": "d9853707e5ea4298f33f3c83816114350ff96565b343f6e3cfb975a1332d6d95"
+      "sha256": "ba27e244e48222b1acf5b8b475943d772d49d6d49e2836431541bf139d3097cc"
     }
   ],
-  "generation_note": "fixture and analysis doc are vendored byte-for-byte from the producer commit; measurement-output/ is the deterministic regeneration of scripts/run_multi_round_fixture_measurement.py at that commit over the vendored fixture \u2014 execution provenance, never a producer claim",
-  "producer_commit": "a4b8976591206cf83ac2e6484e6277b03cfb37ff",
+  "generation_note": "re-vendored 2026-12-04 from mumei-agent 074a1316 (post-#1599 v2 verifier provenance); regenerated measurement output is byte-identical to the previous vendored bytes except created_at, because deterministic replay never executes the verifier-provenance code path \u2014 escape/witness additive evidence remains honestly not_applicable in this pack; committed-draft and fixture bytes unchanged",
+  "producer_commit": "074a13161b10354656ab99adcb0f6c7b94730a3d",
   "producer_repo": "mumei-lang/mumei-agent",
   "schema": "mumei-audit-consumer-pilot.multi-round-measurement-pin/v0",
   "vendored_at": "2026-12-04"
