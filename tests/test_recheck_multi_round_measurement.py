@@ -499,3 +499,45 @@ class TestProvenanceScanInReport:
         _, outcomes = rc.recheck_report(report, rc.BUNDLE)
         assert outcomes["provenance_boundary"] != "established"
         assert "not_applicable" in outcomes["provenance_boundary"]
+
+
+class TestApplicabilityHonestyLaundering:
+    """#90 review: token-substring meaning inference is laundering-prone."""
+
+    def test_negative_mixed_wording_produced_anyway_rejected(self):
+        report = _report()
+        report["additive_evidence_applicability"]["escape_evidence"] = "not_applicable wording but produced anyway"
+        problems = _problems(report)
+        assert any("produced" in p for p in problems)
+
+    def test_negative_produced_with_negation_still_rejected(self):
+        report = _report()
+        report["additive_evidence_applicability"]["witness_evidence"] = "not_applicable — evidence not produced here"
+        problems = _problems(report)
+        assert any("produced" in p and "launder" in p or "produced" in p for p in problems)
+
+    def test_negative_substring_not_applicable_rejected(self):
+        for bad in (
+            "measured, not_applicable in this context",
+            "xnot_applicable",
+            "not_applicablex",
+            "NOT_APPLICABLE — replay",
+            "not applicable — replay",
+        ):
+            report = _report()
+            report["additive_evidence_applicability"]["escape_evidence"] = bad
+            problems = _problems(report)
+            assert any("canonical" in p or "produced" in p for p in problems), bad
+
+    def test_positive_control_canonical_label_accepted(self):
+        report = _report()
+        assert _problems(report) == []
+        report["additive_evidence_applicability"]["escape_evidence"] = "not_applicable"
+        report["additive_evidence_applicability"]["witness_evidence"] = "not_applicable — deterministic replay, never zero"
+        assert _problems(report) == []
+
+    def test_negative_non_string_value_rejected(self):
+        report = _report()
+        report["additive_evidence_applicability"]["escape_evidence"] = {"status": "not_applicable"}
+        problems = _problems(report)
+        assert any("canonical" in p for p in problems)

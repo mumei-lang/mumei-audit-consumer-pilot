@@ -33,8 +33,12 @@ negative tests, and the positive control is the vendored honest absence.
    un-nested) are schema drift and fail closed. Absence is honest — the scan never
    fabricates presence.
 3. Applicability honesty strengthened: `additive_evidence_applicability` must
-   explicitly cover both `escape_evidence` and `witness_evidence` as `not_applicable`
-   — silence would read as zero rather than absence.
+   explicitly cover both `escape_evidence` and `witness_evidence` with the canonical
+   `not_applicable` label (exact label or label-plus-explanation). Meaning is never
+   inferred from token substrings: any value containing `produced` is rejected
+   regardless of negation words, and a merely-containing-`not_applicable` substring
+   or glued suffix never qualifies — closing the
+   `not_applicable wording but produced anyway` laundering gap.
 4. `outcomes.provenance_present` (count) is separated from `outcomes.provenance_boundary`
    (three-way): zero provenance blocks observed → `not_applicable` (a finite negative
    observation — "nothing malformed was found" — is never an established boundary,

@@ -480,19 +480,39 @@ def recheck_report(report: object, bundle_root: Path) -> tuple[list[str], dict]:
 
     # evidence-absence honesty: additive applicability must never claim produced
     applicability = report.get("additive_evidence_applicability")
+    # Canonical honesty contract (#90 review): in a deterministic replay pack the
+    # only legal shape is the exact `not_applicable` label prefix followed by an
+    # explanatory sentence. Meaning is never inferred from token substrings — a
+    # value containing "produced" is rejected regardless of negation words, and a
+    # value merely containing the substring "not_applicable" anywhere does not
+    # qualify. This closes the laundering gap where
+    # "not_applicable wording but produced anyway" passed both checks.
+    not_applicable_prefix = "not_applicable"
     if isinstance(applicability, dict):
         for key, value in applicability.items():
-            if isinstance(value, str) and "produced" in value.lower() and "not" not in value.lower():
-                problems.append(f"additive evidence {key!r} claims produced in a deterministic replay pack — fabricated evidence")
+            if isinstance(value, str) and "produced" in value.lower():
+                problems.append(
+                    f"additive evidence {key!r} contains 'produced' in a deterministic replay pack — fabricated evidence; "
+                    "negation words never launder a produced claim"
+                )
         for required_key in ("escape_evidence", "witness_evidence"):
             if required_key not in applicability:
                 problems.append(
                     f"additive_evidence_applicability lacks {required_key!r} — absent escape/witness evidence must be explicitly "
                     "machine-readable as not_applicable, never silent (silence would read as zero, not absence)"
                 )
-            elif "not_applicable" not in str(applicability.get(required_key)):
+                continue
+            value = applicability.get(required_key)
+            # canonical shape: exactly the label, or the label followed by whitespace
+            # and an explanation — "not_applicable" as a mere substring anywhere, or
+            # a glued-on suffix like "not_applicablex", never qualifies
+            canonical = isinstance(value, str) and (
+                value == not_applicable_prefix or value.startswith(not_applicable_prefix + " ")
+            )
+            if not canonical:
                 problems.append(
-                    f"additive evidence {required_key!r} is neither produced nor honestly not_applicable in a deterministic replay pack"
+                    f"additive evidence {required_key!r} is not the canonical not_applicable label — substring or paraphrase "
+                    "never establishes honest absence in a deterministic replay pack"
                 )
     else:
         problems.append("additive_evidence_applicability missing — absence of escape/witness evidence must be machine-readable, never silent")
