@@ -1,0 +1,218 @@
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "recheck_easter3_pack.py"
+PACK = ROOT / "evidence" / "easter3-pack"
+
+
+def run_recheck(pack_dir: Path, env_extra: dict | None = None) -> tuple[int, dict]:
+    env = dict(os.environ)
+    env.pop("MUMEI_BIN", None)
+    if env_extra:
+        env.update(env_extra)
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPT), "--pack-dir", str(pack_dir), "--json"],
+        text=True,
+        capture_output=True,
+        check=False,
+        env=env,
+    )
+    return proc.returncode, json.loads(proc.stdout)
+
+
+def copy_pack(tmp_path: Path) -> Path:
+    target = tmp_path / "pack"
+    shutil.copytree(PACK, target)
+    return target
+
+
+def test_vendored_pack_passes(tmp_path):
+    rc, report = run_recheck(copy_pack(tmp_path))
+    assert rc == 0
+    assert report["ok"] is True
+    assert report["schema"] == "mumei-audit-consumer-pilot.easter3-recheck/v0"
+    by_name = {check["name"]: check for check in report["checks"]}
+    for required in ("content_identity", "requirement_matrix", "host_observations", "exhaustive_concordance", "envelope_property", "mutation_matrix_structure"):
+        assert by_name[required]["status"] == "established", required
+    assert by_name["verification_rerun"]["status"] == "not_established"
+    never = {entry["edge"] for entry in report["never_established"]}
+    assert "host_semantic_equivalence" in never
+    assert "business_domain_adequacy" in never
+    assert "methods_1_and_2_behavior" in never
+    assert "datetime_object_construction" in never
+    assert "valueerror_rejection_path" in never
+    assert "non_integer_input_behavior" in never
+    assert "out_of_domain_host_behavior" in never
+    assert "calendrical_correctness_as_easter" in never
+    assert all(entry["status"] == "not_established" for entry in report["never_established"])
+
+
+def test_concordance_is_explicitly_bounded_not_equivalence(tmp_path):
+    _, report = run_recheck(copy_pack(tmp_path))
+    concordance = next(c for c in report["checks"] if c["name"] == "exhaustive_concordance")
+    assert "not host semantic equivalence" in concordance["detail"]
+    assert "[1583, 4099]" in concordance["detail"] or "bounded" in concordance["detail"]
+    assert "not host semantic equivalence" in report["boundary"]
+
+
+def test_negative_control_tampered_contract_bytes_fail_closed(tmp_path):
+    pack = copy_pack(tmp_path)
+    contract = pack / "easter3.mm"
+    contract.write_text(contract.read_text().replace("19 * g + 15", "19 * g + 16", 1))
+    rc, report = run_recheck(pack)
+    assert rc == 1
+    assert report["ok"] is False
+    identity = next(c for c in report["checks"] if c["name"] == "content_identity")
+    assert identity["status"] == "failed"
+
+
+def test_negative_control_missing_file_fails_closed(tmp_path):
+    pack = copy_pack(tmp_path)
+    (pack / "requirements.json").unlink()
+    rc, report = run_recheck(pack)
+    assert rc == 1
+    assert report["ok"] is False
+
+
+def test_negative_control_malformed_json_fails_closed(tmp_path):
+    pack = copy_pack(tmp_path)
+    (pack / "pack.json").write_text("{not json")
+    rc, report = run_recheck(pack)
+    assert rc == 1
+    assert report["ok"] is False
+    assert report["checks"] == []
+
+
+def test_negative_control_missing_pack_dir_fails_closed(tmp_path):
+    rc, report = run_recheck(tmp_path / "nonexistent")
+    assert rc == 1
+    assert report["ok"] is False
+
+
+def test_negative_control_tampered_observation_fails(tmp_path):
+    pack = copy_pack(tmp_path)
+    req_path = pack / "requirements.json"
+    payload = json.loads(req_path.read_text())
+    payload["host_observations"][0]["output"] += 1
+    req_path.write_text(json.dumps(payload, indent=2))
+    # also re-pin the digest so content identity passes — testing the observation check itself
+    import hashlib
+
+    pack_json_path = pack / "pack.json"
+    pack_payload = json.loads(pack_json_path.read_text())
+    for artifact in pack_payload["artifacts"]:
+        if artifact["id"] == "requirements_artifact":
+            artifact["sha256"] = hashlib.sha256(req_path.read_bytes()).hexdigest()
+    pack_json_path.write_text(json.dumps(pack_payload, indent=2))
+    rc, report = run_recheck(pack)
+    assert rc == 1
+    obs = next(c for c in report["checks"] if c["name"] == "host_observations")
+    assert obs["status"] == "failed"
+
+
+def test_negative_control_vacuous_observations_fail(tmp_path):
+    pack = copy_pack(tmp_path)
+    req_path = pack / "requirements.json"
+    payload = json.loads(req_path.read_text())
+    payload["host_observations"] = []
+    req_path.write_text(json.dumps(payload, indent=2))
+    import hashlib
+
+    pack_json_path = pack / "pack.json"
+    pack_payload = json.loads(pack_json_path.read_text())
+    for artifact in pack_payload["artifacts"]:
+        if artifact["id"] == "requirements_artifact":
+            artifact["sha256"] = hashlib.sha256(req_path.read_bytes()).hexdigest()
+    pack_json_path.write_text(json.dumps(pack_payload, indent=2))
+    rc, report = run_recheck(pack)
+    assert rc == 1
+
+
+def test_negative_control_boundary_laundering_fails(tmp_path):
+    # An out-of-domain observation row must not launder the out-of-domain
+    # classification away: removing the classification fails the matrix check.
+    pack = copy_pack(tmp_path)
+    req_path = pack / "requirements.json"
+    payload = json.loads(req_path.read_text())
+    del payload["out_of_domain_classification"]["negative_years"]
+    req_path.write_text(json.dumps(payload, indent=2))
+    import hashlib
+
+    pack_json_path = pack / "pack.json"
+    pack_payload = json.loads(pack_json_path.read_text())
+    for artifact in pack_payload["artifacts"]:
+        if artifact["id"] == "requirements_artifact":
+            artifact["sha256"] = hashlib.sha256(req_path.read_bytes()).hexdigest()
+    pack_json_path.write_text(json.dumps(pack_payload, indent=2))
+    rc, report = run_recheck(pack)
+    assert rc == 1
+    matrix = next((c for c in report.get("checks", []) if c["name"] == "requirement_matrix"), None)
+    if matrix is not None:
+        assert matrix["status"] == "failed"
+
+
+def test_negative_control_noop_mutation_detected(tmp_path):
+    pack = copy_pack(tmp_path)
+    mut_path = pack / "mutation_controls.json"
+    payload = json.loads(mut_path.read_text())
+    payload["mutations"][0]["new"] = payload["mutations"][0]["old"]
+    mut_path.write_text(json.dumps(payload, indent=2))
+    import hashlib
+
+    pack_json_path = pack / "pack.json"
+    pack_payload = json.loads(pack_json_path.read_text())
+    for artifact in pack_payload["artifacts"]:
+        if artifact["id"] == "mutation_control_matrix":
+            artifact["sha256"] = hashlib.sha256(mut_path.read_bytes()).hexdigest()
+    pack_json_path.write_text(json.dumps(pack_payload, indent=2))
+    rc, report = run_recheck(pack)
+    assert rc == 1
+    matrix = next(c for c in report["checks"] if c["name"] == "mutation_matrix_structure")
+    assert matrix["status"] == "failed"
+
+
+def test_negative_control_fidelity_gap_misclassification_detected(tmp_path):
+    # M7 must stay an accepted fidelity gap; reclassifying it as rejecting
+    # (which would treat it as host behavior evidence) fails the matrix check.
+    pack = copy_pack(tmp_path)
+    mut_path = pack / "mutation_controls.json"
+    payload = json.loads(mut_path.read_text())
+    row = next(r for r in payload["mutations"] if r["id"] == "M7")
+    row["sensitivity"] = "rejecting"
+    mut_path.write_text(json.dumps(payload, indent=2))
+    import hashlib
+
+    pack_json_path = pack / "pack.json"
+    pack_payload = json.loads(pack_json_path.read_text())
+    for artifact in pack_payload["artifacts"]:
+        if artifact["id"] == "mutation_control_matrix":
+            artifact["sha256"] = hashlib.sha256(mut_path.read_bytes()).hexdigest()
+    pack_json_path.write_text(json.dumps(pack_payload, indent=2))
+    rc, report = run_recheck(pack)
+    assert rc == 1
+
+
+def test_negative_control_weak_contract_passed_as_reviewed_fails(tmp_path):
+    # A weak true/true contract substituted for the reviewed contract must fail:
+    # mutation targets disappear from the vendored bytes.
+    pack = copy_pack(tmp_path)
+    (pack / "easter3.mm").write_text("atom easter3_month_day(year: i64) -> i64\n  requires: true;\n  ensures: true;\n  body: { 0 }\n")
+    rc, report = run_recheck(pack)
+    assert rc == 1
+
+
+@pytest.mark.skipif(not os.environ.get("MUMEI_BIN"), reason="no verifier binary supplied")
+def test_binary_rerun_establishes_verification(tmp_path):
+    rc, report = run_recheck(copy_pack(tmp_path), env_extra={"MUMEI_BIN": os.environ["MUMEI_BIN"]})
+    assert rc == 0
+    rerun = next(c for c in report["checks"] if c["name"] == "verification_rerun")
+    assert rerun["status"] == "established"
