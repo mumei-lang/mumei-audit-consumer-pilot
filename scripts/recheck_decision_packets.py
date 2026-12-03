@@ -49,7 +49,15 @@ OPEN_STATUSES = {"needs_review", "unformalized"}
 
 CANONICAL_ALTERNATIVES = ["accept", "reject", "narrow_domain", "defer", "reformulate"]
 
-FABRICATED_DECISION_KEYS = {"decision_record", "approval", "human_decision", "signoff", "sign_off"}
+FABRICATED_DECISION_KEYS = {
+    "decision_record", "approval", "human_decision", "signoff", "sign_off",
+    # #91: approval-shaped machine decision surfaces. Canonical alternative
+    # *labels* accept/reject are legitimate review options nested under
+    # alternatives[].alternative — these are packet KEYS, never alternative values,
+    # so no false positive is possible.
+    "approved", "accepted", "rejected", "decided", "adopted",
+    "approval_status", "human_approval",
+}
 STATUS_SURFACE_KEYS = {"state", "decision", "outcome", "verdict", "resolution", "status_override"}
 PROHIBITED_STATUS_VOCABULARY = [
     "approved", "approval", "adequate", "adequacy", "correct", "correctness",
@@ -62,6 +70,60 @@ REQUIRED_REFERENCE_LABELS = {"requirement_artifact", "traceability_artifact", "v
 
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+# decision/approval-shaped tokens (#91 round 2): exact-list matching is
+# launderable — `approved_by`, camelCase `approvalStatus`, and nested
+# `meta.decision` all escape it. Keys are normalized (camelCase→snake,
+# lowercase, separator split) and any segment CONTAINING a token fails closed —
+# negated forms like `unapproved` fail closed too, since a review-preparation
+# packet is never decision evidence in either direction.
+DECISION_SURFACE_TOKENS = (
+    "approval", "approved", "accepted", "rejected", "decided", "adopted",
+    "decision", "outcome", "verdict", "resolution", "signoff",
+)
+
+# canonical packet-schema key that legitimately contains a decision token —
+# `decision_question` is the question being prepared for a human, never a
+# decision surface. The exception is exactly the top-level, case-sensitive key
+# and nothing else: a nested `meta.decision_question` or a case variant like
+# `Decision_Question` is not the schema key and fails closed (#91 round 3).
+CANONICAL_TOP_LEVEL_EXCEPTION = "decision_question"
+
+
+def _key_segments(key: str) -> list[str]:
+    import re as _re
+    snake = _re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", key).lower()
+    return [seg for seg in _re.split(r"[^a-z0-9]+", snake) if seg]
+
+
+def key_is_decision_shaped(key: str, *, top_level_exact_canonical: bool = False) -> bool:
+    if top_level_exact_canonical and key == CANONICAL_TOP_LEVEL_EXCEPTION:
+        return False
+    segments = _key_segments(key)
+    return any(token in seg for seg in segments for token in DECISION_SURFACE_TOKENS)
+
+
+def approval_shaped_keys_anywhere(node: object, path: str = "") -> list[str]:
+    """Every key in the packet object tree matching the decision/approval-shaped
+    token vocabulary after normalization, with its location. Nesting, camelCase,
+    separator variation, and affixes never launder an approval surface. The
+    canonical `decision_question` exception applies only at the exact top-level
+    case-sensitive position. Values are not scanned here: canonical alternative
+    labels (accept/reject) are values, and legitimate review vocabulary must not
+    false-positive."""
+    hits: list[str] = []
+    if isinstance(node, dict):
+        for key, value in node.items():
+            where = f"{path}.{key}" if path else str(key)
+            top_level = not path
+            if isinstance(key, str) and key_is_decision_shaped(key, top_level_exact_canonical=top_level):
+                hits.append(where)
+            hits.extend(approval_shaped_keys_anywhere(value, where))
+    elif isinstance(node, list):
+        for i, item in enumerate(node):
+            hits.extend(approval_shaped_keys_anywhere(item, f"{path}[{i}]"))
+    return hits
 
 
 def recheck(bundle: Path = BUNDLE) -> dict:
@@ -163,11 +225,12 @@ def recheck(bundle: Path = BUNDLE) -> dict:
                 lane_problems.append(f"{prefix}: schema must be exactly {PACKET_SCHEMA} — stale or migrated schema rejected")
             if packet.get("state") != "pending_human_decision":
                 lane_problems.append(f"{prefix}: state must be exactly pending_human_decision — anything else is a fabricated decision")
-            for key in FABRICATED_DECISION_KEYS:
-                if key in packet:
-                    lane_problems.append(f"{prefix}: fabricated decision key '{key}' present")
+            for where in approval_shaped_keys_anywhere(packet):
+                lane_problems.append(f"{prefix}: decision/approval-shaped key '{where}' present — nesting, casing, or affixes never launder an approval surface")
             for key in STATUS_SURFACE_KEYS:
-                if key != "state" and isinstance(packet.get(key), str):
+                # presence at any value type is a decision surface — a non-string
+                # value (object/null/bool) is not an escape hatch
+                if key != "state" and key in packet:
                     lane_problems.append(f"{prefix}: decision-surface key '{key}' must not exist in a review packet")
             surface = json.dumps({k: v for k, v in packet.items() if k in STATUS_SURFACE_KEYS or k == "state"}).lower()
             for word in PROHIBITED_STATUS_VOCABULARY:
