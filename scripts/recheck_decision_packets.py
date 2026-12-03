@@ -49,7 +49,15 @@ OPEN_STATUSES = {"needs_review", "unformalized"}
 
 CANONICAL_ALTERNATIVES = ["accept", "reject", "narrow_domain", "defer", "reformulate"]
 
-FABRICATED_DECISION_KEYS = {"decision_record", "approval", "human_decision", "signoff", "sign_off"}
+FABRICATED_DECISION_KEYS = {
+    "decision_record", "approval", "human_decision", "signoff", "sign_off",
+    # #91: approval-shaped machine decision surfaces. Canonical alternative
+    # *labels* accept/reject are legitimate review options nested under
+    # alternatives[].alternative — these are packet KEYS, never alternative values,
+    # so no false positive is possible.
+    "approved", "accepted", "rejected", "decided", "adopted",
+    "approval_status", "human_approval",
+}
 STATUS_SURFACE_KEYS = {"state", "decision", "outcome", "verdict", "resolution", "status_override"}
 PROHIBITED_STATUS_VOCABULARY = [
     "approved", "approval", "adequate", "adequacy", "correct", "correctness",
@@ -62,6 +70,25 @@ REQUIRED_REFERENCE_LABELS = {"requirement_artifact", "traceability_artifact", "v
 
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def approval_shaped_keys_anywhere(node: object, path: str = "") -> list[str]:
+    """Every key in the packet object tree matching the fabricated-decision
+    vocabulary, with its location. Nesting never launders an approval surface —
+    a key buried inside an innocuous object is the same machine-readable claim.
+    Values are not scanned here: canonical alternative labels (accept/reject)
+    are values, and legitimate review vocabulary must not false-positive."""
+    hits: list[str] = []
+    if isinstance(node, dict):
+        for key, value in node.items():
+            where = f"{path}.{key}" if path else str(key)
+            if isinstance(key, str) and key.lower() in FABRICATED_DECISION_KEYS:
+                hits.append(where)
+            hits.extend(approval_shaped_keys_anywhere(value, where))
+    elif isinstance(node, list):
+        for i, item in enumerate(node):
+            hits.extend(approval_shaped_keys_anywhere(item, f"{path}[{i}]"))
+    return hits
 
 
 def recheck(bundle: Path = BUNDLE) -> dict:
@@ -163,11 +190,12 @@ def recheck(bundle: Path = BUNDLE) -> dict:
                 lane_problems.append(f"{prefix}: schema must be exactly {PACKET_SCHEMA} — stale or migrated schema rejected")
             if packet.get("state") != "pending_human_decision":
                 lane_problems.append(f"{prefix}: state must be exactly pending_human_decision — anything else is a fabricated decision")
-            for key in FABRICATED_DECISION_KEYS:
-                if key in packet:
-                    lane_problems.append(f"{prefix}: fabricated decision key '{key}' present")
+            for where in approval_shaped_keys_anywhere(packet):
+                lane_problems.append(f"{prefix}: fabricated decision key '{where}' present — nesting never launders an approval surface")
             for key in STATUS_SURFACE_KEYS:
-                if key != "state" and isinstance(packet.get(key), str):
+                # presence at any value type is a decision surface — a non-string
+                # value (object/null/bool) is not an escape hatch
+                if key != "state" and key in packet:
                     lane_problems.append(f"{prefix}: decision-surface key '{key}' must not exist in a review packet")
             surface = json.dumps({k: v for k, v in packet.items() if k in STATUS_SURFACE_KEYS or k == "state"}).lower()
             for word in PROHIBITED_STATUS_VOCABULARY:
