@@ -312,3 +312,48 @@ def test_negative_edge_path_missing(bundle_copy):
         del packet_edges(pack)[0]["path"]
     result = mutate_pack(bundle_copy, LANE, m)
     assert any("edge path" in p for p in result["problems"])
+
+
+def test_negative_pin_string_entry_no_crash(bundle_copy):
+    pin_path = bundle_copy / "PINNED_SOURCE.json"
+    pin = json.loads(pin_path.read_text())
+    pin["files"].append("i am a string, not an object")
+    pin_path.write_text(json.dumps(pin, indent=2) + "\n")
+    result = rce.recheck(bundle_copy)  # must not raise AttributeError
+    assert any("not an object" in p for p in result["problems"])
+    assert result["overall"] != "verified"
+
+
+def test_negative_pin_schema_wrong(bundle_copy):
+    pin_path = bundle_copy / "PINNED_SOURCE.json"
+    pin = json.loads(pin_path.read_text())
+    pin["schema"] = "wrong"
+    pin_path.write_text(json.dumps(pin, indent=2) + "\n")
+    result = rce.recheck(bundle_copy)
+    assert any("pin schema must be exactly" in p for p in result["problems"])
+    assert result["overall"] != "verified"
+
+
+def test_negative_stray_unpinned_file(bundle_copy):
+    (bundle_copy / "scenarios" / LANE / "evidence/stray.json").write_text("{}")
+    result = rce.recheck(bundle_copy)  # no repin — stray stays unpinned
+    assert any("unpinned file" in p for p in result["problems"])
+    assert result["overall"] != "verified"
+
+
+def test_negative_pin_missing_sha256_key(bundle_copy):
+    pin_path = bundle_copy / "PINNED_SOURCE.json"
+    pin = json.loads(pin_path.read_text())
+    pin["files"].append({"path": "scenarios/x"})
+    pin_path.write_text(json.dumps(pin, indent=2) + "\n")
+    result = rce.recheck(bundle_copy)
+    assert any("missing string path/sha256" in p or "not an object" in p for p in result["problems"])
+
+
+def test_no_traceback_pin_mutations(bundle_copy, capsys):
+    pin_path = bundle_copy / "PINNED_SOURCE.json"
+    pin = json.loads(pin_path.read_text())
+    pin["files"] = ["a", 1, None, {"path": 5}]
+    pin_path.write_text(json.dumps(pin, indent=2) + "\n")
+    rce.recheck(bundle_copy)
+    assert "Traceback" not in capsys.readouterr().err

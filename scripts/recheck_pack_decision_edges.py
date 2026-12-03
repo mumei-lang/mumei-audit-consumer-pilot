@@ -221,17 +221,10 @@ def recheck(bundle: Path = BUNDLE) -> dict:
     except (json.JSONDecodeError, UnicodeDecodeError):
         report["problems"].append("PINNED_SOURCE.json malformed")
         return report
-    pin_problems = rdp.validate_pinned_source(pin, bundle) if hasattr(rdp, "validate_pinned_source") else []
-    if not hasattr(rdp, "validate_pinned_source"):
-        # inline pin verification — the decision-packets lane's pin validator is
-        # specific to its own schema; verify digests independently here
-        for entry in pin.get("files", []):
-            target = bundle / entry.get("path", "")
-            if not target.exists():
-                pin_problems.append(f"pinned file missing: {entry.get('path')}")
-            elif sha256(target.read_bytes()) != entry.get("sha256"):
-                pin_problems.append(f"pin digest mismatch: {entry.get('path')}")
-    report["problems"].extend(pin_problems)
+    # shared consumer-internal fail-closed pin validator: exact schema, entry
+    # shape, digest recomputation, stray unpinned file detection — the pin is
+    # untrusted vendored bytes and never crashes the verifier
+    report["problems"].extend(rdp.validate_pin_integrity(pin, bundle))
 
     for lane in LANES:
         lane_problems = recheck_lane(bundle, lane)

@@ -126,6 +126,47 @@ def approval_shaped_keys_anywhere(node: object, path: str = "") -> list[str]:
     return hits
 
 
+def validate_pin_integrity(pin: object, bundle: Path) -> list[str]:
+    """Shared fail-closed pin validation for consumer lanes.
+
+    The pin is untrusted vendored bytes: schema must be exact, every files
+    entry must be an object with string path/sha256, digests must match, and
+    stray unpinned files are undeclared bytes, never evidence. Never raises.
+    """
+    problems: list[str] = []
+    if not isinstance(pin, dict):
+        return ["PINNED_SOURCE.json is not an object"]
+    if pin.get("schema") != PIN_SCHEMA:
+        problems.append(f"pin schema must be exactly {PIN_SCHEMA}")
+    entries = pin.get("files")
+    if not isinstance(entries, list):
+        problems.append("pin files must be a list")
+        return problems
+    pinned: dict[str, str] = {}
+    for i, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            problems.append(f"pin files entry {i} is not an object — malformed registration fails closed")
+            continue
+        rel = entry.get("path")
+        digest = entry.get("sha256")
+        if not isinstance(rel, str) or not isinstance(digest, str):
+            problems.append(f"pin files entry {i} missing string path/sha256")
+            continue
+        pinned[rel] = digest
+    for rel, digest in sorted(pinned.items()):
+        target = bundle / rel
+        if not target.exists():
+            problems.append(f"pinned file missing: {rel}")
+        elif sha256(target.read_bytes()) != digest:
+            problems.append(f"pinned file digest mismatch (tampered or stale): {rel}")
+    for path in sorted(bundle.rglob("*")):
+        if path.is_file() and path.name != "PINNED_SOURCE.json":
+            rel = str(path.relative_to(bundle))
+            if rel not in pinned:
+                problems.append(f"unpinned file present in bundle: {rel} — undeclared bytes are not evidence")
+    return problems
+
+
 def recheck(bundle: Path = BUNDLE) -> dict:
     report = {
         "schema": REPORT_SCHEMA,
