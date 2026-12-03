@@ -1,0 +1,209 @@
+{
+  "schema": "mumei-audit-consumer-pilot.decision-packets-pin/v0",
+  "producer_repo": "mumei-lang/mumei-demo",
+  "producer_commit": "f765813f34c82fc57d8e38c7fe99e53c0e7743d9",
+  "vendored_at": "2026-12-04",
+  "note": "byte-for-byte vendoring of human decision packets (mumei-demo#543/#544) plus every artifact they digest-reference; packets are producer review preparation only \u2014 never human decisions; producer scripts never execute consumer-side",
+  "files": [
+    {
+      "path": "scenarios/real_migration_easter3/README.md",
+      "sha256": "7c1999542b8510ce09a0cdc57e4f07fe6162e1987061b58fb7bb21d9102f876c",
+      "bytes": 2157
+    },
+    {
+      "path": "scenarios/real_migration_easter3/agent_traceability.json",
+      "sha256": "a75371ecdced8a8a583452656faa83ac071b88b3850c8df7b350ed92e1d28a38",
+      "bytes": 5252
+    },
+    {
+      "path": "scenarios/real_migration_easter3/decision_packets/R2.json",
+      "sha256": "e360e9f612613ee232e7e4c78a4b42be685bbd9b84be6b58afd3e918c5d3861f",
+      "bytes": 3615
+    },
+    {
+      "path": "scenarios/real_migration_easter3/decision_packets/R2.md",
+      "sha256": "bf700d4de7e78cde9b787b682dac835711645ee0d89a18f44c2c1f37c05a3e5e",
+      "bytes": 3068
+    },
+    {
+      "path": "scenarios/real_migration_easter3/evidence/pack.json",
+      "sha256": "1caa5de7da58681c4ee77701519b18825269fcd72f754a64eee102b137e170d1",
+      "bytes": 4570
+    },
+    {
+      "path": "scenarios/real_migration_easter3/requirements.json",
+      "sha256": "f65df67bdc98ba87d20f60caf879d079167fbdb8f2ac4ed55fe7128605729563",
+      "bytes": 7928
+    },
+    {
+      "path": "scenarios/real_migration_easter3/scenario.json",
+      "sha256": "2cee07f04f3ad24f5d6a6e100a071c7a1d143b0e6d1077a4b00386c24a4a4188",
+      "bytes": 4668
+    },
+    {
+      "path": "scenarios/real_migration_easter3/spec_validation_current_reqlinked.json",
+      "sha256": "3952774b1be984e7bb72c9a9fa815a1078ef14348fc87a6ef3e9d604070cfbff",
+      "bytes": 7126
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/README.md",
+      "sha256": "1f542c9e451b35c8403c33dbcf4ca7cb5ecc503822f9d4287173debbd4369aee",
+      "bytes": 3293
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/agent_traceability.json",
+      "sha256": "0b427e8373ce09b470621d2dc074fa5fb837aec2fd9b1be6f57c1adee1fa8934",
+      "bytes": 6827
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/decision_packets/L2.json",
+      "sha256": "b22509133681c98e0ebcf61aaa299fb3180013c312ac39d318a5c0f86902d57f",
+      "bytes": 3830
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/decision_packets/L2.md",
+      "sha256": "1d52946a1c429cdfe340c02d58db3f29573b7669592ecccd66bced32fd314a5f",
+      "bytes": 3283
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/decision_packets/L3.json",
+      "sha256": "4500d5ef270daa600d66a84e36e6158a8014d6932ff24892709715a1f92665a1",
+      "bytes": 3673
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/decision_packets/L3.md",
+      "sha256": "458d0f3425cb6f973ee2ed6c2b2e44a51a323239f627b4e6310cfb22b4c71603",
+      "bytes": 3126
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/decision_packets/L5.json",
+      "sha256": "3240d14b50d8cc38a447e59d7621a34f2a36a85659fd80e6fd85ae2ed73a2271",
+      "bytes": 3707
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/decision_packets/L5.md",
+      "sha256": "c2666414ec1531ae051dacb58d20845f69ed7b875128f0d803d945ddd94b7a39",
+      "bytes": 3160
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/decision_packets/L6.json",
+      "sha256": "e3b628716cad7c2be68aae45566fbbbcc025ae436a24e45003aae4c34a6572c8",
+      "bytes": 3761
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/decision_packets/L6.md",
+      "sha256": "5606447927e26a58ed7238eb71f196f3d178297544dd6138eaafac252d07f4d3",
+      "bytes": 3214
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/decision_packets/P1.json",
+      "sha256": "3103b7b150847f168cba66aa451299ac63673121c9365c2178aa64cfea3fc7ee",
+      "bytes": 3716
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/decision_packets/P1.md",
+      "sha256": "e30125b6c8bdeeaae7bb3407a25fc5e12c3580d6e0003323b9ab4a1cca8f484d",
+      "bytes": 3169
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/decision_packets/P6.json",
+      "sha256": "27fc83341e04be6a876bf634b92061658023b6092cea7071ef555fb10fb3f86d",
+      "bytes": 3787
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/decision_packets/P6.md",
+      "sha256": "ff1fca7cdfffdbef403e4322544a6c9f8f03bb31413af69045426e0a6ff6bcc2",
+      "bytes": 3240
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/decision_packets/P7.json",
+      "sha256": "9c6135abeb24549c341ca5ad56cfd0bc5f44be6af6d92073fca5b1c1f45f0a29",
+      "bytes": 3797
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/decision_packets/P7.md",
+      "sha256": "b19b4c44f75093e19d3574e6bea6d16893220dc1068c42c4c81576e2b93a169f",
+      "bytes": 3250
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/evidence/pack.json",
+      "sha256": "1bffe6941e717ec5fd1fbd91e69fd321ec48306b726a01f36da211bb2415e26d",
+      "bytes": 5565
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/requirements.json",
+      "sha256": "940f2efdda187ae14abf332606fb59d22ce969766903d532a1c72ad39244a204",
+      "bytes": 7699
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/scenario.json",
+      "sha256": "3aedbcfa13f371e7c32b86badb3106b46591fdbc56c4f60ca9c9b4b87171eded",
+      "bytes": 5756
+    },
+    {
+      "path": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
+      "sha256": "10d93ede8cca4aaa764ef11e0d2963a3eebdfb51e01a459e87a2a000144c03c5",
+      "bytes": 10682
+    },
+    {
+      "path": "scenarios/real_migration_ymd2ord/README.md",
+      "sha256": "375d44d7798cc6cda3d9c1ea3737096e00451ab9b1705355aa8ccf37b8c1efce",
+      "bytes": 8977
+    },
+    {
+      "path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
+      "sha256": "15a2b8baf79c10a5b9b58aa97c47a20ba06e55e65d02fb91c4a82d041bcfb3b2",
+      "bytes": 7269
+    },
+    {
+      "path": "scenarios/real_migration_ymd2ord/decision_packets/R10.json",
+      "sha256": "45a3bb5bf58072a1cef717d044bf80e9cb6b3e01235dffb6d5f54fea3d81a46b",
+      "bytes": 3623
+    },
+    {
+      "path": "scenarios/real_migration_ymd2ord/decision_packets/R10.md",
+      "sha256": "540dbdcccef8c378b39443289bc3eb148f8053f25edcec9580f4e5f29356c834",
+      "bytes": 3076
+    },
+    {
+      "path": "scenarios/real_migration_ymd2ord/decision_packets/R11.json",
+      "sha256": "3aff3b5986717227f36704aa6101d7e5c1a43c618f61cf1601f399d93b457760",
+      "bytes": 3755
+    },
+    {
+      "path": "scenarios/real_migration_ymd2ord/decision_packets/R11.md",
+      "sha256": "b436559c67676148ae256b4985f1cf871c0f4fec0ac96db8c0cf73ae73789161",
+      "bytes": 3208
+    },
+    {
+      "path": "scenarios/real_migration_ymd2ord/decision_packets/R7.json",
+      "sha256": "462b2e09627cc1a0e9348ddb0d7321ab2239220b85e794e46e35ff7c13830418",
+      "bytes": 3644
+    },
+    {
+      "path": "scenarios/real_migration_ymd2ord/decision_packets/R7.md",
+      "sha256": "d6a91853711b2c2428f54754e7e17cd8e7b00b50d742da94c58efadeee9cf085",
+      "bytes": 3097
+    },
+    {
+      "path": "scenarios/real_migration_ymd2ord/evidence/pack.json",
+      "sha256": "09b6591d31187e1b9e304b8e3004b27578582db15e85fa2ad77f15e70c79e45a",
+      "bytes": 7462
+    },
+    {
+      "path": "scenarios/real_migration_ymd2ord/requirements.json",
+      "sha256": "27ff84f7ac0ab1dd5ed37d0d8a5dc89efbe58c8af4d40a18fafcf0dd719f995f",
+      "bytes": 9081
+    },
+    {
+      "path": "scenarios/real_migration_ymd2ord/scenario.json",
+      "sha256": "31e165d9f03ab9a74e54df7a490bcdc4e6c79e06478532593646ad7f652f63e3",
+      "bytes": 8976
+    },
+    {
+      "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
+      "sha256": "463ce66aa78a423e72ad454b269e2683b02c5b2034fdeaf8101447c30b12ac42",
+      "bytes": 8265
+    }
+  ]
+}
