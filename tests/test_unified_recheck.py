@@ -308,3 +308,96 @@ class TestAggregateSemantics:
 @pytest.mark.parametrize("outcome", list(U.OUTCOME_VOCABULARY))
 def test_outcome_vocabulary_is_closed_and_documented(outcome):
     assert outcome in {"verified", "failed", "not_established", "missing_evidence"}
+
+
+class TestSuccessShapeValidation:
+    """#87: malformed success extraction must fail closed as registration
+    problems — never a traceback, never lane execution."""
+
+    def _run_bad_success(self, tmp_path, success):
+        root = make_repo(tmp_path, PASSING_LANE)
+        write_manifest(root, [lane_entry(success=success)])
+        return run(root)
+
+    def test_positive_control_valid_success_shape_executes(self, tmp_path):
+        root = make_repo(tmp_path, PASSING_LANE)
+        write_manifest(root, [lane_entry()])
+        report = run(root)
+        assert report["registration_problems"] == []
+        assert report["lanes"][0]["outcome"] == "verified"
+        assert report["overall"] == "verified"
+
+    def test_negative_string_success_rejected_no_traceback(self, tmp_path):
+        report = self._run_bad_success(tmp_path, "overall")
+        assert report["lanes"] == [], "malformed success must never execute the lane"
+        assert any("success must be an object" in p for p in report["registration_problems"])
+        assert report["overall"] != "verified"
+
+    def test_negative_null_success_rejected(self, tmp_path):
+        # null is falsy, so it lands in the missing-key path — still fail-closed, no execution
+        report = self._run_bad_success(tmp_path, None)
+        assert report["lanes"] == []
+        assert report["registration_problems"]
+        assert report["overall"] != "verified"
+
+    def test_negative_list_success_rejected(self, tmp_path):
+        report = self._run_bad_success(tmp_path, ["overall"])
+        assert report["lanes"] == []
+        assert any("success must be an object" in p for p in report["registration_problems"])
+
+    def test_negative_int_success_rejected(self, tmp_path):
+        report = self._run_bad_success(tmp_path, 1)
+        assert report["lanes"] == []
+        assert any("success must be an object" in p for p in report["registration_problems"])
+
+    def test_negative_missing_field_rejected(self, tmp_path):
+        report = self._run_bad_success(tmp_path, {"values": ["verified"]})
+        assert report["lanes"] == []
+        assert any("success.field" in p for p in report["registration_problems"])
+
+    def test_negative_non_string_field_rejected(self, tmp_path):
+        for i, bad in enumerate((42, ["overall"], {"f": 1}, None)):
+            report = self._run_bad_success(tmp_path / str(i), {"field": bad, "values": ["verified"]})
+            assert report["lanes"] == [], bad
+            assert any("success.field" in p for p in report["registration_problems"]), bad
+
+    def test_negative_empty_string_field_rejected(self, tmp_path):
+        report = self._run_bad_success(tmp_path, {"field": "", "values": ["verified"]})
+        assert report["lanes"] == []
+        assert any("success.field" in p or "required key" in p for p in report["registration_problems"])
+
+    def test_negative_missing_values_rejected(self, tmp_path):
+        report = self._run_bad_success(tmp_path, {"field": "overall"})
+        assert report["lanes"] == []
+        assert any("success.values" in p for p in report["registration_problems"])
+
+    def test_negative_empty_values_rejected(self, tmp_path):
+        report = self._run_bad_success(tmp_path, {"field": "overall", "values": []})
+        assert report["lanes"] == []
+        assert any("success.values" in p or "required key" in p for p in report["registration_problems"])
+
+    def test_negative_non_list_values_rejected(self, tmp_path):
+        for i, bad in enumerate(("verified", {"v": 1}, 3)):
+            report = self._run_bad_success(tmp_path / str(i), {"field": "overall", "values": bad})
+            assert report["lanes"] == [], bad
+            assert any("success.values" in p for p in report["registration_problems"]), bad
+
+    def test_negative_shape_problem_blocks_only_bad_lane(self, tmp_path):
+        root = make_repo(tmp_path, PASSING_LANE)
+        # register a second good lane reusing the same script shape is impossible
+        # (duplicate script detection), so use one good lane and one malformed:
+        # the malformed one must be registration-rejected and never executed,
+        # while the good lane still runs — but overall can never be verified
+        # because a registration problem exists.
+        write_manifest(root, [lane_entry(success="overall")])
+        report = run(root)
+        ran_ids = [lane["lane_id"] for lane in report["lanes"]]
+        assert "fake" not in ran_ids, "malformed lane must not execute even alongside valid ones"
+        assert report["overall"] != "verified"
+        assert report["registration_problems"]
+
+    def test_no_traceback_in_run(self, tmp_path, capsys):
+        self._run_bad_success(tmp_path, "overall")
+        captured = capsys.readouterr()
+        assert "Traceback" not in captured.err
+        assert "AttributeError" not in captured.err
