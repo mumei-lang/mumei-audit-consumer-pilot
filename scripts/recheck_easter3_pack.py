@@ -256,6 +256,75 @@ def check_verification_rerun(pack_dir: Path) -> dict:
     return {"name": "verification_rerun", "edge_class": "finite_observation", "status": "failed", "detail": f"verification rerun did not pass: {payload.get('status')}"}
 
 
+
+# Evidence strength ordering, consumer-pinned. Producer metadata is only ever
+# producer_declared input: these comparisons judge the producer's claims, they
+# never reclassify any consumer edge.
+CONSUMER_STRENGTH_ORDER = [
+    "assumed_correspondence",
+    "producer_declared",
+    "content_identity",
+    "finite_observation",
+    "translation_validation",
+    "semantic_equality",
+]
+CONSUMER_KNOWN_CLASSES = set(CONSUMER_STRENGTH_ORDER) | {"unsupported", "not_established"}
+
+# The consumer's own honest expectation of what each artifact's evidence nature
+# is, derived consumer-side from the artifact roles — not copied from the
+# producer metadata. The mutation matrix's content is finite sensitivity
+# evidence; the remaining artifacts are pinned bytes.
+CONSUMER_EXPECTATIONS = {
+    "requirements_artifact": "content_identity",
+    "reviewed_contract": "content_identity",
+    "fixture_documentation": "content_identity",
+    "mutation_control_matrix": "finite_observation",
+}
+
+
+def check_producer_metadata(pack_dir: Path) -> dict:
+    """Cross-check producer_classification fields as producer_declared claims.
+
+    Verdicts: agreement passes; strictly weaker conservative claims pass with a
+    note; stronger claims are producer_overclaim failures; unknown vocabulary or
+    terminal absence classes used as positive claims fail closed. Nothing here
+    ever upgrades a consumer edge class.
+    """
+    pack = json.loads((pack_dir / "pack.json").read_text())
+    problems = []
+    notes = []
+    seen = 0
+    for artifact in pack.get("artifacts", []):
+        artifact_id = artifact.get("id")
+        claim = artifact.get("producer_classification")
+        expected = CONSUMER_EXPECTATIONS.get(artifact_id)
+        if claim is None:
+            notes.append(f"{artifact_id}: absent — not_established, never silent evidence")
+            continue
+        seen += 1
+        if claim not in CONSUMER_KNOWN_CLASSES:
+            problems.append(f"{artifact_id}: claim '{claim}' outside consumer-pinned vocabulary — unsupported")
+            continue
+        if claim in ("unsupported", "not_established"):
+            problems.append(f"{artifact_id}: terminal absence class '{claim}' used as a positive claim")
+            continue
+        if expected is None:
+            notes.append(f"{artifact_id}: no consumer expectation — claim recorded, not cross-checked")
+            continue
+        if claim == expected:
+            continue
+        if CONSUMER_STRENGTH_ORDER.index(claim) < CONSUMER_STRENGTH_ORDER.index(expected):
+            notes.append(f"{artifact_id}: conservative weaker claim '{claim}' vs expected '{expected}'")
+        else:
+            problems.append(f"{artifact_id}: producer_overclaim — '{claim}' is stronger than consumer-established '{expected}'")
+    if problems:
+        return {"name": "producer_metadata", "edge_class": "producer_declared", "status": "failed", "detail": "; ".join(problems)}
+    detail = f"{seen} producer claims cross-checked as producer_declared input"
+    if notes:
+        detail += "; " + "; ".join(notes)
+    return {"name": "producer_metadata", "edge_class": "producer_declared", "status": "established", "detail": detail}
+
+
 def build_report(pack_dir: Path) -> dict:
     checks = [
         check_content_identity(pack_dir),
@@ -264,13 +333,14 @@ def build_report(pack_dir: Path) -> dict:
         check_exhaustive_concordance(pack_dir),
         check_envelope_property(),
         check_mutation_matrix(pack_dir),
+        check_producer_metadata(pack_dir),
         check_verification_rerun(pack_dir),
     ]
     never = [
         {"edge": name, "status": "not_established", "detail": "never established by design"}
         for name in NEVER_ESTABLISHED
     ]
-    required = {"content_identity", "requirement_matrix", "host_observations", "exhaustive_concordance", "envelope_property", "mutation_matrix_structure"}
+    required = {"content_identity", "requirement_matrix", "host_observations", "exhaustive_concordance", "envelope_property", "mutation_matrix_structure", "producer_metadata"}
     ok = all(check["status"] in {"established", "not_established"} for check in checks) and all(
         check["status"] == "established" for check in checks if check["name"] in required
     )

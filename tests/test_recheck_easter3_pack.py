@@ -216,3 +216,99 @@ def test_binary_rerun_establishes_verification(tmp_path):
     assert rc == 0
     rerun = next(c for c in report["checks"] if c["name"] == "verification_rerun")
     assert rerun["status"] == "established"
+
+
+def mutate_pack_claim(tmp_path, artifact_id, new_claim):
+    """Copy the pack, rewrite one producer_classification, re-pin digests so
+    content identity passes — isolating the metadata cross-check itself."""
+    import hashlib
+
+    pack = copy_pack(tmp_path)
+    pack_json_path = pack / "pack.json"
+    payload = json.loads(pack_json_path.read_text())
+    for artifact in payload["artifacts"]:
+        if artifact["id"] == artifact_id:
+            if new_claim is None:
+                artifact.pop("producer_classification", None)
+            else:
+                artifact["producer_classification"] = new_claim
+    pack_json_path.write_text(json.dumps(payload, indent=2))
+    for artifact in payload["artifacts"]:
+        target = pack / Path(artifact["path"]).name
+        if target.name == "pack.json":
+            artifact["sha256"] = hashlib.sha256(pack_json_path.read_bytes()).hexdigest()
+    # self-digest of pack.json is not part of the artifact list; nothing else needed
+    return pack
+
+
+def metadata_check(report):
+    return next((c for c in report.get("checks", []) if c["name"] == "producer_metadata"), None)
+
+
+def test_producer_metadata_baseline_established(tmp_path):
+    rc, report = run_recheck(copy_pack(tmp_path))
+    assert rc == 0
+    check = metadata_check(report)
+    assert check["status"] == "established"
+    assert check["edge_class"] == "producer_declared"
+
+
+def test_negative_control_producer_overclaim_fails(tmp_path):
+    pack = mutate_pack_claim(tmp_path, "reviewed_contract", "semantic_equality")
+    rc, report = run_recheck(pack)
+    assert rc == 1
+    check = metadata_check(report)
+    assert check["status"] == "failed"
+    assert "producer_overclaim" in check["detail"]
+
+
+def test_negative_control_translation_validation_overclaim_fails(tmp_path):
+    pack = mutate_pack_claim(tmp_path, "fixture_documentation", "translation_validation")
+    rc, report = run_recheck(pack)
+    assert rc == 1
+    assert metadata_check(report)["status"] == "failed"
+
+
+def test_negative_control_unknown_vocabulary_fails_closed(tmp_path):
+    pack = mutate_pack_claim(tmp_path, "reviewed_contract", "total_correctness")
+    rc, report = run_recheck(pack)
+    assert rc == 1
+    check = metadata_check(report)
+    assert check["status"] == "failed"
+    assert "unsupported" in check["detail"]
+
+
+def test_negative_control_terminal_absence_class_as_positive_claim_fails(tmp_path):
+    pack = mutate_pack_claim(tmp_path, "reviewed_contract", "not_established")
+    rc, report = run_recheck(pack)
+    assert rc == 1
+    assert "terminal absence class" in metadata_check(report)["detail"]
+
+
+def test_conservative_weaker_claim_passes_with_note(tmp_path):
+    pack = mutate_pack_claim(tmp_path, "mutation_control_matrix", "content_identity")
+    rc, report = run_recheck(pack)
+    assert rc == 0
+    check = metadata_check(report)
+    assert check["status"] == "established"
+    assert "conservative weaker claim" in check["detail"]
+
+
+def test_absent_claim_is_not_established_not_failure(tmp_path):
+    pack = mutate_pack_claim(tmp_path, "reviewed_contract", None)
+    rc, report = run_recheck(pack)
+    assert rc == 0
+    assert "not_established" in metadata_check(report)["detail"]
+
+
+def test_consumer_edges_never_upgraded_by_producer_claims(tmp_path):
+    # Even when the producer claims strong evidence classes, the consumer-facing
+    # edge classes of the independent checks must be unchanged.
+    pack = mutate_pack_claim(tmp_path, "mutation_control_matrix", "semantic_equality")
+    _, report = run_recheck(pack)
+    by_name = {c["name"]: c for c in report["checks"]}
+    assert by_name["content_identity"]["edge_class"] == "content_identity"
+    assert by_name["host_observations"]["edge_class"] == "finite_observation"
+    assert by_name["mutation_matrix_structure"]["edge_class"] == "content_identity"
+    # and the overclaim still failed
+    assert by_name["producer_metadata"]["status"] == "failed"
