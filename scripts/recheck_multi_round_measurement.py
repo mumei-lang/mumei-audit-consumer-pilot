@@ -337,6 +337,88 @@ def recheck_series(series: object, row_id: object) -> list[str]:
     return problems
 
 
+# --- v2 verifier provenance boundary (consumer-pilot#89) -------------------
+# Independently reimplemented structural validation of epistemically typed
+# verifier provenance (mumei-agent#1598/#1599). Never imports producer code:
+# the canonical strings below are schema-contract constants the consumer pins
+# for itself. Binary facts are established; the path-layout source commit is
+# inference, never a trust root.
+
+V2_PROVENANCE_SCHEMA = "mumei-agent.verifier-provenance/v2"
+V2_INFERENCE_BASIS = "inferred_from_binary_path_layout"
+V2_INFERENCE_CEILING = (
+    "path-layout-derived inference: the commit was read from a git repository found by "
+    "walking up from the binary's location — a copied binary inside a repository-shaped "
+    "directory produces the same shape, so this value is a reproduction convenience only "
+    "and never a verified trust root, never evidence the binary was built from this commit"
+)
+V2_ESTABLISHED_KEYS = frozenset({"mumei_bin_present", "mumei_bin_sha256", "mumei_bin_resolved_path"})
+V2_INFERRED_KEYS = frozenset({"mumei_source_commit", "mumei_source_commit_basis", "inference_ceiling"})
+V2_UPGRADED_TOKENS = ("verified", "trust_root", "trusted", "attested", "verified_source", "build_provenance")
+# flat v1 keys that must never appear un-nested anymore
+V1_FLAT_KEYS = frozenset({"mumei_bin_present", "mumei_bin_sha256", "mumei_bin_resolved_path", "mumei_source_commit"})
+
+
+def validate_v2_provenance(prov: object, where: str) -> list[str]:
+    """Fail-closed consumer-side structural validation of v2 provenance."""
+    problems: list[str] = []
+    if not isinstance(prov, dict):
+        return [f"{where}: verifier_provenance is not an object"]
+    if prov.get("epistemic_typing") != V2_PROVENANCE_SCHEMA:
+        problems.append(f"{where}: epistemic_typing must be exactly {V2_PROVENANCE_SCHEMA} — flat/v1/untyped provenance rejected")
+    established = prov.get("established")
+    if not isinstance(established, dict):
+        problems.append(f"{where}: established block missing — strong facts must be structurally separated from inference")
+    else:
+        missing = V2_ESTABLISHED_KEYS - established.keys()
+        if missing:
+            problems.append(f"{where}: established block missing keys {sorted(missing)}")
+        if not isinstance(established.get("mumei_bin_present"), bool):
+            problems.append(f"{where}: established.mumei_bin_present not a strict bool")
+        sha = established.get("mumei_bin_sha256")
+        if isinstance(sha, str) and not sha.startswith("not_established") and not _is_hex64(sha):
+            problems.append(f"{where}: established.mumei_bin_sha256 must be lowercase 64-hex or honest not_established")
+    inferred = prov.get("inferred")
+    if not isinstance(inferred, dict):
+        problems.append(f"{where}: inferred block missing — source metadata must never sit in the established tier")
+    else:
+        missing = V2_INFERRED_KEYS - inferred.keys()
+        if missing:
+            problems.append(f"{where}: inferred block missing keys {sorted(missing)}")
+        if inferred.get("inference_ceiling") != V2_INFERENCE_CEILING:
+            problems.append(f"{where}: inference_ceiling must be the exact pinned text — a weakened ceiling is structural failure")
+        commit = inferred.get("mumei_source_commit")
+        basis = inferred.get("mumei_source_commit_basis")
+        if isinstance(commit, str) and _is_hex40(commit) and basis != V2_INFERENCE_BASIS:
+            problems.append(
+                f"{where}: concrete source commit without the exact inferred basis reads as a verified trust root — upgraded provenance rejected"
+            )
+        scan = str(basis) + str({k: v for k, v in inferred.items() if k not in V2_INFERRED_KEYS})
+        for token in V2_UPGRADED_TOKENS:
+            if token in scan:
+                problems.append(f"{where}: upgraded provenance token {token!r} in inferred block — inference is never a trust root")
+                break
+    return problems
+
+
+def scan_for_provenance(node: object, where: str, problems: list[str]) -> None:
+    """Walk vendored bytes: every verifier_provenance block is validated as exact
+    v2; every flat v1-shaped provenance is fail-closed. Absence is honest — this
+    scan never fabricates presence."""
+    if isinstance(node, dict):
+        keys = set(node.keys())
+        if "verifier_provenance" in keys:
+            problems.extend(validate_v2_provenance(node["verifier_provenance"], where))
+        elif keys & {"mumei_bin_present", "mumei_bin_sha256"} or ("mumei_source_commit" in keys and "epistemic_typing" not in keys):
+            problems.append(f"{where}: flat v1-shaped provenance keys present without v2 typing — schema drift / downgraded provenance rejected")
+        for key, value in node.items():
+            if key != "verifier_provenance":
+                scan_for_provenance(value, f"{where}.{key}", problems)
+    elif isinstance(node, list):
+        for i, item in enumerate(node):
+            scan_for_provenance(item, f"{where}[{i}]", problems)
+
+
 def recheck_report(report: object, bundle_root: Path) -> tuple[list[str], dict]:
     problems: list[str] = []
     outcomes: dict = {}
@@ -398,8 +480,24 @@ def recheck_report(report: object, bundle_root: Path) -> tuple[list[str], dict]:
         for key, value in applicability.items():
             if isinstance(value, str) and "produced" in value.lower() and "not" not in value.lower():
                 problems.append(f"additive evidence {key!r} claims produced in a deterministic replay pack — fabricated evidence")
+        for required_key in ("escape_evidence", "witness_evidence"):
+            if required_key not in applicability:
+                problems.append(
+                    f"additive_evidence_applicability lacks {required_key!r} — absent escape/witness evidence must be explicitly "
+                    "machine-readable as not_applicable, never silent (silence would read as zero, not absence)"
+                )
+            elif "not_applicable" not in str(applicability.get(required_key)):
+                problems.append(
+                    f"additive evidence {required_key!r} is neither produced nor honestly not_applicable in a deterministic replay pack"
+                )
     else:
         problems.append("additive_evidence_applicability missing — absence of escape/witness evidence must be machine-readable, never silent")
+
+    # v2 verifier provenance boundary: scan all vendored report bytes — any
+    # provenance block present must be exact v2; flat v1 shapes are schema drift;
+    # absence is honest (the replay path never executes a verifier)
+    scan_for_provenance(report, "report", problems)
+    outcomes["provenance_boundary"] = "not_established" if any("provenance" in p or "established block" in p or "inferred" in p for p in problems) else "established"
 
     # forbidden positive claims across the whole report blob — verdict-position scan
     blob = json.dumps(report).lower()

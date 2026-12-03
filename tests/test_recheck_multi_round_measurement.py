@@ -310,3 +310,159 @@ class TestCli:
         assert result.returncode == 0
         parsed = json.loads(result.stdout)
         assert parsed["schema"] == rc.REPORT_SCHEMA
+
+
+def _v2_provenance(**overrides):
+    prov = {
+        "epistemic_typing": rc.V2_PROVENANCE_SCHEMA,
+        "established": {
+            "mumei_bin_present": True,
+            "mumei_bin_sha256": "a" * 64,
+            "mumei_bin_resolved_path": "/x/mumei",
+        },
+        "inferred": {
+            "mumei_source_commit": "not_established — no verifier binary",
+            "mumei_source_commit_basis": "not_established",
+            "inference_ceiling": rc.V2_INFERENCE_CEILING,
+        },
+    }
+    for key, value in overrides.items():
+        prov[key] = value
+    return prov
+
+
+class TestV2ProvenanceValidation:
+    """consumer-pilot#89: independent structural validation of v2 verifier
+    provenance — never importing producer code."""
+
+    def test_positive_control_valid_v2_accepted(self):
+        assert rc.validate_v2_provenance(_v2_provenance(), "t") == []
+
+    def test_positive_control_commit_with_exact_basis_accepted(self):
+        prov = _v2_provenance()
+        prov["inferred"]["mumei_source_commit"] = "b" * 40
+        prov["inferred"]["mumei_source_commit_basis"] = rc.V2_INFERENCE_BASIS
+        assert rc.validate_v2_provenance(prov, "t") == []
+
+    def test_negative_flat_v1_rejected(self):
+        legacy = {
+            "mumei_bin_present": True,
+            "mumei_bin_sha256": "a" * 64,
+            "mumei_bin_resolved_path": "/x",
+            "mumei_source_commit": "b" * 40,
+        }
+        problems = rc.validate_v2_provenance(legacy, "t")
+        assert problems
+        assert any("epistemic_typing" in p or "established block" in p for p in problems)
+
+    def test_negative_commit_without_basis_rejected(self):
+        prov = _v2_provenance()
+        prov["inferred"]["mumei_source_commit"] = "b" * 40
+        # basis stays "not_established" — trust-root-shaped
+        problems = rc.validate_v2_provenance(prov, "t")
+        assert any("trust root" in p for p in problems)
+
+    def test_negative_upgraded_labels_rejected(self):
+        for bad in ("verified", "trust_root", "trusted", "attested"):
+            prov = _v2_provenance()
+            prov["inferred"]["mumei_source_commit"] = "b" * 40
+            prov["inferred"]["mumei_source_commit_basis"] = bad
+            problems = rc.validate_v2_provenance(prov, "t")
+            assert problems, bad
+
+    def test_negative_upgraded_extra_key_rejected(self):
+        prov = _v2_provenance()
+        prov["inferred"]["build_attestation"] = "verified"
+        assert rc.validate_v2_provenance(prov, "t")
+
+    def test_negative_missing_established_block(self):
+        prov = _v2_provenance()
+        del prov["established"]
+        assert rc.validate_v2_provenance(prov, "t")
+
+    def test_negative_missing_inferred_block(self):
+        prov = _v2_provenance()
+        del prov["inferred"]
+        assert rc.validate_v2_provenance(prov, "t")
+
+    def test_negative_missing_block_keys(self):
+        for key in ("mumei_bin_present", "mumei_bin_sha256", "mumei_bin_resolved_path"):
+            prov = _v2_provenance()
+            del prov["established"][key]
+            assert rc.validate_v2_provenance(prov, "t"), key
+        for key in ("mumei_source_commit", "mumei_source_commit_basis", "inference_ceiling"):
+            prov = _v2_provenance()
+            del prov["inferred"][key]
+            assert rc.validate_v2_provenance(prov, "t"), key
+
+    def test_negative_weakened_ceiling_rejected(self):
+        prov = _v2_provenance()
+        prov["inferred"]["inference_ceiling"] = "trustworthy metadata"
+        assert rc.validate_v2_provenance(prov, "t")
+
+    def test_negative_non_bool_presence_rejected(self):
+        prov = _v2_provenance()
+        prov["established"]["mumei_bin_present"] = "true"
+        assert rc.validate_v2_provenance(prov, "t")
+
+    def test_negative_non_hex_digest_rejected(self):
+        prov = _v2_provenance()
+        prov["established"]["mumei_bin_sha256"] = "zz" * 32
+        assert rc.validate_v2_provenance(prov, "t")
+
+    def test_negative_wrong_typing_version_rejected(self):
+        prov = _v2_provenance()
+        prov["epistemic_typing"] = "mumei-agent.verifier-provenance/v1"
+        assert rc.validate_v2_provenance(prov, "t")
+
+
+class TestProvenanceScanInReport:
+    """The whole vendored report blob is scanned: any provenance anywhere must
+    be exact v2; flat v1 shapes are schema drift; absence is honest."""
+
+    def test_positive_control_vendored_report_absence_is_honest(self):
+        report = _report()
+        problems = _problems(report)
+        assert problems == []
+
+    def test_negative_flat_v1_nested_in_report_rejected(self):
+        report = _report()
+        report["rows"][0]["series"]["verifier_provenance_block"] = {
+            "mumei_bin_present": True,
+            "mumei_bin_sha256": "a" * 64,
+        }
+        problems = _problems(report)
+        assert any("flat v1" in p for p in problems)
+
+    def test_negative_valid_shaped_but_upgraded_provenance_in_report_rejected(self):
+        report = _report()
+        report["rows"][0]["verifier_provenance"] = _v2_provenance()
+        report["rows"][0]["verifier_provenance"]["inferred"]["mumei_source_commit"] = "b" * 40
+        problems = _problems(report)
+        assert any("trust root" in p for p in problems)
+
+    def test_positive_control_valid_v2_in_report_accepted(self):
+        report = _report()
+        report["rows"][0]["verifier_provenance"] = _v2_provenance()
+        assert _problems(report) == []
+
+    def test_negative_missing_applicability_keys_rejected(self):
+        for key in ("escape_evidence", "witness_evidence"):
+            report = _report()
+            del report["additive_evidence_applicability"][key]
+            problems = _problems(report)
+            assert any(key in p for p in problems), key
+
+    def test_negative_applicability_not_honest_rejected(self):
+        report = _report()
+        report["additive_evidence_applicability"]["escape_evidence"] = "measured live"
+        problems = _problems(report)
+        assert any("escape_evidence" in p for p in problems)
+
+    def test_negative_provenance_boundary_outcome_machine_readable(self):
+        report = _report()
+        _, outcomes = rc.recheck_report(report, rc.BUNDLE)
+        assert outcomes["provenance_boundary"] == "established"
+        report["rows"][0]["verifier_provenance"] = {"mumei_bin_present": True}
+        _, outcomes = rc.recheck_report(report, rc.BUNDLE)
+        assert outcomes["provenance_boundary"] == "not_established"
