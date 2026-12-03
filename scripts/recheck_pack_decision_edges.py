@@ -105,6 +105,10 @@ def validate_packet_content(packet: object, lane: str, rid: str, problems: list[
         return
     if packet.get("schema") != PACKET_SCHEMA:
         problems.append(f"{prefix}: schema must be exactly {PACKET_SCHEMA}")
+    if packet.get("requirement_id") != rid or not isinstance(packet.get("requirement_id"), str):
+        problems.append(f"{prefix}: requirement_id must be exactly {rid!r} — a packet copied from another row/lane never counts as coverage for this edge")
+    if packet.get("lane") != lane or not isinstance(packet.get("lane"), str):
+        problems.append(f"{prefix}: lane must be exactly {lane!r} — cross-lane packet copies never count as coverage")
     if packet.get("state") != "pending_human_decision":
         problems.append(f"{prefix}: state must be exactly pending_human_decision — anything else is a fabricated decision")
     for where in rdp.approval_shaped_keys_anywhere(packet):

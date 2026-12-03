@@ -357,3 +357,61 @@ def test_no_traceback_pin_mutations(bundle_copy, capsys):
     pin_path.write_text(json.dumps(pin, indent=2) + "\n")
     rce.recheck(bundle_copy)
     assert "Traceback" not in capsys.readouterr().err
+
+
+def _align_edge_digest_and_pin(bundle, lane, rid):
+    """Recompute edge digest + pins after packet bytes were overwritten."""
+    pkt_path = bundle / "scenarios" / lane / "decision_packets" / f"{rid}.json"
+    pack = load_pack(bundle, lane)
+    for a in packet_edges(pack):
+        if a["id"] == f"decision_packet_{rid}":
+            a["sha256"] = rce.sha256(pkt_path.read_bytes())
+    write_pack(bundle, lane, pack)
+    repin(bundle)
+
+
+def test_negative_cross_lane_packet_copy(bundle_copy):
+    # independent-review reproduction: easter3 R2 bytes copied over ymd2ord R10,
+    # edge digest + pin mechanically consistent — must still fail closed
+    src_bytes = (bundle_copy / "scenarios/real_migration_easter3/decision_packets/R2.json").read_bytes()
+    dst = bundle_copy / "scenarios/real_migration_ymd2ord/decision_packets/R10.json"
+    assert dst.exists()
+    dst.write_bytes(src_bytes)
+    _align_edge_digest_and_pin(bundle_copy, "real_migration_ymd2ord", "R10")
+    result = rce.recheck(bundle_copy)
+    assert any("copied from another row/lane" in p or "cross-lane" in p for p in result["problems"])
+    assert not any("digest mismatch" in p for p in result["problems"])
+    assert result["overall"] != "verified"
+
+
+def test_negative_same_lane_cross_row_packet_copy(bundle_copy):
+    # ymd2ord has multiple rows: copy one row's packet over another's
+    ymd = bundle_copy / "scenarios/real_migration_ymd2ord/decision_packets"
+    packets = sorted(p.name for p in ymd.glob("*.json"))
+    assert len(packets) >= 2
+    donor, victim = packets[0], packets[1]
+    victim_rid = victim[:-5]
+    (ymd / victim).write_bytes((ymd / donor).read_bytes())
+    _align_edge_digest_and_pin(bundle_copy, "real_migration_ymd2ord", victim_rid)
+    result = rce.recheck(bundle_copy)
+    assert any("copied from another row/lane" in p for p in result["problems"])
+
+
+def test_negative_missing_requirement_id(bundle_copy):
+    pkt_path = bundle_copy / "scenarios" / LANE / "decision_packets/R2.json"
+    packet = json.loads(pkt_path.read_text())
+    del packet["requirement_id"]
+    pkt_path.write_text(json.dumps(packet, indent=2, sort_keys=True) + "\n")
+    _align_edge_digest_and_pin(bundle_copy, LANE, "R2")
+    result = rce.recheck(bundle_copy)
+    assert any("requirement_id" in p for p in result["problems"])
+
+
+def test_negative_non_string_lane(bundle_copy):
+    pkt_path = bundle_copy / "scenarios" / LANE / "decision_packets/R2.json"
+    packet = json.loads(pkt_path.read_text())
+    packet["lane"] = ["real_migration_easter3"]
+    pkt_path.write_text(json.dumps(packet, indent=2, sort_keys=True) + "\n")
+    _align_edge_digest_and_pin(bundle_copy, LANE, "R2")
+    result = rce.recheck(bundle_copy)
+    assert any("lane must be exactly" in p for p in result["problems"])
