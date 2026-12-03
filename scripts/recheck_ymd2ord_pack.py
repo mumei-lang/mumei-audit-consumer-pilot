@@ -344,7 +344,10 @@ def check_boundary_monotonicity(pack: Pack) -> dict:
 
 
 def check_weak_true_true_provenance(pack: Pack) -> dict:
-    pack_doc = load_json_bytes(pack.get("pack.json") or b"{}", "pack.json")
+    try:
+        pack_doc = load_json_bytes(pack.get("pack.json") or b"{}", "pack.json")
+    except ValueError as exc:
+        return {"name": "weak_true_true_provenance", "edge_class": "content_identity", "status": "failed", "detail": f"pack.json unparseable — malformed metadata fails closed: {exc}"}
     artifact = next(
         (a for a in pack_doc.get("artifacts", []) if a["id"] == "generated_weak_true_true_provenance"),
         None,
@@ -647,7 +650,10 @@ def check_agent_spec_quality_boundary(pack: Pack) -> dict:
     problems: list[str] = []
     notes: list[str] = []
 
-    pack_doc = load_json_bytes(pack.get("pack.json") or b"{}", "pack.json")
+    try:
+        pack_doc = load_json_bytes(pack.get("pack.json") or b"{}", "pack.json")
+    except ValueError as exc:
+        return {"name": "agent_spec_quality_boundary", "edge_class": "assumed_correspondence", "status": "failed", "detail": f"pack.json unparseable — malformed metadata fails closed: {exc}"}
     entry = next(
         (a for a in pack_doc.get("artifacts", []) if a.get("id") == "agent_spec_quality_producer"),
         None,
@@ -831,6 +837,132 @@ def check_epoch_refinement_boundary(pack: Pack) -> dict:
     }
 
 
+# --- producer edge-classification metadata cross-check (consumer-pilot#47) ---
+#
+# Contract: mumei docs/analysis/2026-12-03-producer-edge-metadata-contract.md.
+# Producer metadata is producer_declared input only: these comparisons judge the
+# producer's claims, they never reclassify any consumer edge and never upgrade a
+# claim into independent evidence or semantic equality.
+CONSUMER_STRENGTH_ORDER = [
+    "assumed_correspondence",
+    "producer_declared",
+    "content_identity",
+    "finite_observation",
+    "translation_validation",
+    "semantic_equality",
+]
+CONSUMER_KNOWN_CLASSES = set(CONSUMER_STRENGTH_ORDER) | {"unsupported", "not_established"}
+
+# Taxonomy-version pinning (contract section 4.3): the consumer pins the taxonomy
+# version it implements as a content digest over its pinned vocabulary, so a
+# taxonomy change is visible in the pin itself. If producer metadata declares a
+# taxonomy version that mismatches, the cross-check degrades to structural-only
+# (the pre-metadata baseline) with an explicit note — never failing previously
+# passable evidence. Producer metadata that declares no version is cross-checked
+# under the consumer-pinned taxonomy with a note, since the metadata itself is
+# additive-optional and unversioned emission predates versioning.
+CONSUMER_TAXONOMY_VERSION = "consumer-taxonomy-sha256:" + sha256_bytes(
+    "|".join(sorted(CONSUMER_KNOWN_CLASSES)).encode("utf-8")
+)[:16]
+
+# The consumer's own honest expectation of each artifact's evidence nature,
+# derived consumer-side from artifact roles — never copied from producer
+# metadata. The mutation matrix's content is finite sensitivity evidence (its
+# rows are rerun through real verification); everything else is pinned bytes.
+CONSUMER_PRODUCER_METADATA_EXPECTATIONS = {
+    "requirements_artifact": "content_identity",
+    "reviewed_contract": "content_identity",
+    "fixture_documentation": "content_identity",
+    "generated_weak_true_true_provenance": "content_identity",
+    "mutation_control_matrix": "finite_observation",
+    "agent_spec_quality_producer": "content_identity",
+    "epoch_refinement_before_traceability": "content_identity",
+    "reviewer_curated_traceability": "content_identity",
+    "epoch_ordinal_refinement_review": "content_identity",
+}
+
+
+def check_producer_metadata(pack: Pack) -> dict:
+    """Cross-check producer_classification fields as producer_declared claims.
+
+    Verdicts follow the contract mismatch matrix: agreement passes; strictly
+    weaker claims pass with an agree_conservative note; strictly stronger claims
+    are producer_overclaim failures; unknown vocabulary, terminal absence classes
+    as positive claims, and malformed metadata fail closed; absent metadata
+    passes as not_established. Taxonomy-version mismatch degrades to
+    structural-only with an explicit note."""
+    name = "producer_metadata"
+    edge_class = "producer_declared"
+    raw = pack.get("pack.json")
+    if raw is None:
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "pack.json missing — malformed metadata fails closed"}
+    try:
+        pack_doc = load_json_bytes(raw, "pack.json")
+    except ValueError as exc:
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": f"pack.json unparseable — malformed metadata fails closed: {exc}"}
+    artifacts = pack_doc.get("artifacts")
+    if not isinstance(artifacts, list):
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "pack artifacts missing or not a list — malformed metadata fails closed"}
+
+    declared_version = pack_doc.get("producer_metadata_taxonomy_version")
+    version_notes = []
+    if declared_version is not None:
+        if not isinstance(declared_version, str):
+            return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "producer_metadata_taxonomy_version is not a string — malformed metadata fails closed"}
+        if declared_version != CONSUMER_TAXONOMY_VERSION:
+            return {
+                "name": name,
+                "edge_class": edge_class,
+                "status": "not_established",
+                "detail": (
+                    f"taxonomy-version mismatch (producer '{declared_version}' vs consumer-pinned "
+                    f"'{CONSUMER_TAXONOMY_VERSION}') — degraded to structural-only checking per contract; "
+                    "previously passable evidence is unaffected"
+                ),
+            }
+    else:
+        version_notes.append("producer metadata declares no taxonomy version — cross-checked under consumer-pinned taxonomy")
+
+    problems: list[str] = []
+    notes: list[str] = list(version_notes)
+    seen = 0
+    for artifact in artifacts:
+        if not isinstance(artifact, dict):
+            problems.append("artifact entry is not an object — malformed metadata fails closed")
+            continue
+        artifact_id = artifact.get("id")
+        claim = artifact.get("producer_classification")
+        if claim is None:
+            notes.append(f"{artifact_id}: absent — not_established, never silent evidence")
+            continue
+        if not isinstance(claim, str):
+            problems.append(f"{artifact_id}: producer_classification is not a string — malformed metadata fails closed")
+            continue
+        seen += 1
+        if claim not in CONSUMER_KNOWN_CLASSES:
+            problems.append(f"{artifact_id}: claim '{claim}' outside consumer-pinned vocabulary — unsupported, failing closed")
+            continue
+        if claim in ("unsupported", "not_established"):
+            problems.append(f"{artifact_id}: terminal absence class '{claim}' used as a positive claim")
+            continue
+        expected = CONSUMER_PRODUCER_METADATA_EXPECTATIONS.get(artifact_id)
+        if expected is None:
+            notes.append(f"{artifact_id}: no consumer expectation — claim recorded, not cross-checked")
+            continue
+        if claim == expected:
+            continue
+        if CONSUMER_STRENGTH_ORDER.index(claim) < CONSUMER_STRENGTH_ORDER.index(expected):
+            notes.append(f"{artifact_id}: agree_conservative — weaker claim '{claim}' vs expected '{expected}'")
+        else:
+            problems.append(f"{artifact_id}: producer_overclaim — '{claim}' is stronger than consumer-established '{expected}'")
+    if problems:
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "; ".join(problems)}
+    detail = f"{seen} producer claims cross-checked as producer_declared input (consumer taxonomy {CONSUMER_TAXONOMY_VERSION})"
+    if notes:
+        detail += "; " + "; ".join(notes)
+    return {"name": name, "edge_class": edge_class, "status": "established", "detail": detail}
+
+
 def recheck(directory: Path, mumei_bin: str | None) -> dict:
     pack = Pack(directory)
     checks = [
@@ -842,6 +974,7 @@ def recheck(directory: Path, mumei_bin: str | None) -> dict:
         check_agent_traceability_boundary(pack),
         check_agent_spec_quality_boundary(pack),
         check_epoch_refinement_boundary(pack),
+        check_producer_metadata(pack),
     ]
     structure, matrix = check_mutation_matrix_structure(pack)
     checks.append(structure)

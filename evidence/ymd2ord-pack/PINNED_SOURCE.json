@@ -1,8 +1,8 @@
 {
   "schema": "mumei-audit-consumer-pilot.pinned-evidence-source/v0",
   "producer_repository": "mumei-lang/mumei-demo",
-  "producer_revision": "3b3600609c42ecb31be62e2174678671fcaec535",
+  "producer_revision": "29e4ad794df7fa48c6f76a570910f1461604666a",
   "producer_paths_prefix": "scenarios/real_migration_ymd2ord/",
   "pinned_at": "2026-12-03",
-  "note": "Bytes vendored byte-for-byte from the pinned producer revision. The pack's own sha256 pins are the integrity boundary; this file records provenance only. Refresh 3b36006 (post-mumei-demo#497) adds the epoch-ordinal specification-refinement chain alongside the reviewer-curated traceability fixture and producer script."
+  "note": "Bytes vendored byte-for-byte from the pinned producer revision. The pack's own sha256 pins are the integrity boundary; this file records provenance only. Refresh 29e4ad7 (post-mumei-demo#503) adds additive producer-declared edge-classification metadata (producer_classification per artifact) to the pack manifest."
 }
