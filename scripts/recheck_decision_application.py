@@ -687,6 +687,18 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
                         expected_after = recomp["spec_text"].encode("utf-8")
                         if expected_after != blobs[pair["after"]]:
                             byte_problems.append(f"{spec_file}: vendored after bytes diverge from independent recomputation — tampered or misapplied replacement fails closed")
+                    untouched_problems = []
+                    for p in pairs:
+                        sf = p["spec_file"]
+                        if sf in by_file:
+                            continue
+                        if blobs[p["before"]] != blobs[p["after"]]:
+                            untouched_problems.append(f"{sf}: spec_pairs file carries no replacement targets but before/after bytes differ — hidden non-target edit fails closed")
+                    check(
+                        "reformulate_untouched_files_invariant",
+                        not untouched_problems,
+                        "spec_pairs files without replacement targets are byte-identical before/after — nothing outside the disclosed reformulation changed" if not untouched_problems else "; ".join(untouched_problems),
+                    )
                     if file_failures:
                         app_edit = (app.get("spec_edit") or {}) if isinstance(app, dict) else {}
                         if app_edit.get("mode") == "reformulated":
@@ -721,6 +733,15 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
                                 "reformulate_disclosure_exactness",
                                 not disclosure_problems,
                                 "clause_diffs disclosure exact and complete — before/after values match vendored bytes, no omissions or extras" if not disclosure_problems else "; ".join(disclosure_problems),
+                            )
+                            edited_files = sorted(by_file)
+                            claimed_files = app_edit.get("spec_files")
+                            claimed_sorted = sorted(claimed_files) if isinstance(claimed_files, list) else None
+                            files_ok = claimed_sorted == edited_files
+                            check(
+                                "reformulate_spec_files_agreement",
+                                files_ok,
+                                "application spec_edit spec_files exactly matches the independently recomputed edited file set" if files_ok else f"application spec_edit spec_files {claimed_files!r} diverges from the independently recomputed edited file set {edited_files!r} — omission or extra file claim is a cross-artifact contradiction, failed",
                             )
 
     # --- outcome -------------------------------------------------------------------

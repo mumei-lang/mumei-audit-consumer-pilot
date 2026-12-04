@@ -372,6 +372,44 @@ def test_multi_file_per_file_digest_mismatch_fails(bundle_copy):
     assert report["outcome"] == "failed"
 
 
+def test_hidden_edit_in_untargeted_spec_pair_file_fails(bundle_copy):
+    """A spec_pairs file with no replacement targets must stay byte-identical;
+    a hidden edit there fails closed even though recomputation never runs on it."""
+    second = "atom other_fn(x: i64) -> i64\n  requires: x > 0;\n  ensures: result >= x;\n  body: {\n    x\n  }\n"
+    make_reformulate_lane(bundle_copy, REQUIRES_REVISED, multi_file=True, second_spec=second)
+    # hidden edit in the untargeted second file's after bytes
+    spec2 = bundle_copy / "mumei__second.mm"
+    spec2.write_bytes(spec2.read_bytes().replace(b"result >= x", b"result > x"))
+    repin(bundle_copy)
+    report = run(bundle_copy)
+    assert report["outcome"] == "failed"
+    assert any("hidden non-target edit" in p for p in report["problems"])
+
+
+def test_spec_files_omission_fails(bundle_copy):
+    make_reformulate_lane(bundle_copy, REQUIRES_REVISED)
+    path = bundle_copy / "app_application.json"
+    app = json.loads(path.read_text())
+    app["spec_edit"]["spec_files"] = []  # omission — recomputed set is non-empty
+    path.write_text(json.dumps(app, indent=2, sort_keys=True) + "\n")
+    repin(bundle_copy)
+    report = run(bundle_copy)
+    assert report["outcome"] == "failed"
+    assert any("spec_files" in p for p in report["problems"])
+
+
+def test_spec_files_extra_file_claim_fails(bundle_copy):
+    make_reformulate_lane(bundle_copy, REQUIRES_REVISED)
+    path = bundle_copy / "app_application.json"
+    app = json.loads(path.read_text())
+    app["spec_edit"]["spec_files"] = app["spec_edit"]["spec_files"] + ["mumei__ghost.mm"]
+    path.write_text(json.dumps(app, indent=2, sort_keys=True) + "\n")
+    repin(bundle_copy)
+    report = run(bundle_copy)
+    assert report["outcome"] == "failed"
+    assert any("spec_files" in p for p in report["problems"])
+
+
 # ---------- module unit tests ----------
 
 def test_locate_clause_never_in_body():
