@@ -167,8 +167,11 @@ def scan_approval_keys(node: object, path: str, problems: list[str]) -> None:
             elif key == "approval":
                 if isinstance(value, dict):
                     state = value.get("state")
-                    if state is not None and state != "unreviewed":
-                        problems.append(f"approval.state at {where} is {state!r} — approval-shaped states never survive consumer re-check")
+                    # canonical approval objects are honest exactly when state is
+                    # 'unreviewed' — a missing/null/non-string state is a malformed
+                    # approval surface, and shape confusion never launders content
+                    if state != "unreviewed":
+                        problems.append(f"approval.state at {where} is {state!r} — only exactly 'unreviewed' is honest; missing, null, or approval-shaped states never survive consumer re-check")
                 elif isinstance(value, str):
                     low = value.lower()
                     negated = low.startswith("none") or "unreviewed" in low
@@ -477,6 +480,28 @@ def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
             open_ids_rep = sorted(e.get("requirement_id") for e in open_entries if isinstance(e, dict))
             if open_ids_rep != open_ids_src:
                 problems.append(f"open business decisions diverge from independent re-derivation — report {open_ids_rep} vs source {open_ids_src}; hiding or fabricating openness fails closed")
+            # content-exact mirroring: visibility rows restate the source
+            # requirement/rationale text — human-readable mirror fields are
+            # evidence content, so tampered or fabricated text fails closed
+            # even under full digest repair
+            MIRROR_FIELDS = ("requirement", "rationale")
+            FABRICATED_IF_NONNULL = ("decision", "business_decision", "decision_question")
+            def check_mirror(entries, coll):
+                for e in entries:
+                    if not isinstance(e, dict):
+                        continue
+                    rid = e.get("requirement_id")
+                    srow = src.get(rid)
+                    if srow is None:
+                        continue  # fabricated identity already reported by the exact-set check
+                    for field in MIRROR_FIELDS:
+                        mirrored = e.get(field)
+                        if mirrored is not None and mirrored != srow.get(field):
+                            problems.append(f"{coll} row {rid} {field} diverges from the vendored source row — mirrored evidence text must be content-exact, never tampered")
+                    for field in FABRICATED_IF_NONNULL:
+                        if e.get(field) is not None:
+                            problems.append(f"{coll} row {rid} carries non-null {field} — the vendored source has no such field, so any content here is fabricated text, never evidence")
+            check_mirror(open_entries, "open_business_decisions")
             for e in open_entries:
                 if isinstance(e, dict) and not (e.get("decision_question") or e.get("business_decision") or e.get("decision") or e.get("rationale")):
                     problems.append(f"open decision {e.get('requirement_id')} carries no decision text — hiding undecided-ness is fabrication")
@@ -497,6 +522,16 @@ def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
             assumed_ids_rep = sorted(e.get("requirement_id") for e in assumed_entries if isinstance(e, dict))
             if assumed_ids_rep != assumed_ids_src:
                 problems.append(f"assumed premises diverge from independent re-derivation — report {assumed_ids_rep} vs source {assumed_ids_src}")
+            check_mirror(unf_entries, "unformalized_modeling_limitations")
+            check_mirror(assumed_entries, "assumed_modeling_premises")
+            # the classification mirror rows restate requirement text too
+            for row in classified:
+                if not isinstance(row, dict):
+                    continue
+                rid = row.get("requirement_id")
+                srow = src.get(rid)
+                if srow is not None and row.get("requirement") is not None and row.get("requirement") != srow.get("requirement"):
+                    problems.append(f"classification row {rid} requirement text diverges from the vendored source row — mirrored evidence must be content-exact")
 
     # --- traceability coverage independently recounted
     cov = report.get("traceability_coverage")

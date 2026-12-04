@@ -38,12 +38,25 @@ def mutate_json(path: Path, fn) -> None:
     path.write_text(json.dumps(doc))
 
 
-def repin_all(bundle: Path) -> None:
-    """Re-pin PINNED_SOURCE after deliberate mutation so ONLY the semantic
-    layer can fire — the full-repin adversarial technique."""
+def repin_all(bundle: Path, repair_pack: bool = True) -> None:
+    """Full machine-consistent repair after deliberate mutation — PINNED_SOURCE
+    AND the per-lane pack readiness_report digests — so ONLY the semantic
+    layer can fire. Tests that attack the pack itself pass repair_pack=False
+    so their pack mutation is not silently repaired away (non-vacuity)."""
+    import hashlib
+    if repair_pack:
+        for lane in LANES:
+            pack_path = lane_file(bundle, lane, "evidence/pack.json")
+            report_path = lane_file(bundle, lane, "readiness_report.json")
+            if not pack_path.is_file() or not report_path.is_file():
+                continue
+            pack = json.loads(pack_path.read_text())
+            for a in pack.get("artifacts", []):
+                if isinstance(a, dict) and a.get("id") == "readiness_report":
+                    a["sha256"] = hashlib.sha256(report_path.read_bytes()).hexdigest()
+            pack_path.write_text(json.dumps(pack))
     pin_path = bundle / "PINNED_SOURCE.json"
     pin = json.loads(pin_path.read_text())
-    import hashlib
     pin["files"] = [e for e in pin["files"] if (bundle / e["path"]).is_file()]
     for entry in pin["files"]:
         f = bundle / entry["path"]
@@ -331,6 +344,48 @@ class TestApprovalScan:
         assert report["status"] == "fail"
         assert any("decision" in p for p in lane_problems(report))
 
+    @pytest.mark.parametrize("mutval", [{"meta": {"approval": {}}}, {"meta": {"approval": {"state": None}}}, {"meta": {"approval": {"state": 3}}}])
+    def test_stateless_or_null_approval_surface_fails(self, mutval, tmp_path):
+        # digest machine-consistent via full repair — only the semantic scan fires
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["requirements"][0].update(mutval)
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail", mutval
+        assert any("approval.state" in p for p in lane_problems(report)), (mutval, lane_problems(report))
+
+    def test_tampered_mirror_rationale_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["assumed_modeling_premises"][0]["rationale"] = "TAMPERED — the host actually guarantees this"
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("rationale diverges" in p for p in lane_problems(report))
+
+    def test_tampered_mirror_requirement_text_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["requirements"][0]["requirement"] = "TAMPERED requirement text"
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("requirement text diverges" in p for p in lane_problems(report))
+
+    def test_fabricated_decision_text_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["open_business_decisions"][0]["decision"] = "the reviewer decided to accept"
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("fabricated text" in p for p in lane_problems(report))
+
     def test_deep_nested_approval_key_fails(self, tmp_path):
         bundle = mirror_bundle(tmp_path)
         def mut(d):
@@ -400,7 +455,7 @@ class TestPackCrossPin:
                 if a.get("id") == "readiness_report":
                     a["sha256"] = "0" * 64
         mutate_json(pack_path, mut)
-        repin_all(bundle)
+        repin_all(bundle, repair_pack=False)
         report = run(bundle)
         assert report["status"] == "fail"
         assert any("cross-pin" in p for p in lane_problems(report))
@@ -411,7 +466,7 @@ class TestPackCrossPin:
         def mut(d):
             d["artifacts"] = [a for a in d["artifacts"] if a.get("id") != "readiness_report"]
         mutate_json(pack_path, mut)
-        repin_all(bundle)
+        repin_all(bundle, repair_pack=False)
         assert run(bundle)["status"] == "fail"
 
     def test_wrong_pack_path_fails(self, tmp_path):
