@@ -540,6 +540,34 @@ class TestPackLaneExports:
         r = build(unified=unified)
         assert r["lanes"]["lane:easter3-pack"]["semantic_coverage"] == "invalid"
 
+    def test_malformed_check_explicit_gap_never_silent(self):
+        export = sx.export_from_checks([42, {"no_name": True}], [])
+        assert export["edges"] == []
+        gap_names = [g["name"] for g in export["edges_not_established"]]
+        assert "malformed_check_entry" in gap_names
+        assert any(n.startswith("malformed_check:") for n in gap_names)
+
+    def test_unknown_class_check_explicit_gap(self):
+        export = sx.export_from_checks(
+            [{"name": "evil", "edge_class": "verified_correctness", "status": "established"}], [])
+        assert export["edges"] == []
+        assert any(g["name"] == "unclassifiable_check:evil" for g in export["edges_not_established"])
+
+    def test_colon_check_name_explicit_gap(self):
+        export = sx.export_from_checks(
+            [{"name": "evil:name", "edge_class": "content_identity", "status": "established"}], [])
+        assert export["edges"] == []
+        assert any(g["name"].startswith("malformed_check:") for g in export["edges_not_established"])
+
+    def test_row_semantics_key_exact(self):
+        # regression: a comment once corrupted the key literal — the unified
+        # passthrough key must be exactly row_semantics
+        import inspect
+        import run_consumer_recheck as ucr
+        src = inspect.getsource(ucr)
+        assert 'result["row_semantics"]' in src
+        assert "row_semantics  #" not in src
+
     def test_measurement_lanes_honestly_uncovered(self):
         unified = {"lanes": [{"lane_id": "multi-round-measurement", "outcome": "verified"}]}
         r = build(unified=unified)

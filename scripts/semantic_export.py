@@ -128,6 +128,7 @@ def export_from_checks(checks: list, never_established: list) -> dict:
     producer-declared surface, never truth. Checks whose names carry the
     merge separator or are malformed never enter the export."""
     edges: list[dict] = []
+    gaps: list[dict] = []
     semantic_classes = {
         "finite_observation",
         "assumed_correspondence",
@@ -136,16 +137,29 @@ def export_from_checks(checks: list, never_established: list) -> dict:
         "semantic_equality",
         "unsupported",
     }
+    malformed = False
     for check in checks:
+        # presence floor: a malformed or unclassifiable check is never
+        # silently dropped — partial coverage must not read as full
+        # coverage, so it surfaces as an explicit gap
         if not isinstance(check, dict):
+            malformed = True
+            gaps.append(gap("malformed_check_entry", "not_established"))
             continue
         name = check.get("name")
         cls = check.get("edge_class")
         if not isinstance(name, str) or not name or ":" in name or not isinstance(cls, str):
+            malformed = True
+            gaps.append(gap(f"malformed_check:{name if isinstance(name, str) and name and ':' not in name else 'unnamed'}", "not_established"))
             continue
         ok = check.get("status") == "established"
         if cls == "content_identity":
             edges.append(digest_edge(name, ok))
         elif cls in semantic_classes:
             edges.append(semantic_edge(name, cls, ok))
-    return make_export(edges, gaps_from_never_established(never_established))
+        else:
+            # unknown class: the check recomputation exists but its class is
+            # outside the pinned vocabulary — explicit gap, never silent
+            gaps.append(gap(f"unclassifiable_check:{name}", "not_established"))
+    merged_gaps = gaps + gaps_from_never_established(never_established)
+    return make_export(edges, merged_gaps)
