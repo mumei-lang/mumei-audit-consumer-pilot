@@ -78,10 +78,22 @@ def merge_row_exports(row_exports: dict) -> dict:
             # member-level shape floor: a non-dict member or a member whose
             # name is absent/not a string must never be silently dropped or
             # fused into a 'None'-named edge — the whole row is malformed
-            return all(
+            if not all(
                 isinstance(m, dict) and isinstance(m.get("name"), str) and m["name"]
                 for m in items
-            )
+            ):
+                return False
+            # namespace discipline: the separator belongs to the merge, never
+            # to members — a member name carrying ':' would let one row write
+            # into another row's namespace or alias a fused name
+            if any(":" in m["name"] for m in items):
+                return False
+            # duplicate member names within one row are aliasing — double
+            # counting or shadowing, never well-formed
+            names = [m["name"] for m in items]
+            if len(names) != len(set(names)):
+                return False
+            return True
 
         if (
             not isinstance(export, dict)
@@ -90,7 +102,14 @@ def merge_row_exports(row_exports: dict) -> dict:
             or not isinstance(export.get("edges_not_established"), list)
             or not _well_formed_members(export["edges"])
             or not _well_formed_members(export["edges_not_established"])
+            # an edge and a gap sharing one name inside a row collide in the
+            # fused namespace — established and not-established never alias
+            or {e["name"] for e in export["edges"]} & {g["name"] for g in export["edges_not_established"]}
         ):
+            gaps.append(gap(f"{row}:semantic_export", "not_established"))
+            continue
+        # row keys carrying ':' would poison the fused namespace
+        if ":" in str(row):
             gaps.append(gap(f"{row}:semantic_export", "not_established"))
             continue
         for edge in export["edges"]:

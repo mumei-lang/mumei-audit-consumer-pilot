@@ -430,6 +430,36 @@ class TestExportHelpers:
         assert merged["edges"] == []
         assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
 
+    def test_merge_colon_in_member_name_rejected(self):
+        bad = sx.make_export([sx.digest_edge("evil:pin", True)], [])
+        merged = sx.merge_row_exports({"rowA": bad})
+        assert merged["edges"] == []
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_colon_in_gap_name_rejected(self):
+        bad = sx.make_export([], [sx.gap("evil:gap", "unsupported")])
+        merged = sx.merge_row_exports({"rowA": bad})
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_colon_in_row_key_rejected(self):
+        good = sx.make_export([sx.digest_edge("pin", True)], [])
+        merged = sx.merge_row_exports({"evil:row": good})
+        assert merged["edges"] == []
+        names = [g["name"] for g in merged["edges_not_established"]]
+        assert "evil:row:semantic_export" in names
+
+    def test_merge_edge_gap_name_collision_rejected(self):
+        bad = sx.make_export([sx.digest_edge("pin", True)], [sx.gap("pin", "unsupported")])
+        merged = sx.merge_row_exports({"rowA": bad})
+        assert merged["edges"] == []
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_duplicate_member_names_rejected(self):
+        bad = sx.make_export([sx.digest_edge("pin", True), sx.digest_edge("pin", False)], [])
+        merged = sx.merge_row_exports({"rowA": bad})
+        assert merged["edges"] == []  # no double counting, no shadowing
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
     def test_merge_valid_row_unaffected_by_malformed_sibling(self):
         good = sx.make_export([sx.digest_edge("pin", True)], [])
         bad = {"schema": sx.EXPORT_SCHEMA, "edges": None, "edges_not_established": []}
