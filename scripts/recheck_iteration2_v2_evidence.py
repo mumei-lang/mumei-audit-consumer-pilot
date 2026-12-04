@@ -67,13 +67,14 @@ VACUITY_VOCABULARY = {"nonempty_witness_replayed", "witness_inconsistent", "unkn
 # surfaces isolated here rather than embedded in control flow: when the amended
 # schema lands, these constants are the single consumer-side update seam.
 WITNESS_PROVENANCE_CLASSES = {"mumei_counterexample_on_buggy", "hand_picked", "undeclared", "synthetic"}
-CANDIDATE_PROVENANCE_CLASSES = set(WITNESS_PROVENANCE_CLASSES)  # v2 pre-amendment compatibility seam
+CANDIDATE_PROVENANCE_CLASSES = {"synthetic", "producer_declared"}
+PRODUCER_DECLARED_TRUST_BASIS = "producer_declaration_only_not_machine_verified"
 PLAN_TOP_LEVEL_KEYS = {
     "schema_version", "declared_iteration1_visible_rows", "candidate_generation", "cohorts",
     "classification", "vacuity_control", "admission_vocabulary_boundary", "digest_manifest",
     "negative_controls", "post_outcome_invalidation", "arithmetic_semantics_assumption",
 }
-COHORT_EXACT_KEYS = {"keys", "denominators", "baseline_labels", "baseline_labels_binding", "role", "selection_rule"}
+COHORT_EXACT_KEYS = {"keys", "denominators", "baseline_labels", "baseline_labels_binding", "baseline_composition", "role", "selection_rule"}
 BASELINE_BINDING_KEYS = {"artifact_schema", "artifact_reference", "sha256", "row_mapping"}
 REPORT_TOP_LEVEL_KEYS = {"schema_version", "evaluation_plan_digest", "cohort", "rows", "aggregation", "synthetic"}
 REPORT_ROW_KEYS = {
@@ -371,6 +372,25 @@ def validate_cohort(name: str, cohort, problems: list) -> set:
                 problems.append(f"{lp}: baseline booleans must be primary frozen booleans")
             elif label["is_false_acceptance"] and label["is_correct_behavior"]:
                 problems.append(f"{lp}: false_acceptance and correct_behavior mutually exclusive")
+    composition = cohort["baseline_composition"]
+    cp = f"{path}.baseline_composition"
+    comp_keys = {"false_acceptance_rows", "correct_behavior_rows", "false_acceptance_distinct_defects", "correct_behavior_distinct_defects", "unclassified_rows"}
+    if exact_keys(composition, comp_keys, cp, problems) and isinstance(labels, dict) and set(labels) == keys:
+        fa = [k for k, label in labels.items() if label.get("is_false_acceptance") is True]
+        correct = [k for k, label in labels.items() if label.get("is_correct_behavior") is True]
+        unclassified = [k for k, label in labels.items() if not label.get("is_false_acceptance") and not label.get("is_correct_behavior")]
+        expected_comp = {
+            "false_acceptance_rows": len(fa),
+            "correct_behavior_rows": len(correct),
+            "false_acceptance_distinct_defects": len({k.split("/run", 1)[0] for k in fa}),
+            "correct_behavior_distinct_defects": len({k.split("/run", 1)[0] for k in correct}),
+            "unclassified_rows": len(unclassified),
+        }
+        for fact, want in expected_comp.items():
+            got = composition.get(fact)
+            if not isinstance(got, int) or isinstance(got, bool) or got < 0 or got != want:
+                problems.append(f"{cp}.{fact}: expected {want}, got {got!r}")
+
     binding = cohort["baseline_labels_binding"]
     bp = f"{path}.baseline_labels_binding"
     if exact_keys(binding, BASELINE_BINDING_KEYS, bp, problems):
@@ -412,7 +432,9 @@ def validate_plan(plan, problems: list) -> None:
                 problems.append("candidate_generation.candidate_bytes.byte_count: must be positive integer")
         provenance = generation["provenance"]
         if not isinstance(provenance, dict) or provenance.get("class") not in CANDIDATE_PROVENANCE_CLASSES:
-            problems.append("candidate_generation.provenance.class: missing or outside pinned provenance classes")
+            problems.append("candidate_generation.provenance.class: missing or outside candidate provenance classes")
+        elif provenance.get("class") == "producer_declared" and provenance.get("trust_basis") != PRODUCER_DECLARED_TRUST_BASIS:
+            problems.append("candidate_generation.provenance.trust_basis: producer_declared requires producer_declaration_only_not_machine_verified")
 
     cohorts = plan.get("cohorts")
     key_sets = {}
@@ -642,6 +664,12 @@ def validate_cross(report, plan, problems: list) -> None:
         reapplied = reapply_classification(table, row)
         if reapplied is not None and row.get("classification") != reapplied:
             problems.append(f"cross: rows[{index}] classification {row.get('classification')!r} does not match re-applied frozen table {reapplied!r}")
+        composition = cohort.get("baseline_composition") or {}
+        cls = row.get("classification")
+        if cls in {"false_acceptance_resolution", "over_strengthening_indicator", "not_resolved"} and composition.get("false_acceptance_distinct_defects") == 0:
+            problems.append(f"cross: rows[{index}] {cls} is structurally unmeasurable — cohort has zero false-acceptance distinct defects")
+        if cls in {"correct_behavior_retained", "regression"} and composition.get("correct_behavior_distinct_defects") == 0:
+            problems.append(f"cross: rows[{index}] {cls} is structurally unmeasurable — cohort has zero correct-behavior distinct defects")
 
 
 def load_bundle(bundle: Path):

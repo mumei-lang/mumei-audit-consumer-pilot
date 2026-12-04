@@ -393,3 +393,15 @@ def test_vacuity_boundary_tamper_fails(tmp_path):
     repin(bundle)
     report, code = run(bundle)
     assert code == 1 and "boundary: must match replay witness boundary verbatim" in problems(report)
+
+def test_candidate_provenance_witness_class_rejected(tmp_path):
+    b=clone(tmp_path); p=load(b,'plan.json'); p['candidate_generation']['provenance']['class']='hand_picked'; save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'outside candidate provenance classes' in problems(r)
+
+def test_baseline_composition_tamper_rejected(tmp_path):
+    b=clone(tmp_path); p=load(b,'plan.json'); p['cohorts']['confirmatory']['baseline_composition']['correct_behavior_rows']=0; save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'baseline_composition.correct_behavior_rows' in problems(r)
+
+def test_zero_correct_composition_makes_retained_unmeasurable(tmp_path):
+    b=clone(tmp_path); p=load(b,'plan.json'); comp=p['cohorts']['confirmatory']['baseline_composition']; comp['correct_behavior_rows']=1; comp['correct_behavior_distinct_defects']=0; save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'structurally unmeasurable' in problems(r)
