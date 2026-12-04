@@ -46,28 +46,28 @@ def add_pre_measurement_access(b,cohort="held_out"):
 
 
 
-def walk_refs(value):
-    if isinstance(value,str): return "evidence://" + value[len("synthetic://"):] if value.startswith("synthetic://") else value
-    if isinstance(value,list): return [walk_refs(x) for x in value]
-    if isinstance(value,dict): return {k:walk_refs(v) for k,v in value.items()}
+def walk_refs(value,target_scheme):
+    if isinstance(value,str): return target_scheme + value[len("synthetic://"):] if value.startswith("synthetic://") else value
+    if isinstance(value,list): return [walk_refs(x,target_scheme) for x in value]
+    if isinstance(value,dict): return {k:walk_refs(v,target_scheme) for k,v in value.items()}
     return value
 
-def make_real_shaped(b):
+def convert_reference_scheme(b,target_scheme,strip_markers=False,reports_real=False):
     pin=load(b,"PINNED_SOURCE.json")
     artifact_paths=[e["path"] for e in pin["files"] if e["role"]=="artifact"]
     for rel in artifact_paths:
-        obj=walk_refs(load(b,rel))
-        if isinstance(obj,dict): obj.pop("synthetic",None)
+        obj=walk_refs(load(b,rel),target_scheme)
+        if strip_markers and isinstance(obj,dict): obj.pop("synthetic",None)
         save(b,rel,obj)
     path_by_ref={}
     for e in pin["files"]:
-        if e["role"]=="artifact": path_by_ref["evidence://"+e["reference"][len("synthetic://"):]]=e["path"]
+        if e["role"]=="artifact": path_by_ref[target_scheme+e["reference"][len("synthetic://"):]]=e["path"]
     def artefact_bytes(ref): return (b/path_by_ref[ref]).read_bytes()
     cmobj=load(b,"artifacts/candidate_manifest.json")
     for entry in cmobj["entries"]:
         data=artefact_bytes(entry["artifact_reference"]); entry["sha256"]=sha(data); entry["byte_count"]=len(data)
     save(b,"artifacts/candidate_manifest.json",cmobj)
-    plan=walk_refs(load(b,"plan.json"))
+    plan=walk_refs(load(b,"plan.json"),target_scheme)
     generation=plan["candidate_generation"]; cm=(b/"artifacts"/"candidate_manifest.json").read_bytes()
     generation["candidate_bytes"]["manifest_digest"]=sha(cm); generation["candidate_bytes"]["byte_count"]=len(cm)
     generation["policy_document"]["sha256"]=sha(artefact_bytes(generation["policy_document"]["reference"]))
@@ -77,7 +77,7 @@ def make_real_shaped(b):
         rel=str(vp.relative_to(b)); vac=load(b,rel); vac["plan_digest"]=plan["plan_digest"]; save(b,rel,vac)
     manifest_entries={f"{e['cohort_key']['id']}/run{e['cohort_key']['run']}":e for e in load(b,"artifacts/candidate_manifest.json")["entries"]}
     for rp in b.glob("report.*.json"):
-        rel=str(rp.relative_to(b)); rep=walk_refs(load(b,rel)); rep["synthetic"]=False; rep["evaluation_plan_digest"]=plan["plan_digest"]
+        rel=str(rp.relative_to(b)); rep=walk_refs(load(b,rel),target_scheme); rep["synthetic"]=not reports_real; rep["evaluation_plan_digest"]=plan["plan_digest"]
         for row in rep["rows"]:
             key=f"{row['cohort_key']['id']}/run{row['cohort_key']['run']}"; entry=manifest_entries[key]
             row["candidate_artifact"]={"reference":entry["artifact_reference"],"sha256":entry["sha256"]}
@@ -85,10 +85,35 @@ def make_real_shaped(b):
             row["vacuity_control_evidence"]["artifact_digest"]=row["evidence_artifacts"][0]["sha256"]
             row["baseline_witness_retention"]["artifact_digest"]=row["evidence_artifacts"][1]["sha256"]
         save(b,rel,rep)
-    mm=walk_refs(load(b,"measurement_manifest.json")); mm["evaluation_plan_digest"]=plan["plan_digest"]
+    mm=walk_refs(load(b,"measurement_manifest.json"),target_scheme); mm["evaluation_plan_digest"]=plan["plan_digest"]
     for entry in mm["artifact_access_log"]: entry["artifact_sha256"]=sha(artefact_bytes(entry["artifact_reference"]))
     save(b,"measurement_manifest.json",mm)
-    pin=walk_refs(pin); pin["synthetic_fixture"]=False; pin["boundary"]=rv.base.REAL_SHAPED_BUNDLE_BOUNDARY; save(b,"PINNED_SOURCE.json",pin); repin(b)
+    pin=walk_refs(pin,target_scheme); save(b,"PINNED_SOURCE.json",pin); repin(b)
+
+def make_real_shaped(b):
+    convert_reference_scheme(b,"evidence://",strip_markers=True,reports_real=True)
+    pin=load(b,"PINNED_SOURCE.json"); pin["synthetic_fixture"]=False; pin["boundary"]=rv.base.REAL_SHAPED_BUNDLE_BOUNDARY; save(b,"PINNED_SOURCE.json",pin); repin(b)
+
+def make_artifact_scheme_synthetic(b):
+    convert_reference_scheme(b,"artifact://")
+
+def row_evidence_reference(b):
+    pin=load(b,"PINNED_SOURCE.json")
+    return next(e["reference"] for e in pin["files"] if e["role"]=="artifact" and "/row-evidence/" in e["reference"])
+
+def refresh_row_evidence_reference(b,ref):
+    pin=load(b,"PINNED_SOURCE.json"); entry=next(e for e in pin["files"] if e["role"]=="artifact" and e["reference"]==ref)
+    digest=sha((b/entry["path"]).read_bytes())
+    for rp in b.glob("report.*.json"):
+        rel=str(rp.relative_to(b)); rep=load(b,rel)
+        for row in rep["rows"]:
+            for ev in row["evidence_artifacts"]:
+                if ev["reference"]==ref: ev["sha256"]=digest
+        save(b,rel,rep)
+    m=load(b,"measurement_manifest.json")
+    for entry in m["artifact_access_log"]:
+        if entry["artifact_reference"]==ref: entry["artifact_sha256"]=digest
+    save(b,"measurement_manifest.json",m); repin(b)
 
 def test_positive_full_protocol_four_cohorts_verified():
     r,c=run(SRC); assert c==0 and r["outcome"]=="verified" and r["wholesale_invalidation_demotion"] is False
@@ -107,6 +132,29 @@ def test_real_shaped_pin_with_synthetic_internals_rejected(tmp_path):
     r,c=run(b); assert c==1 and "real-shaped bundle rejects synthetic:// references" in problems(r)
 
 
+def test_synthetic_bundle_artifact_scheme_reference_rejected(tmp_path):
+    b=clone(tmp_path); make_artifact_scheme_synthetic(b)
+    r,c=run(b); assert c==1 and "synthetic bundle requires synthetic:// references" in problems(r) and "strict resolution failed" not in problems(r) and "sha256 mismatch" not in problems(r)
+
+
+def test_synthetic_marker_missing_allowed_when_primary_classes_consistent(tmp_path):
+    b=clone(tmp_path); ref=row_evidence_reference(b); pin=load(b,"PINNED_SOURCE.json"); entry=next(e for e in pin["files"] if e["role"]=="artifact" and e["reference"]==ref); obj=load(b,entry["path"]); obj.pop("synthetic",None); save(b,entry["path"],obj); refresh_row_evidence_reference(b,ref)
+    r,c=run(b); assert c==0 and r["outcome"]=="verified", problems(r)
+
+
+def test_synthetic_marker_false_rejected(tmp_path):
+    b=clone(tmp_path); ref=row_evidence_reference(b); pin=load(b,"PINNED_SOURCE.json"); entry=next(e for e in pin["files"] if e["role"]=="artifact" and e["reference"]==ref); obj=load(b,entry["path"]); obj["synthetic"]=False; save(b,entry["path"],obj); refresh_row_evidence_reference(b,ref)
+    r,c=run(b); assert c==1 and "optional synthetic marker must be true" in problems(r)
+
+
+def test_real_shaped_artifact_synthetic_key_rejected(tmp_path):
+    b=clone(tmp_path); make_real_shaped(b); ref=row_evidence_reference(b); pin=load(b,"PINNED_SOURCE.json"); entry=next(e for e in pin["files"] if e["role"]=="artifact" and e["reference"]==ref); obj=load(b,entry["path"]); obj["synthetic"]=False; save(b,entry["path"],obj); refresh_row_evidence_reference(b,ref)
+    r,c=run(b); assert c==1 and "real-shaped artifact contains synthetic marker" in problems(r)
+
+
+def test_json_marker_consistency_does_not_depend_on_file_extension(tmp_path):
+    b=clone(tmp_path); ref=row_evidence_reference(b); pin=load(b,"PINNED_SOURCE.json"); entry=next(e for e in pin["files"] if e["role"]=="artifact" and e["reference"]==ref); old=entry["path"]; entry["path"]="artifacts/row_evidence_without_extension"; shutil.move(b/old,b/entry["path"]); save(b,"PINNED_SOURCE.json",pin); obj=load(b,entry["path"]); obj["synthetic"]=False; save(b,entry["path"],obj); refresh_row_evidence_reference(b,ref)
+    r,c=run(b); assert c==1 and "optional synthetic marker must be true" in problems(r)
 
 
 def test_partial_measurement_matching_reports_and_manifest_still_rejected(tmp_path):

@@ -156,9 +156,9 @@ def parse_item(item,label,problems):
 
 
 def result(problems,checks,demoted):
-    scope=["multi-cohort bundle file/digest identity","plan/report exact schemas and frozen baseline/classification re-application","measurement manifest executor identity, full-cohort coverage agreement, and invalidation digest chain","strict access-reference resolution, per-cohort candidate coverage, and artifact digest recomputation","candidate manifest/policy/artifact chain across all reports","iteration-1 baseline and witness artifact byte/verdict agreement"]
+    scope=["multi-cohort bundle file/digest identity","plan/report exact schemas and frozen baseline/classification re-application","measurement manifest executor identity, full-cohort coverage agreement, and invalidation digest chain","strict access-reference resolution, per-cohort candidate coverage, and artifact digest recomputation","bundle/report/reference-scheme evidence-class consistency","candidate manifest/policy/artifact chain across all reports","iteration-1 baseline and witness artifact byte/verdict agreement"]
     outcome="verified" if not problems and not demoted else "not_established"
-    return {"schema":RESULT_SCHEMA,"outcome":outcome,"boundary":"independent consumer re-check of internal consistency, digest integrity, schema exactness, strict reference resolution, and wholesale invalidation demotion only — never correctness, adequacy, approval, resolution, separation, detection, or semantic-equivalence evidence","consumer_verified":scope if outcome=="verified" else [],"consumer_verification_scope":scope,"producer_declared_not_consumer_verified":["access log completeness and access-phase truth","actor identity and declared timestamps","executor binary existence/authenticity and policy-document authority","semantic appropriateness of candidate artifacts and measurement outcomes unless independently re-executed","held-out non-access and freeze-time process ordering beyond strict resolution of declared log entries","semantic adequacy, correctness, approval, resolution, separation, detection, and semantic equivalence"],"wholesale_invalidation_demotion":demoted,"checks":checks,"problems":problems}
+    return {"schema":RESULT_SCHEMA,"outcome":outcome,"boundary":"independent consumer re-check of internal consistency, digest integrity, schema exactness, strict reference resolution, evidence-class consistency, and wholesale invalidation demotion only — never correctness, adequacy, approval, resolution, separation, detection, or semantic-equivalence evidence","consumer_verified":scope if outcome=="verified" else [],"consumer_verification_scope":scope,"producer_declared_not_consumer_verified":["access log completeness and access-phase truth","actor identity and declared timestamps","executor binary existence/authenticity and policy-document authority","semantic appropriateness of candidate artifacts and measurement outcomes unless independently re-executed","held-out non-access and freeze-time process ordering beyond strict resolution of declared log entries","semantic adequacy, correctness, approval, resolution, separation, detection, and semantic equivalence"],"wholesale_invalidation_demotion":demoted,"checks":checks,"problems":problems}
 
 
 def recheck(bundle: Path|None=None):
@@ -291,11 +291,9 @@ def recheck(bundle: Path|None=None):
     for ref,item in artifacts.items():
         if synthetic is True and not ref.startswith("synthetic://"): problems.append(f"artifact {ref}: synthetic bundle requires synthetic:// references")
         if synthetic is False and ref.startswith("synthetic://"): problems.append(f"artifact {ref}: real-shaped bundle rejects synthetic:// references")
-        if item["path"].endswith(".json"):
+        if item["bytes"].lstrip().startswith(b"{"):
             doc=base.parse_strict(item["bytes"],f"artifact {ref}",problems)
-            manifest_ref=((plan.get("candidate_generation") or {}).get("candidate_bytes") or {}).get("manifest_reference")
-            exempt=ref==manifest_ref and isinstance(doc,dict) and doc.get("schema_version")==base.CANDIDATE_MANIFEST_SCHEMA
-            if synthetic is True and isinstance(doc,dict) and not exempt and doc.get("synthetic") is not True: problems.append(f"artifact {ref}: synthetic marker absent")
+            if synthetic is True and isinstance(doc,dict) and "synthetic" in doc and doc.get("synthetic") is not True: problems.append(f"artifact {ref}: optional synthetic marker must be true in a synthetic bundle")
             if synthetic is False and isinstance(doc,dict) and "synthetic" in doc: problems.append(f"artifact {ref}: real-shaped artifact contains synthetic marker")
     check("bundle_declared_class_consistency",before)
     return result(problems,checks,demoted),0 if not problems and not demoted else 1
