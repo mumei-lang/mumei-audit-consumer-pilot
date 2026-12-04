@@ -171,6 +171,45 @@ class TestFailClosed:
         assert lane["semantic_coverage"] == "established"
 
 
+class TestTerminalStateHonesty:
+    def test_taxonomy_invalid_lane_never_keeps_established(self):
+        edges = [dict(EDGE_DIGEST, edge_class="semantic_equality")]
+        r = build(migration=_migration_report(edges=edges))
+        lane = r["lanes"]["real_migration_easter3"]
+        assert lane["semantic_coverage"] == "invalid"
+        assert lane["semantic_coverage"] != "established"
+        assert lane["lane_validation_problems"]
+
+    def test_unknown_class_lane_invalid(self):
+        edges = [dict(EDGE_DIGEST, edge_class="llm_verified")]
+        r = build(migration=_migration_report(edges=edges))
+        assert r["lanes"]["real_migration_easter3"]["semantic_coverage"] == "invalid"
+
+    def test_gap_vocabulary_drift_lane_invalid(self):
+        gaps = [{"name": "evil", "edge_class": "x", "disposition": "fail_closed"}]
+        r = build(migration=_migration_report(gaps=gaps))
+        assert r["lanes"]["real_migration_easter3"]["semantic_coverage"] == "invalid"
+
+    def test_empty_edges_export_not_established(self):
+        r = build(migration=_migration_report(edges=[]))
+        lane = r["lanes"]["real_migration_easter3"]
+        assert lane["semantic_coverage"] == "not_established"
+        assert any("no edges" in p for p in r["problems"])
+
+    def test_invalid_lane_is_uncovered(self):
+        edges = [dict(EDGE_DIGEST, edge_class="semantic_equality")]
+        r = build(migration=_migration_report(edges=edges))
+        assert "real_migration_easter3" in r["uncovered_lanes"]
+
+    def test_invalid_lane_detail_preserved(self):
+        edges = [dict(EDGE_DIGEST, edge_class="semantic_equality"), copy.deepcopy(EDGE_DIGEST)]
+        r = build(migration=_migration_report(edges=edges))
+        lane = r["lanes"]["real_migration_easter3"]
+        # detail is not lost when coverage degrades
+        assert lane["per_class"]["content_identity"]["established"] == 1
+        assert lane["lane_validation_problems"]
+
+
 class TestVisibleDenominators:
     def test_per_class_covers_full_vocabulary(self):
         r = build()

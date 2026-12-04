@@ -136,7 +136,17 @@ def build_rollup(*, lane_runner=None) -> dict:
 def _classify_migration_lane(lane: str, lane_report: object, problems: list[str]) -> dict:
     """Classify one migration lane's semantic export. Never upgrades:
     producer-declared stays producer-declared even when digest identity
-    holds; assumed correspondence stays visibly assumed."""
+    holds; assumed correspondence stays visibly assumed.
+
+    Terminal-state honesty: any lane-local taxonomy validation problem
+    degrades coverage to ``invalid`` — a taxonomy-invalid lane never keeps
+    an ``established`` coverage flag, because the flag itself would be an
+    overclaim even though the problems list already fails the rollup."""
+    lane_problems: list[str] = []
+
+    def lane_fail(message: str) -> None:
+        lane_problems.append(message)
+        problems.append(message)
     base = {
         "lane_outcome": lane_report.get("status") if isinstance(lane_report, dict) else None,
         "outcome_semantics_separation": (
@@ -151,8 +161,8 @@ def _classify_migration_lane(lane: str, lane_report: object, problems: list[str]
         "not_established_edges": [],
     }
     if not isinstance(lane_report, dict):
-        problems.append(f"{lane}: lane report malformed — semantic coverage not_established")
-        return base
+        lane_fail(f"{lane}: lane report malformed — semantic coverage not_established")
+        return {**base, "semantic_coverage": "invalid"}
     export = lane_report.get("semantic")
     if not isinstance(export, dict) or export.get("schema") != LANE_EXPORT_SCHEMA:
         # a verified lane without semantic edge metadata is honestly
@@ -160,7 +170,7 @@ def _classify_migration_lane(lane: str, lane_report: object, problems: list[str]
         problems.append(
             f"{lane}: no edge-level semantic export — semantic coverage not_established regardless of lane outcome"
         )
-        return base
+        return base  # missing export is honest absence, not taxonomy invalidity
 
     per_class: dict[str, dict[str, int]] = {
         cls: {"established": 0, "failed": 0, "present": 0, "not_established": 0}
@@ -173,15 +183,15 @@ def _classify_migration_lane(lane: str, lane_report: object, problems: list[str]
 
     edges = export.get("edges")
     if not isinstance(edges, list):
-        problems.append(f"{lane}: semantic export edges malformed — fail closed")
-        return base
+        lane_fail(f"{lane}: semantic export edges malformed — fail closed")
+        return {**base, "semantic_coverage": "invalid"}
     for edge in edges:
         if not isinstance(edge, dict):
-            problems.append(f"{lane}: semantic edge entry malformed — fail closed")
+            lane_fail(f"{lane}: semantic edge entry malformed — fail closed")
             continue
         cls = edge.get("edge_class")
         if cls not in SEMANTIC_VOCABULARY:
-            problems.append(
+            lane_fail(
                 f"{lane}: edge {edge.get('name')!r} class {cls!r} outside the pinned semantic vocabulary — "
                 "taxonomy drift fails closed, never upgraded"
             )
@@ -191,7 +201,7 @@ def _classify_migration_lane(lane: str, lane_report: object, problems: list[str]
                 # digest-layer edges are byte/content identity only — a
                 # digest edge carrying any semantic class is byte identity
                 # laundering into semantic meaning, never absorbed
-                problems.append(
+                lane_fail(
                     f"{lane}: digest edge {edge.get('name')!r} carries class {cls!r} — "
                     "digest-layer edges are content identity only, byte identity never upgrades semantic meaning"
                 )
@@ -214,11 +224,20 @@ def _classify_migration_lane(lane: str, lane_report: object, problems: list[str]
                 gaps.append(str(gap.get("name")))
                 per_class[cls]["not_established"] += 1
             else:
-                problems.append(f"{lane}: gap {gap.get('name')!r} class outside vocabulary — fail closed")
+                lane_fail(f"{lane}: gap {gap.get('name')!r} class outside vocabulary — fail closed")
 
+    if lane_problems:
+        coverage = "invalid"
+    elif not edges:
+        # an empty export establishes nothing — absence is never a pass
+        coverage = "not_established"
+        problems.append(f"{lane}: semantic export has no edges — empty coverage is not_established, never a pass")
+    else:
+        coverage = "established"
     return {
         **base,
-        "semantic_coverage": "established",
+        "semantic_coverage": coverage,
+        "lane_validation_problems": lane_problems,
         "per_class": per_class,
         "independently_rederived": independently,
         "producer_declared_present": sorted(producer_declared),
