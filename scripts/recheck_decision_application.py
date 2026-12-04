@@ -55,14 +55,17 @@ equivalence of anything.
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import narrow_domain_independent as ndi
+import recheck_migration_trust_report as mtr
 import reformulate_independent as rfi
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -206,6 +209,10 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
             schemas = desc.get("schemas")
             if not isinstance(schemas, dict) or sorted(SCHEMA_KEYS - set(schemas)) or not all(isinstance(v, str) for v in schemas.values()):
                 desc_problems.append("descriptor schemas incomplete or malformed")
+            if "expected_event" in desc:
+                expected = desc.get("expected_event")
+                if not isinstance(expected, dict) or not all(isinstance(expected.get(k), str) and expected.get(k) for k in ("url", "body_sha256", "actor")):
+                    desc_problems.append("descriptor expected_event malformed — omission is allowed for legacy lanes, malformed pinning is not")
     if desc_problems:
         return {
             "schema": REPORT_SCHEMA,
@@ -293,6 +300,18 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
                 "event_command_binding",
                 cmd_ok,
                 f"body parses strict as pinned decision command targeting lane {LANE} row {ROW} with canonical decision",
+            )
+        expected_event = desc.get("expected_event")
+        if isinstance(expected_event, dict):
+            exact_ok = (
+                ev.get("url") == expected_event.get("url")
+                and ev.get("body_sha256") == expected_event.get("body_sha256")
+                and ev.get("actor") == expected_event.get("actor")
+            )
+            check(
+                "target_event_exact_binding",
+                exact_ok,
+                "event URL, body sha256, and actor exactly match the consumer-pinned target event — a different well-formed event never substitutes",
             )
         retr = event.get("retrieval") or {}
         check(
@@ -392,6 +411,17 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
                 "revalidation_spec_identity",
                 spec_ok,
                 "revalidation spec sha256 recomputes to the vendored contract bytes — spec unchanged claim digest-verified, finite verifier output never correctness evidence",
+            )
+        if narrow_active:
+            per_file = reval.get("per_file")
+            per_file_ok = per_file is None or (
+                isinstance(per_file, list) and all(isinstance(item, dict) and item.get("verifier_status") == "success" for item in per_file)
+            )
+            measured_ok = reval.get("status") == "measured" and reval.get("verifier_status") == "success" and per_file_ok
+            check(
+                "revalidation_measured_success",
+                measured_ok,
+                "narrow_domain confirmatory/formalization evidence requires measured revalidation with verifier success — absence is never success",
             )
         diff = app.get("readiness_diff") or {}
         rc = diff.get("row_status_change") or {}
@@ -529,13 +559,121 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
             pkt_ok,
             f"consumed packet targeted lane {LANE} row {ROW} in pending_human_decision — the exact pre-decision open row",
         )
-        check(
-            "packet_retirement_note",
-            True,
-            "packet bytes vendored as consumed/retired — re-application fails closed producer-side; consumer verifies targeting only, retirement enforcement is producer machinery (noted, not verified)",
-        )
+        reference_roles = {
+            "validation_evidence": "validation_before_decision",
+            "requirement_artifact": "requirements_before",
+            "traceability_artifact": "traceability_before_decision",
+            "source_scenario_documentation": "readme",
+            "scenario_definition": "scenario",
+        }
+        if all(NAMES.get(role) in blobs for role in reference_roles.values()):
+            reference_failures = []
+            refs = packet.get("digest_bound_references")
+            ref_labels = [r.get("label") for r in refs if isinstance(r, dict)] if isinstance(refs, list) else []
+            if (
+                not isinstance(refs, list)
+                or len(refs) != len(reference_roles)
+                or len(ref_labels) != len(refs)
+                or set(ref_labels) != set(reference_roles)
+            ):
+                reference_failures.append("digest_bound_references do not exactly cover the canonical acquisition/evidence references")
+            else:
+                for ref in refs:
+                    role = reference_roles.get(ref.get("label"))
+                    vendored = NAMES.get(role)
+                    entries = [entry for entry in pin["files"] if entry.get("vendored") == vendored]
+                    expected_path = entries[0].get("producer_path") if entries else None
+                    if (
+                        ref.get("present") is not True
+                        or ref.get("path") != expected_path
+                        or ref.get("sha256") != sha256(blobs[vendored])
+                    ):
+                        reference_failures.append(f"packet reference {ref.get('label')}: digest/path/presence mismatch")
+            check(
+                "packet_digest_reference_binding",
+                not reference_failures,
+                "consumed packet digest-bound references recompute exactly against independently vendored pre-decision bytes" if not reference_failures else "; ".join(reference_failures),
+            )
+        tree_name = NAMES.get("producer_tree")
+        retired_paths = desc.get("retired_producer_paths")
+        if tree_name in blobs and isinstance(retired_paths, list):
+            tree_lines = blobs[tree_name].decode("utf-8", errors="replace").splitlines()
+            still_present = [path for path in retired_paths if path in tree_lines]
+            vendored_retired = [
+                entry["producer_path"]
+                for entry in pin["files"]
+                if entry.get("producer_path") in retired_paths and entry.get("vendored") != NAMES["packet"]
+            ]
+            retirement_ok = not still_present and not vendored_retired
+            detail = "consumed packet paths are absent from the independently vendored merge-tree listing — acquisition-derived absence evidence, never external authenticity proof"
+            if still_present or vendored_retired:
+                detail = f"consumed packet is not retired in the merge tree or bundle: present={still_present}, vendored={vendored_retired}"
+            check("consumed_packet_retirement", retirement_ok, detail)
+        else:
+            check(
+                "packet_retirement_note",
+                True,
+                "packet bytes vendored as consumed/retired — re-application fails closed producer-side; consumer verifies targeting only, retirement enforcement is producer machinery (noted, not verified)",
+            )
     else:
         problems.append("consumed packet malformed or schema drift")
+
+    # --- frozen post-epoch traceability and consumer trust cascade ----------------
+    frozen_name = NAMES.get("frozen_traceability")
+    before_trace_name = NAMES.get("traceability_before_decision")
+    if frozen_name in blobs and before_trace_name in blobs:
+        frozen_pin_ok = blobs[frozen_name] == blobs[before_trace_name]
+        check(
+            "frozen_traceability_pre_decision_pin",
+            frozen_pin_ok,
+            "frozen post-epoch traceability bytes are byte-identical to the independently vendored pre-decision traceability — encoding/key drift fails closed",
+        )
+        frozen = artifact(frozen_name)
+        if isinstance(trace, dict) and isinstance(frozen, dict):
+            adjusted = copy.deepcopy(trace)
+            adjusted_rows = [r for r in adjusted.get("requirements") or [] if isinstance(r, dict) and r.get("requirement_id") == TRACE_ROW]
+            if adjusted_rows:
+                adjusted_rows[0]["status"] = BEFORE_STATUS
+            provenance = adjusted.setdefault("provenance", {})
+            if isinstance(provenance, dict):
+                provenance["requirements_sha256"] = sha256(blobs[NAMES["requirements_before"]])
+            divergence_ok = adjusted == frozen
+            check(
+                "frozen_traceability_divergence_exact",
+                divergence_ok,
+                f"frozen→live traceability divergence is exactly {TRACE_ROW} status plus requirements digest re-pin — no hidden linked-clause or metadata edit",
+            )
+
+    trust_roles = (
+        "frozen_traceability",
+        "traceability_before_decision",
+        "validation_before_decision",
+        "readme",
+        "scenario",
+        "producer_tree",
+    )
+    trust_ready = narrow_active and all(NAMES.get(role) in blobs for role in trust_roles)
+    if trust_ready:
+        with tempfile.TemporaryDirectory() as tmp:
+            trust_root = Path(tmp)
+            for entry in pin["files"]:
+                producer_path = entry.get("producer_path", "")
+                if (
+                    "revision" in entry
+                    or entry.get("vendored") == NAMES.get("spec_after")
+                    or not producer_path.startswith(("scenarios/", "scripts/"))
+                ):
+                    continue
+                target = trust_root / producer_path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(blobs[entry["vendored"]])
+            trust = mtr.rederive_lane_report(trust_root / "scenarios", LANE)
+        trust_failures = list(trust.get("digest_edges_failed") or []) + list(trust.get("taxonomy_problems") or [])
+        check(
+            "trust_report_digest_cascade",
+            not trust_failures,
+            "consumer-rederived migration trust-report digest cascade has no failed digest edge or unclassified artifact — report-only semantic classes never upgrade evidence" if not trust_failures else "; ".join(map(str, trust_failures)),
+        )
 
     # --- laundering scan -----------------------------------------------------------
     before_count = len(problems)

@@ -1,0 +1,233 @@
+{
+  "boundary": "vendored bytes are producer artifacts under independent consumer re-check \u2014 never trusted, never executed; retrieval-recorded evidence is producer-declared acquisition evidence only",
+  "files": [
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/README.md",
+      "sha256": "375d44d7798cc6cda3d9c1ea3737096e00451ab9b1705355aa8ccf37b8c1efce",
+      "vendored": "README.md"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/scenario.json",
+      "sha256": "31e165d9f03ab9a74e54df7a490bcdc4e6c79e06478532593646ad7f652f63e3",
+      "vendored": "scenario.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
+      "sha256": "6ede3466415c27aaf0901725e60291e7e5f221bd3b97bca3d74bfbbc6ba1376a",
+      "vendored": "agent_traceability.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
+      "revision": "b278457",
+      "revision_role": "pre-decision base (mumei-demo main immediately before #579) \u2014 independent before-state/digest-reference surface",
+      "sha256": "9b71c9b8af1eef38a7f24f6130c8809f94f786814b75015331263884669df9d6",
+      "vendored": "agent_traceability.before_decision.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/agent_traceability_after_epoch_refinement.json",
+      "sha256": "9b71c9b8af1eef38a7f24f6130c8809f94f786814b75015331263884669df9d6",
+      "vendored": "agent_traceability_after_epoch_refinement.frozen.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/agent_traceability_before_epoch_refinement.json",
+      "sha256": "aef91b617773c0663db40989d0e159435b371f383f2ffd8e03a38ebafeec31e7",
+      "vendored": "agent_traceability_before_epoch_refinement.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/epoch_ordinal_refinement_review.json",
+      "sha256": "0ac48eed0bb7eadb8a188be22081f699f437d2d615a935449715735c3c3d389f",
+      "vendored": "epoch_ordinal_refinement_review.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/generated_weak_true_true.mm",
+      "sha256": "b250bf205b6b0e31d5de9c735ec85154a10a3fdfc18ad7fc4550f73392972b32",
+      "vendored": "generated_weak_true_true.mm"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
+      "sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a",
+      "vendored": "mumei__ymd2ord.mm"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
+      "revision": "b278457",
+      "revision_role": "pre-decision base (mumei-demo main immediately before #579) \u2014 independent before-state/digest-reference surface",
+      "sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a",
+      "vendored": "mumei__ymd2ord.before.mm"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
+      "sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a",
+      "vendored": "mumei__ymd2ord.after.mm"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/mutation_controls.json",
+      "sha256": "528a66931f02c07c61fa9859ad1dab1237f2a70981bb4f628c6d4537d2a4b598",
+      "vendored": "mutation_controls.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/evidence/pack.json",
+      "sha256": "bed1a3191e6f228e07d44f691e0ff8df915679f56d10c9a188f1754a64b81a53",
+      "vendored": "evidence__pack.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/readiness_report.json",
+      "sha256": "300ea25b749f82534bf095f46fb077b24cfe7a0a274b478f2ba55c30ce3342d9",
+      "vendored": "readiness_report.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/requirements.json",
+      "sha256": "929fc72bcb4b63e3968a89735554f34595c23a0d6368849cf6ee75d3db8bdfb6",
+      "vendored": "requirements.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/requirements.json",
+      "revision": "b278457",
+      "revision_role": "pre-decision base (mumei-demo main immediately before #579) \u2014 independent before-state/digest-reference surface",
+      "sha256": "27ff84f7ac0ab1dd5ed37d0d8a5dc89efbe58c8af4d40a18fafcf0dd719f995f",
+      "vendored": "requirements.before.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/spec_refinement_candidates.json",
+      "sha256": "52ecf0f568444ffc2d125e135e5b8a68e0a08d580cd9f1fbb33b4ffa3bd1c85d",
+      "vendored": "spec_refinement_candidates.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/spec_validation_before_epoch_refinement.json",
+      "sha256": "0253c020b08be5232e9a2f6fcbc9c020ca0babcf98fa458732608c79b2ff255b",
+      "vendored": "spec_validation_before_epoch_refinement.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement.json",
+      "sha256": "a08563bbc44ed638b9fd25c25c31094f8933af5bbb1f0c9532f150a93a47ef0e",
+      "vendored": "spec_validation_after_epoch_refinement.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
+      "sha256": "c178eaecda03f1ef51fcbbac7f2edb3883be63b1865e1c9e7366a4fa6278291a",
+      "vendored": "spec_validation_after_epoch_refinement_reqlinked.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
+      "revision": "b278457",
+      "revision_role": "pre-decision base (mumei-demo main immediately before #579) \u2014 independent before-state/digest-reference surface",
+      "sha256": "d441d2d89f4be5a0ede1cc624d6529f576599b5cc1fb3b5dce83f61ca6e19654",
+      "vendored": "spec_validation_after_epoch_refinement_reqlinked.before_decision.json"
+    },
+    {
+      "producer_path": "scripts/agent_spec_quality_ymd2ord.py",
+      "sha256": "d181ade14512824aaa92ab0436671121f0b3c3406703f28db57ecc6d22024190",
+      "vendored": "agent_spec_quality_ymd2ord.py"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/decision_packets/R10.json",
+      "sha256": "1afedf740a260665bd7f6430df83de3ad64a5dce9e201ca1b64c8091ac196252",
+      "vendored": "decision_packet_R10.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_ymd2ord/decision_packets/R7.json",
+      "sha256": "ba7a91403613298ce4cd5a6ba02d1f05e2f8e574774e118f189c09f29e32839e",
+      "vendored": "decision_packet_R7.json"
+    },
+    {
+      "producer_path": "proofs/human-decision-application/ymd2ord-r11/application.json",
+      "sha256": "3bac9e74868272d42dcf330f81dcc88c8cf31835d626ccf9be1e401b98528591",
+      "vendored": "app_application.json"
+    },
+    {
+      "producer_path": "proofs/human-decision-application/ymd2ord-r11/decision-packet.consumed.json",
+      "sha256": "3f472099e326fe1638f5f530fce05c4ac21694c2f374c2efcf832a6d1b2c5efd",
+      "vendored": "app_decision-packet.consumed.json"
+    },
+    {
+      "producer_path": "proofs/human-decision-application/ymd2ord-r11/external-event.retrieval-recorded.json",
+      "sha256": "d15fbe6104f74c819468a3fa34c0a97856f12a30cbc9dfdfa9c325438524075a",
+      "vendored": "app_external-event.retrieval-recorded.json"
+    },
+    {
+      "producer_path": "proofs/human-decision-application/ymd2ord-r11/requirements.after.json",
+      "sha256": "929fc72bcb4b63e3968a89735554f34595c23a0d6368849cf6ee75d3db8bdfb6",
+      "vendored": "app_requirements.after.json"
+    },
+    {
+      "producer_path": "policy/authorized_decision_actors.json",
+      "sha256": "e04a373adf3a9b9fb69ac092cc2f7d48af2c03af731879587c30f37d8fddc74e",
+      "vendored": "policy_authorized_decision_actors.json"
+    },
+    {
+      "acquisition_role": "merge-tree file presence/absence evidence \u2014 retrieval/acquisition metadata, never external authenticity proof",
+      "producer_path": "(acquisition-derived) git ls-tree -r --name-only <merge> scenarios/real_migration_ymd2ord",
+      "sha256": "df782b2116913bca6a988abadc1f8b24db0be73c6bf4f25111167745fbb3f9b8",
+      "vendored": "producer_tree_ymd2ord.txt"
+    }
+  ],
+  "lane_descriptor": {
+    "after_open_rows": [
+      "R10",
+      "R7"
+    ],
+    "artifact_names": {
+      "application": "app_application.json",
+      "contract": "mumei__ymd2ord.mm",
+      "event": "app_external-event.retrieval-recorded.json",
+      "frozen_traceability": "agent_traceability_after_epoch_refinement.frozen.json",
+      "pack": "evidence__pack.json",
+      "packet": "app_decision-packet.consumed.json",
+      "policy": "policy_authorized_decision_actors.json",
+      "producer_tree": "producer_tree_ymd2ord.txt",
+      "readiness": "readiness_report.json",
+      "readme": "README.md",
+      "requirements": "requirements.json",
+      "requirements_after": "app_requirements.after.json",
+      "requirements_before": "requirements.before.json",
+      "scenario": "scenario.json",
+      "spec_after": "mumei__ymd2ord.after.mm",
+      "spec_before": "mumei__ymd2ord.before.mm",
+      "traceability": "agent_traceability.json",
+      "traceability_before_decision": "agent_traceability.before_decision.json",
+      "validation_before_decision": "spec_validation_after_epoch_refinement_reqlinked.before_decision.json",
+      "validation_reqlinked": "spec_validation_after_epoch_refinement_reqlinked.json"
+    },
+    "before_open_rows": [
+      "R10",
+      "R11",
+      "R7"
+    ],
+    "expected_event": {
+      "actor": "AkiraTamai",
+      "body_sha256": "8cbfc67ec6f7d837c6f4749630f8a04b04d4ce2a690170bd70765b1015c4bd99",
+      "url": "https://github.com/mumei-lang/mumei-demo/issues/572#issuecomment-7412885618"
+    },
+    "expected_transition": {
+      "after_status": "formalized",
+      "before_status": "needs_review"
+    },
+    "lane": "real_migration_ymd2ord",
+    "requirement_id": "R11",
+    "retired_producer_paths": [
+      "scenarios/real_migration_ymd2ord/decision_packets/R11.json",
+      "scenarios/real_migration_ymd2ord/decision_packets/R11.md"
+    ],
+    "schema": "mumei-audit-consumer-pilot.decision-application-lane-descriptor/v0",
+    "schemas": {
+      "application": "mumei-demo.human-decision-application/v0",
+      "command": "mumei-demo.human-decision-command/v1",
+      "event": "mumei-demo.external-decision-event/v0",
+      "pack": "mumei-demo.ymd2ord-evidence-pack/v0",
+      "packet": "mumei-demo.human-decision-packet/v0",
+      "policy": "mumei-demo.decision-actor-policy/v0"
+    },
+    "traceability_requirement_id": "REQ-R11"
+  },
+  "merged_via": {
+    "byte_identity_basis": "content sha256 digests \u2014 commit existence is never the evidentiary basis",
+    "merge_commit": "cc6fd16de6c1997e781cfcd94d0d740c45f56410",
+    "pr": "mumei-lang/mumei-demo#579",
+    "pre_merge_head": "b278457"
+  },
+  "pinned_at": "2026-12-04",
+  "producer_repo": "mumei-lang/mumei-demo",
+  "producer_revision": "cc6fd16de6c1997e781cfcd94d0d740c45f56410",
+  "producer_revision_note": "final merged surface \u2014 mumei-demo#579 merge commit on main. byte identity, not commit identity, is the evidentiary basis; pre-decision surfaces are separately pinned at the immediate pre-merge main revision",
+  "schema": "mumei-audit-consumer-pilot.decision-application-pin/v0"
+}
