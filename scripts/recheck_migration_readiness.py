@@ -924,7 +924,7 @@ def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
             "wholesale_rederivation_object_equality",
             recomputed.get("wholesale_rederivation") == "compared",
         ),
-        sx.digest_edge("pack_cross_pin:readiness_report", pack_pin.get("status") == "consistent"),
+        sx.digest_edge("pack_cross_pin_readiness_report", pack_pin.get("status") == "consistent"),
         sx.semantic_edge("approval_surface_scan", "finite_observation", True),
         sx.semantic_edge("readiness_verdict", "producer_declared", readiness is not None),
     ]
