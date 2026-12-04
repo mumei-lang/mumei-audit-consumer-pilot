@@ -448,6 +448,12 @@ def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
                     rederived_mismatch.append(f"{rid}: report {entries[0].get('classification')!r} != independently re-derived {status!r}")
                 if status not in VALID_CLASSIFICATIONS:
                     rederived_mismatch.append(f"{rid}: vendored status {status!r} outside the canonical classification vocabulary")
+            # reverse direction: every report row must be a source identity —
+            # fabricated rows launder non-existent requirements into the
+            # packaging as if they were classified evidence
+            fabricated = sorted(rid for rid in by_id if rid not in src)
+            if fabricated:
+                problems.append(f"report classification carries identities absent from vendored requirements: {fabricated} — fabricated rows never count as classified evidence")
             if hidden:
                 problems.append(f"requirements hidden from report classification: {sorted(hidden)} — absence never reads as zero")
             if duplicated:

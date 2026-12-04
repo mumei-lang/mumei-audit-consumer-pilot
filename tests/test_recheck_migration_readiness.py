@@ -180,6 +180,29 @@ class TestClassificationRederivation:
         assert report["status"] == "fail"
         assert any("duplicated" in p for p in lane_problems(report))
 
+    def test_fabricated_requirement_row_fails(self, tmp_path):
+        # digest machine-consistent: pack + PINNED both re-pinned so only the
+        # semantic exact-set layer can fire
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["requirements"].append({
+                "requirement_id": "R999", "classification": "formalized",
+                "approval_state": "unreviewed", "requirement": "fabricated", "provenance": "x",
+            })
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        import hashlib
+        pack_path = lane_file(bundle, LANE, "evidence/pack.json")
+        pack = json.loads(pack_path.read_text())
+        rp = lane_file(bundle, LANE, "readiness_report.json")
+        for a in pack["artifacts"]:
+            if a.get("id") == "readiness_report":
+                a["sha256"] = hashlib.sha256(rp.read_bytes()).hexdigest()
+        pack_path.write_text(json.dumps(pack))
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("absent from vendored requirements" in p and "R999" in p for p in lane_problems(report))
+
     def test_misclassified_row_fails(self, tmp_path):
         bundle = mirror_bundle(tmp_path)
         def mut(d):
