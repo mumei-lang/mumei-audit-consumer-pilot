@@ -63,3 +63,29 @@ the semantic layer can fire.
   paths (never substrings), so canonical visibility/mutation keys outside
   their canonical position still fail closed.
 - The unified manifest lane is `required: true` — absence never reads as zero.
+
+## Operational contract: the pinned `created_at`
+
+The wholesale re-derivation compares `created_at` exactly against
+`PRODUCER_CREATED_AT` (`"2026-12-04"`). This is deliberate, not incidental:
+
+- the producer schema `mumei-demo.migration-readiness/v0` defines `created_at`
+  as deterministic derivation metadata — the content-creation date pinned so
+  byte-reproducible regeneration is possible. Within schema v0 the value is a
+  constant of the schema, not a timestamp
+- the consumer therefore treats the pin as part of schema-v0 exactness: any
+  other value is not the evidence being re-checked and fails closed like any
+  other divergence
+- the coupling is honest and narrow: if the producer ever rotates
+  `created_at`, that rotation IS a schema change in substance even if the
+  schema string is not bumped. The operational rule is: a producer-created-at
+  rotation requires a deliberate consumer-side pin update in the same review
+  that re-vendors the evidence — never a silent edit, never a wildcard.
+  A wildcard or `!= None` check here would let stale or regenerated-at-any-
+  time evidence pass, dissolving the digest-binding discipline the wholesale
+  comparison exists to enforce
+
+The same discipline applies to the pinned boundary, approval, and note texts:
+they are schema-v0 constants, compared exactly, and rotating any of them is a
+reviewed schema-level event, not a content edit.
+

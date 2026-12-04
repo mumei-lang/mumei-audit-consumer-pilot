@@ -487,6 +487,36 @@ def rederive_success_report(lane, input_refs, requirements_doc, validation, cand
     }
 
 
+def _inputs_shape_valid(requirements, validation, candidates, mutation, traceability) -> bool:
+    """Minimal shape floor the re-derivation needs: if all of this holds, a
+    derivation crash is a checker gap, not malformed input."""
+    if not all(isinstance(d, dict) for d in (requirements, validation, candidates, mutation, traceability)):
+        return False
+    rows = requirements.get("requirements")
+    if not isinstance(rows, list) or not rows or any(not isinstance(r, dict) for r in rows):
+        return False
+    atoms = validation.get("atoms")
+    if not isinstance(atoms, list) or any(not isinstance(a, dict) for a in atoms):
+        return False
+    vreqs = validation.get("requirements")
+    if not isinstance(vreqs, list) or any(not isinstance(r, dict) for r in vreqs):
+        return False
+    cands = candidates.get("candidates")
+    if not isinstance(cands, list):
+        return False
+    muts = mutation.get("mutations")
+    if not isinstance(muts, list) or any(not isinstance(r, dict) for r in muts):
+        return False
+    treqs = traceability.get("requirements")
+    if not isinstance(treqs, list) or any(not isinstance(r, dict) for r in treqs):
+        return False
+    for tr in treqs:
+        clauses = tr.get("linked_clauses")
+        if clauses is not None and (not isinstance(clauses, list) or any(not isinstance(c, dict) for c in clauses)):
+            return False
+    return True
+
+
 def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
     problems: list[str] = []
     recomputed: dict[str, object] = {}
@@ -671,7 +701,7 @@ def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
                     continue
                 if entries[0].get("classification") != status:
                     rederived_mismatch.append(f"{rid}: report {entries[0].get('classification')!r} != independently re-derived {status!r}")
-                if status not in VALID_CLASSIFICATIONS:
+                if not isinstance(status, str) or status not in VALID_CLASSIFICATIONS:
                     rederived_mismatch.append(f"{rid}: vendored status {status!r} outside the canonical classification vocabulary")
             # reverse direction: every report row must be a source identity —
             # fabricated rows launder non-existent requirements into the
@@ -850,9 +880,13 @@ def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
                     problems.append(f"report field {key!r} diverges from independent re-derivation of the vendored inputs — tampered, fabricated, or stale content never survives wholesale recomputation")
             recomputed["wholesale_rederivation"] = "compared" if report == expected else "divergent"
         except (AttributeError, TypeError, KeyError, IndexError) as exc:
-            # malformed input shapes already fail closed upstream — the wholesale
-            # pass is additive strictness and must never introduce a traceback
+            # a skipped re-derivation is only honest when the inputs are
+            # shape-malformed — those already fail closed upstream. when the
+            # inputs ARE shape-valid, a skip means the strictest check
+            # silently did not apply, and silent non-application never passes
             recomputed["wholesale_rederivation"] = f"skipped: {type(exc).__name__}"
+            if _inputs_shape_valid(requirements, validation, candidates, mutation, traceability):
+                problems.append(f"wholesale re-derivation skipped ({type(exc).__name__}) on shape-valid inputs — the strictest check silently did not apply, fail closed")
 
     # --- pack cross-pin recomputed byte-exact
     pack_pin = {"status": "not_checked", "detail": "pack.json not vendored"}
