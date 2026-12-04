@@ -403,6 +403,53 @@ class TestPackCrossPin:
         assert run(bundle)["status"] == "fail"
 
 
+class TestMissingInputs:
+    @pytest.mark.parametrize("victim", ["requirements.json", "spec_validation_current_reqlinked.json", "spec_refinement_candidates.json", "mutation_controls.json", "agent_traceability.json"])
+    def test_missing_input_file_fail_closed_no_traceback(self, victim, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        lane_file(bundle, LANE, victim).unlink()
+        repin_all(bundle)
+        report = run(bundle)  # must not raise
+        assert report["status"] == "fail", victim
+        assert any("missing or unreadable" in p or "absent" in p for p in lane_problems(report)), (victim, lane_problems(report))
+
+
+class TestApprovalStringVocabulary:
+    def test_approval_diluted_negation_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["approval"] = "none — approved for production"
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        # also re-pin the pack digest so ONLY the semantic layer fires
+        import hashlib
+        pack_path = lane_file(bundle, LANE, "evidence/pack.json")
+        pack = json.loads(pack_path.read_text())
+        rp = lane_file(bundle, LANE, "readiness_report.json")
+        for a in pack["artifacts"]:
+            if a.get("id") == "readiness_report":
+                a["sha256"] = hashlib.sha256(rp.read_bytes()).hexdigest()
+        pack_path.write_text(json.dumps(pack))
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("approval" in p for p in lane_problems(report))
+
+    @pytest.mark.parametrize("dilution", ["none — approved for production", "none but accepted by reviewer", "unreviewed, adopted anyway"])
+    def test_approval_dilution_variants_fail(self, dilution, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["approval"] = dilution
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        assert run(bundle)["status"] == "fail", dilution
+
+    def test_honest_approval_string_positive_control(self):
+        report = json.loads((BUNDLE / "scenarios" / LANE / "readiness_report.json").read_text())
+        assert report["approval"].startswith("none")
+        assert run(BUNDLE)["status"] == "pass"
+
+
 class TestPinLayer:
     def test_pin_digest_mismatch_fails(self, tmp_path):
         bundle = mirror_bundle(tmp_path)

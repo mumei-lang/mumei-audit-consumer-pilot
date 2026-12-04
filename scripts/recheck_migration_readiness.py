@@ -169,10 +169,14 @@ def scan_approval_keys(node: object, path: str, problems: list[str]) -> None:
                     state = value.get("state")
                     if state is not None and state != "unreviewed":
                         problems.append(f"approval.state at {where} is {state!r} — approval-shaped states never survive consumer re-check")
-                elif isinstance(value, str) and ("none" in value.lower() or "unreviewed" in value.lower()):
-                    pass  # the top-level boundary string honestly records absence
                 elif isinstance(value, str):
-                    problems.append(f"approval at {where} is a non-negated string — approval smuggling fails closed")
+                    low = value.lower()
+                    negated = low.startswith("none") or "unreviewed" in low
+                    # a negation diluted by approval-shaped wording is laundering:
+                    # "none — approved for production" still asserts an approval
+                    smuggled = any(w in low for w in ("approved", "accepted", "adopted", "endorsed", "signoff", "sign-off", "verdict"))
+                    if not negated or smuggled:
+                        problems.append(f"approval at {where} is not the pinned honest-absence vocabulary — negations diluted with approval wording never pass")
             elif key not in SCAN_ALLOWLIST:
                 canonical_positions = SCAN_POSITIONAL_ALLOWLIST.get(key) or ()
                 in_position = path in canonical_positions
@@ -296,6 +300,10 @@ def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
         traceability = _load_json(bundle_root / tr_rel)
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         return {"status": "fail", "problems": problems + [f"vendored chain input not parseable: {exc}"], "independent_recomputations": recomputed}
+    except OSError as exc:
+        # missing/unreadable input bytes are evidence absence — a lane-level
+        # fail-closed problem, never a traceback and never a top-level pin issue
+        return {"status": "fail", "problems": problems + [f"vendored chain input missing or unreadable: {exc.filename or exc} — absent evidence fails closed"], "independent_recomputations": recomputed}
     docs = {
         "requirements": (requirements, INPUT_SCHEMAS["requirements"]),
         "validation_reqlinked": (validation, INPUT_SCHEMAS["validation_reqlinked"]),
