@@ -1,0 +1,11 @@
+{
+  "bundle_record_sha256": "fd09086c47c8af45413578ad78d1e1d1b4d55a217c98bcd8e8f90c1e57267dd4",
+  "descriptor_sha256": "39423300d670dc9aa3934e370093a1427fd50c39b8dbf5e0aa963956270f1de1",
+  "lane": "native-object-acceptance",
+  "mumei_binary_sha256": "37b42ab765218300efbc9710f8da1a33542663d9b08d5ba15b621d4e3794ec3f",
+  "mumei_version_channel": "local pinned binary \u2014 commit identity not independently established by the consumer",
+  "note": "vendored producer artifacts \u2014 acquisition bytes only, never proof of producer honesty",
+  "schema": "mumei-audit-consumer-pilot.native-object-acceptance-pin/v0",
+  "source_sha256": "61d6c3a01f69532f4a79a95ab0c565cc096c91caca715b85f5ef506e9e988264",
+  "vendored_at": "2026-12-04"
+}

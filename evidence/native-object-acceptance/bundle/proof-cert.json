@@ -1,0 +1,151 @@
+{
+  "version": "1.1",
+  "timestamp": "1970-01-01T00:00:00Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "native-source.mm",
+  "atoms": [
+    {
+      "name": "helper",
+      "z3_check_result": "unsat",
+      "content_hash": "213695288d422a1f8676ea7b8c462460c86e5148dc524c6ddfacbeafd730c471",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {},
+        "traceability_hash": "3364029e8f5351fae1f72a00b17b89cf4ecfc1fb1e79fe53086a5b14b74131ec",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "0b1ddf4c5b59835ad4fc0d182e04d45d1efbfde41036183fd2fb83f904337c20",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "x > 0",
+      "ensures": "result == x + 1",
+      "forall_constraints": [],
+      "body_expr": "{ x + 1 }",
+      "body_summary": "{ x + 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "result": "result",
+        "x": "x"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "x",
+            "lean_name": "x",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(x > 0) -> (result == x + 1)",
+        "provenance_span": {
+          "file": "native-source.mm",
+          "line": 1,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": null
+    },
+    {
+      "name": "main",
+      "z3_check_result": "unsat",
+      "content_hash": "14b4870b05aca2bc48262b74adff970b76ec730ad8feda2ebd93878ec44fdcd2",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {},
+        "traceability_hash": "623b22736aca0aeae8c3cbb6f9f776593f4f7e5f66d667d1402e5be3bc9c4674",
+        "traceability_coverage": 0.25,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "11c7456596f9c09e9a59385cb3c539be8739a19aebd7b054c67be469fad22424",
+      "dependencies": [],
+      "dependency_hashes": {
+        "atom:helper": "75c36447f76c8340c1782c669507b1ab11c70df7b2b712fda911a294381fb68f"
+      },
+      "effects": [],
+      "requires": "true",
+      "ensures": "result == 6",
+      "forall_constraints": [],
+      "body_expr": "{ helper(5) }",
+      "body_summary": "{ helper(5) }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(true) -> (result == 6)",
+        "provenance_span": {
+          "file": "native-source.mm",
+          "line": 2,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": null
+    }
+  ],
+  "certificate_hash": "b954779b0c965e6fe62bd3abeef6e6e50ca3d557ede4a8302a81955ad1a57d3d",
+  "all_verified": true
+}

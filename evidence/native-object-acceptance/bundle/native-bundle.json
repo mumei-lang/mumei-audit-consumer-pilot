@@ -1,0 +1,91 @@
+{
+  "schema": "mumei.native-module-bundle/v2",
+  "profile": "mumei.native-pure-i64-module-linux-x86_64/v1",
+  "scope": "identity_consistency_only/no_authenticity_or_artifact_semantic_proof",
+  "system_scope": "system_crt_libraries_environment_and_tool_execution_not_attested",
+  "source": {
+    "source_sha256": "61d6c3a01f69532f4a79a95ab0c565cc096c91caca715b85f5ef506e9e988264",
+    "source_profile": "mumei.pure-i64-wrapping-scalar/v1",
+    "atoms": {
+      "helper": {
+        "atom_content_hash": "213695288d422a1f8676ea7b8c462460c86e5148dc524c6ddfacbeafd730c471",
+        "specification_sha256": "02fc046f2f0ba62fc35962a217864bb76ee9710bae658b1aeb4513b882e26350",
+        "implementation_sha256": "8a4c56dfb27c5841c8c00ce92617c109244978d1917bc3559a6d80a16affa1bb",
+        "hir_sha256": "935b40839c1d9767842c66942d1ccf831c41192e108fd4c8b55fac916d9b4922",
+        "mir_sha256": "073d3749d0cc35d6d648d5c7637feac8b42ecd4b9d071dcc2cd1a939a60da28e",
+        "translator_ir_sha256": "e6e434be2dea20d50d9999c0a3846fda2baef965ed09d3e267d0ee9bc1933d66"
+      },
+      "main": {
+        "atom_content_hash": "14b4870b05aca2bc48262b74adff970b76ec730ad8feda2ebd93878ec44fdcd2",
+        "specification_sha256": "a3c982e5be9eccc7e98febcdbdfdc7acb51346381832d36dab0d3a45aadbbfec",
+        "implementation_sha256": "6a12995f8c6e2d1458361a7bea52c2c7702f4d7a28026deda1eaee1c55ce4e9d",
+        "hir_sha256": "5e10d0c5749b7796dfee9cbd6d5319e8040e8e95505606d9a2bd2fda83bd1405",
+        "mir_sha256": "27bf367cc17cf32d49c9005cc9381882568a87cb91965517cfa968b78b04688b",
+        "translator_ir_sha256": "413e146922bbd92d9aad114078b6014968de86b994e18e40cb47ab6c082c2176"
+      }
+    },
+    "hir_encoding": "mumei.hir-body.debug/v0",
+    "mir_encoding": "mumei.mir-body.json/v0",
+    "translator_version": "mumei-lean-translator-ir-v2",
+    "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+    "compiler_version": "0.7.3",
+    "source_dependencies_sha256": "23b45cb2cea1fb99552f6e1306d0c79d5c9ae79582600072a73a905236e988ee"
+  },
+  "object_build": {
+    "target_triple": "x86_64-pc-linux-gnu",
+    "data_layout": "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128",
+    "llvm_version": "17.0.6"
+  },
+  "link_build": {
+    "driver": "cc",
+    "driver_version": "11.4.0",
+    "driver_target": "x86_64-linux-gnu",
+    "linker": "gnu-ld",
+    "linker_version": "2.38",
+    "canonical_arguments_sha256": "b6d6c50770eac51793f8f091a20ef7e769f7cb941ac5da7438c9c67c90c90455",
+    "expected_exit_status": 6,
+    "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expected_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "observation_envelope": {
+      "environment": "empty",
+      "working_directory": "executable_directory"
+    }
+  },
+  "settings": {
+    "llvm_optimization": "default",
+    "cpu": "generic",
+    "features": "",
+    "relocation": "pic",
+    "code_model": "default",
+    "link_optimization": "O2",
+    "link_libraries": [
+      "m",
+      "pthread",
+      "dl",
+      "z3"
+    ],
+    "runtime": "system-crt-only/no-mumei-runtime",
+    "entry_abi": "C-main-i32-from-i64",
+    "project_config": "not-loaded/fixed-profile",
+    "proof_cache": "disabled/fresh-z3",
+    "solver_timeout_ms": 10000
+  },
+  "files": {
+    "llvm_ir": {
+      "sha256": "e1de134c4b594e504c2c40acaf9f457e9622dd9d16c9958301f3a820b899037c",
+      "bytes": 531
+    },
+    "object": {
+      "sha256": "a3c6b0514973db6d403528d31c6bc00a16505f430427de5cc5575c07a10186e8",
+      "bytes": 1080
+    },
+    "certificate": {
+      "sha256": "6150baef6adbf7c20d5721e06e95e8b3e2eb925ca136a42855e9b46445ea647f",
+      "bytes": 4767
+    },
+    "executable": {
+      "sha256": "153c88e0c32aeff41d2a28fc86fea6d76f1e275394e2af831c2dc0514e3e489c",
+      "bytes": 15848
+    }
+  }
+}

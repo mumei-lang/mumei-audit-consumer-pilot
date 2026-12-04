@@ -1,0 +1,20 @@
+name: native-object-acceptance consumer re-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install pytest
+      # the lane honestly degrades to not_established when the pinned mumei
+      # binary is absent in CI — the offline/digest/negative-space validation
+      # is what CI proves; live replay coverage is local-only by design
+      - run: python3 -m pytest tests/test_native_object_acceptance_recheck.py -q
