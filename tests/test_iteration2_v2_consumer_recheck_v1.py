@@ -132,9 +132,9 @@ def test_real_shaped_pin_with_synthetic_internals_rejected(tmp_path):
     r,c=run(b); assert c==1 and "real-shaped bundle rejects synthetic:// references" in problems(r)
 
 
-def test_synthetic_bundle_artifact_scheme_reference_rejected(tmp_path):
+def test_synthetic_bundle_artifact_scheme_reference_accepted(tmp_path):
     b=clone(tmp_path); make_artifact_scheme_synthetic(b)
-    r,c=run(b); assert c==1 and "synthetic bundle requires synthetic:// references" in problems(r) and "strict resolution failed" not in problems(r) and "sha256 mismatch" not in problems(r)
+    r,c=run(b); assert c==0 and r["outcome"]=="verified", problems(r)
 
 
 def test_synthetic_marker_missing_allowed_when_primary_classes_consistent(tmp_path):

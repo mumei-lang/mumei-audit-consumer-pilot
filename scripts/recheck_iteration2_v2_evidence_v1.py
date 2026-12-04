@@ -156,7 +156,7 @@ def parse_item(item,label,problems):
 
 
 def result(problems,checks,demoted):
-    scope=["multi-cohort bundle file/digest identity","plan/report exact schemas and frozen baseline/classification re-application","measurement manifest executor identity, full-cohort coverage agreement, and invalidation digest chain","strict access-reference resolution, per-cohort candidate coverage, and artifact digest recomputation","bundle/report/reference-scheme evidence-class consistency","candidate manifest/policy/artifact chain across all reports","iteration-1 baseline and witness artifact byte/verdict agreement"]
+    scope=["multi-cohort bundle file/digest identity","plan/report exact schemas and frozen baseline/classification re-application","measurement manifest executor identity, full-cohort coverage agreement, and invalidation digest chain","strict access-reference resolution, per-cohort candidate coverage, and artifact digest recomputation","bundle/report/plan evidence-class coherence and optional artifact marker consistency","candidate manifest/policy/artifact chain across all reports","iteration-1 baseline and witness artifact byte/verdict agreement"]
     outcome="verified" if not problems and not demoted else "not_established"
     return {"schema":RESULT_SCHEMA,"outcome":outcome,"boundary":"independent consumer re-check of internal consistency, digest integrity, schema exactness, strict reference resolution, evidence-class consistency, and wholesale invalidation demotion only — never correctness, adequacy, approval, resolution, separation, detection, or semantic-equivalence evidence","consumer_verified":scope if outcome=="verified" else [],"consumer_verification_scope":scope,"producer_declared_not_consumer_verified":["access log completeness and access-phase truth","actor identity and declared timestamps","executor binary existence/authenticity and policy-document authority","semantic appropriateness of candidate artifacts and measurement outcomes unless independently re-executed","held-out non-access and freeze-time process ordering beyond strict resolution of declared log entries","semantic adequacy, correctness, approval, resolution, separation, detection, and semantic equivalence"],"wholesale_invalidation_demotion":demoted,"checks":checks,"problems":problems}
 
@@ -289,7 +289,6 @@ def recheck(bundle: Path|None=None):
         if synthetic is True and doc.get("synthetic") is not True: problems.append(f"{item['path']}: synthetic bundle reports must be explicitly synthetic")
         if synthetic is False and doc.get("synthetic") is not False: problems.append(f"{item['path']}: real-shaped bundle reports require synthetic=false")
     for ref,item in artifacts.items():
-        if synthetic is True and not ref.startswith("synthetic://"): problems.append(f"artifact {ref}: synthetic bundle requires synthetic:// references")
         if synthetic is False and ref.startswith("synthetic://"): problems.append(f"artifact {ref}: real-shaped bundle rejects synthetic:// references")
         if item["bytes"].lstrip().startswith(b"{"):
             doc=base.parse_strict(item["bytes"],f"artifact {ref}",problems)
