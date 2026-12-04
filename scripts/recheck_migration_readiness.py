@@ -252,8 +252,13 @@ def validate_pinned_source(pin: object, bundle_root: Path) -> list[str]:
         for rel in required:
             if rel not in recorded:
                 problems.append(f"PINNED_SOURCE required entry omitted: {rel}")
-    # stray unpinned files fail closed — evidence outside the pin record is unaccounted bytes
-    for f in sorted(bundle_root.rglob("*.json")):
+    # stray unpinned files fail closed — evidence outside the pin record is
+    # unaccounted bytes, whatever the file type: an approval-note.md smuggles
+    # exactly the content the scan exists to reject, so JSON-only inspection
+    # would be a laundering hole
+    for f in sorted(bundle_root.rglob("*")):
+        if not f.is_file():
+            continue
         rel = f.relative_to(bundle_root).as_posix()
         if rel == "PINNED_SOURCE.json":
             continue

@@ -490,6 +490,17 @@ class TestPinLayer:
         assert report["status"] == "fail"
         assert any("stray" in p for p in report["top_level_problems"])
 
+    def test_stray_unpinned_non_json_file_fails(self, tmp_path):
+        # stray detection is type-independent — a markdown approval note smuggles
+        # exactly what the scan rejects; digest machine-consistency is irrelevant
+        bundle = mirror_bundle(tmp_path)
+        stray = lane_file(bundle, LANE, "evidence") / "approval-note.md"
+        stray.write_text("approved by reviewer")
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("stray" in p for p in report["top_level_problems"])
+
     def test_missing_pin_file_fails(self, tmp_path):
         bundle = mirror_bundle(tmp_path)
         (bundle / "PINNED_SOURCE.json").unlink()
