@@ -97,6 +97,16 @@ def make_real_shaped(bundle):
     ]:
         obj = load(bundle, rel)
         obj.pop("synthetic", None)
+        if rel.endswith("baseline_iteration1.json"):
+            obj["boundary"] = "test-generated real-shaped iteration-1 artifact fixture — schema-shape test data only"
+        elif rel.endswith("candidate_manifest.json"):
+            obj["candidates"][0]["note"] = "test-generated real-shaped structural fixture only"
+        elif rel.endswith("vacuity_PY04-D10_run1.json"):
+            obj["reason"] = "test-generated real-shaped witness replay fixture"
+        elif rel.endswith("retention_PY04-D10_run1.json"):
+            obj["reason"] = "test-generated real-shaped retention fixture"
+        elif rel.endswith("row_evidence_PY04-D10_run1.json"):
+            obj["note"] = "test-generated real-shaped row evidence fixture only"
         save(bundle, rel, obj)
 
     plan = load(bundle, "plan.json")
@@ -541,6 +551,7 @@ def test_schema_valid_bytes_absent_vacuity_is_not_verified(tmp_path):
     row = report_obj["rows"][0]
     row["vacuity_control_evidence"]["verdict"] = "unknown"
     row["vacuity_control_evidence"]["artifact_digest"] = None
+    row["classification"] = "not_established"
     save(bundle, "report.confirmatory.json", report_obj)
     repin(bundle)
     report, code = run(bundle)
@@ -578,3 +589,12 @@ def test_candidate_provenance_class_in_witness_position_rejected(tmp_path):
     report_obj['rows'][0]['baseline_witness_retention']['witness_provenance_classification']='producer_declared'
     save(b,'report.confirmatory.json',report_obj); repin(b)
     r,c=run(b); assert c==1 and 'outside pinned classes' in problems(r)
+
+def test_malformed_row_evidence_json_in_synthetic_bundle_rejected(tmp_path):
+    b=clone(tmp_path); (b/'artifacts'/'row_evidence_PY04-D10_run1.json').write_text('{not json')
+    refresh_report_artifact_digests(b)
+    r,c=run(b); assert c==1 and 'strict JSON parse failed' in problems(r)
+
+def test_not_established_result_does_not_claim_consumer_verified(tmp_path):
+    b=clone(tmp_path); artifact=b/'artifacts'/'vacuity_PY04-D10_run1.json'; artifact.write_bytes(artifact.read_bytes()+b' ')
+    r,c=run(b); assert c==1 and r['outcome']=='not_established' and r['consumer_verified']==[] and r['consumer_verification_scope']

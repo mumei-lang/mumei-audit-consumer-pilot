@@ -967,7 +967,11 @@ def enforce_synthetic_fixture_boundaries(pin, plan, report, artifacts, problems:
     for reference, item in artifacts.items():
         if not reference.startswith("synthetic://"):
             problems.append(f"artifact {reference}: synthetic fixture references must use explicit synthetic:// namespace")
-        document = parse_strict(item["bytes"], f"artifact {reference}", []) if item["path"].endswith(".json") else None
+        document = None
+        if item["path"].endswith(".json"):
+            parse_problems = []
+            document = parse_strict(item["bytes"], f"artifact {reference}", parse_problems)
+            problems.extend(parse_problems)
         if isinstance(document, dict) and document.get("synthetic") is not True:
             problems.append(f"artifact {reference}: JSON artifact lacks explicit synthetic=true marker")
 
@@ -990,7 +994,7 @@ def recheck(bundle: Path | None = None):
         plan = parse_strict(roles["plan"]["bytes"], "plan.json", problems)
     if roles.get("report"):
         report = parse_strict(roles["report"]["bytes"], "report.json", problems)
-    check("strict_json_plan_report", plan is not None and report is not None, "plan/report parse strictly with duplicate keys, floats, and malformed JSON rejected")
+    check("strict_json_plan_report", isinstance(plan, dict) and isinstance(report, dict), "plan/report parse strictly as objects with duplicate keys, floats, and malformed JSON rejected")
 
     if isinstance(plan, dict):
         before = len(problems)
@@ -1016,20 +1020,22 @@ def recheck(bundle: Path | None = None):
         check("synthetic_fixture_nonpromotion", len(problems) == before, "synthetic fixture cannot masquerade as real cohort evidence or real-looking provenance")
 
     outcome = "verified" if not problems else "not_established"
+    verification_scope = [
+        "strict JSON and exact schema surfaces",
+        "canonical plan digest and report-plan binding",
+        "cohort coverage and denominators",
+        "frozen baseline label/report row verbatim agreement",
+        "machine decision-table oracle conformance and per-row classification re-application",
+        "bundle artifact byte sha256 recomputation",
+        "vacuity/retention artifact schema, boundary, defect relevance, and verdict agreement",
+        "strict byte-backed verification even where producer schema permits bytes-absent unknown/not_established vacuity rows",
+    ]
     result = {
         "schema": RESULT_SCHEMA,
         "outcome": outcome,
         "boundary": "independent consumer re-check of internal consistency, digest integrity, schema exactness, classification re-application, and artifact-byte verdict agreement only — never correctness, adequacy, approval, resolution, separation, detection, or semantic-equivalence evidence",
-        "consumer_verified": [
-            "strict JSON and exact schema surfaces",
-            "canonical plan digest and report-plan binding",
-            "cohort coverage and denominators",
-            "frozen baseline label/report row verbatim agreement",
-            "machine decision-table oracle conformance and per-row classification re-application",
-            "bundle artifact byte sha256 recomputation",
-            "vacuity/retention artifact schema, boundary, defect relevance, and verdict agreement",
-            "strict byte-backed verification even where producer schema permits bytes-absent unknown/not_established vacuity rows",
-        ],
+        "consumer_verified": verification_scope if outcome == "verified" else [],
+        "consumer_verification_scope": verification_scope,
         "producer_declared_not_consumer_verified": [
             "candidate generation provenance and declared visibility completeness",
             "held-out non-access and freeze-time process ordering",
