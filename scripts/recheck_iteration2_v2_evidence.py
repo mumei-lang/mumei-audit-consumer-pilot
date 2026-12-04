@@ -27,6 +27,7 @@ CLASSIFICATION_SCHEMA = "mumei-demo.iteration2-classification/v2"
 REPLAY_WITNESS_SCHEMA = "mumei-demo.replay-witness-evaluation/v0"
 RETENTION_SCHEMA = "mumei-demo.baseline-witness-retention-evaluation/v0"
 ITERATION1_SCHEMA = "mumei-demo.replacement-implementation-recheck/v0"
+CANDIDATE_MANIFEST_SCHEMA = "mumei-demo.iteration2-candidate-manifest/v0"
 CANONICALIZATION = "json-utf8-sort-keys-compact-excluding-plan_digest"
 CANONICALIZATION_SPEC = (
     "portable canonical JSON: UTF-8 encoding, object keys sorted lexicographically at every depth, "
@@ -63,15 +64,23 @@ BASELINE_OUTCOMES = {"proven", "refuted", "inconclusive"}
 POST_OUTCOMES = {"proven", "refuted", "inconclusive", "unknown", "timeout"}
 RETENTION_VOCABULARY = {"retained", "excluded", "unknown", "not_established"}
 VACUITY_VOCABULARY = {"nonempty_witness_replayed", "witness_inconsistent", "unknown", "not_established"}
-# Producer v2 schema #592 exact-shape assumptions are isolated here rather than
+# Producer v2 schema #593 exact-shape assumptions are isolated here rather than
 # embedded in control flow, so future schema amendments have one consumer-side update seam.
 WITNESS_PROVENANCE_CLASSES = {"mumei_counterexample_on_buggy", "hand_picked", "undeclared", "synthetic"}
 CANDIDATE_PROVENANCE_CLASSES = {"synthetic", "producer_declared"}
 PRODUCER_DECLARED_TRUST_BASIS = "producer_declaration_only_not_machine_verified"
+REQUIRED_INVALIDATION_RULES = [
+    "pre-evaluation access to held_out rows or artifacts invalidates the plan",
+    "post-outcome modification of candidates, cohorts, decision table or denominators invalidates the plan",
+    "post-freeze expansion of declared visible rows invalidates the plan",
+    "any digest mismatch in pinned artifacts invalidates the plan",
+]
+EXECUTOR_MODES = {"synthetic_no_measurement", "pinned_binary"}
 PLAN_TOP_LEVEL_KEYS = {
     "schema_version", "declared_iteration1_visible_rows", "candidate_generation", "cohorts",
     "classification", "vacuity_control", "admission_vocabulary_boundary", "digest_manifest",
     "negative_controls", "post_outcome_invalidation", "arithmetic_semantics_assumption",
+    "measurement_executor",
 }
 COHORT_EXACT_KEYS = {"keys", "denominators", "baseline_labels", "baseline_labels_binding", "baseline_composition", "role", "selection_rule"}
 BASELINE_BINDING_KEYS = {"artifact_schema", "artifact_reference", "sha256", "row_mapping"}
@@ -80,6 +89,7 @@ REPORT_ROW_KEYS = {
     "cohort_key", "baseline_label_reference", "post_replacement_buggy_outcome",
     "post_replacement_fixed_outcome", "operational_failure", "vacuity_control_evidence",
     "baseline_witness_retention", "classification", "evidence_artifacts",
+    "candidate_artifact",
 }
 EVALUATOR_IDENTITY = "evaluate_baseline_witness_retention.py@v0"
 BUNDLE_BOUNDARY = (
@@ -93,7 +103,7 @@ REAL_SHAPED_BUNDLE_BOUNDARY = (
     "remain unverified"
 )
 ROW_REFERENCE_PATTERN = re.compile(r"^rows\[id=([A-Z0-9]+-D[0-9]+),run=([1-9][0-9]*)\]$")
-PRODUCER_REFERENCE_COMMIT = "42985d07c95de337100008a5eedfcbb8616e49f3"
+PRODUCER_REFERENCE_COMMIT = "5e6fbc6f750e58aae8ef316e74a5028113ba0904"
 CONDITION_KEYS = {
     "solver_operational_failure", "vacuity_control_failure", "baseline_false_acceptance",
     "baseline_correct_behavior", "post_buggy", "post_fixed",
@@ -426,20 +436,35 @@ def validate_plan(plan, problems: list) -> None:
     validate_visible_rows(plan.get("declared_iteration1_visible_rows"), problems)
 
     generation = plan.get("candidate_generation")
-    if exact_keys(generation, {"policy_id", "candidate_bytes", "provenance"}, "candidate_generation", problems):
+    provenance_class = None
+    executor_mode = None
+    if exact_keys(generation, {"policy_id", "candidate_bytes", "provenance", "policy_document"}, "candidate_generation", problems):
         if not isinstance(generation["policy_id"], str) or not generation["policy_id"]:
             problems.append("candidate_generation.policy_id: required")
         candidate_bytes = generation["candidate_bytes"]
         if exact_keys(candidate_bytes, {"manifest_digest", "manifest_reference", "byte_count"}, "candidate_generation.candidate_bytes", problems):
             if not valid_sha256(candidate_bytes["manifest_digest"]):
                 problems.append("candidate_generation.candidate_bytes.manifest_digest: malformed")
+            if not isinstance(candidate_bytes["manifest_reference"], str) or not candidate_bytes["manifest_reference"]:
+                problems.append("candidate_generation.candidate_bytes.manifest_reference: required non-empty string")
             if not isinstance(candidate_bytes["byte_count"], int) or isinstance(candidate_bytes["byte_count"], bool) or candidate_bytes["byte_count"] < 1:
                 problems.append("candidate_generation.candidate_bytes.byte_count: must be positive integer")
         provenance = generation["provenance"]
         if not isinstance(provenance, dict) or provenance.get("class") not in CANDIDATE_PROVENANCE_CLASSES:
             problems.append("candidate_generation.provenance.class: missing or outside candidate provenance classes")
-        elif provenance.get("class") == "producer_declared" and provenance.get("trust_basis") != PRODUCER_DECLARED_TRUST_BASIS:
-            problems.append("candidate_generation.provenance.trust_basis: producer_declared requires producer_declaration_only_not_machine_verified")
+        else:
+            provenance_class = provenance.get("class")
+            if provenance_class == "producer_declared" and provenance.get("trust_basis") != PRODUCER_DECLARED_TRUST_BASIS:
+                problems.append("candidate_generation.provenance.trust_basis: producer_declared requires producer_declaration_only_not_machine_verified")
+        policy_document = generation.get("policy_document")
+        if policy_document is None:
+            if provenance_class != "synthetic":
+                problems.append("candidate_generation.policy_document: required for non-synthetic provenance")
+        elif exact_keys(policy_document, {"reference", "sha256"}, "candidate_generation.policy_document", problems):
+            if not isinstance(policy_document["reference"], str) or not policy_document["reference"]:
+                problems.append("candidate_generation.policy_document.reference: required non-empty string")
+            if not valid_sha256(policy_document["sha256"]):
+                problems.append("candidate_generation.policy_document.sha256: malformed")
 
     cohorts = plan.get("cohorts")
     key_sets = {}
@@ -503,8 +528,49 @@ def validate_plan(plan, problems: list) -> None:
         problems.append("plan.arithmetic_semantics_assumption: must state unpinned arithmetic semantics")
     if not isinstance(plan.get("negative_controls"), (list, dict)) or not plan.get("negative_controls"):
         problems.append("plan.negative_controls: required non-empty structure")
-    if not isinstance(plan.get("post_outcome_invalidation"), (list, dict)) or not plan.get("post_outcome_invalidation"):
-        problems.append("plan.post_outcome_invalidation: required non-empty structure")
+    executor = plan.get("measurement_executor")
+    if not isinstance(executor, dict):
+        problems.append("measurement_executor: required object")
+    else:
+        executor_mode = executor.get("mode")
+        if executor_mode == "synthetic_no_measurement":
+            exact_keys(executor, {"mode"}, "measurement_executor", problems)
+        elif executor_mode == "pinned_binary":
+            if exact_keys(executor, {"mode", "source_commit", "binary_sha256", "version"}, "measurement_executor", problems):
+                commit = executor.get("source_commit")
+                if not isinstance(commit, str) or len(commit) != 40 or any(c not in "0123456789abcdef" for c in commit):
+                    problems.append("measurement_executor.source_commit: must be exact 40-char lowercase hex commit")
+                if not valid_sha256(executor.get("binary_sha256")):
+                    problems.append("measurement_executor.binary_sha256: malformed")
+                if not isinstance(executor.get("version"), str) or not executor.get("version"):
+                    problems.append("measurement_executor.version: required non-empty string")
+        elif executor_mode not in EXECUTOR_MODES:
+            problems.append("measurement_executor.mode: missing or unknown mode")
+
+    if provenance_class == "synthetic":
+        if executor_mode != "synthetic_no_measurement":
+            problems.append("executor/provenance coherence: synthetic candidates require synthetic_no_measurement executor")
+        if generation.get("policy_document") is not None:
+            problems.append("executor/provenance coherence: synthetic dry-run must carry null policy_document")
+    elif provenance_class == "producer_declared":
+        if executor_mode != "pinned_binary":
+            problems.append("executor/provenance coherence: producer_declared candidates require pinned_binary executor")
+        if not isinstance(generation.get("policy_document"), dict):
+            problems.append("executor/provenance coherence: producer_declared requires pinned policy_document")
+
+    invalidation = plan.get("post_outcome_invalidation")
+    if not isinstance(invalidation, dict) or set(invalidation) != {"rules"}:
+        problems.append("post_outcome_invalidation: exact object shape {rules} required")
+    else:
+        rules = invalidation.get("rules")
+        if not isinstance(rules, list) or not rules or not all(isinstance(rule, str) and rule for rule in rules):
+            problems.append("post_outcome_invalidation.rules: required non-empty exact string array")
+        else:
+            if len(rules) != len(set(rules)):
+                problems.append("post_outcome_invalidation.rules: duplicate rules prohibited")
+            for required in REQUIRED_INVALIDATION_RULES:
+                if required not in rules:
+                    problems.append(f"post_outcome_invalidation.rules: missing required verbatim rule {required!r}")
     scan_merged(plan.get("cohorts"), "plan.cohorts", problems)
     scan_merged(plan.get("negative_controls"), "plan.negative_controls", problems)
     if "plan_digest" in plan:
@@ -604,6 +670,13 @@ def validate_report_shape(report, problems: list) -> None:
                     problems.append(f"{tp}.witness_provenance_classification: outside pinned classes")
                 elif provenance == "undeclared" and verdict in {"retained", "excluded"}:
                     problems.append(f"{tp}: undeclared provenance never yields retained/excluded")
+        candidate = row["candidate_artifact"]
+        cp = f"{path}.candidate_artifact"
+        if exact_keys(candidate, {"reference", "sha256"}, cp, problems):
+            if not isinstance(candidate["reference"], str) or not candidate["reference"]:
+                problems.append(f"{cp}.reference: required non-empty string")
+            if not valid_sha256(candidate["sha256"]):
+                problems.append(f"{cp}.sha256: malformed")
         if row["classification"] not in ALLOWED_CLASSIFICATIONS:
             problems.append(f"{path}.classification: undefined classification")
         artifacts = row["evidence_artifacts"]
@@ -767,20 +840,91 @@ def artifact_json(item, label: str, problems: list):
     return parse_strict(item["bytes"], label, problems)
 
 
-def validate_candidate_bytes(plan, artifacts, problems: list) -> None:
-    generation = plan.get("candidate_generation") if isinstance(plan, dict) else None
-    if not isinstance(generation, dict):
+def validate_candidate_chain(plan, report, artifacts, problems: list) -> None:
+    """Recompute the candidate manifest chain independently of producer output."""
+    if not isinstance(plan, dict):
         return
+    generation = plan.get("candidate_generation") or {}
     candidate = generation.get("candidate_bytes") or {}
-    reference = candidate.get("manifest_reference")
-    item = artifacts.get(reference)
-    if item is None:
+    manifest_reference = candidate.get("manifest_reference")
+    manifest_item = artifacts.get(manifest_reference)
+    if manifest_item is None:
         problems.append("candidate_bytes: referenced manifest bytes absent from bundle")
-        return
-    if sha256_bytes(item["bytes"]) != candidate.get("manifest_digest"):
-        problems.append("candidate_bytes: manifest digest mismatch against artifact bytes")
-    if len(item["bytes"]) != candidate.get("byte_count"):
-        problems.append("candidate_bytes: byte_count mismatch against artifact bytes")
+        manifest_document = None
+    else:
+        if sha256_bytes(manifest_item["bytes"]) != candidate.get("manifest_digest"):
+            problems.append("candidate_bytes: manifest raw sha256 mismatch against artifact bytes")
+        if len(manifest_item["bytes"]) != candidate.get("byte_count"):
+            problems.append("candidate_bytes: manifest byte_count mismatch against artifact bytes")
+        manifest_document = artifact_json(manifest_item, "candidate manifest artifact", problems)
+
+    entries = {}
+    if isinstance(manifest_document, dict) and exact_keys(manifest_document, {"schema_version", "entries"}, "candidate_manifest", problems):
+        if manifest_document.get("schema_version") != CANDIDATE_MANIFEST_SCHEMA:
+            problems.append("candidate_manifest.schema_version: must exactly equal iteration2 candidate manifest schema")
+        raw_entries = manifest_document.get("entries")
+        if not isinstance(raw_entries, list) or not raw_entries:
+            problems.append("candidate_manifest.entries: expected non-empty array")
+        else:
+            for index, entry in enumerate(raw_entries):
+                ep = f"candidate_manifest.entries[{index}]"
+                if not exact_keys(entry, {"cohort_key", "artifact_reference", "sha256", "byte_count"}, ep, problems):
+                    continue
+                rendered = cohort_key(entry["cohort_key"])
+                if rendered is None:
+                    problems.append(f"{ep}.cohort_key: malformed")
+                elif rendered in entries:
+                    problems.append(f"{ep}.cohort_key: duplicate key {rendered}")
+                else:
+                    entries[rendered] = entry
+                if not isinstance(entry.get("artifact_reference"), str) or not entry.get("artifact_reference"):
+                    problems.append(f"{ep}.artifact_reference: required non-empty string")
+                if not valid_sha256(entry.get("sha256")):
+                    problems.append(f"{ep}.sha256: malformed")
+                byte_count = entry.get("byte_count")
+                if not isinstance(byte_count, int) or isinstance(byte_count, bool) or byte_count < 1:
+                    problems.append(f"{ep}.byte_count: must be positive integer")
+
+    expected_keys = set()
+    cohorts = plan.get("cohorts") or {}
+    if isinstance(cohorts, dict):
+        for cohort in cohorts.values():
+            if isinstance(cohort, dict):
+                expected_keys.update(cohort_key(item) for item in cohort.get("keys", []) if cohort_key(item))
+    if entries and entries.keys() != expected_keys:
+        problems.append(f"candidate_manifest: cohort key coverage mismatch; missing={sorted(expected_keys - entries.keys())} extra={sorted(entries.keys() - expected_keys)}")
+
+    for key, entry in entries.items():
+        reference = entry.get("artifact_reference")
+        item = artifacts.get(reference)
+        if item is None:
+            problems.append(f"candidate_manifest.entries[{key}]: candidate artifact bytes absent from bundle")
+            continue
+        if sha256_bytes(item["bytes"]) != entry.get("sha256"):
+            problems.append(f"candidate_manifest.entries[{key}]: candidate artifact sha256 mismatch")
+        if len(item["bytes"]) != entry.get("byte_count"):
+            problems.append(f"candidate_manifest.entries[{key}]: candidate artifact byte_count mismatch")
+
+    if isinstance(report, dict):
+        for index, row in enumerate(report.get("rows", [])):
+            if not isinstance(row, dict):
+                continue
+            rendered = cohort_key(row.get("cohort_key"))
+            entry = entries.get(rendered)
+            candidate_row = row.get("candidate_artifact") or {}
+            if entry is None:
+                problems.append(f"report.rows[{index}].candidate_artifact: no manifest entry for row cohort key")
+            elif candidate_row.get("reference") != entry.get("artifact_reference") or candidate_row.get("sha256") != entry.get("sha256"):
+                problems.append(f"report.rows[{index}].candidate_artifact: does not exactly match manifest entry for row cohort key")
+
+    policy = generation.get("policy_document")
+    provenance = generation.get("provenance") or {}
+    if provenance.get("class") == "producer_declared" and isinstance(policy, dict):
+        item = artifacts.get(policy.get("reference"))
+        if item is None:
+            problems.append("candidate_generation.policy_document: referenced bytes absent from bundle")
+        elif sha256_bytes(item["bytes"]) != policy.get("sha256"):
+            problems.append("candidate_generation.policy_document: sha256 mismatch against referenced bytes")
 
 
 def resolve_iteration1_row_reference(reference):
@@ -872,7 +1016,7 @@ def validate_iteration1_bindings(plan, artifacts, problems: list) -> None:
                     problems.append(f"baseline_labels_binding.{cohort_name}.{key}: artifact row {artifact_field} diverges from frozen plan label")
 
 
-def validate_witness_artifacts(report, plan, artifacts, problems: list) -> None:
+def validate_witness_artifacts(report, plan, artifacts, problems: list, strict_real: bool = False) -> None:
     if not isinstance(report, dict):
         return
     digest = plan_digest(plan) if isinstance(plan, dict) else None
@@ -900,7 +1044,12 @@ def validate_witness_artifacts(report, plan, artifacts, problems: list) -> None:
                 problems.append(f"{base}.vacuity artifact: artifact verdict does not match row claimed verdict")
             if document.get("boundary") != REPLAY_WITNESS_BOUNDARY:
                 problems.append(f"{base}.vacuity artifact: boundary mismatch")
-            if document.get("plan_digest") is not None and document.get("plan_digest") != digest:
+            if strict_real:
+                if document.get("plan_digest") is None:
+                    problems.append(f"{base}.vacuity artifact: real-shaped protocol requires plan_digest")
+                elif document.get("plan_digest") != digest:
+                    problems.append(f"{base}.vacuity artifact: declared plan_digest does not bind the frozen plan")
+            elif document.get("plan_digest") is not None and document.get("plan_digest") != digest:
                 problems.append(f"{base}.vacuity artifact: declared plan_digest does not bind the frozen plan")
         if item is not None and sha256_bytes(item["bytes"]) != vac.get("artifact_digest"):
             problems.append(f"{base}.vacuity artifact: sha256 mismatch")
@@ -980,7 +1129,9 @@ def enforce_bundle_declared_class_consistency(pin, plan, report, artifacts, prob
             if not reference.startswith("synthetic://"):
                 problems.append(f"artifact {reference}: synthetic fixture references must use explicit synthetic:// namespace")
             document = parse_json_artifact(reference, item)
-            if isinstance(document, dict) and document.get("synthetic") is not True:
+            manifest_reference = (((plan or {}).get("candidate_generation") or {}).get("candidate_bytes") or {}).get("manifest_reference") if isinstance(plan, dict) else None
+            schema_exact_manifest = reference == manifest_reference and isinstance(document, dict) and document.get("schema_version") == CANDIDATE_MANIFEST_SCHEMA
+            if isinstance(document, dict) and not schema_exact_manifest and document.get("synthetic") is not True:
                 problems.append(f"artifact {reference}: JSON artifact lacks explicit synthetic=true marker")
         return
 
@@ -1032,9 +1183,9 @@ def recheck(bundle: Path | None = None):
         validate_cross(report, plan, problems)
         check("cross_plan_report_coverage_baseline_classification", len(problems) == before, "exact cohort coverage, frozen baseline/artifact-row verbatim binding, and classification re-application")
         before = len(problems)
-        validate_candidate_bytes(plan, artifacts, problems)
+        validate_candidate_chain(plan, report, artifacts, problems)
         validate_iteration1_bindings(plan, artifacts, problems)
-        validate_witness_artifacts(report, plan, artifacts, problems)
+        validate_witness_artifacts(report, plan, artifacts, problems, strict_real=isinstance(pin, dict) and pin.get("synthetic_fixture") is False)
         validate_row_evidence_bytes(report, artifacts, problems)
         check("artifact_bytes_digests_verdicts", len(problems) == before, "artifact reference bytes exist, sha256 recomputes, witness schemas/boundaries match, and artifact verdicts equal row verdicts")
         before = len(problems)
@@ -1049,6 +1200,8 @@ def recheck(bundle: Path | None = None):
         "cohort coverage and denominators",
         "frozen baseline label/report row verbatim agreement",
         "machine decision-table oracle conformance and per-row classification re-application",
+        "candidate manifest raw digest/length, entry coverage, per-candidate artifact digest/length, and policy-document digest binding",
+        "executor/provenance/evidence-class coherence and real-protocol vacuity plan_digest strictness",
         "bundle artifact byte sha256 recomputation",
         "vacuity/retention artifact schema, boundary, defect relevance, and verdict agreement",
         "strict byte-backed verification even where producer schema permits bytes-absent unknown/not_established vacuity rows",
@@ -1060,9 +1213,9 @@ def recheck(bundle: Path | None = None):
         "consumer_verified": verification_scope if outcome == "verified" else [],
         "consumer_verification_scope": verification_scope,
         "producer_declared_not_consumer_verified": [
-            "candidate generation provenance and declared visibility completeness",
+            "candidate generation provenance, policy-document authority/authenticity, and declared visibility completeness",
             "held-out non-access and freeze-time process ordering",
-            "solver/measurement outcomes unless separately re-executed with pinned binaries",
+            "executor binary existence/authenticity and solver/measurement outcomes unless separately re-executed with pinned binaries",
             "vacuity artifact candidate-level relevance beyond schema/digest/plan binding",
             "candidate-level relevance of row evidence not machine-encoded by the schema",
             "semantic adequacy, correctness, approval, resolution, separation, detection, and semantic equivalence",
