@@ -103,8 +103,7 @@ SCAN_POSITIONAL_ALLOWLIST = {
 }
 # decision-text keys live directly on visibility rows — parent path is the
 # row itself, e.g. report.open_business_decisions[0]
-import re as _re
-_ROW_POSITION_PATTERN = _re.compile(
+_ROW_POSITION_PATTERN = re.compile(
     r"^report\.(open_business_decisions|unformalized_modeling_limitations|assumed_modeling_premises)\[\d+\]$"
 )
 
