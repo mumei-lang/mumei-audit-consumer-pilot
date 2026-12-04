@@ -1,0 +1,231 @@
+{
+  "boundary": "vendored bytes are producer artifacts under independent consumer re-check \u2014 never trusted, never executed; retrieval-recorded evidence is producer-declared acquisition evidence only",
+  "files": [
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/README.md",
+      "sha256": "1f542c9e451b35c8403c33dbcf4ca7cb5ecc503822f9d4287173debbd4369aee",
+      "vendored": "README.md"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/scenario.json",
+      "sha256": "3aedbcfa13f371e7c32b86badb3106b46591fdbc56c4f60ca9c9b4b87171eded",
+      "vendored": "scenario.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/agent_traceability.json",
+      "sha256": "70a6c8866ba66ba5bf19dd174f94358357736e633bcd56a4068f49594a7432c7",
+      "vendored": "agent_traceability.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/mutation_controls.json",
+      "sha256": "14dfffcfbd6589cd44e467fe25b8de1142f0b99b5b26f3f807b3d586cb1fcfce",
+      "vendored": "mutation_controls.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/evidence/pack.json",
+      "sha256": "d57918d24e55829d0a1b9b3594feb3d868267fc040d5270e88dbeb6997c53ffc",
+      "vendored": "evidence__pack.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/readiness_report.json",
+      "sha256": "dd6d2d786e398ae01d294dc3a53576c1101bc30fe8910438260c86b03315bf40",
+      "vendored": "readiness_report.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/requirements.json",
+      "sha256": "ae862974c5659c41bdcf107247cd2a68b178b7be7a2978e277862a3dfd447e8a",
+      "vendored": "requirements.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/spec_refinement_candidates.json",
+      "sha256": "92627727bf1e4113026be36211425f98c43a117e4d18537bdb07bdd1c1103dc4",
+      "vendored": "spec_refinement_candidates.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/spec_validation_current.json",
+      "sha256": "4201694806037ecf1744d56306a9ab73583fb7ae4a5a241bbb0628704fc82e4a",
+      "vendored": "spec_validation_current.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
+      "sha256": "697a0f88aae6c4270959370ac2164d657b36c6062c04c7b997fbcd5e19a88639",
+      "vendored": "spec_validation_current_reqlinked.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/mumei/payment_ledger.mm",
+      "sha256": "88742dd64cc3211ed3a5204b853b4c806265aa8272421da031127de5b20f3951",
+      "vendored": "mumei__payment_ledger.mm"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/template_split_cents_provenance.mm",
+      "sha256": "806435c5f833671a09e8d876fd8f9f849cda5e9f9db68eee7770f90a0555c4a7",
+      "vendored": "template_split_cents_provenance.mm"
+    },
+    {
+      "producer_path": "proofs/human-decision-application/payment-ledger-p1/application.json",
+      "sha256": "d649e5981f9887a2cc1b7c327cc4a7bbc3424f3bc1dcc77273aba3b26254f7e8",
+      "vendored": "app_application.json"
+    },
+    {
+      "producer_path": "proofs/human-decision-application/payment-ledger-p1/decision-packet.consumed.json",
+      "sha256": "5a6678358e52ad15f899def413617f6b982499543e29c90bad9ef0ff9b18db55",
+      "vendored": "app_decision-packet.consumed.json"
+    },
+    {
+      "producer_path": "proofs/human-decision-application/payment-ledger-p1/external-event.retrieval-recorded.json",
+      "sha256": "131b3e56da608af4a88feed1a2b4c33dede8208bfc02b63f4019c61bc46127d7",
+      "vendored": "app_external-event.retrieval-recorded.json"
+    },
+    {
+      "producer_path": "proofs/human-decision-application/payment-ledger-p1/requirements.after.json",
+      "sha256": "ae862974c5659c41bdcf107247cd2a68b178b7be7a2978e277862a3dfd447e8a",
+      "vendored": "app_requirements.after.json"
+    },
+    {
+      "producer_path": "policy/authorized_decision_actors.json",
+      "sha256": "e04a373adf3a9b9fb69ac092cc2f7d48af2c03af731879587c30f37d8fddc74e",
+      "vendored": "policy_authorized_decision_actors.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/decision_packets/L2.json",
+      "sha256": "f7fe8a33e057ce35c0c33abd00a4a5f8bc0e9b745ad1da329bd4a458fd35bd72",
+      "vendored": "decision_packet_L2.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/decision_packets/L3.json",
+      "sha256": "de9f06e03e56c425e8351919ef787cbe0f65bb6baf52e6a27ee37a3d3a71800e",
+      "vendored": "decision_packet_L3.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/decision_packets/L5.json",
+      "sha256": "9fd18a698446e1b61d506309719a8e5864d315657824983723b7904d347e4a45",
+      "vendored": "decision_packet_L5.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/decision_packets/L6.json",
+      "sha256": "db42744124da999ed9966e4612bf446b5dca133d282bf0180164a076ee9f4247",
+      "vendored": "decision_packet_L6.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/decision_packets/P6.json",
+      "sha256": "64da58fcedf61739394b9d7797090d201528a6f414ef3a5ff824f66ecd690c9d",
+      "vendored": "decision_packet_P6.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/decision_packets/P7.json",
+      "sha256": "2ec1b4e9efaae19bc23f62a6a95c872cf69574630904ee40caeef46a2ddfcfd4",
+      "vendored": "decision_packet_P7.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/requirements.json",
+      "revision": "cc6fd16de6c1997e781cfcd94d0d740c45f56410",
+      "sha256": "940f2efdda187ae14abf332606fb59d22ce969766903d532a1c72ad39244a204",
+      "vendored": "requirements.before.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/agent_traceability.json",
+      "revision": "cc6fd16de6c1997e781cfcd94d0d740c45f56410",
+      "sha256": "0b427e8373ce09b470621d2dc074fa5fb837aec2fd9b1be6f57c1adee1fa8934",
+      "vendored": "agent_traceability.before_decision.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
+      "revision": "cc6fd16de6c1997e781cfcd94d0d740c45f56410",
+      "sha256": "10d93ede8cca4aaa764ef11e0d2963a3eebdfb51e01a459e87a2a000144c03c5",
+      "vendored": "spec_validation_current_reqlinked.before_decision.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/README.md",
+      "revision": "cc6fd16de6c1997e781cfcd94d0d740c45f56410",
+      "sha256": "1f542c9e451b35c8403c33dbcf4ca7cb5ecc503822f9d4287173debbd4369aee",
+      "vendored": "README.before_decision.md"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/scenario.json",
+      "revision": "cc6fd16de6c1997e781cfcd94d0d740c45f56410",
+      "sha256": "3aedbcfa13f371e7c32b86badb3106b46591fdbc56c4f60ca9c9b4b87171eded",
+      "vendored": "scenario.before_decision.json"
+    },
+    {
+      "producer_path": "(acquisition-derived) git ls-tree -r --name-only <merge> scenarios/real_migration_payment_ledger",
+      "sha256": "76c4327e1aff775fe9de12fdcbad9dccdfa97d44b5e83f49ad4343209e28de5e",
+      "vendored": "producer_tree_payment.txt"
+    }
+  ],
+  "lane_descriptor": {
+    "after_open_rows": [
+      "L2",
+      "L3",
+      "L5",
+      "L6",
+      "P6",
+      "P7"
+    ],
+    "artifact_names": {
+      "application": "app_application.json",
+      "contract": "mumei__payment_ledger.mm",
+      "event": "app_external-event.retrieval-recorded.json",
+      "pack": "evidence__pack.json",
+      "packet": "app_decision-packet.consumed.json",
+      "policy": "policy_authorized_decision_actors.json",
+      "producer_tree": "producer_tree_payment.txt",
+      "readiness": "readiness_report.json",
+      "readme": "README.md",
+      "readme_before_decision": "README.before_decision.md",
+      "requirements": "requirements.json",
+      "requirements_after": "app_requirements.after.json",
+      "requirements_before": "requirements.before.json",
+      "scenario": "scenario.json",
+      "scenario_before_decision": "scenario.before_decision.json",
+      "traceability": "agent_traceability.json",
+      "traceability_before_decision": "agent_traceability.before_decision.json",
+      "validation_before_decision": "spec_validation_current_reqlinked.before_decision.json",
+      "validation_reqlinked": "spec_validation_current_reqlinked.json"
+    },
+    "before_open_rows": [
+      "L2",
+      "L3",
+      "L5",
+      "L6",
+      "P1",
+      "P6",
+      "P7"
+    ],
+    "expected_event": {
+      "actor": "AkiraTamai",
+      "body_sha256": "f3d9351a4238258586cbd597646f0210e36738f4c53773254f00d7f73d761ea5",
+      "url": "https://github.com/mumei-lang/mumei-demo/issues/570#issuecomment-7412877348"
+    },
+    "expected_transition": {
+      "after_status": "formalized",
+      "before_status": "needs_review"
+    },
+    "lane": "real_migration_payment_ledger",
+    "requirement_id": "P1",
+    "retired_producer_paths": [
+      "scenarios/real_migration_payment_ledger/decision_packets/P1.json",
+      "scenarios/real_migration_payment_ledger/decision_packets/P1.md"
+    ],
+    "schema": "mumei-audit-consumer-pilot.decision-application-lane-descriptor/v0",
+    "schemas": {
+      "application": "mumei-demo.human-decision-application/v0",
+      "command": "mumei-demo.human-decision-command/v0",
+      "event": "mumei-demo.external-decision-event/v0",
+      "pack": "mumei-demo.payment-ledger-evidence-pack/v0",
+      "packet": "mumei-demo.human-decision-packet/v0",
+      "policy": "mumei-demo.decision-actor-policy/v0"
+    },
+    "traceability_requirement_id": "REQ-P1"
+  },
+  "merged_via": {
+    "byte_identity_basis": "content sha256 digests \u2014 commit existence is never the evidentiary basis",
+    "merge_commit": "99cbae78f0d60d06b158b7542b2c223e19efacb7",
+    "pr": "mumei-lang/mumei-demo#578",
+    "pre_merge_head": "cc6fd16de6c1997e781cfcd94d0d740c45f56410"
+  },
+  "pinned_at": "2026-12-04",
+  "producer_repo": "mumei-lang/mumei-demo",
+  "producer_revision": "99cbae78f0d60d06b158b7542b2c223e19efacb7",
+  "producer_revision_note": "final merged surface \u2014 mumei-demo#578 merge commit on main. byte identity, not commit identity, is the evidentiary basis; pre-decision surfaces are separately pinned at the immediate pre-merge main revision",
+  "schema": "mumei-audit-consumer-pilot.decision-application-pin/v0"
+}
