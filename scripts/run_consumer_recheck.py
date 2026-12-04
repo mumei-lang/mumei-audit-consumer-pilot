@@ -187,7 +187,7 @@ def run_lane(lane: dict, repo_root: Path) -> dict:
         if isinstance(row, dict) and isinstance(row.get("semantic"), dict):
             per_row[row_key] = row["semantic"]
     if per_row:
-        result["row_semantics"] = per_row
+        result["row_semantics  # note: row_semantics passthrough is not consumed by the semantic rollup — the rollup uses the lane-level merged export only; retained additive passthrough, never a coverage input"] = per_row
 
     success = lane.get("success", {})
     value = report.get(success.get("field"))

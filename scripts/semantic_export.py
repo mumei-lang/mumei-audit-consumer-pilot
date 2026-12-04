@@ -70,13 +70,22 @@ def merge_row_exports(row_exports: dict) -> dict:
     edges: list[dict] = []
     gaps: list[dict] = []
     for row, export in sorted(row_exports.items()):
-        if not isinstance(export, dict) or export.get("schema") != EXPORT_SCHEMA:
+        # fail-closed shape floor: schema-valid is not enough — the internal
+        # edges/edges_not_established lists must exist and be lists, or the
+        # export is malformed and the row degrades to a gap. Never crash,
+        # never silently pass partial structure.
+        if (
+            not isinstance(export, dict)
+            or export.get("schema") != EXPORT_SCHEMA
+            or not isinstance(export.get("edges"), list)
+            or not isinstance(export.get("edges_not_established"), list)
+        ):
             gaps.append(gap(f"{row}:semantic_export", "not_established"))
             continue
-        for edge in export.get("edges") or []:
+        for edge in export["edges"]:
             if isinstance(edge, dict):
                 edges.append({**edge, "name": f"{row}:{edge.get('name')}"})
-        for g in export.get("edges_not_established") or []:
+        for g in export["edges_not_established"]:
             if isinstance(g, dict):
                 gaps.append({**g, "name": f"{row}:{g.get('name')}"})
     return make_export(edges, gaps)

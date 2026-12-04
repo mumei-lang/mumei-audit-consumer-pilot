@@ -382,6 +382,30 @@ class TestExportHelpers:
         # good rows still contribute their edges
         assert [e["name"] for e in merged["edges"]] == ["rowA:pin"]
 
+    def test_merge_edges_missing_shape_floor(self):
+        bad = {"schema": sx.EXPORT_SCHEMA}  # schema-valid but edges absent
+        merged = sx.merge_row_exports({"rowA": bad})
+        assert merged["edges"] == []
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_edges_not_list_no_crash(self):
+        bad = {"schema": sx.EXPORT_SCHEMA, "edges": "evil", "edges_not_established": []}
+        merged = sx.merge_row_exports({"rowA": bad})  # must never raise
+        assert merged["edges"] == []
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_gaps_not_list_no_crash(self):
+        bad = {"schema": sx.EXPORT_SCHEMA, "edges": [], "edges_not_established": 42}
+        merged = sx.merge_row_exports({"rowA": bad})  # must never raise
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_valid_row_unaffected_by_malformed_sibling(self):
+        good = sx.make_export([sx.digest_edge("pin", True)], [])
+        bad = {"schema": sx.EXPORT_SCHEMA, "edges": None, "edges_not_established": []}
+        merged = sx.merge_row_exports({"rowA": good, "rowB": bad})
+        assert [e["name"] for e in merged["edges"]] == ["rowA:pin"]
+        assert any(g["name"] == "rowB:semantic_export" for g in merged["edges_not_established"])
+
     def test_merge_missing_row_gap_visible_in_rollup(self):
         export = sx.merge_row_exports({"rowA": None})
         unified = {"lanes": [{"lane_id": "migration-readiness", "outcome": "verified", "semantic": export}]}
