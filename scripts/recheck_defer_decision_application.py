@@ -20,6 +20,7 @@ PIN_SCHEMA = "mumei-audit-consumer-pilot.defer-decision-application-pin/v0"
 DESC_SCHEMA = "mumei-audit-consumer-pilot.defer-decision-lane-descriptor/v0"
 COMMAND_KEYS = {"schema", "lane", "requirement_id", "decision", "affected_rows", "rationale"}
 FORBIDDEN_DISPOSITIONS = {"consume", "consumed", "retire", "retired", "supersede", "superseded"}
+CANONICAL_DEFER_SEMANTICS = "decision to postpone — business/domain decision record only, never approval, correctness, adequacy, or semantic-equivalence evidence"
 
 
 def sha256(b: bytes) -> str:
@@ -127,12 +128,16 @@ def recheck(bundle: Path | None = None):
         ids=app.get("input_identities") or {}
         check("application_event_policy_digest_binding",ids.get("event_record_sha256")==sha256(blobs[names["event"]]) and ids.get("actor_policy_sha256")==sha256(blobs[names["policy"]]),"application binds exact vendored event/policy digests")
         check("application_report_only_copy",app.get("status")=="applied_to_copy" and app.get("report_only") is True and app.get("real_lane_untouched") is True,"application is copied-lane report-only and real lane untouched")
+        prov=app.get("event_record_provenance") or {}
+        check("application_event_fixture_provenance",prov.get("kind")=="test-fixture" and prov.get("explicitly_synthetic") is True,"application preserves explicit test-fixture provenance for rehearsal evidence")
+        classification=app.get("external_event_chain_classification","")
+        check("event_chain_not_real_occurrence_claim","explicitly synthetic fixture evidence" in classification and "never the event existence" in classification,"event chain classification remains non-real-occurrence and explicitly synthetic")
         defer=app.get("defer") or {}
         disp=defer.get("packet_disposition")
         disposition_ok=disp=="retained_open" and disp not in FORBIDDEN_DISPOSITIONS and not any(tok in disp for tok in FORBIDDEN_DISPOSITIONS)
         check("packet_disposition_retained_open",disposition_ok,"packet disposition is exactly retained_open, never consume/retire/supersede")
         semantics=defer.get("semantics","")
-        check("defer_boundary_record_only","business/domain decision record only" in semantics and "never approval, correctness, adequacy" in semantics,"defer semantics remain business/domain record only")
+        check("defer_boundary_record_only",semantics == CANONICAL_DEFER_SEMANTICS,"defer semantics exactly match canonical business/domain-record boundary — appended overclaims fail closed")
         rev=app.get("revalidation") or {}
         measured=rev.get("status")=="measured" and rev.get("verifier_status")=="success"
         spec_sha=sha256(blobs[names["spec"]])

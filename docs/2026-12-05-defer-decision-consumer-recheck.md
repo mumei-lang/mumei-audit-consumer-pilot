@@ -26,8 +26,9 @@ Because no real P6 decision comment exists, there is no producer application art
 - `copy_mutation_proof` input/after full manifests independently diffed; declared `files_changed` and `copy_additions` must match the consumer recomputation and be empty
 - manifest entries must exactly match the independently vendored lane file bytes
 - producer-local self-check wording must remain present and is never promoted to consumer-independent verification
+- defer semantics must exactly match the canonical business/domain-record boundary, and application provenance/classification must remain explicitly synthetic with no real-occurrence claim
 
-The positive bundle currently verifies with 23 checks. Negative tests cover pin and git-object tampering, duplicate keys, wrong actor, non-defer or malformed command, smuggled affected rows, hidden requirements mutation, status-transition claims, changed readiness rows, manifest/diff tampering, self-check overclaiming, consumed disposition, revalidation failure/digest tampering, and packet retirement. Existing easter3/R11/P1/L2 generalized decision re-check regressions are exercised in the same test module.
+The positive bundle currently verifies with 25 checks. Negative tests cover pin and git-object tampering, duplicate keys, wrong actor, non-defer or malformed command, smuggled affected rows, hidden requirements mutation, status-transition claims, changed readiness rows, manifest/diff tampering, self-check overclaiming, consumed disposition, revalidation failure/digest tampering, and packet retirement. Existing easter3/R11/P1/L2 generalized decision re-check regressions are exercised in the same test module.
 
 ## Boundaries
 

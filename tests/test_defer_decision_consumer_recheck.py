@@ -188,6 +188,33 @@ def test_packet_retired_fails(tmp_path):
     report, code = run(b)
     assert code == 1 and any("packet_live_target_binding" in p for p in report["problems"])
 
+def test_boundary_appended_overclaim_fails(tmp_path):
+    b = clone(tmp_path)
+    a = app(b)
+    a["defer"]["semantics"] += " and correctness evidence"
+    save(b, "application.synthetic.json", a)
+    repin(b)
+    report, code = run(b)
+    assert code == 1 and any("defer_boundary_record_only" in p for p in report["problems"])
+
+def test_application_provenance_real_event_style_fails(tmp_path):
+    b = clone(tmp_path)
+    a = app(b)
+    a["event_record_provenance"] = {"kind": "retrieval-recorded", "note": "real event"}
+    save(b, "application.synthetic.json", a)
+    repin(b)
+    report, code = run(b)
+    assert code == 1 and any("application_event_fixture_provenance" in p for p in report["problems"])
+
+def test_event_chain_real_occurrence_claim_fails(tmp_path):
+    b = clone(tmp_path)
+    a = app(b)
+    a["external_event_chain_classification"] = "real external occurrence evidence"
+    save(b, "application.synthetic.json", a)
+    repin(b)
+    report, code = run(b)
+    assert code == 1 and any("event_chain_not_real_occurrence_claim" in p for p in report["problems"])
+
 def test_before_state_detached_from_vendored_lane_fails(tmp_path):
     b = clone(tmp_path)
     req = load(b, "requirements.before.json")
