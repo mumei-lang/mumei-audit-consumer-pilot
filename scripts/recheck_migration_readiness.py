@@ -496,7 +496,11 @@ def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
                         continue  # fabricated identity already reported by the exact-set check
                     for field in MIRROR_FIELDS:
                         mirrored = e.get(field)
-                        if mirrored is not None and mirrored != srow.get(field):
+                        if srow.get(field) is not None and mirrored is None:
+                            # hollow mirroring is hiding: a source-carried field
+                            # absent on the report side erases evidence content
+                            problems.append(f"{coll} row {rid} {field} missing — source-carried mirror fields are required non-null, absence hides evidence content")
+                        elif mirrored is not None and mirrored != srow.get(field):
                             problems.append(f"{coll} row {rid} {field} diverges from the vendored source row — mirrored evidence text must be content-exact, never tampered")
                     for field in FABRICATED_IF_NONNULL:
                         if e.get(field) is not None:
@@ -524,14 +528,18 @@ def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
                 problems.append(f"assumed premises diverge from independent re-derivation — report {assumed_ids_rep} vs source {assumed_ids_src}")
             check_mirror(unf_entries, "unformalized_modeling_limitations")
             check_mirror(assumed_entries, "assumed_modeling_premises")
-            # the classification mirror rows restate requirement text too
+            # the classification mirror rows restate requirement text too —
+            # required non-null content-exact, never hollow
             for row in classified:
                 if not isinstance(row, dict):
                     continue
                 rid = row.get("requirement_id")
                 srow = src.get(rid)
-                if srow is not None and row.get("requirement") is not None and row.get("requirement") != srow.get("requirement"):
-                    problems.append(f"classification row {rid} requirement text diverges from the vendored source row — mirrored evidence must be content-exact")
+                if srow is not None:
+                    if row.get("requirement") is None:
+                        problems.append(f"classification row {rid} requirement text missing — source-carried mirror fields are required non-null, absence hides evidence content")
+                    elif row.get("requirement") != srow.get("requirement"):
+                        problems.append(f"classification row {rid} requirement text diverges from the vendored source row — mirrored evidence must be content-exact")
 
     # --- traceability coverage independently recounted
     cov = report.get("traceability_coverage")

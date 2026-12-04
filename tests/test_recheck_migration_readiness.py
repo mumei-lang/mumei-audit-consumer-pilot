@@ -376,6 +376,45 @@ class TestApprovalScan:
         assert report["status"] == "fail"
         assert any("requirement text diverges" in p for p in lane_problems(report))
 
+    @pytest.mark.parametrize("coll", ["open_business_decisions", "unformalized_modeling_limitations", "assumed_modeling_premises"])
+    def test_hollow_visibility_row_missing_field_fails(self, coll, tmp_path):
+        # full digest+pack repair — only the semantic mirror check can fire
+        lane2 = "real_migration_ymd2ord" if coll == "unformalized_modeling_limitations" else LANE
+        bundle = mirror_bundle(tmp_path)
+        rep_path = lane_file(bundle, lane2, "readiness_report.json")
+        rep_doc = json.loads(rep_path.read_text())
+        rows = rep_doc.get(coll) or []
+        if not rows or "rationale" not in rows[0]:
+            pytest.skip(f"no rationale-carrying {coll} rows in {lane2}")
+        def mut(d):
+            d[coll][0].pop("rationale", None)
+        mutate_json(rep_path, mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail", coll
+        assert any("rationale missing" in p for p in lane_problems(report, lane2)), (coll, lane_problems(report, lane2))
+
+    def test_hollow_assumed_row_identity_only_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            first = d["assumed_modeling_premises"][0]
+            d["assumed_modeling_premises"] = [{"requirement_id": first["requirement_id"], "classification": "assumed"}] + d["assumed_modeling_premises"][1:]
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("missing" in p for p in lane_problems(report))
+
+    def test_hollow_classification_row_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["requirements"][0].pop("requirement", None)
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("requirement text missing" in p for p in lane_problems(report))
+
     def test_fabricated_decision_text_fails(self, tmp_path):
         bundle = mirror_bundle(tmp_path)
         def mut(d):
