@@ -331,7 +331,7 @@ def synthesize_second_lane(bundle, lane="real_migration_payment", row="P1", trac
     pin0 = json.loads((bundle / "PINNED_SOURCE.json").read_text())
     by_producer = {e["producer_path"]: e["vendored"] for e in pin0["files"] if "revision" not in e}
     readiness = load("readiness_report.json")
-    for key, ref in (readiness.get("inputs") or {}).items():
+    for ref in (readiness.get("inputs") or {}).values():
         if isinstance(ref, dict) and ref.get("path") in by_producer:
             ref["sha256"] = hl.sha256((bundle / by_producer[ref["path"]]).read_bytes()).hexdigest()
     save("readiness_report.json", readiness)
