@@ -156,7 +156,7 @@ def parse_item(item,label,problems):
 
 
 def result(problems,checks,demoted):
-    scope=["multi-cohort bundle file/digest identity","plan/report exact schemas and frozen baseline/classification re-application","measurement manifest executor identity, cohort-set agreement, and invalidation digest chain","strict access-reference resolution and artifact digest recomputation","candidate manifest/policy/artifact chain across all reports","iteration-1 baseline and witness artifact byte/verdict agreement"]
+    scope=["multi-cohort bundle file/digest identity","plan/report exact schemas and frozen baseline/classification re-application","measurement manifest executor identity, full-cohort coverage agreement, and invalidation digest chain","strict access-reference resolution, per-cohort candidate coverage, and artifact digest recomputation","candidate manifest/policy/artifact chain across all reports","iteration-1 baseline and witness artifact byte/verdict agreement"]
     outcome="verified" if not problems and not demoted else "not_established"
     return {"schema":RESULT_SCHEMA,"outcome":outcome,"boundary":"independent consumer re-check of internal consistency, digest integrity, schema exactness, strict reference resolution, and wholesale invalidation demotion only — never correctness, adequacy, approval, resolution, separation, detection, or semantic-equivalence evidence","consumer_verified":scope if outcome=="verified" else [],"consumer_verification_scope":scope,"producer_declared_not_consumer_verified":["access log completeness and access-phase truth","actor identity and declared timestamps","executor binary existence/authenticity and policy-document authority","semantic appropriateness of candidate artifacts and measurement outcomes unless independently re-executed","held-out non-access and freeze-time process ordering beyond strict resolution of declared log entries","semantic adequacy, correctness, approval, resolution, separation, detection, and semantic equivalence"],"wholesale_invalidation_demotion":demoted,"checks":checks,"problems":problems}
 
@@ -187,6 +187,9 @@ def recheck(bundle: Path|None=None):
         if doc.get("evaluation_plan_digest")!=digest: problems.append(f"{item['path']}: report does not bind frozen plan digest")
         if len(problems)==report_before: valid_report_cohorts.add(cohort)
     check("report_collection_cohort_uniqueness",before)
+    plan_cohorts=set((plan.get("cohorts") or {}).keys())
+    if valid_report_cohorts!=plan_cohorts:
+        problems.append(f"reports: valid report cohorts do not exactly match frozen plan cohorts; missing={sorted(plan_cohorts-valid_report_cohorts)} unexpected={sorted(valid_report_cohorts-plan_cohorts)} — partial measurement is never verified")
 
     records=[]; valid_records={}
     before=len(problems)
@@ -231,8 +234,37 @@ def recheck(bundle: Path|None=None):
             if item is None: problems.append(f"manifest.artifact_access_log[{i}]: strict resolution failed — artifact reference absent from bundle")
             elif sha(item["bytes"])!=e.get("artifact_sha256"): problems.append(f"manifest.artifact_access_log[{i}]: artifact_sha256 does not recompute from resolved bytes")
         measured=manifest.get("cohorts_measured") if isinstance(manifest.get("cohorts_measured"),list) else []
+        key_to_cohort={}
+        for cohort,cd in (plan.get("cohorts") or {}).items():
+            for keyobj in (cd or {}).get("keys") or []:
+                rendered=base.cohort_key(keyobj)
+                if rendered: key_to_cohort[rendered]=cohort
+        candidate_refs={cohort:set() for cohort in plan_cohorts}; ref_to_cohort={}
+        candidate_manifest_reference=((plan.get("candidate_generation") or {}).get("candidate_bytes") or {}).get("manifest_reference")
+        candidate_manifest_item=artifacts.get(candidate_manifest_reference)
+        candidate_manifest=base.parse_strict(candidate_manifest_item["bytes"],"candidate manifest",problems) if candidate_manifest_item else None
+        if isinstance(candidate_manifest,dict) and isinstance(candidate_manifest.get("entries"),list):
+            for entry in candidate_manifest["entries"]:
+                if not isinstance(entry,dict): continue
+                rendered=base.cohort_key(entry.get("cohort_key")); ref=entry.get("artifact_reference"); cohort=key_to_cohort.get(rendered)
+                if rendered and isinstance(ref,str) and cohort:
+                    candidate_refs.setdefault(cohort,set()).add(ref); ref_to_cohort[ref]=cohort
+        for i,e in enumerate(log):
+            if not isinstance(e,dict) or e.get("access_phase")!="measurement": continue
+            actual=ref_to_cohort.get(e.get("artifact_reference")) if isinstance(e.get("artifact_reference"),str) else None; declared=e.get("cohort_scope")
+            if actual and declared in base.COHORT_NAMES and declared!=actual:
+                problems.append(f"manifest.artifact_access_log[{i}]: declared cohort_scope {declared} does not match resolved candidate cohort {actual}")
         for cohort in measured:
-            if cohort in base.COHORT_NAMES and not any(isinstance(e,dict) and e.get("access_phase")=="measurement" and e.get("cohort_scope") in (cohort,"all") for e in log): problems.append(f"manifest.artifact_access_log: no measurement-phase coverage for {cohort}")
+            covered=isinstance(cohort,str) and any(
+                isinstance(e,dict)
+                and e.get("access_phase")=="measurement"
+                and e.get("cohort_scope")==cohort
+                and e.get("artifact_reference") in candidate_refs.get(cohort,set())
+                for e in log
+            )
+            if cohort in base.COHORT_NAMES and not covered: problems.append(f"manifest.artifact_access_log: no measurement-phase per-cohort candidate reference coverage for {cohort}; all-scope entries never count as cohort coverage")
+        if all(isinstance(c,str) for c in measured) and set(measured)!=plan_cohorts:
+            problems.append(f"manifest.cohorts_measured: does not exactly match frozen plan cohorts; missing_plan_cohorts={sorted(plan_cohorts-set(measured))} unexpected_measured={sorted(set(measured)-plan_cohorts)} — partial measurement is never verified")
         pre=any(isinstance(e,dict) and e.get("access_phase")=="pre_measurement" and e.get("cohort_scope") in ("held_out","all") for e in log)
         decl=manifest.get("invalidation_declaration") if isinstance(manifest.get("invalidation_declaration"),dict) else {}
         if pre and decl.get("invalidation_occurred") is False: problems.append("manifest: pre-measurement held_out/all access contradicts false invalidation declaration")

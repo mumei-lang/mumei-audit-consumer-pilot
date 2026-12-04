@@ -107,6 +107,26 @@ def test_real_shaped_pin_with_synthetic_internals_rejected(tmp_path):
     r,c=run(b); assert c==1 and "real-shaped bundle rejects synthetic:// references" in problems(r)
 
 
+
+
+def test_partial_measurement_matching_reports_and_manifest_still_rejected(tmp_path):
+    b=clone(tmp_path)
+    for rel in ("report.confirmatory.json","report.held_out.json","report.auxiliary.json"): remove_file_entry(b,rel)
+    m=load(b,"measurement_manifest.json"); m["cohorts_measured"]=["training"]; m["artifact_access_log"]=[e for e in m["artifact_access_log"] if e["cohort_scope"]=="training"]; save(b,"measurement_manifest.json",m); repin(b)
+    r,c=run(b); assert c==1 and "partial measurement is never verified" in problems(r)
+
+
+def test_access_cohort_scope_spoofed_by_other_candidate_rejected(tmp_path):
+    b=clone(tmp_path); m=load(b,"measurement_manifest.json"); entries={e["cohort_scope"]:e for e in m["artifact_access_log"]}; training=entries["training"].copy(); entries["held_out"]["artifact_reference"]=training["artifact_reference"]; entries["held_out"]["artifact_sha256"]=training["artifact_sha256"]; save(b,"measurement_manifest.json",m); repin(b)
+    r,c=run(b); assert c==1 and "does not match resolved candidate cohort" in problems(r) and "per-cohort candidate reference coverage for held_out" in problems(r)
+
+
+def test_all_scope_never_counts_as_cohort_coverage(tmp_path):
+    b=clone(tmp_path); m=load(b,"measurement_manifest.json")
+    for e in m["artifact_access_log"]: e["cohort_scope"]="all"
+    save(b,"measurement_manifest.json",m); repin(b)
+    r,c=run(b); assert c==1 and "all-scope entries never count as cohort coverage" in problems(r)
+
 def test_missing_report_cohort_mismatch(tmp_path):
     b=clone(tmp_path); remove_file_entry(b,"report.training.json")
     r,c=run(b); assert c==1 and "missing_reports=['training']" in problems(r)
