@@ -1,0 +1,440 @@
+"""Negative and positive tests for the migration-readiness consumer re-check.
+
+Every negative case mutates vendored bytes inside a tmp copy of the real
+bundle, so a passing test proves the semantic layer fires against honest
+bytes — never vacuous. Positive controls pin the honest vendored packaging.
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+import recheck_migration_readiness as recheck
+
+BUNDLE = Path(__file__).resolve().parents[1] / "evidence" / "migration-readiness"
+LANES = sorted(recheck.LANES)
+LANE = "real_migration_easter3"
+
+
+def mirror_bundle(tmp_path: Path) -> Path:
+    dest = tmp_path / "bundle"
+    shutil.copytree(BUNDLE, dest)
+    return dest
+
+
+def lane_file(bundle: Path, lane: str, name: str) -> Path:
+    return bundle / "scenarios" / lane / name
+
+
+def mutate_json(path: Path, fn) -> None:
+    doc = json.loads(path.read_text())
+    fn(doc)
+    path.write_text(json.dumps(doc))
+
+
+def repin_all(bundle: Path) -> None:
+    """Re-pin PINNED_SOURCE after deliberate mutation so ONLY the semantic
+    layer can fire — the full-repin adversarial technique."""
+    pin_path = bundle / "PINNED_SOURCE.json"
+    pin = json.loads(pin_path.read_text())
+    import hashlib
+    pin["files"] = [e for e in pin["files"] if (bundle / e["path"]).is_file()]
+    for entry in pin["files"]:
+        f = bundle / entry["path"]
+        entry["sha256"] = hashlib.sha256(f.read_bytes()).hexdigest()
+        entry["bytes"] = len(f.read_bytes())
+    pin_path.write_text(json.dumps(pin, indent=2, sort_keys=True) + "\n")
+
+
+def run(bundle: Path) -> dict:
+    return recheck.run(bundle)
+
+
+def lane_problems(report: dict, lane: str = LANE) -> list[str]:
+    return report["lanes"][lane]["problems"]
+
+
+class TestPositiveControls:
+    def test_honest_vendored_bundle_passes(self):
+        report = run(BUNDLE)
+        assert report["status"] == "pass", json.dumps(report, indent=1)[:2000]
+
+    @pytest.mark.parametrize("lane", LANES)
+    def test_both_lanes_ready_observed(self, lane):
+        report = run(BUNDLE)
+        assert report["lanes"][lane]["readiness_observed"] == "ready_for_human_review"
+        assert report["lanes"][lane]["pack_cross_pin"]["status"] == "consistent"
+
+    def test_boundary_and_never_established_present(self):
+        report = run(BUNDLE)
+        assert "never approval" in report["boundary"]
+        assert "semantic_equivalence" in report["never_established"]
+
+    def test_honest_unreviewed_surfaces_never_flagged(self):
+        # non-vacuity for the scan: canonical approval_state rows exist and pass
+        report = json.loads((BUNDLE / "scenarios" / LANE / "readiness_report.json").read_text())
+        states = [r.get("approval_state") for r in report["requirements"]]
+        assert states and all(s == "unreviewed" for s in states)
+        assert run(BUNDLE)["status"] == "pass"
+
+
+class TestReportIntegrity:
+    def test_missing_report_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        lane_file(bundle, LANE, "readiness_report.json").unlink()
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+
+    def test_malformed_report_json_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        lane_file(bundle, LANE, "readiness_report.json").write_text("{not json")
+        repin_all(bundle)
+        assert run(bundle)["status"] == "fail"
+
+    def test_report_top_level_list_fails_no_traceback(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        lane_file(bundle, LANE, "readiness_report.json").write_text("[]")
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("not an object" in p for p in lane_problems(report))
+
+    def test_wrong_schema_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), lambda d: d.__setitem__("schema", "wrong.schema/v99"))
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("schema" in p for p in lane_problems(report))
+
+    def test_readiness_outside_vocabulary_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), lambda d: d.__setitem__("readiness", "approved_for_production"))
+        repin_all(bundle)
+        assert run(bundle)["status"] == "fail"
+
+    def test_stale_input_digest_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        mutate_json(lane_file(bundle, LANE, "requirements.json"), lambda d: d.__setitem__("note", "mutated"))
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("digest mismatch" in p or "chain" in p for p in lane_problems(report))
+
+    def test_weakened_boundary_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), lambda d: d.__setitem__("boundary", "readiness packaging — approval"))
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("boundary" in p for p in lane_problems(report))
+
+    def test_semantic_equivalence_upgrade_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), lambda d: d.__setitem__("semantic_equivalence", "established"))
+        repin_all(bundle)
+        assert run(bundle)["status"] == "fail"
+
+    def test_correctness_field_overclaim_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), lambda d: d.__setitem__("correctness", "established"))
+        repin_all(bundle)
+        assert run(bundle)["status"] == "fail"
+
+
+class TestClassificationRederivation:
+    def test_hidden_open_decision_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["open_business_decisions"] = []
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("open business decisions diverge" in p for p in lane_problems(report))
+
+    def test_hidden_requirement_row_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["requirements"] = d["requirements"][1:]
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("hidden" in p for p in lane_problems(report))
+
+    def test_duplicated_requirement_row_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["requirements"] = d["requirements"] + [dict(d["requirements"][0])]
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("duplicated" in p for p in lane_problems(report))
+
+    def test_misclassified_row_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["requirements"][0]["classification"] = "formalized" if d["requirements"][0]["classification"] != "formalized" else "assumed"
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("re-derivation" in p for p in lane_problems(report))
+
+    def test_unformalized_misclassified_as_decision_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        lane2 = "real_migration_ymd2ord"  # ymd2ord carries unformalized rows
+        rep_src = json.loads(lane_file(bundle, lane2, "readiness_report.json").read_text())
+        unf = rep_src.get("unformalized_modeling_limitations") or []
+        if not unf:
+            pytest.skip("no unformalized rows in this lane")
+        def mut(d):
+            moved = d["unformalized_modeling_limitations"].pop(0)
+            d["open_business_decisions"].append(moved)
+        mutate_json(lane_file(bundle, lane2, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+
+    def test_hidden_assumed_premise_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["assumed_modeling_premises"] = []
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("assumed premises diverge" in p for p in lane_problems(report))
+
+
+class TestChainPins:
+    def test_stale_traceability_pin_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        mutate_json(lane_file(bundle, LANE, "agent_traceability.json"), lambda d: d.__setitem__("note", "x"))
+        repin_all(bundle)  # vendoring consistent — chain pin inside validation now stale
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("chain" in p for p in lane_problems(report))
+
+    def test_stale_validation_pin_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        cfg = recheck.LANES[LANE]
+        mutate_json(lane_file(bundle, LANE, cfg["validation"]), lambda d: d.__setitem__("note", "x"))
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+
+    def test_missing_input_ref_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            del d["inputs"]["traceability"]
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("inputs.traceability" in p for p in lane_problems(report))
+
+    def test_wrong_input_path_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["inputs"]["requirements"]["path"] = "scenarios/other/requirements.json"
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        assert run(bundle)["status"] == "fail"
+
+
+class TestApprovalScan:
+    @pytest.mark.parametrize("smuggled", ["approvalState", "humanApproval", "approved_by", "final_decision", "outcome"])
+    def test_normalized_approval_keys_fail(self, smuggled, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["requirements"][0][smuggled] = "approved"
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail", smuggled
+        assert any(smuggled in p for p in lane_problems(report)), smuggled
+
+    def test_approval_state_approved_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["requirements"][0]["approval_state"] = "approved"
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("approval_state" in p for p in lane_problems(report))
+
+    def test_bare_rejected_key_outside_coverage_fails(self, tmp_path):
+        # positional allowlist must not leak: rejected is canonical only inside coverage_by_status
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["requirements"][0]["rejected"] = True
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("rejected" in p for p in lane_problems(report))
+
+    def test_positional_key_outside_canonical_position_fails(self, tmp_path):
+        # regression: exact-parent positional matching — a visibility key nested
+        # inside requirement rows is not in its canonical top-level position
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["requirements"][0]["open_business_decisions"] = [{"state": "approved"}]
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("open_business_decisions" in p for p in lane_problems(report))
+
+    def test_decision_key_deep_inside_row_fails(self, tmp_path):
+        # decision is canonical only directly on visibility rows, never deeper
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["open_business_decisions"][0]["nested"] = {"decision": "approved"}
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("decision" in p for p in lane_problems(report))
+
+    def test_deep_nested_approval_key_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["requirements"][0]["meta"] = {"deep": {"human_approval": "yes"}}
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        assert run(bundle)["status"] == "fail"
+
+    def test_mutation_correctness_overclaim_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["mutation_evidence"]["note"] = "mutation controls establish correctness of the port"
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("correctness" in p for p in lane_problems(report))
+
+    def test_insensitive_caution_weakened_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["mutation_evidence"]["accepted_control_caution"] = "insensitive controls are fine"
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+
+
+class TestRecounts:
+    def test_tampered_coverage_count_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            row = d["traceability_coverage"]["per_requirement"][0]
+            row["linked_clause_count"] = row.get("linked_clause_count", 0) + 1
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("recount" in p for p in lane_problems(report))
+
+    def test_tampered_mutation_counts_fail(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["mutation_evidence"]["rejecting_controls"] = d["mutation_evidence"]["rejecting_controls"] + 1
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("recount" in p for p in lane_problems(report))
+
+    def test_traceability_approval_mirror_approved_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["requirements"][0]["approval"] = {"state": "approved"}
+        mutate_json(lane_file(bundle, LANE, "agent_traceability.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+
+
+class TestPackCrossPin:
+    def test_wrong_pack_digest_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        pack_path = lane_file(bundle, LANE, "evidence/pack.json")
+        def mut(d):
+            for a in d["artifacts"]:
+                if a.get("id") == "readiness_report":
+                    a["sha256"] = "0" * 64
+        mutate_json(pack_path, mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("cross-pin" in p for p in lane_problems(report))
+
+    def test_missing_pack_entry_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        pack_path = lane_file(bundle, LANE, "evidence/pack.json")
+        def mut(d):
+            d["artifacts"] = [a for a in d["artifacts"] if a.get("id") != "readiness_report"]
+        mutate_json(pack_path, mut)
+        repin_all(bundle)
+        assert run(bundle)["status"] == "fail"
+
+    def test_wrong_pack_path_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        pack_path = lane_file(bundle, LANE, "evidence/pack.json")
+        def mut(d):
+            for a in d["artifacts"]:
+                if a.get("id") == "readiness_report":
+                    a["path"] = "elsewhere/readiness_report.json"
+        mutate_json(pack_path, mut)
+        repin_all(bundle)
+        assert run(bundle)["status"] == "fail"
+
+
+class TestPinLayer:
+    def test_pin_digest_mismatch_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), lambda d: d.__setitem__("note", "x"))
+        # NO repin — pin layer itself must fire first
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("digest mismatch" in p for p in report["top_level_problems"])
+
+    def test_stray_unpinned_file_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        stray = lane_file(bundle, LANE, "stray.json")
+        stray.write_text("{}")
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("stray" in p for p in report["top_level_problems"])
+
+    def test_missing_pin_file_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        (bundle / "PINNED_SOURCE.json").unlink()
+        assert run(bundle)["status"] == "fail"
+
+    def test_pin_top_level_list_fails_no_traceback(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        (bundle / "PINNED_SOURCE.json").write_text("[]")
+        report = run(bundle)
+        assert report["status"] == "fail"
+
+    def test_schema_drift_input_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        mutate_json(lane_file(bundle, LANE, "requirements.json"), lambda d: d.__setitem__("schema", "wrong.schema/v99"))
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("schema" in p for p in lane_problems(report))

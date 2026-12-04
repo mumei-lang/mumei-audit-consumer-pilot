@@ -1,0 +1,79 @@
+{
+  "files": [
+    {
+      "bytes": 5347,
+      "path": "scenarios/real_migration_easter3/agent_traceability.json",
+      "sha256": "def1b822267ec27a79554cb4681dc9ca7d4acb93d6fb7e7fe8731b25d5c790b8"
+    },
+    {
+      "bytes": 5597,
+      "path": "scenarios/real_migration_easter3/evidence/pack.json",
+      "sha256": "39dfa79cb3901870b070e769c06319506fee396e96458079d65bb24f7c15d9f1"
+    },
+    {
+      "bytes": 2419,
+      "path": "scenarios/real_migration_easter3/mutation_controls.json",
+      "sha256": "b6dde66ea8630f3f87a20d89303055332faec0e1985cb3757735ba5805d76346"
+    },
+    {
+      "bytes": 13117,
+      "path": "scenarios/real_migration_easter3/readiness_report.json",
+      "sha256": "8679251b2f7e7f29e1bf6087ef3597093b434827d41cf6d6203f6b0df26919c5"
+    },
+    {
+      "bytes": 7928,
+      "path": "scenarios/real_migration_easter3/requirements.json",
+      "sha256": "f65df67bdc98ba87d20f60caf879d079167fbdb8f2ac4ed55fe7128605729563"
+    },
+    {
+      "bytes": 1813,
+      "path": "scenarios/real_migration_easter3/spec_refinement_candidates.json",
+      "sha256": "11d2df73517a149ad52b1e0095a4eb5f6e794738f375a9c6b4d9f00cccf29c6b"
+    },
+    {
+      "bytes": 7126,
+      "path": "scenarios/real_migration_easter3/spec_validation_current_reqlinked.json",
+      "sha256": "6c209c783b50f93453291a7cb00124769d7359c2240a891c85fdd1310cac11cc"
+    },
+    {
+      "bytes": 7364,
+      "path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
+      "sha256": "9b71c9b8af1eef38a7f24f6130c8809f94f786814b75015331263884669df9d6"
+    },
+    {
+      "bytes": 9481,
+      "path": "scenarios/real_migration_ymd2ord/evidence/pack.json",
+      "sha256": "612a3a43ec98f722108435286a7883b55ffd34c8a04a6ad4aefd090f0ab2596a"
+    },
+    {
+      "bytes": 2599,
+      "path": "scenarios/real_migration_ymd2ord/mutation_controls.json",
+      "sha256": "528a66931f02c07c61fa9859ad1dab1237f2a70981bb4f628c6d4537d2a4b598"
+    },
+    {
+      "bytes": 13285,
+      "path": "scenarios/real_migration_ymd2ord/readiness_report.json",
+      "sha256": "217b9fe92424e73f2a5390fdfd23dc2dc33c75e81b26d8a75f2f97b323a23128"
+    },
+    {
+      "bytes": 9081,
+      "path": "scenarios/real_migration_ymd2ord/requirements.json",
+      "sha256": "27ff84f7ac0ab1dd5ed37d0d8a5dc89efbe58c8af4d40a18fafcf0dd719f995f"
+    },
+    {
+      "bytes": 817,
+      "path": "scenarios/real_migration_ymd2ord/spec_refinement_candidates.json",
+      "sha256": "de35773edc11d5d328b4425f09be5f30bb88b7481ed7cfae206572012b99ddfc"
+    },
+    {
+      "bytes": 8265,
+      "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
+      "sha256": "d441d2d89f4be5a0ede1cc624d6529f576599b5cc1fb3b5dce83f61ca6e19654"
+    }
+  ],
+  "note": "byte-for-byte vendored post-merge readiness packaging for the easter3 and ymd2ord migration lanes \u2014 consumer re-checks never execute producer code",
+  "producer_commit": "b7f41b870381f4868b16aae0d70f5e5160d51370",
+  "producer_repo": "mumei-lang/mumei-demo",
+  "schema": "mumei-audit-consumer-pilot.migration-readiness-pin/v0",
+  "vendored_at": "2026-12-04"
+}
