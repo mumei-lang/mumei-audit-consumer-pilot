@@ -590,6 +590,41 @@ class TestPackLaneExports:
         names = [e["name"] for e in export["edges"]]
         assert "approval" not in names
 
+    def test_duplicate_edge_names_never_counted(self):
+        # attack: two same-named edges must not double-count in the rollup
+        export = sx.export_from_checks([
+            {"name": "pin", "edge_class": "content_identity", "status": "established"},
+            {"name": "pin", "edge_class": "content_identity", "status": "established"},
+        ], [])
+        assert export["edges"] == []
+        assert any(g["name"] == "malformed_check:pin" for g in export["edges_not_established"])
+
+    def test_duplicate_mixed_classes_never_counted(self):
+        export = sx.export_from_checks([
+            {"name": "pin", "edge_class": "content_identity", "status": "established"},
+            {"name": "pin", "edge_class": "finite_observation", "status": "established"},
+        ], [])
+        assert export["edges"] == []
+
+    def test_unique_edges_unaffected_by_duplicate_floor(self):
+        export = sx.export_from_checks([
+            {"name": "pin", "edge_class": "content_identity", "status": "established"},
+            {"name": "scan", "edge_class": "finite_observation", "status": "established"},
+        ], [])
+        assert len(export["edges"]) == 2
+
+    def test_never_established_collision_explicit_not_silent(self):
+        export = sx.export_from_checks(
+            [{"name": "approval", "edge_class": "content_identity", "status": "established"}], ["approval"])
+        assert "approval" not in [e["name"] for e in export["edges"]]
+        # the collision is explicit — the name surfaces as a malformed gap too
+        assert any(g["name"] == "malformed_check:approval" for g in export["edges_not_established"])
+
+    def test_no_dead_malformed_variable(self):
+        import inspect
+        src = inspect.getsource(sx.export_from_checks)
+        assert "malformed = False" not in src
+
     def test_row_semantics_key_exact(self):
         # regression: a comment once corrupted the key literal — the unified
         # passthrough key must be exactly row_semantics

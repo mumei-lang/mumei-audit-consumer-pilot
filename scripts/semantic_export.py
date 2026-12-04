@@ -137,7 +137,6 @@ def export_from_checks(checks: list, never_established: list) -> dict:
         "semantic_equality",
         "unsupported",
     }
-    malformed = False
     # reserved synthetic prefixes: a real check name must never occupy the
     # same flat namespace as the floor's synthetic gap names, or an
     # established edge and a not-established gap can coexist under one name
@@ -147,7 +146,6 @@ def export_from_checks(checks: list, never_established: list) -> dict:
         # silently dropped — partial coverage must not read as full
         # coverage, so it surfaces as an explicit gap
         if not isinstance(check, dict):
-            malformed = True
             gaps.append(gap("malformed_check_entry", "not_established"))
             continue
         name = check.get("name")
@@ -159,7 +157,6 @@ def export_from_checks(checks: list, never_established: list) -> dict:
             or not isinstance(cls, str)
             or name.startswith(reserved)
         ):
-            malformed = True
             gaps.append(gap(f"malformed_check:{name if isinstance(name, str) and name and ':' not in name else 'unnamed'}", "not_established"))
             continue
         ok = check.get("status") == "established"
@@ -171,17 +168,39 @@ def export_from_checks(checks: list, never_established: list) -> dict:
             # unknown class: the check recomputation exists but its class is
             # outside the pinned vocabulary — explicit gap, never silent
             gaps.append(gap(f"unclassifiable_check:{name}", "not_established"))
+    # duplicate edge names inside one export are aliasing — double counting
+    # or shadowing, so neither copy may count as coverage; both degrade to
+    # an explicit malformed gap
+    seen: dict[str, int] = {}
+    for e in edges:
+        seen[e["name"]] = seen.get(e["name"], 0) + 1
+    deduped = []
+    dropped: list[str] = []
+    for e in edges:
+        if seen[e["name"]] > 1:
+            if e["name"] not in dropped:
+                dropped.append(e["name"])
+        else:
+            deduped.append(e)
+    for name in dropped:
+        gaps.append(gap(f"malformed_check:{name}", "not_established"))
     # edge/gap name collision in the flat namespace is never allowed to
-    # stand — degrade the colliding edge to a gap
+    # stand — degrade the colliding edge to a gap, never silently
     gap_names = {g["name"] for g in gaps}
     clean_edges = []
-    for e in edges:
+    for e in deduped:
         if e["name"] in gap_names:
             gaps.append(gap(f"malformed_check:{e['name']}", "not_established"))
         else:
             clean_edges.append(e)
     merged_gaps = gaps + gaps_from_never_established(never_established)
-    # never-established gap names colliding with edges degrade the edge too
+    # never-established gap names colliding with edges surface the collision
+    # as an explicit gap — the edge never counts silently
     ne_names = {g["name"] for g in merged_gaps}
-    final_edges = [e for e in clean_edges if e["name"] not in ne_names]
+    final_edges = []
+    for e in clean_edges:
+        if e["name"] in ne_names:
+            merged_gaps.append(gap(f"malformed_check:{e['name']}", "not_established"))
+        else:
+            final_edges.append(e)
     return make_export(final_edges, merged_gaps)
