@@ -43,8 +43,13 @@ distinct from fixture-capped rehearsal evidence, but equally not external-truth
 evidence. The report carries `packet_binding_source` and `chain_binding_basis`
 explicitly so consumers never conflate the two.
 
-## Closure condition
+## Closure condition — RESOLVED 2026-12-04
 
-mumei-demo#567 is unmerged at pin time. consumer-pilot#100 must NOT close until
-the lane is re-verified against the merged bytes (or byte-identical content) on
-mumei-demo main.
+mumei-demo#567 merged (merge commit `64d9e5cfa17eff9604b3b4b12eb79944aea9ead3`).
+Byte-identity independently verified: all 16 vendored files are byte-identical
+to the merged content on mumei-demo main, evidenced by unchanged per-file
+sha256 digests (the merge commit is traceability metadata, never the
+evidentiary basis — content bytes are). PINNED_SOURCE reclassified from
+pre-merge candidate surface to final merged surface. Independent re-check
+re-run against the final surface: 31/31 checks pass, lane verified, unified
+recheck 13/13 required lanes verified.

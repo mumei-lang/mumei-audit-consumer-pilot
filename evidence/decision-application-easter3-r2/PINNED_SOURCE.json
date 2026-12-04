@@ -84,9 +84,15 @@
       "vendored": "spec_validation_current_reqlinked.json"
     }
   ],
+  "merged_via": {
+    "byte_identity_basis": "content sha256 digests \u2014 commit existence is never the evidentiary basis",
+    "merge_commit": "64d9e5cfa17eff9604b3b4b12eb79944aea9ead3",
+    "pr": "mumei-lang/mumei-demo#567",
+    "pre_merge_head": "274ebc25723447d3361aaa400d4ccf27877f6f9b"
+  },
   "pinned_at": "2026-12-04",
   "producer_repo": "mumei-lang/mumei-demo",
-  "producer_revision": "274ebc25723447d3361aaa400d4ccf27877f6f9b",
-  "producer_revision_note": "mumei-demo#567 public head \u2014 pre-merge pinned review surface; final closure requires re-verification against merged bytes",
+  "producer_revision": "64d9e5cfa17eff9604b3b4b12eb79944aea9ead3",
+  "producer_revision_note": "final merged surface \u2014 mumei-demo#567 merge commit on main. byte-identity independently verified 2026-12-04: every vendored file at the PR-head pin (274ebc25723447d3361aaa400d4ccf27877f6f9b) is byte-identical to the merged content at this commit, evidenced by the unchanged per-file sha256 digests below. the evidentiary basis is content bytes/digests \u2014 the merge commit is recorded for traceability only, not as proof",
   "schema": "mumei-audit-consumer-pilot.decision-application-pin/v0"
 }
