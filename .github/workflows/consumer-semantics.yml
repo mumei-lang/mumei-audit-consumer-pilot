@@ -58,6 +58,7 @@ jobs:
           tests/test_recheck_multi_round_measurement.py
           tests/test_recheck_decision_packets.py
           tests/test_recheck_pack_decision_edges.py
+          tests/test_recheck_migration_trust_report.py
           tests/test_unified_recheck.py
           -q
       - run: python3 scripts/run_consumer_recheck.py --report unified-recheck-report.json
