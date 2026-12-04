@@ -252,6 +252,22 @@
      "verified"
     ]
    }
+  },
+  {
+   "argv": [],
+   "evidence_root": "evidence/defer-decision-application-payment-p6-rehearsal",
+   "lane_id": "defer-decision-application-p6-rehearsal",
+   "pin_file": "evidence/defer-decision-application-payment-p6-rehearsal/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.defer-decision-application-pin/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.defer-decision-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_defer_decision_application.py",
+   "success": {
+    "field": "outcome",
+    "values": [
+     "verified"
+    ]
+   }
   }
  ],
  "schema": "mumei-audit-consumer-pilot.recheck-manifest/v0"

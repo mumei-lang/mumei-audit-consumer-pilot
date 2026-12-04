@@ -1,0 +1,231 @@
+{
+  "schema": "mumei-audit-consumer-pilot.defer-decision-application-pin/v0",
+  "source_repository": "mumei-lang/mumei-demo",
+  "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442",
+  "boundary": "vendored producer bytes are pinned by sha256 and git blob object id where source bytes exist; application/requirements.before/requirements.after synthetic fixture files are explicitly consumer-constructed structure fixtures, never real decision evidence",
+  "lane_descriptor": {
+    "schema": "mumei-audit-consumer-pilot.defer-decision-lane-descriptor/v0",
+    "lane": "real_migration_payment_ledger",
+    "requirement_id": "P6",
+    "lane_root": "scenarios/real_migration_payment_ledger",
+    "expected_open_rows": [
+      "L3",
+      "L5",
+      "L6",
+      "P6",
+      "P7"
+    ],
+    "expected_event": {
+      "url": "https://github.com/mumei-lang/mumei-demo/issues/565#issuecomment-999999999",
+      "body_sha256": "602004472f69cad4caa4cace3b51fdcfc916c56325a2261dc0f822188ab42321",
+      "actor": "AkiraTamai"
+    },
+    "artifact_names": {
+      "event": "rehearsal_external-event.fixture.json",
+      "application": "application.synthetic.json",
+      "packet": "lane__decision_packets__P6.json",
+      "policy": "policy_authorized_decision_actors.json",
+      "requirements_before": "requirements.before.json",
+      "requirements_after": "requirements.after.json",
+      "spec": "lane__mumei__payment_ledger.mm"
+    },
+    "schemas": {
+      "event": "mumei-demo.external-decision-event/v0",
+      "command": "mumei-demo.human-decision-command/v0",
+      "application": "mumei-demo.human-decision-application/v0",
+      "packet": "mumei-demo.human-decision-packet/v0",
+      "policy": "mumei-demo.decision-actor-policy/v0"
+    }
+  },
+  "files": [
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/README.md",
+      "vendored": "lane__README.md",
+      "sha256": "1f542c9e451b35c8403c33dbcf4ca7cb5ecc503822f9d4287173debbd4369aee",
+      "git_blob_oid": "42bd618664d3e94325704a62203b68c70cc197e5",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/agent_traceability.json",
+      "vendored": "lane__agent_traceability.json",
+      "sha256": "cdf1bef0fe2b2f56d90bc445e5c1d449dcc4975750d61eeed85360e17c652b8a",
+      "git_blob_oid": "03ccf16cd02d84684db5ad7896559c2d28f0dc78",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/decision_packets/L3.json",
+      "vendored": "lane__decision_packets__L3.json",
+      "sha256": "bfb8f7e02aebe377e398d38b64fdbfe260f226808bbc8b605094cd2e61e31680",
+      "git_blob_oid": "e64479c9c1d8accdf452feb5a36d359fbabbbf25",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/decision_packets/L3.md",
+      "vendored": "lane__decision_packets__L3.md",
+      "sha256": "522eef15116f9b6045d742757d8da895966062816c55851153d084c359a4d104",
+      "git_blob_oid": "c46d5fa5868d27f082e3844803b88e89bf9235b4",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/decision_packets/L5.json",
+      "vendored": "lane__decision_packets__L5.json",
+      "sha256": "85158b0cc55222c45618740267f7f9047d2ad91f971283fef8f7dab7b5d15419",
+      "git_blob_oid": "c837877ba6089f2d39ed7a64c7029b2058415e18",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/decision_packets/L5.md",
+      "vendored": "lane__decision_packets__L5.md",
+      "sha256": "aaaac4343e12a3354db3cd27ae528ac1821f10d6b1bcdeac19c9566ee4a50961",
+      "git_blob_oid": "4b4edeccaa708beb14af07b86fbf31f9b13bbb1b",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/decision_packets/L6.json",
+      "vendored": "lane__decision_packets__L6.json",
+      "sha256": "36122ba995adb84762ede9b1de1295e0e6ceabf44b9cb335ab7312d8c63e7f94",
+      "git_blob_oid": "3a9f39a645afa2dff49bb59f36b1399c0987beb2",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/decision_packets/L6.md",
+      "vendored": "lane__decision_packets__L6.md",
+      "sha256": "daebae4526a9f5396d13d14b41c91be656729c1feec478dc801cf7560d0736d6",
+      "git_blob_oid": "e6d18503df755fdff91c25529cf21a0b1424bd5d",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/decision_packets/P6.json",
+      "vendored": "lane__decision_packets__P6.json",
+      "sha256": "d336ec6ca0f5e859460af7b9ac830ddd59c634428dd5e2a31103db46c05d4f5b",
+      "git_blob_oid": "ff88df31d4ddd6b33663764ca0c8eb86603b8f91",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/decision_packets/P6.md",
+      "vendored": "lane__decision_packets__P6.md",
+      "sha256": "8b7fa527c73074ebd15d3ac989f0d1fe398a25fa38fc274171ceab0a58e63fe7",
+      "git_blob_oid": "67f805279633d10fe7c705fc3b7ebd8b11b4f0a2",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/decision_packets/P7.json",
+      "vendored": "lane__decision_packets__P7.json",
+      "sha256": "220bf26df8f884359d0147698fb04de1025295d7842400a64b8903d352ade3f3",
+      "git_blob_oid": "dd684353de5f8b8c223bc8313336af14b247f588",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/decision_packets/P7.md",
+      "vendored": "lane__decision_packets__P7.md",
+      "sha256": "d89dcbe315033c0a9668f32b9b9f1d5ef969776b8bd90a5c7b40a98e1920a0f9",
+      "git_blob_oid": "d1e2353d4d95fc3ab7dab1c67e673f5acdbd1931",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/evidence/pack.json",
+      "vendored": "lane__evidence__pack.json",
+      "sha256": "dc94563b5c06685ca2fc15b94eeb9f8caf2c516186fce5bcc7eff18816e68595",
+      "git_blob_oid": "373007aee5227f87157663a3a1fc4b235e882569",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/mumei/payment_ledger.mm",
+      "vendored": "lane__mumei__payment_ledger.mm",
+      "sha256": "88742dd64cc3211ed3a5204b853b4c806265aa8272421da031127de5b20f3951",
+      "git_blob_oid": "5ffff03ff4f362780d9c4e0d3f4362de632e0d75",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/mutation_controls.json",
+      "vendored": "lane__mutation_controls.json",
+      "sha256": "14dfffcfbd6589cd44e467fe25b8de1142f0b99b5b26f3f807b3d586cb1fcfce",
+      "git_blob_oid": "82f1eb619022aee0600757087f0b65a7acb1d462",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/readiness_report.json",
+      "vendored": "lane__readiness_report.json",
+      "sha256": "7428f9dbaa93e2f76eb2237316e8741c3be87dade999e6598dacfcd96b97e901",
+      "git_blob_oid": "fdd217833ee1ef2eb63229c10741496d077bce1f",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/requirements.json",
+      "vendored": "lane__requirements.json",
+      "sha256": "41f559a429f5569dc38a5cc36bb3862d6e660211ddb97a1cacf41e62ff6a0e9e",
+      "git_blob_oid": "afe7fa0addc2efe9780f1f0bdeb2f352dd01f333",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/scenario.json",
+      "vendored": "lane__scenario.json",
+      "sha256": "3aedbcfa13f371e7c32b86badb3106b46591fdbc56c4f60ca9c9b4b87171eded",
+      "git_blob_oid": "9c9469ffbace09c668b46e7e670a32002809dcac",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/spec_refinement_candidates.json",
+      "vendored": "lane__spec_refinement_candidates.json",
+      "sha256": "066986d03f11e797d068228c3143b244af87c6a3a4435e7b9b542bd730d2f299",
+      "git_blob_oid": "22e2b4ddc80810c40ee43a03b6bb0a6227f092eb",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/spec_validation_current.json",
+      "vendored": "lane__spec_validation_current.json",
+      "sha256": "4201694806037ecf1744d56306a9ab73583fb7ae4a5a241bbb0628704fc82e4a",
+      "git_blob_oid": "e1f5838280c6e9ee65660e38707aabdc041e0543",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
+      "vendored": "lane__spec_validation_current_reqlinked.json",
+      "sha256": "ce2da1f16fded1e482efefb33878750ed88a4b6d65c00a5c14717a7ecf1205a4",
+      "git_blob_oid": "fa3b09ca4e680f7b505d06651d6c865c9c469bba",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "scenarios/real_migration_payment_ledger/template_split_cents_provenance.mm",
+      "vendored": "lane__template_split_cents_provenance.mm",
+      "sha256": "806435c5f833671a09e8d876fd8f9f849cda5e9f9db68eee7770f90a0555c4a7",
+      "git_blob_oid": "d478e84acfd4eb44ade63d6ff2e944965b4c9183",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "policy/authorized_decision_actors.json",
+      "vendored": "policy_authorized_decision_actors.json",
+      "sha256": "e04a373adf3a9b9fb69ac092cc2f7d48af2c03af731879587c30f37d8fddc74e",
+      "git_blob_oid": "60981caedeb74094dd1bfc2b738ac0087520d455",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "rehearsal/payment-ledger-p6-defer/external-event.fixture.json",
+      "vendored": "rehearsal_external-event.fixture.json",
+      "sha256": "4a9766547f5f608117f66e03d4f9eb2ff04bd12e790efcf0b1c9232dce5bfb79",
+      "git_blob_oid": "b22b23d82ac81228ed4d4f4f02abc89779decaf3",
+      "source_revision": "ebf1861d1517bce9178a8987a2967b72505ce442"
+    },
+    {
+      "producer_path": "synthetic-consumer-fixture/requirements.before.json",
+      "vendored": "requirements.before.json",
+      "sha256": "41f559a429f5569dc38a5cc36bb3862d6e660211ddb97a1cacf41e62ff6a0e9e",
+      "git_blob_oid": null,
+      "source_revision": null
+    },
+    {
+      "producer_path": "synthetic-consumer-fixture/requirements.after.json",
+      "vendored": "requirements.after.json",
+      "sha256": "41f559a429f5569dc38a5cc36bb3862d6e660211ddb97a1cacf41e62ff6a0e9e",
+      "git_blob_oid": null,
+      "source_revision": null
+    },
+    {
+      "producer_path": "synthetic-consumer-fixture/application.synthetic.json",
+      "vendored": "application.synthetic.json",
+      "sha256": "d4c295dfdad032f577435e46efec4d41a82c2ee52a750973e855caccd0efba3a",
+      "git_blob_oid": null,
+      "source_revision": null
+    }
+  ]
+}
