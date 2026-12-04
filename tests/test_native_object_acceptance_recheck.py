@@ -18,9 +18,18 @@ MUMEI = "/home/ubuntu/repos/mumei/target/debug/mumei"
 
 
 def _solver_present():
+    """Replay-dependent tests require the pinned toolchain itself, not just any
+    file at the path: a digest-mismatched binary honestly yields not_established,
+    so the guard must be digest-aware or local runs fail on toolchain drift."""
     try:
-        return Path(MUMEI).is_file()
-    except PermissionError:
+        path = Path(MUMEI)
+        if not path.is_file():
+            return False
+        import hashlib
+        pin = json.loads((EVIDENCE / "PINNED_SOURCE.json").read_text())
+        declared = pin.get("mumei_binary_sha256")
+        return isinstance(declared, str) and hashlib.sha256(path.read_bytes()).hexdigest() == declared
+    except (PermissionError, OSError):
         return False
 
 
@@ -122,6 +131,7 @@ class TestNegativeTampering:
             raise AssertionError(f"malformed input must fail closed without raising: {exc}")
         assert out["overall"] == "failed"
 
+    @pytest.mark.skipif(not _solver_present(), reason="pinned solver binary absent — staleness detection requires replay through the pinned toolchain")
     def test_stale_build_id_binding_fails(self, ws):
         import hashlib
         descriptor = json.loads((ws / "acceptance.json").read_text())
