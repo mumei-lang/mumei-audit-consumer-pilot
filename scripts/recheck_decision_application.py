@@ -63,6 +63,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import narrow_domain_independent as ndi
+import reformulate_independent as rfi
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "evidence" / "decision-application-easter3-r2"
@@ -304,7 +305,21 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
         actor = None
 
     narrow_active = isinstance(command, dict) and command.get("decision") == "narrow_domain"
+    reformulate_active = isinstance(command, dict) and command.get("decision") == "reformulate"
     narrow_indeterminate = False
+    reformulate_indeterminate = False
+
+    def spec_pairs() -> list[dict]:
+        """Normalize descriptor spec surfaces to [{spec_file, before, after}].
+        Explicit spec_pairs win; spec_before/spec_after artifact roles are the
+        single-file sugar. Missing surfaces yield an empty list."""
+        pairs = desc.get("spec_pairs")
+        if isinstance(pairs, list) and pairs and all(isinstance(p, dict) for p in pairs):
+            return pairs
+        sb, sa = NAMES.get("spec_before"), NAMES.get("spec_after")
+        if sb and sa:
+            return [{"spec_file": sa, "before": sb, "after": sa}]
+        return []
 
     # --- application artifact -------------------------------------------------
     app = artifact(NAMES["application"])
@@ -342,6 +357,34 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
                 "revalidation_spec_identity",
                 spec_ok,
                 "revalidation spec sha256 recomputes to the vendored after-spec bytes and spec_unchanged matches the before/after byte comparison — finite verifier output never correctness evidence",
+            )
+        elif reformulate_active:
+            pairs = spec_pairs()
+            reval_problems = []
+            if len(pairs) == 1:
+                after_b = blobs.get(pairs[0]["after"], b"")
+                before_b = blobs.get(pairs[0]["before"], b"")
+                if reval.get("spec_sha256") != sha256(after_b) or not after_b:
+                    reval_problems.append("single-file top-level spec_sha256 does not recompute to the vendored after-spec bytes")
+                if reval.get("spec_unchanged") != (before_b == after_b):
+                    reval_problems.append("spec_unchanged diverges from the before/after byte comparison")
+            elif len(pairs) > 1:
+                per_file = reval.get("per_file")
+                if not isinstance(per_file, list) or not per_file:
+                    reval_problems.append("multi-file reformulation must carry per_file digest bindings — aggregated fabrication never accepted")
+                else:
+                    pf_by_name = {f.get("spec_file"): f for f in per_file if isinstance(f, dict)}
+                    for pair in pairs:
+                        entry = pf_by_name.get(pair["spec_file"])
+                        after_b = blobs.get(pair["after"], b"")
+                        if entry is None:
+                            reval_problems.append(f"per_file entry missing for edited spec {pair['spec_file']}")
+                        elif entry.get("spec_sha256") != sha256(after_b) or not after_b:
+                            reval_problems.append(f"per_file spec_sha256 for {pair['spec_file']} does not recompute to the vendored after bytes")
+            check(
+                "revalidation_spec_identity",
+                not reval_problems,
+                "revalidation digest bindings recompute to vendored after-spec bytes (single-file top-level / multi-file per_file) — finite verifier output never correctness evidence" if not reval_problems else "; ".join(reval_problems),
             )
         else:
             spec_ok = reval.get("spec_sha256") == spec_digest and reval.get("spec_unchanged") is True
@@ -570,10 +613,142 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
                     atom_ok,
                     "application spec_edit atom matches the command restriction atom" if atom_ok else "application spec_edit atom diverges from the command restriction — cross-artifact contradiction fails closed",
                 )
+    # --- reformulate independent recomputation (v2 command lanes) ----------------
+    if isinstance(command, dict) and command.get("decision") == "reformulate":
+        v2_problems = rfi.validate_v2_command_shape(command)
+        v2_schema_ok = command.get("schema") == rfi.COMMAND_V2_SCHEMA and command.get("schema") == SCHEMAS["command"]
+        if v2_problems or not v2_schema_ok:
+            v2_detail = "; ".join(v2_problems + ([] if v2_schema_ok else ["command schema diverges from descriptor-pinned version"]))
+        else:
+            v2_detail = "v2 command is exactly v0 keys + revised_clauses carrying reformulate"
+        check("reformulate_v2_command_shape", not v2_problems and v2_schema_ok, v2_detail)
+        revised = command.get("revised_clauses")
+        shape_problems = rfi.validate_revised_clauses(revised)
+        check(
+            "reformulate_revised_clauses_shape",
+            not shape_problems,
+            "revised_clauses exact shape valid — requires/ensures only, no duplicates, no structural corruption" if not shape_problems else "; ".join(shape_problems),
+        )
+        pairs = spec_pairs()
+        if not pairs:
+            check(
+                "reformulate_spec_evidence_present",
+                False,
+                "reformulate command but spec pair surfaces absent from descriptor or bundle — replacement can never be verified without before/after bytes, fail closed",
+            )
+        elif not shape_problems:
+            missing_bytes = [p for p in pairs if p.get("before") not in blobs or p.get("after") not in blobs]
+            if missing_bytes:
+                check(
+                    "reformulate_spec_evidence_present",
+                    False,
+                    f"spec pair byte surfaces missing from bundle: {[p.get('spec_file') for p in missing_bytes]} — fail closed",
+                )
+            else:
+                before_texts = {p["spec_file"]: blobs[p["before"]].decode("utf-8", errors="replace") for p in pairs}
+                # group replacements by unambiguous file ownership
+                by_file: dict[str, list] = {}
+                ownership_problems = []
+                for item in revised:
+                    atom = item["atom"]
+                    owners = [sf for sf, text in before_texts.items() if f"atom {atom}(" in text]
+                    if len(owners) != 1:
+                        ownership_problems.append(f"atom {atom!r} locatable in {len(owners)} before files — never guessed")
+                    else:
+                        by_file.setdefault(owners[0], []).append(item)
+                if ownership_problems:
+                    app_edit = (app.get("spec_edit") or {}) if isinstance(app, dict) else {}
+                    if app_edit.get("mode") == "reformulated":
+                        check(
+                            "reformulate_independent_recomputation",
+                            False,
+                            f"application claims reformulated but targets are not unambiguously locatable in vendored before bytes — contradiction fails closed: {'; '.join(ownership_problems)}",
+                        )
+                    else:
+                        checks.append({
+                            "check": "reformulate_independent_recomputation",
+                            "ok": False,
+                            "detail": f"independent recomputation impossible — {'; '.join(ownership_problems)}; verdict not established",
+                        })
+                        reformulate_indeterminate = True
+                else:
+                    all_recomputed_diffs: list[dict] = []
+                    file_failures = []
+                    byte_problems = []
+                    for spec_file, items in by_file.items():
+                        pair = next(p for p in pairs if p["spec_file"] == spec_file)
+                        recomp = rfi.recompute_reformulation(before_texts[spec_file], items)
+                        if recomp["status"] != "reformulated":
+                            file_failures.extend(recomp.get("problems", []))
+                            continue
+                        for d in recomp["clause_diffs"]:
+                            d = dict(d, spec_file=spec_file)
+                            all_recomputed_diffs.append(d)
+                        expected_after = recomp["spec_text"].encode("utf-8")
+                        if expected_after != blobs[pair["after"]]:
+                            byte_problems.append(f"{spec_file}: vendored after bytes diverge from independent recomputation — tampered or misapplied replacement fails closed")
+                    untouched_problems = []
+                    for p in pairs:
+                        sf = p["spec_file"]
+                        if sf in by_file:
+                            continue
+                        if blobs[p["before"]] != blobs[p["after"]]:
+                            untouched_problems.append(f"{sf}: spec_pairs file carries no replacement targets but before/after bytes differ — hidden non-target edit fails closed")
+                    check(
+                        "reformulate_untouched_files_invariant",
+                        not untouched_problems,
+                        "spec_pairs files without replacement targets are byte-identical before/after — nothing outside the disclosed reformulation changed" if not untouched_problems else "; ".join(untouched_problems),
+                    )
+                    if file_failures:
+                        app_edit = (app.get("spec_edit") or {}) if isinstance(app, dict) else {}
+                        if app_edit.get("mode") == "reformulated":
+                            check(
+                                "reformulate_independent_recomputation",
+                                False,
+                                f"application claims reformulated but recomputation impossible — contradiction fails closed: {'; '.join(file_failures)}",
+                            )
+                        else:
+                            checks.append({
+                                "check": "reformulate_independent_recomputation",
+                                "ok": False,
+                                "detail": f"independent recomputation impossible — {'; '.join(file_failures)}; verdict not established",
+                            })
+                            reformulate_indeterminate = True
+                    else:
+                        check(
+                            "reformulate_independent_recomputation",
+                            not byte_problems,
+                            "vendored after-spec bytes are exactly the independent recomputation — everything outside replaced clause regions byte-invariant by construction" if not byte_problems else "; ".join(byte_problems),
+                        )
+                        if not byte_problems:
+                            app_edit = (app.get("spec_edit") or {}) if isinstance(app, dict) else {}
+                            mode_ok = app_edit.get("mode") == "reformulated"
+                            check(
+                                "reformulate_mode_agreement",
+                                mode_ok,
+                                "application spec_edit mode reformulated matches independent recomputation" if mode_ok else f"application spec_edit mode {app_edit.get('mode')!r} contradicts independent recomputation — failed",
+                            )
+                            disclosure_problems = rfi.disclosures_match_exactly(app_edit.get("clause_diffs"), all_recomputed_diffs)
+                            check(
+                                "reformulate_disclosure_exactness",
+                                not disclosure_problems,
+                                "clause_diffs disclosure exact and complete — before/after values match vendored bytes, no omissions or extras" if not disclosure_problems else "; ".join(disclosure_problems),
+                            )
+                            edited_files = sorted(by_file)
+                            claimed_files = app_edit.get("spec_files")
+                            claimed_sorted = sorted(claimed_files) if isinstance(claimed_files, list) else None
+                            files_ok = claimed_sorted == edited_files
+                            check(
+                                "reformulate_spec_files_agreement",
+                                files_ok,
+                                "application spec_edit spec_files exactly matches the independently recomputed edited file set" if files_ok else f"application spec_edit spec_files {claimed_files!r} diverges from the independently recomputed edited file set {edited_files!r} — omission or extra file claim is a cross-artifact contradiction, failed",
+                            )
+
     # --- outcome -------------------------------------------------------------------
-    if not problems and not narrow_indeterminate:
+    indeterminate = narrow_indeterminate or reformulate_indeterminate
+    if not problems and not indeterminate:
         outcome = "verified"
-    elif not problems and narrow_indeterminate:
+    elif not problems and indeterminate:
         outcome = "not_established"
     else:
         outcome = "failed"
