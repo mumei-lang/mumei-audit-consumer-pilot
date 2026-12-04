@@ -210,6 +210,42 @@ class TestTerminalStateHonesty:
         assert lane["lane_validation_problems"]
 
 
+class TestLayerShapeStrictness:
+    """Layer/class confusion in either direction degrades the lane to
+    invalid — never an established terminal state on mixed key shapes."""
+
+    def _coverage(self, edge):
+        r = build(migration=_migration_report(edges=[edge]))
+        return r["lanes"]["real_migration_easter3"]["semantic_coverage"]
+
+    def test_semantic_layer_content_identity_class_invalid(self):
+        assert self._coverage(dict(EDGE_SEMANTIC_PD, edge_class="content_identity")) == "invalid"
+
+    def test_semantic_edge_established_key_invalid(self):
+        assert self._coverage(dict(EDGE_SEMANTIC_PD, established=True)) == "invalid"
+
+    def test_semantic_edge_missing_present_invalid(self):
+        edge = {k: v for k, v in EDGE_SEMANTIC_PD.items() if k != "present"}
+        assert self._coverage(edge) == "invalid"
+
+    def test_digest_edge_present_key_invalid(self):
+        assert self._coverage(dict(EDGE_DIGEST, present=True)) == "invalid"
+
+    def test_digest_edge_missing_established_invalid(self):
+        edge = {k: v for k, v in EDGE_DIGEST.items() if k != "established"}
+        assert self._coverage(edge) == "invalid"
+
+    def test_unknown_layer_invalid(self):
+        assert self._coverage(dict(EDGE_DIGEST, layer="proof")) == "invalid"
+
+    def test_honest_mixed_edges_stay_established(self):
+        edges = [copy.deepcopy(EDGE_DIGEST), copy.deepcopy(EDGE_SEMANTIC_PD)]
+        r = build(migration=_migration_report(edges=edges))
+        lane = r["lanes"]["real_migration_easter3"]
+        assert lane["semantic_coverage"] == "established"
+        assert lane["producer_declared_present"]
+
+
 class TestVisibleDenominators:
     def test_per_class_covers_full_vocabulary(self):
         r = build()

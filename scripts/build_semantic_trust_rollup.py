@@ -196,7 +196,18 @@ def _classify_migration_lane(lane: str, lane_report: object, problems: list[str]
                 "taxonomy drift fails closed, never upgraded"
             )
             continue
-        if edge.get("layer") == "digest":
+        layer = edge.get("layer")
+        if layer == "digest":
+            if "present" in edge:
+                lane_fail(
+                    f"{lane}: digest edge {edge.get('name')!r} carries a present key — layer key shapes never mix, fail closed"
+                )
+                continue
+            if not isinstance(edge.get("established"), bool):
+                lane_fail(
+                    f"{lane}: digest edge {edge.get('name')!r} missing boolean established — digest edges must carry exactly the digest key shape"
+                )
+                continue
             if cls != "content_identity":
                 # digest-layer edges are byte/content identity only — a
                 # digest edge carrying any semantic class is byte identity
@@ -210,12 +221,31 @@ def _classify_migration_lane(lane: str, lane_report: object, problems: list[str]
             per_class[cls][state] += 1
             if edge.get("established"):
                 independently[cls] += 1
-        else:
+        elif layer == "semantic":
+            if cls == "content_identity":
+                lane_fail(
+                    f"{lane}: semantic edge {edge.get('name')!r} classified content_identity — pinning bytes never establishes content meaning, fail closed"
+                )
+                continue
+            if "established" in edge:
+                lane_fail(
+                    f"{lane}: semantic edge {edge.get('name')!r} carries an established key — presence is never establishment, fail closed"
+                )
+                continue
+            if not isinstance(edge.get("present"), bool):
+                lane_fail(
+                    f"{lane}: semantic edge {edge.get('name')!r} missing boolean present — semantic edges must carry exactly the semantic key shape"
+                )
+                continue
             per_class[cls]["present"] += int(bool(edge.get("present")))
             if edge.get("present") and cls == "producer_declared":
                 producer_declared.append(str(edge.get("name")))
             if edge.get("present") and cls == "assumed_correspondence":
                 assumed.append(str(edge.get("name")))
+        else:
+            lane_fail(
+                f"{lane}: edge {edge.get('name')!r} layer {layer!r} outside digest/semantic — the two layers must stay distinct, fail closed"
+            )
 
     for gap in export.get("edges_not_established") or []:
         if isinstance(gap, dict):
