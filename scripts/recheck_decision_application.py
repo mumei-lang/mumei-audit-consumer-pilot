@@ -213,6 +213,8 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
                 expected = desc.get("expected_event")
                 if not isinstance(expected, dict) or not all(isinstance(expected.get(k), str) and expected.get(k) for k in ("url", "body_sha256", "actor")):
                     desc_problems.append("descriptor expected_event malformed — omission is allowed for legacy lanes, malformed pinning is not")
+            if "accept_transformation_variant" in desc and desc.get("accept_transformation_variant") not in {"decision_field_and_scope_boundary", "business_decision_only"}:
+                desc_problems.append("descriptor accept_transformation_variant unknown or malformed — fail closed")
     if desc_problems:
         return {
             "schema": REPORT_SCHEMA,
@@ -497,6 +499,15 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
             business_text = "DECIDED — human decision accept recorded; business/domain decision record only, adequacy never established"
             boundary_before_fragment = "no recorded human decision exists"
             boundary_after_fragment = "no recorded human decision exists for the rows still recorded open/pending"
+            variant = desc.get("accept_transformation_variant")
+            variant_ok = variant in {"decision_field_and_scope_boundary", "business_decision_only"}
+            check(
+                "accept_transformation_variant",
+                variant_ok,
+                "consumer-pinned accept transformation variant is explicit and exactly recognized — unknown variants fail closed",
+            )
+            include_decision_change = variant == "decision_field_and_scope_boundary"
+            scope_boundary_change = variant == "decision_field_and_scope_boundary"
             wording_problems = []
             if len(target_rows) != 1:
                 wording_problems.append(f"target row {ROW} occurs {len(target_rows)} times in before requirements — canonical transformation ambiguous")
@@ -504,11 +515,19 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
             else:
                 target_row = target_rows[0]
             before_boundary = before.get("evidence_boundary")
-            if not isinstance(before_boundary, str) or before_boundary.count(boundary_before_fragment) != 1:
-                wording_problems.append("before evidence_boundary does not contain exactly one canonical unscoped human-decision fragment")
+            if not isinstance(before_boundary, str):
+                wording_problems.append("before evidence_boundary missing or not a string")
                 after_boundary = None
+            elif scope_boundary_change:
+                if before_boundary.count(boundary_before_fragment) != 1:
+                    wording_problems.append("before evidence_boundary does not contain exactly one canonical unscoped human-decision fragment")
+                    after_boundary = None
+                else:
+                    after_boundary = before_boundary.replace(boundary_before_fragment, boundary_after_fragment, 1)
             else:
-                after_boundary = before_boundary.replace(boundary_before_fragment, boundary_after_fragment, 1)
+                after_boundary = before_boundary
+            if variant == "business_decision_only" and isinstance(target_row, dict) and "decision" in target_row:
+                wording_problems.append("before target row unexpectedly carries decision field under business_decision_only variant")
             after_rows = [r for r in after.get("requirements") or [] if isinstance(r, dict) and r.get("id") == ROW]
             after_target = after_rows[0] if len(after_rows) == 1 else None
             if not isinstance(event_url, str) or not event_url:
@@ -516,8 +535,11 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
             if after_target is None:
                 wording_problems.append(f"target row {ROW} does not occur exactly once in after requirements")
             else:
-                if after_target.get("decision") != decision_text:
-                    wording_problems.append("target row decision is not the exact canonical accept decision record wording")
+                if include_decision_change:
+                    if after_target.get("decision") != decision_text:
+                        wording_problems.append("target row decision is not the exact canonical accept decision record wording")
+                elif "decision" in after_target:
+                    wording_problems.append("target row decision field was added or present under business_decision_only variant — forbidden")
                 if after_target.get("business_decision") != business_text:
                     wording_problems.append("target row business_decision is not the exact canonical DECIDED wording")
                 if after_target.get("status") != AFTER_STATUS:
@@ -535,9 +557,10 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
             if isinstance(target_row, dict) and isinstance(after_boundary, str):
                 expected_row_changes = [
                     {"row": ROW, "field": "status", "before": BEFORE_STATUS, "after": AFTER_STATUS, "reason": "decision transition"},
-                    {"row": ROW, "field": "decision", "before": target_row.get("decision"), "after": decision_text, "reason": canonical_reason},
-                    {"row": ROW, "field": "business_decision", "before": target_row.get("business_decision"), "after": business_text, "reason": canonical_reason},
                 ]
+                if include_decision_change:
+                    expected_row_changes.append({"row": ROW, "field": "decision", "before": target_row.get("decision"), "after": decision_text, "reason": canonical_reason})
+                expected_row_changes.append({"row": ROW, "field": "business_decision", "before": target_row.get("business_decision"), "after": business_text, "reason": canonical_reason})
                 expected_document_changes = [
                     {
                         "field": "evidence_boundary",
@@ -545,7 +568,7 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
                         "after": boundary_after_fragment,
                         "reason": "post-decision the unscoped claim is overbroad — scoped to remaining open rows",
                     }
-                ]
+                ] if scope_boundary_change else []
                 if app.get("row_field_changes") != expected_row_changes:
                     declaration_problems.append("application row_field_changes do not exactly equal the consumer-derived canonical row transformation")
                 if app.get("document_field_changes") != expected_document_changes:
@@ -559,10 +582,12 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
             )
 
             byte_problems = []
+            reconstructed = None
             if isinstance(target_row, dict) and isinstance(after_boundary, str) and isinstance(event_url, str):
                 expected_row = copy.deepcopy(target_row)
                 expected_row["status"] = AFTER_STATUS
-                expected_row["decision"] = decision_text
+                if include_decision_change:
+                    expected_row["decision"] = decision_text
                 expected_row["business_decision"] = business_text
                 before_text = blobs[NAMES["requirements_before"]].decode("utf-8")
                 row_before_text = json.dumps(target_row, ensure_ascii=False)
@@ -571,10 +596,13 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
                 boundary_after_text = json.dumps(after_boundary, ensure_ascii=False)
                 if before_text.count(row_before_text) != 1:
                     byte_problems.append("canonical target-row byte surface does not occur exactly once in before requirements")
-                if before_text.count(boundary_before_text) != 1:
+                if scope_boundary_change and before_text.count(boundary_before_text) != 1:
                     byte_problems.append("canonical evidence_boundary byte surface does not occur exactly once in before requirements")
                 if not byte_problems:
-                    reconstructed = before_text.replace(boundary_before_text, boundary_after_text, 1).replace(row_before_text, row_after_text, 1)
+                    reconstructed = before_text
+                    if scope_boundary_change:
+                        reconstructed = reconstructed.replace(boundary_before_text, boundary_after_text, 1)
+                    reconstructed = reconstructed.replace(row_before_text, row_after_text, 1)
                     if reconstructed.encode("utf-8") != blobs[NAMES["requirements_after"]]:
                         byte_problems.append(
                             "canonical byte reconstruction does not equal requirements.after — hidden non-target row, undeclared target-row, or top-level document edit fails closed"
@@ -586,6 +614,22 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
                 not byte_problems,
                 "before requirements plus exactly the canonical accept byte substitutions reconstruct requirements.after byte-for-byte — all other rows and top-level document bytes invariant" if not byte_problems else "; ".join(byte_problems),
             )
+            anchor_name = NAMES.get("sequential_before_anchor")
+            if anchor_name in blobs:
+                chain_problems = []
+                if blobs[NAMES["requirements_before"]] != blobs[anchor_name]:
+                    chain_problems.append("before requirements bytes do not equal the pinned previous-application after bytes — sequential chain broken")
+                if reconstructed is not None and reconstructed.encode("utf-8") == blobs[NAMES["requirements_after"]]:
+                    reversed_text = blobs[NAMES["requirements_after"]].decode("utf-8").replace(row_after_text, row_before_text, 1)
+                    if reversed_text.encode("utf-8") != blobs[anchor_name]:
+                        chain_problems.append("reversing the canonical target-row transformation does not reconstruct the pinned previous-application after bytes")
+                else:
+                    chain_problems.append("sequential reversal cannot be checked because canonical byte reconstruction failed")
+                check(
+                    "accept_sequential_chain_reversal",
+                    not chain_problems,
+                    "before state equals the pinned previous-application after bytes, and reversing this application reconstructs that state byte-for-byte" if not chain_problems else "; ".join(chain_problems),
+                )
         else:
             hidden = []
             if set(brows) != set(arows):

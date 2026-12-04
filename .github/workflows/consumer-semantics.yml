@@ -70,6 +70,7 @@ jobs:
           tests/test_iteration2_evaluation_independent.py
           tests/test_ymd2ord_r11_consumer_recheck.py
           tests/test_payment_p1_consumer_recheck.py
+          tests/test_payment_l2_consumer_recheck.py
           tests/test_unified_recheck.py
           tests/test_semantic_trust_rollup.py
           -q

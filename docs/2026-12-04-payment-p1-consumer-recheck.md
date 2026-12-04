@@ -6,7 +6,7 @@ The target event record is the retrieval-recorded GitHub issue-comment evidence 
 
 ## Verified by the consumer re-check
 
-`scripts/recheck_decision_application.py` validates the vendored lane with outcome `verified` and 40 checks. The machine-verified surface is:
+`scripts/recheck_decision_application.py` validates the vendored lane with outcome `verified` and 41 checks. The machine-verified surface is:
 
 - strict JSON parsing with duplicate-key rejection across vendored JSON artifacts
 - event schema, actor presence, well-formed issue-comment URL, exact URL/body-digest/actor binding to the consumer-pinned target event, exact v0 command key shape with no hidden fields or declared cross-row effects, command schema/lane/row/decision binding, and retrieval-recorded acquisition-only classification

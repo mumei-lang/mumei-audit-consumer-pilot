@@ -153,6 +153,7 @@
     }
   ],
   "lane_descriptor": {
+    "accept_transformation_variant": "decision_field_and_scope_boundary",
     "after_open_rows": [
       "L2",
       "L3",
