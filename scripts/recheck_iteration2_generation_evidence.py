@@ -227,11 +227,14 @@ def recheck(bundle:Path|None=None):
         for i,e in enumerate(evidence.get("access_log") or []):
             if not isinstance(e,dict): continue
             if forbidden_access(e): problems.append(f"evidence.access_log[{i}]: forbidden input access")
-            item=refs.get(e.get("artifact_reference"))
             reference=e.get("artifact_reference")
             purpose=e.get("declared_purpose") if isinstance(e.get("declared_purpose"),str) else ""
+            item=refs.get(reference) if isinstance(reference,str) else None
             if isinstance(reference,str) and not reference.startswith("artifact://"):
-                if "original benchmark defect metadata" not in purpose: problems.append(f"evidence.access_log[{i}]: non-artifact input reference is only accepted for declared original benchmark metadata external pins")
+                item=files.get(reference)
+                if item is not None:
+                    if sha(item["bytes"])!=e.get("artifact_sha256"): problems.append(f"evidence.access_log[{i}]: bundled external input sha256 mismatch")
+                elif "original benchmark defect metadata" not in purpose: problems.append(f"evidence.access_log[{i}]: non-artifact input reference is only accepted for declared original benchmark metadata external pins")
                 continue
             if item is None: problems.append(f"evidence.access_log[{i}]: artifact input reference unresolved")
             elif sha(item["bytes"])!=e.get("artifact_sha256"): problems.append(f"evidence.access_log[{i}]: sha256 mismatch")

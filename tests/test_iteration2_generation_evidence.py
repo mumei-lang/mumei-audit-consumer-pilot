@@ -33,6 +33,10 @@ def test_policy_digest_mismatch_rejected(tmp_path):
 def test_uniform_blind_wording_rejected(tmp_path):
  b=clone(tmp_path);p=load(b,"generation_policy.json");p["uniform_blind_declaration"]=p["uniform_blind_declaration"].replace("no iteration-1","no any iteration-1");save(b,"generation_policy.json",p);sync_workspace(b,"generation_policy.json")
  r,c=run(b);assert c==1 and "uniform_blind_declaration: verbatim mismatch" in probs(r)
+def test_bundled_repo_relative_input_is_digest_verified(tmp_path):
+ b=clone(tmp_path);e=load(b,"generation_evidence.json");e["access_log"][0]["artifact_reference"]="benchmark_input.json";save(b,"generation_evidence.json",e);repin(b)
+ r,c=run(b);assert c==0,probs(r)
+
 def test_explicit_external_pin_input_allowed_but_not_byte_verified(tmp_path):
  b=clone(tmp_path);e=load(b,"generation_evidence.json");e["access_log"][0]["artifact_reference"]="proofs/replacement_recheck/vendored/llm_contract_benchmark.json";save(b,"generation_evidence.json",e);repin(b)
  r,c=run(b);assert c==0 and "benchmark input bytes not supplied" in " ".join(r["producer_declared_not_consumer_verified"])
