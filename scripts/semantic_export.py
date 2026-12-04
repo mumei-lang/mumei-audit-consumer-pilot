@@ -61,11 +61,17 @@ def gaps_from_never_established(never_established: list) -> list[dict]:
 def merge_row_exports(row_exports: dict) -> dict:
     """Merge per-row exports into one lane-level export, prefixing edge and
     gap names with their row. Merging never invents coverage: every edge
-    keeps its layer/class/shape exactly, only namespaced."""
+    keeps its layer/class/shape exactly, only namespaced.
+
+    Presence floor: a row whose export is missing or malformed is never
+    silently skipped — partial coverage must not read as full coverage, so
+    every absent row contributes an explicit ``<row>:semantic_export``
+    not-established gap. Silent absence is coverage inflation."""
     edges: list[dict] = []
     gaps: list[dict] = []
     for row, export in sorted(row_exports.items()):
-        if not isinstance(export, dict):
+        if not isinstance(export, dict) or export.get("schema") != EXPORT_SCHEMA:
+            gaps.append(gap(f"{row}:semantic_export", "not_established"))
             continue
         for edge in export.get("edges") or []:
             if isinstance(edge, dict):

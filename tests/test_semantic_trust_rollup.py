@@ -367,9 +367,27 @@ class TestExportHelpers:
         names = [e["name"] for e in merged["edges"]]
         assert names == ["rowA:pin", "rowB:pin"]
 
-    def test_merge_missing_row_export_skipped(self):
+    def test_merge_missing_row_export_presence_floor(self):
         merged = sx.merge_row_exports({"rowA": None})
         assert merged["edges"] == []
+        # never silent: the missing row surfaces as an explicit gap
+        names = [g["name"] for g in merged["edges_not_established"]]
+        assert names == ["rowA:semantic_export"]
+        assert merged["edges_not_established"][0]["edge_class"] == "not_established"
+
+    def test_merge_malformed_row_export_presence_floor(self):
+        good = sx.make_export([sx.digest_edge("pin", True)], [])
+        merged = sx.merge_row_exports({"rowA": good, "rowB": {"schema": "evil"}})
+        assert any(g["name"] == "rowB:semantic_export" for g in merged["edges_not_established"])
+        # good rows still contribute their edges
+        assert [e["name"] for e in merged["edges"]] == ["rowA:pin"]
+
+    def test_merge_missing_row_gap_visible_in_rollup(self):
+        export = sx.merge_row_exports({"rowA": None})
+        unified = {"lanes": [{"lane_id": "migration-readiness", "outcome": "verified", "semantic": export}]}
+        r = build(unified=unified)
+        lane = r["lanes"]["lane:migration-readiness"]
+        assert "rowA:semantic_export" in lane["not_established_edges"]
 
     def test_gaps_from_never_established_classes(self):
         gaps = sx.gaps_from_never_established(["approval", "semantic_equivalence", "unknown_future_item"])
