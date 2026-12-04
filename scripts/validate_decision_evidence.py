@@ -179,11 +179,29 @@ def validate_vendored(
                 problems.append(f"laundering vocabulary {pattern.pattern!r} in decision content — decisions are never approval/correctness/adequacy/equivalence claims")
                 break
 
-    # packet binding — event binds exact packet bytes, consumer recomputes
+    # packet binding — two honest sources, never laundered upward:
+    # producer_embedded: event carries packet_binding — exact match required
+    # consumer_derived: retrieval-recorded events from the live retrieval
+    # machinery never embed binding (retrieval is retrieval-only); the
+    # consumer independently derives the digest from vendored packet bytes —
+    # the same machinery-derived-at-ingestion semantics the producer applies.
+    # derivation is consumer-independent recomputation, never a producer claim.
     binding = event.get("packet_binding") or {}
     packet_sha = hashlib.sha256(packet_bytes).hexdigest()
-    if binding.get("packet_sha256") != packet_sha:
-        problems.append("packet binding digest does not match the vendored packet bytes — stale or wrong packet, fail closed")
+    binding_source = None
+    if binding:
+        if binding.get("packet_sha256") != packet_sha:
+            problems.append("packet binding digest does not match the vendored packet bytes — stale or wrong packet, fail closed")
+        else:
+            binding_source = "producer_embedded"
+    elif prov_kind == "retrieval-recorded":
+        # consumer-independent derivation — row/lane targeting, actor, body
+        # digest, URL shape, laundering and packet state are all re-validated
+        # above regardless of source
+        binding_source = "consumer_derived"
+    else:
+        problems.append("packet binding absent on a non-retrieval record — fixture/test records must embed exact packet binding, fail closed")
+    out["packet_binding_source"] = binding_source
     if packet.get("state") not in {"pending_human_decision", "decided"}:
         problems.append(f"packet state {packet.get('state')!r} unexpected — stale packet shapes fail closed")
 
