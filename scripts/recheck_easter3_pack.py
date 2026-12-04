@@ -24,6 +24,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+import sys as _sxsys2
+_sxsys2.path.insert(0, str(Path(__file__).resolve().parent))
+import semantic_export as sx
+
 REPORT_SCHEMA = "mumei-audit-consumer-pilot.easter3-recheck/v0"
 DOMAIN_LO = 1583
 DOMAIN_HI = 4099
@@ -484,6 +488,7 @@ def build_report(pack_dir: Path) -> dict:
         "pack_dir": str(pack_dir),
         "ok": ok,
         "checks": checks,
+        "semantic": sx.export_from_checks(checks, NEVER_ESTABLISHED),
         "never_established": never,
         "boundary": (
             "Established edges are content identity, finite observations, the exhaustive bounded-domain "

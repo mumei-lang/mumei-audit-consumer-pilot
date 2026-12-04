@@ -487,3 +487,61 @@ class TestExportHelpers:
         s = sx.semantic_edge("y", "producer_declared", True)
         assert "present" not in d and "established" in d
         assert "established" not in s and "present" in s
+
+
+class TestPackLaneExports:
+    """consumer-pilot#106: pack/decision-edge lanes export only what their
+    checks genuinely recompute — never inflated."""
+
+    def test_export_from_checks_digest_identity_only(self):
+        checks = [
+            {"name": "content_identity", "edge_class": "content_identity", "status": "established"},
+            {"name": "host_observations", "edge_class": "finite_observation", "status": "established"},
+        ]
+        export = sx.export_from_checks(checks, [])
+        layers = {e["name"]: e["layer"] for e in export["edges"]}
+        assert layers["content_identity"] == "digest"
+        assert layers["host_observations"] == "semantic"
+        assert "established" not in export["edges"][1]  # semantic layer never carries truth
+
+    def test_export_from_checks_failed_check_not_established(self):
+        checks = [{"name": "content_identity", "edge_class": "content_identity", "status": "failed"}]
+        export = sx.export_from_checks(checks, [])
+        assert export["edges"][0]["established"] is False
+
+    def test_export_from_checks_never_invents_classes(self):
+        checks = [{"name": "evil", "edge_class": "verified_correctness", "status": "established"}]
+        export = sx.export_from_checks(checks, [])
+        assert export["edges"] == []  # unknown class never enters the export
+
+    def test_export_from_checks_colon_name_dropped(self):
+        checks = [{"name": "evil:name", "edge_class": "content_identity", "status": "established"}]
+        assert sx.export_from_checks(checks, [])["edges"] == []
+
+    def test_export_from_checks_never_established_gaps(self):
+        export = sx.export_from_checks([], ["host_semantic_equivalence", "approval"])
+        names = {g["name"] for g in export["edges_not_established"]}
+        assert names == {"host_semantic_equivalence", "approval"}
+
+    def test_pack_lane_export_survives_rollup_validation(self):
+        export = sx.export_from_checks(
+            [{"name": "content_identity", "edge_class": "content_identity", "status": "established"}],
+            ["approval"],
+        )
+        unified = {"lanes": [{"lane_id": "easter3-pack", "outcome": "verified", "semantic": export}]}
+        r = build(unified=unified)
+        assert r["lanes"]["lane:easter3-pack"]["semantic_coverage"] == "established"
+
+    def test_pack_lane_export_tampered_class_invalid(self):
+        export = sx.export_from_checks(
+            [{"name": "content_identity", "edge_class": "content_identity", "status": "established"}], [])
+        export["edges"][0]["edge_class"] = "semantic_equality"  # laundering attack
+        unified = {"lanes": [{"lane_id": "easter3-pack", "outcome": "verified", "semantic": export}]}
+        r = build(unified=unified)
+        assert r["lanes"]["lane:easter3-pack"]["semantic_coverage"] == "invalid"
+
+    def test_measurement_lanes_honestly_uncovered(self):
+        unified = {"lanes": [{"lane_id": "multi-round-measurement", "outcome": "verified"}]}
+        r = build(unified=unified)
+        assert r["lanes"]["lane:multi-round-measurement"]["semantic_coverage"] == "not_established"
+        assert "lane:multi-round-measurement" in r["uncovered_lanes"]

@@ -33,6 +33,10 @@ import json
 import sys
 from pathlib import Path
 
+import sys as _sxsys2
+_sxsys2.path.insert(0, str(Path(__file__).resolve().parent))
+import semantic_export as sx
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import recheck_decision_packets as rdp  # noqa: E402  consumer-internal shared scan, never producer code
 
@@ -230,14 +234,31 @@ def recheck(bundle: Path = BUNDLE) -> dict:
     # untrusted vendored bytes and never crashes the verifier
     report["problems"].extend(rdp.validate_pin_integrity(pin, bundle))
 
+    pin_ok = not any("pin" in p.lower() or "unpinned" in p for p in report["problems"])
     for lane in LANES:
         lane_problems = recheck_lane(bundle, lane)
+        lane_edges = [
+            sx.digest_edge("pinned_bytes_digest_verification", pin_ok),
+            sx.semantic_edge("edge_classification_validation", "finite_observation", not lane_problems),
+            sx.semantic_edge("packet_content_validation", "finite_observation", not lane_problems),
+        ]
+        lane_gaps = [
+            sx.gap("human_decision", "unsupported"),
+            sx.gap("approval", "unsupported"),
+            sx.gap("semantic_equality", "semantic_equality"),
+        ]
         report["lanes"][lane] = {
             "status": "verified" if not lane_problems else "failed",
             "problems": lane_problems,
+            # additive export: edge classification and packet shape validation
+            # are finite structural observations — never a decision
+            "semantic": sx.make_export(lane_edges, lane_gaps),
         }
         report["problems"].extend(lane_problems)
 
+    report["semantic"] = sx.merge_row_exports(
+        {lane: entry.get("semantic") for lane, entry in report["lanes"].items()}
+    )
     if not report["problems"]:
         report["overall"] = "verified"
     return report

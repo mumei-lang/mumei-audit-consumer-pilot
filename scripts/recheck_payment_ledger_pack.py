@@ -12,6 +12,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import sys as _sxsys
+from pathlib import Path as _P2
+_sxsys.path.insert(0, str(_P2(__file__).resolve().parent))
+import semantic_export as sx
 import json
 import sys
 from pathlib import Path
@@ -496,6 +500,10 @@ def recheck(directory: Path) -> dict:
         "ok": ok,
         "checks": checks,
         "never_established": never,
+        # additive lane-semantic-export/v0: checks are the lane's genuine
+        # edge-level recomputations — digest identity stays byte-level,
+        # observations/producer surfaces never upgrade
+        "semantic": sx.export_from_checks(checks, NEVER_ESTABLISHED),
         "independence_disclosure": "Content identity, arithmetic observations, matrix structure and boundary consistency are independently recomputed consumer-side. No producer scripts are executed. Business adequacy, production payment correctness, and host semantic equivalence remain outside this evidence.",
     }
 

@@ -117,3 +117,35 @@ def merge_row_exports(row_exports: dict) -> dict:
         for g in export["edges_not_established"]:
             gaps.append({**g, "name": f"{row}:{g['name']}"})
     return make_export(edges, gaps)
+
+
+def export_from_checks(checks: list, never_established: list) -> dict:
+    """Derive a lane export from a pack lane's per-check results. Each check
+    is genuine edge-level consumer recomputation: content_identity checks
+    recompute byte digests or structural byte-level comparisons (digest
+    layer, boolean established); every other class stays semantic-layer
+    presence — a finite observation, an assumed correspondence or a
+    producer-declared surface, never truth. Checks whose names carry the
+    merge separator or are malformed never enter the export."""
+    edges: list[dict] = []
+    semantic_classes = {
+        "finite_observation",
+        "assumed_correspondence",
+        "producer_declared",
+        "translation_validation",
+        "semantic_equality",
+        "unsupported",
+    }
+    for check in checks:
+        if not isinstance(check, dict):
+            continue
+        name = check.get("name")
+        cls = check.get("edge_class")
+        if not isinstance(name, str) or not name or ":" in name or not isinstance(cls, str):
+            continue
+        ok = check.get("status") == "established"
+        if cls == "content_identity":
+            edges.append(digest_edge(name, ok))
+        elif cls in semantic_classes:
+            edges.append(semantic_edge(name, cls, ok))
+    return make_export(edges, gaps_from_never_established(never_established))
