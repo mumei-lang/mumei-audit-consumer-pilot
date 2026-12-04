@@ -89,7 +89,7 @@ class TestRealManifestEndToEnd:
         assert report["overall"] == "verified", report["registration_problems"] + [
             p for lane in report["lanes"] for p in lane["problems"]
         ]
-        assert report["coverage"]["required_verified"] == report["coverage"]["required_total"] == 10
+        assert report["coverage"]["required_verified"] == report["coverage"]["required_total"] == 12
 
     def test_real_manifest_has_no_duplicate_lanes(self):
         manifest = json.loads(REAL_MANIFEST.read_text())
