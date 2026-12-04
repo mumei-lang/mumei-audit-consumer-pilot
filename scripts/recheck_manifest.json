@@ -300,6 +300,22 @@
      "verified"
     ]
    }
+  },
+  {
+   "argv": [],
+   "evidence_root": "evidence/iteration2-generation-synthetic",
+   "lane_id": "iteration2-generation-evidence-synthetic-recheck",
+   "pin_file": "evidence/iteration2-generation-synthetic/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.iteration2-generation-evidence-bundle/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.iteration2-generation-evidence-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_iteration2_generation_evidence.py",
+   "success": {
+    "field": "outcome",
+    "values": [
+     "verified"
+    ]
+   }
   }
  ],
  "schema": "mumei-audit-consumer-pilot.recheck-manifest/v0"

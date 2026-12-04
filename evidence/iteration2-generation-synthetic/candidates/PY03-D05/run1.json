@@ -1,0 +1,1 @@
+{"atom":"f","ensures":"result >= 0","params":[{"name":"x","type":"i64"}],"policy_id":"iteration2-uniform-blind-synthetic","provenance":{"class":"synthetic"},"requires":"x > 0","schema_version":"mumei-demo.iteration2-candidate/v1","struct_defs":[],"types":{"x":"i64"}}
