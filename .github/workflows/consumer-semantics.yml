@@ -32,6 +32,7 @@ on:
       - scripts/reformulate_independent.py
       - scripts/iteration2_evaluation_independent.py
       - scripts/recheck_migration_trust_report.py
+      - scripts/recheck_defer_decision_application.py
       - scripts/recheck_manifest.json
       - evidence/**/PINNED_SOURCE.json
       - tests/**
@@ -71,6 +72,7 @@ jobs:
           tests/test_ymd2ord_r11_consumer_recheck.py
           tests/test_payment_p1_consumer_recheck.py
           tests/test_payment_l2_consumer_recheck.py
+          tests/test_defer_decision_consumer_recheck.py
           tests/test_unified_recheck.py
           tests/test_semantic_trust_rollup.py
           -q
