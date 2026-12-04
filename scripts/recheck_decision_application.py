@@ -325,6 +325,11 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
 
     narrow_active = isinstance(command, dict) and command.get("decision") == "narrow_domain"
     reformulate_active = isinstance(command, dict) and command.get("decision") == "reformulate"
+    canonical_accept_active = (
+        isinstance(command, dict)
+        and command.get("decision") == "accept"
+        and isinstance(desc.get("expected_event"), dict)
+    )
     narrow_indeterminate = False
     reformulate_indeterminate = False
 
@@ -339,6 +344,23 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
         if sb and sa:
             return [{"spec_file": sa, "before": sb, "after": sa}]
         return []
+
+    if canonical_accept_active:
+        command_shape_problems = []
+        if not isinstance(command, dict):
+            command_shape_problems.append("accept command is not an object")
+        else:
+            if set(command) != ndi.COMMAND_V0_KEYS:
+                command_shape_problems.append(f"accept command keys must be exactly {sorted(ndi.COMMAND_V0_KEYS)} — extra/missing keys fail closed")
+            if command.get("affected_rows") != []:
+                command_shape_problems.append("accept canonical transformation supports exactly zero declared affected cross-rows")
+            if not isinstance(command.get("rationale"), str) or not command.get("rationale").strip():
+                command_shape_problems.append("accept command rationale missing or empty")
+        check(
+            "accept_v0_command_shape",
+            not command_shape_problems,
+            "v0 accept command exact key/shape surface verified — no hidden command fields or declared cross-row effects" if not command_shape_problems else "; ".join(command_shape_problems),
+        )
 
     # --- application artifact -------------------------------------------------
     app = artifact(NAMES["application"])
@@ -412,16 +434,28 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
                 spec_ok,
                 "revalidation spec sha256 recomputes to the vendored contract bytes — spec unchanged claim digest-verified, finite verifier output never correctness evidence",
             )
-        if narrow_active:
+        if narrow_active or canonical_accept_active:
             per_file = reval.get("per_file")
-            per_file_ok = per_file is None or (
-                isinstance(per_file, list) and all(isinstance(item, dict) and item.get("verifier_status") == "success" for item in per_file)
-            )
+            expected_spec_digest = sha256(after_bytes) if narrow_active else spec_digest
+            contract_entries = [entry for entry in pin["files"] if entry.get("vendored") == NAMES["contract"]]
+            expected_spec_file = Path(contract_entries[0].get("producer_path", "")).name if contract_entries else ""
+            if isinstance(desc.get("expected_event"), dict):
+                per_file_ok = isinstance(per_file, list) and len(per_file) == 1 and all(
+                    isinstance(item, dict)
+                    and item.get("verifier_status") == "success"
+                    and item.get("spec_sha256") == expected_spec_digest
+                    and item.get("spec_file") == expected_spec_file
+                    for item in per_file
+                )
+            else:
+                per_file_ok = per_file is None or (
+                    isinstance(per_file, list) and all(isinstance(item, dict) and item.get("verifier_status") == "success" for item in per_file)
+                )
             measured_ok = reval.get("status") == "measured" and reval.get("verifier_status") == "success" and per_file_ok
             check(
                 "revalidation_measured_success",
                 measured_ok,
-                "narrow_domain confirmatory/formalization evidence requires measured revalidation with verifier success — absence is never success",
+                "decision formalization evidence requires measured revalidation with verifier success — absence is never success",
             )
         diff = app.get("readiness_diff") or {}
         rc = diff.get("row_status_change") or {}
@@ -445,24 +479,132 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
         check("application_landed_verbatim", landed, "post-decision lane requirements byte-identical to application after-state")
         brows = {r.get("id"): r for r in before.get("requirements") or [] if isinstance(r, dict)}
         arows = {r.get("id"): r for r in after.get("requirements") or [] if isinstance(r, dict)}
-        hidden = []
-        if set(brows) != set(arows):
-            hidden.append(f"row set changed: {sorted(set(brows) ^ set(arows))}")
-        for rid in sorted(set(brows) & set(arows)):
-            b, a = dict(brows[rid]), dict(arows[rid])
-            bs, as_ = b.pop("status", None), a.pop("status", None)
-            if b != a:
-                hidden.append(f"row {rid}: non-status content changed")
-            if rid == ROW:
-                if not (bs == BEFORE_STATUS and as_ == AFTER_STATUS):
-                    hidden.append(f"row {ROW}: status transition {bs}→{as_} is not the claimed {BEFORE_STATUS}→{AFTER_STATUS}")
-            elif bs != as_:
-                hidden.append(f"row {rid}: status changed {bs}→{as_} — hidden cross-row effect")
-        check(
-            "independent_cross_row_diff",
-            not hidden,
-            f"independent before/after diff touches exactly {ROW} status — no hidden cross-row effects" if not hidden else "; ".join(hidden),
-        )
+        if canonical_accept_active:
+            # Accept decisions have a canonical byte-level transformation, not
+            # merely a producer-declared field list: exactly the target row's
+            # status/decision/business_decision fields and the scoped document
+            # evidence_boundary may change. Reconstructing the after bytes from
+            # the before bytes proves every other byte — including every other
+            # row, every undeclared target-row field, and every other top-level
+            # document field — invariant.
+            before_rows_list = [r for r in before.get("requirements") or [] if isinstance(r, dict)]
+            target_rows = [r for r in before_rows_list if r.get("id") == ROW]
+            event_url = (event.get("event") or {}).get("url") if isinstance(event, dict) else None
+            decision_text = (
+                f"human decision accept per {event_url} — business/domain decision record only; "
+                "never correctness, adequacy, approval, or semantic-equivalence evidence"
+            )
+            business_text = "DECIDED — human decision accept recorded; business/domain decision record only, adequacy never established"
+            boundary_before_fragment = "no recorded human decision exists"
+            boundary_after_fragment = "no recorded human decision exists for the rows still recorded open/pending"
+            wording_problems = []
+            if len(target_rows) != 1:
+                wording_problems.append(f"target row {ROW} occurs {len(target_rows)} times in before requirements — canonical transformation ambiguous")
+                target_row = None
+            else:
+                target_row = target_rows[0]
+            before_boundary = before.get("evidence_boundary")
+            if not isinstance(before_boundary, str) or before_boundary.count(boundary_before_fragment) != 1:
+                wording_problems.append("before evidence_boundary does not contain exactly one canonical unscoped human-decision fragment")
+                after_boundary = None
+            else:
+                after_boundary = before_boundary.replace(boundary_before_fragment, boundary_after_fragment, 1)
+            after_rows = [r for r in after.get("requirements") or [] if isinstance(r, dict) and r.get("id") == ROW]
+            after_target = after_rows[0] if len(after_rows) == 1 else None
+            if not isinstance(event_url, str) or not event_url:
+                wording_problems.append("event URL absent — canonical decision wording cannot be derived")
+            if after_target is None:
+                wording_problems.append(f"target row {ROW} does not occur exactly once in after requirements")
+            else:
+                if after_target.get("decision") != decision_text:
+                    wording_problems.append("target row decision is not the exact canonical accept decision record wording")
+                if after_target.get("business_decision") != business_text:
+                    wording_problems.append("target row business_decision is not the exact canonical DECIDED wording")
+                if after_target.get("status") != AFTER_STATUS:
+                    wording_problems.append(f"target row status is not {AFTER_STATUS}")
+            if after.get("evidence_boundary") != after_boundary:
+                wording_problems.append("document evidence_boundary is not exactly the canonical scoped-boundary transformation")
+            check(
+                "accept_canonical_wording",
+                not wording_problems,
+                "decision/business_decision/evidence_boundary match the consumer-derived canonical accept transformation exactly" if not wording_problems else "; ".join(wording_problems),
+            )
+
+            declaration_problems = []
+            canonical_reason = "pre-decision OPEN/pending content would contradict the decided status — canonical honest rewording, never approval/adequacy vocabulary"
+            if isinstance(target_row, dict) and isinstance(after_boundary, str):
+                expected_row_changes = [
+                    {"row": ROW, "field": "status", "before": BEFORE_STATUS, "after": AFTER_STATUS, "reason": "decision transition"},
+                    {"row": ROW, "field": "decision", "before": target_row.get("decision"), "after": decision_text, "reason": canonical_reason},
+                    {"row": ROW, "field": "business_decision", "before": target_row.get("business_decision"), "after": business_text, "reason": canonical_reason},
+                ]
+                expected_document_changes = [
+                    {
+                        "field": "evidence_boundary",
+                        "before": boundary_before_fragment,
+                        "after": boundary_after_fragment,
+                        "reason": "post-decision the unscoped claim is overbroad — scoped to remaining open rows",
+                    }
+                ]
+                if app.get("row_field_changes") != expected_row_changes:
+                    declaration_problems.append("application row_field_changes do not exactly equal the consumer-derived canonical row transformation")
+                if app.get("document_field_changes") != expected_document_changes:
+                    declaration_problems.append("application document_field_changes do not exactly equal the consumer-derived canonical document transformation")
+            else:
+                declaration_problems.append("canonical declarations cannot be derived because the target row or boundary is malformed")
+            check(
+                "accept_declared_change_surfaces",
+                not declaration_problems,
+                "declared row/document field changes exactly match independent canonical reconstruction — declarations are checked, never trusted" if not declaration_problems else "; ".join(declaration_problems),
+            )
+
+            byte_problems = []
+            if isinstance(target_row, dict) and isinstance(after_boundary, str) and isinstance(event_url, str):
+                expected_row = copy.deepcopy(target_row)
+                expected_row["status"] = AFTER_STATUS
+                expected_row["decision"] = decision_text
+                expected_row["business_decision"] = business_text
+                before_text = blobs[NAMES["requirements_before"]].decode("utf-8")
+                row_before_text = json.dumps(target_row, ensure_ascii=False)
+                row_after_text = json.dumps(expected_row, ensure_ascii=False)
+                boundary_before_text = json.dumps(before_boundary, ensure_ascii=False)
+                boundary_after_text = json.dumps(after_boundary, ensure_ascii=False)
+                if before_text.count(row_before_text) != 1:
+                    byte_problems.append("canonical target-row byte surface does not occur exactly once in before requirements")
+                if before_text.count(boundary_before_text) != 1:
+                    byte_problems.append("canonical evidence_boundary byte surface does not occur exactly once in before requirements")
+                if not byte_problems:
+                    reconstructed = before_text.replace(boundary_before_text, boundary_after_text, 1).replace(row_before_text, row_after_text, 1)
+                    if reconstructed.encode("utf-8") != blobs[NAMES["requirements_after"]]:
+                        byte_problems.append(
+                            "canonical byte reconstruction does not equal requirements.after — hidden non-target row, undeclared target-row, or top-level document edit fails closed"
+                        )
+            else:
+                byte_problems.append("canonical byte reconstruction impossible because required canonical surfaces are malformed")
+            check(
+                "accept_canonical_byte_reconstruction",
+                not byte_problems,
+                "before requirements plus exactly the canonical accept byte substitutions reconstruct requirements.after byte-for-byte — all other rows and top-level document bytes invariant" if not byte_problems else "; ".join(byte_problems),
+            )
+        else:
+            hidden = []
+            if set(brows) != set(arows):
+                hidden.append(f"row set changed: {sorted(set(brows) ^ set(arows))}")
+            for rid in sorted(set(brows) & set(arows)):
+                b, a = dict(brows[rid]), dict(arows[rid])
+                bs, as_ = b.pop("status", None), a.pop("status", None)
+                if b != a:
+                    hidden.append(f"row {rid}: non-status content changed")
+                if rid == ROW:
+                    if not (bs == BEFORE_STATUS and as_ == AFTER_STATUS):
+                        hidden.append(f"row {ROW}: status transition {bs}→{as_} is not the claimed {BEFORE_STATUS}→{AFTER_STATUS}")
+                elif bs != as_:
+                    hidden.append(f"row {rid}: status changed {bs}→{as_} — hidden cross-row effect")
+            check(
+                "independent_cross_row_diff",
+                not hidden,
+                f"independent before/after diff touches exactly {ROW} status — no hidden cross-row effects" if not hidden else "; ".join(hidden),
+            )
         r2 = arows.get(ROW) or {}
         check("r2_formalized_in_requirements", r2.get("status") == AFTER_STATUS, f"{ROW} status {AFTER_STATUS} in post-decision requirements")
     else:
@@ -486,6 +628,41 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
             problems.append(f"traceability mirror: {TRACE_ROW} row absent")
     else:
         problems.append("traceability artifact malformed")
+
+    # --- accept-lane canonical traceability/validation divergence ---------------
+    if canonical_accept_active and isinstance(trace, dict):
+        before_trace = artifact(NAMES.get("traceability_before_decision"))
+        if isinstance(before_trace, dict):
+            expected_trace = copy.deepcopy(before_trace)
+            provenance = expected_trace.setdefault("provenance", {})
+            if isinstance(provenance, dict):
+                provenance["requirements_sha256"] = sha256(blobs[NAMES["requirements"]])
+            expected_rows = [r for r in expected_trace.get("requirements") or [] if isinstance(r, dict) and r.get("requirement_id") == TRACE_ROW]
+            if expected_rows:
+                expected_rows[0]["status"] = AFTER_STATUS
+            trace_exact_ok = expected_trace == trace
+            check(
+                "accept_traceability_divergence_exact",
+                trace_exact_ok,
+                f"traceability content divergence is exactly {TRACE_ROW} status plus requirements digest re-pin — no hidden linked-clause or metadata edit",
+            )
+        before_validation = artifact(NAMES.get("validation_before_decision"))
+        live_validation = artifact(NAMES.get("validation_reqlinked"))
+        if isinstance(before_validation, dict) and isinstance(live_validation, dict):
+            expected_validation = copy.deepcopy(before_validation)
+            validation_rows = [r for r in expected_validation.get("requirements") or [] if isinstance(r, dict) and r.get("requirement_id") == TRACE_ROW]
+            if validation_rows:
+                validation_rows[0]["traceability_status"] = AFTER_STATUS
+            inputs = ((expected_validation.get("validation_provenance") or {}).get("inputs") or {})
+            trace_input = inputs.get("traceability")
+            if isinstance(trace_input, dict):
+                trace_input["sha256"] = sha256(blobs[NAMES["traceability"]])
+            validation_exact_ok = expected_validation == live_validation
+            check(
+                "accept_reqlinked_validation_divergence_exact",
+                validation_exact_ok,
+                f"reqlinked validation content divergence is exactly {TRACE_ROW} traceability status plus traceability digest re-pin — no hidden validation or metadata edit",
+            )
 
     # --- digest cascade: pack + readiness ---------------------------------------
     pack = artifact(NAMES["pack"])
@@ -563,8 +740,8 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
             "validation_evidence": "validation_before_decision",
             "requirement_artifact": "requirements_before",
             "traceability_artifact": "traceability_before_decision",
-            "source_scenario_documentation": "readme",
-            "scenario_definition": "scenario",
+            "source_scenario_documentation": "readme_before_decision" if NAMES.get("readme_before_decision") in blobs else "readme",
+            "scenario_definition": "scenario_before_decision" if NAMES.get("scenario_before_decision") in blobs else "scenario",
         }
         if all(NAMES.get(role) in blobs for role in reference_roles.values()):
             reference_failures = []
@@ -645,14 +822,13 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
             )
 
     trust_roles = (
-        "frozen_traceability",
         "traceability_before_decision",
         "validation_before_decision",
         "readme",
         "scenario",
         "producer_tree",
     )
-    trust_ready = narrow_active and all(NAMES.get(role) in blobs for role in trust_roles)
+    trust_ready = isinstance(command, dict) and command.get("decision") in {"accept", "narrow_domain"} and all(NAMES.get(role) in blobs for role in trust_roles)
     if trust_ready:
         with tempfile.TemporaryDirectory() as tmp:
             trust_root = Path(tmp)
