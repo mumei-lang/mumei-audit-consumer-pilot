@@ -399,6 +399,37 @@ class TestExportHelpers:
         merged = sx.merge_row_exports({"rowA": bad})  # must never raise
         assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
 
+    def test_merge_nondict_members_floor_whole_row(self):
+        bad = {"schema": sx.EXPORT_SCHEMA, "edges": [42, "x", None], "edges_not_established": []}
+        merged = sx.merge_row_exports({"rowA": bad})
+        assert merged["edges"] == []  # nothing silently kept, nothing dropped-and-counted
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_missing_name_member_never_fused(self):
+        bad = {"schema": sx.EXPORT_SCHEMA,
+               "edges": [{"layer": "digest", "edge_class": "content_identity", "established": True}],
+               "edges_not_established": []}
+        merged = sx.merge_row_exports({"rowB": bad})
+        names = [e["name"] for e in merged["edges"]]
+        assert "rowB:None" not in names and names == []
+        assert any(g["name"] == "rowB:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_nonstring_name_member_floor(self):
+        bad = {"schema": sx.EXPORT_SCHEMA,
+               "edges": [{"name": 7, "layer": "digest", "edge_class": "content_identity", "established": True}],
+               "edges_not_established": []}
+        merged = sx.merge_row_exports({"rowB": bad})
+        assert merged["edges"] == []
+        assert any(g["name"] == "rowB:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_malformed_gap_member_floor(self):
+        good_edge = sx.digest_edge("pin", True)
+        bad = {"schema": sx.EXPORT_SCHEMA, "edges": [dict(good_edge)], "edges_not_established": [{}]}
+        merged = sx.merge_row_exports({"rowA": bad})
+        # the malformed gap member poisons the whole row — even its valid edges are not kept
+        assert merged["edges"] == []
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
     def test_merge_valid_row_unaffected_by_malformed_sibling(self):
         good = sx.make_export([sx.digest_edge("pin", True)], [])
         bad = {"schema": sx.EXPORT_SCHEMA, "edges": None, "edges_not_established": []}

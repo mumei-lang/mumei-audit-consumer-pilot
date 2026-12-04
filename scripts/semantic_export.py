@@ -74,18 +74,27 @@ def merge_row_exports(row_exports: dict) -> dict:
         # edges/edges_not_established lists must exist and be lists, or the
         # export is malformed and the row degrades to a gap. Never crash,
         # never silently pass partial structure.
+        def _well_formed_members(items: list) -> bool:
+            # member-level shape floor: a non-dict member or a member whose
+            # name is absent/not a string must never be silently dropped or
+            # fused into a 'None'-named edge — the whole row is malformed
+            return all(
+                isinstance(m, dict) and isinstance(m.get("name"), str) and m["name"]
+                for m in items
+            )
+
         if (
             not isinstance(export, dict)
             or export.get("schema") != EXPORT_SCHEMA
             or not isinstance(export.get("edges"), list)
             or not isinstance(export.get("edges_not_established"), list)
+            or not _well_formed_members(export["edges"])
+            or not _well_formed_members(export["edges_not_established"])
         ):
             gaps.append(gap(f"{row}:semantic_export", "not_established"))
             continue
         for edge in export["edges"]:
-            if isinstance(edge, dict):
-                edges.append({**edge, "name": f"{row}:{edge.get('name')}"})
+            edges.append({**edge, "name": f"{row}:{edge['name']}"})
         for g in export["edges_not_established"]:
-            if isinstance(g, dict):
-                gaps.append({**g, "name": f"{row}:{g.get('name')}"})
+            gaps.append({**g, "name": f"{row}:{g['name']}"})
     return make_export(edges, gaps)
