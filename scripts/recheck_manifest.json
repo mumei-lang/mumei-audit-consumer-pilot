@@ -181,6 +181,24 @@
           "verified"
         ]
       }
+    },
+    {
+      "argv": [
+        "--json"
+      ],
+      "evidence_root": "evidence/migration-trust-report",
+      "lane_id": "migration-trust-report",
+      "pin_file": "evidence/migration-trust-report/PINNED_SOURCE.json",
+      "pin_schema": "mumei-audit-consumer-pilot.migration-trust-report-pin/v0",
+      "recheck_report_schema": "mumei-audit-consumer-pilot.migration-trust-report-recheck/v0",
+      "required": true,
+      "script": "scripts/recheck_migration_trust_report.py",
+      "success": {
+        "field": "overall",
+        "values": [
+          "verified"
+        ]
+      }
     }
   ],
   "schema": "mumei-audit-consumer-pilot.recheck-manifest/v0"

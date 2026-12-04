@@ -1,0 +1,2187 @@
+{
+  "schema_version": "mumei-demo.migration-trust-report/v0",
+  "report_only": true,
+  "ok": true,
+  "taxonomy_problems": [],
+  "lanes": {
+    "real_migration_easter3": {
+      "lane": "real_migration_easter3",
+      "ok": true,
+      "digest_edges_failed": [],
+      "taxonomy_problems": [],
+      "edges": [
+        {
+          "name": "report_input_pin:mutation_controls",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "digest recomputed byte-exactly"
+        },
+        {
+          "name": "report_input_pin:refinement_candidates",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "digest recomputed byte-exactly"
+        },
+        {
+          "name": "report_input_pin:requirements",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "digest recomputed byte-exactly"
+        },
+        {
+          "name": "report_input_pin:traceability",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "digest recomputed byte-exactly"
+        },
+        {
+          "name": "report_input_pin:validation_reqlinked",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "digest recomputed byte-exactly"
+        },
+        {
+          "name": "chain:candidates_pin_validation",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "candidates\u2192validation chain pin recomputed byte-exactly"
+        },
+        {
+          "name": "chain:traceability_pin_requirements",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "traceability\u2192requirements chain pin recomputed byte-exactly"
+        },
+        {
+          "name": "chain:validation_provenance_pin_original",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "validation\u2192original-validation chain pin recomputed byte-exactly"
+        },
+        {
+          "name": "input_pack_binding:mutation_controls",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "report input pin and pack artifact entry bind the same path"
+        },
+        {
+          "name": "input_pack_binding:refinement_candidates",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "report input pin and pack artifact entry bind the same path"
+        },
+        {
+          "name": "input_pack_binding:requirements",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "report input pin and pack artifact entry bind the same path"
+        },
+        {
+          "name": "input_pack_binding:traceability",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "report input pin and pack artifact entry bind the same path"
+        },
+        {
+          "name": "input_pack_binding:validation_reqlinked",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "report input pin and pack artifact entry bind the same path"
+        },
+        {
+          "name": "pack_presence:fixture_documentation",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:mutation_control_matrix",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:readiness_report",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:requirements_artifact",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:spec_refinement_candidates",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:verified_contract",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:traceability",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "exactly one lane traceability artifact present"
+        },
+        {
+          "name": "pack_presence:validation_reqlinked",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "exactly one reqlinked validation artifact present"
+        },
+        {
+          "name": "pack_presence:decision_packet_R2",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "open-row decision packet present on disk and covered exactly once in the pack"
+        },
+        {
+          "name": "pack_artifact_digest:requirements_artifact",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:requirements_artifact",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_easter3/requirements.json)"
+        },
+        {
+          "name": "pack_artifact_digest:verified_contract",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:verified_contract",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (lane_glob: mumei/*.mm)"
+        },
+        {
+          "name": "pack_artifact_digest:fixture_documentation",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:fixture_documentation",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_easter3/README.md)"
+        },
+        {
+          "name": "pack_artifact_digest:mutation_control_matrix",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:mutation_control_matrix",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_easter3/mutation_controls.json)"
+        },
+        {
+          "name": "pack_artifact_digest:spec_validation_current",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:spec_validation_current",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_easter3/spec_validation_current.json)"
+        },
+        {
+          "name": "pack_artifact_digest:spec_validation_current_reqlinked",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:spec_validation_current_reqlinked",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_easter3/spec_validation_current_reqlinked.json)"
+        },
+        {
+          "name": "pack_artifact_digest:spec_refinement_candidates",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:spec_refinement_candidates",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_easter3/spec_refinement_candidates.json)"
+        },
+        {
+          "name": "pack_artifact_digest:curated_traceability",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:curated_traceability",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_easter3/agent_traceability.json)"
+        },
+        {
+          "name": "pack_crosslink:readiness_report",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:readiness_report",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_easter3/readiness_report.json)"
+        },
+        {
+          "name": "pack_artifact_digest:decision_packet_R2",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:decision_packet_R2",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_easter3/decision_packets/R2.json)"
+        },
+        {
+          "name": "pack_content:requirements_artifact",
+          "layer": "semantic",
+          "kind": "requirements_content",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:verified_contract",
+          "layer": "semantic",
+          "kind": "verified_contract_verdict",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:fixture_documentation",
+          "layer": "semantic",
+          "kind": "fixture_documentation",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:mutation_control_matrix",
+          "layer": "semantic",
+          "kind": "mutation_control_observations",
+          "edge_class": "finite_observation",
+          "present": true,
+          "independent": true,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:spec_validation_current",
+          "layer": "semantic",
+          "kind": "validation_verdicts",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:spec_validation_current_reqlinked",
+          "layer": "semantic",
+          "kind": "validation_verdicts",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:spec_refinement_candidates",
+          "layer": "semantic",
+          "kind": "refinement_candidates_content",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:curated_traceability",
+          "layer": "semantic",
+          "kind": "traceability_correspondence",
+          "edge_class": "assumed_correspondence",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:readiness_report",
+          "layer": "semantic",
+          "kind": "readiness_verdict",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:decision_packet_R2",
+          "layer": "semantic",
+          "kind": "decision_packet_content",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "report_content:approval_surfaces",
+          "layer": "semantic",
+          "kind": "approval_surfaces",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "approval surfaces are producer-declared unreviewed states \u2014 never evidence of human review"
+        },
+        {
+          "name": "report_content:requirement_classification",
+          "layer": "semantic",
+          "kind": "requirement_classification",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "requirement classification rows mirror producer-declared statuses \u2014 the assignment itself is never consumer-established here"
+        },
+        {
+          "name": "report_content:readiness_verdict",
+          "layer": "semantic",
+          "kind": "readiness_verdict",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "the readiness verdict is the producer's packaging claim \u2014 producer-declared even when internally consistent"
+        },
+        {
+          "name": "requirements_content:host_observations",
+          "layer": "semantic",
+          "kind": "host_observations",
+          "edge_class": "finite_observation",
+          "present": true,
+          "independent": true,
+          "detail": "bounded input-output observations \u2014 finite evidence, never host semantic equivalence"
+        }
+      ],
+      "edges_not_established": [
+        {
+          "name": "approval_or_human_review",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "business_or_production_adequacy",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "decision_packet_human_adoption",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "extraction_fidelity",
+          "edge_class": "unsupported",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "host_observations_finite_not_equivalence",
+          "edge_class": "finite_observation",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "host_semantic_equivalence",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "implementation_correctness",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "mutation_controls_finite_not_correctness",
+          "edge_class": "finite_observation",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "natural_language_to_clause_correspondence",
+          "edge_class": "assumed_correspondence",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "requirements_intent_fidelity",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "validation_consumer_replay_in_this_pack",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        }
+      ],
+      "by_class": {
+        "content_identity": {
+          "established": 42,
+          "failed": 0,
+          "not_established": 0
+        },
+        "semantic_equality": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 0
+        },
+        "translation_validation": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 0
+        },
+        "finite_observation": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 2
+        },
+        "producer_declared": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 0
+        },
+        "assumed_correspondence": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 1
+        },
+        "unsupported": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 1
+        },
+        "not_established": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 7
+        }
+      },
+      "present_but_not_independent": [
+        "pack_content:requirements_artifact",
+        "pack_content:verified_contract",
+        "pack_content:fixture_documentation",
+        "pack_content:spec_validation_current",
+        "pack_content:spec_validation_current_reqlinked",
+        "pack_content:spec_refinement_candidates",
+        "pack_content:curated_traceability",
+        "pack_content:readiness_report",
+        "pack_content:decision_packet_R2",
+        "report_content:approval_surfaces",
+        "report_content:requirement_classification",
+        "report_content:readiness_verdict"
+      ]
+    },
+    "real_migration_ymd2ord": {
+      "lane": "real_migration_ymd2ord",
+      "ok": true,
+      "digest_edges_failed": [],
+      "taxonomy_problems": [],
+      "edges": [
+        {
+          "name": "report_input_pin:mutation_controls",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "digest recomputed byte-exactly"
+        },
+        {
+          "name": "report_input_pin:refinement_candidates",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "digest recomputed byte-exactly"
+        },
+        {
+          "name": "report_input_pin:requirements",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "digest recomputed byte-exactly"
+        },
+        {
+          "name": "report_input_pin:traceability",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "digest recomputed byte-exactly"
+        },
+        {
+          "name": "report_input_pin:validation_reqlinked",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "digest recomputed byte-exactly"
+        },
+        {
+          "name": "chain:candidates_pin_validation",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "candidates\u2192validation chain pin recomputed byte-exactly"
+        },
+        {
+          "name": "chain:traceability_pin_requirements",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "traceability\u2192requirements chain pin recomputed byte-exactly"
+        },
+        {
+          "name": "chain:validation_provenance_pin_original",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "validation\u2192original-validation chain pin recomputed byte-exactly"
+        },
+        {
+          "name": "input_pack_binding:mutation_controls",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "report input pin and pack artifact entry bind the same path"
+        },
+        {
+          "name": "input_pack_binding:refinement_candidates",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "report input pin and pack artifact entry bind the same path"
+        },
+        {
+          "name": "input_pack_binding:requirements",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "report input pin and pack artifact entry bind the same path"
+        },
+        {
+          "name": "input_pack_binding:traceability",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "report input pin and pack artifact entry bind the same path"
+        },
+        {
+          "name": "input_pack_binding:validation_reqlinked",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "report input pin and pack artifact entry bind the same path"
+        },
+        {
+          "name": "pack_presence:fixture_documentation",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:mutation_control_matrix",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:readiness_report",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:requirements_artifact",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:spec_refinement_candidates",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:verified_contract",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:traceability",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "exactly one lane traceability artifact present"
+        },
+        {
+          "name": "pack_presence:validation_reqlinked",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "exactly one reqlinked validation artifact present"
+        },
+        {
+          "name": "pack_presence:decision_packet_R10",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "open-row decision packet present on disk and covered exactly once in the pack"
+        },
+        {
+          "name": "pack_presence:decision_packet_R11",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "open-row decision packet present on disk and covered exactly once in the pack"
+        },
+        {
+          "name": "pack_presence:decision_packet_R7",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "open-row decision packet present on disk and covered exactly once in the pack"
+        },
+        {
+          "name": "pack_artifact_digest:requirements_artifact",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:requirements_artifact",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_ymd2ord/requirements.json)"
+        },
+        {
+          "name": "pack_artifact_digest:verified_contract",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:verified_contract",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (lane_glob: mumei/*.mm)"
+        },
+        {
+          "name": "pack_artifact_digest:fixture_documentation",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:fixture_documentation",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_ymd2ord/README.md)"
+        },
+        {
+          "name": "pack_artifact_digest:generated_weak_true_true_provenance",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:generated_weak_true_true_provenance",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_ymd2ord/generated_weak_true_true.mm)"
+        },
+        {
+          "name": "pack_artifact_digest:mutation_control_matrix",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:mutation_control_matrix",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_ymd2ord/mutation_controls.json)"
+        },
+        {
+          "name": "pack_artifact_digest:agent_spec_quality_producer",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:agent_spec_quality_producer",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (producer_script_exception: scripts/*.py)"
+        },
+        {
+          "name": "pack_artifact_digest:epoch_refinement_before_traceability",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:epoch_refinement_before_traceability",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_ymd2ord/agent_traceability_before_epoch_refinement.json)"
+        },
+        {
+          "name": "pack_artifact_digest:agent_fixture_traceability",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:agent_fixture_traceability",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_ymd2ord/agent_traceability.json)"
+        },
+        {
+          "name": "pack_artifact_digest:epoch_ordinal_refinement_review",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:epoch_ordinal_refinement_review",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_ymd2ord/epoch_ordinal_refinement_review.json)"
+        },
+        {
+          "name": "pack_artifact_digest:spec_validation_before_epoch_refinement",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:spec_validation_before_epoch_refinement",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_ymd2ord/spec_validation_before_epoch_refinement.json)"
+        },
+        {
+          "name": "pack_artifact_digest:spec_validation_after_epoch_refinement",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:spec_validation_after_epoch_refinement",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement.json)"
+        },
+        {
+          "name": "pack_artifact_digest:spec_validation_after_epoch_refinement_reqlinked",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:spec_validation_after_epoch_refinement_reqlinked",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json)"
+        },
+        {
+          "name": "pack_artifact_digest:spec_refinement_candidates",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:spec_refinement_candidates",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_ymd2ord/spec_refinement_candidates.json)"
+        },
+        {
+          "name": "pack_crosslink:readiness_report",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:readiness_report",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_ymd2ord/readiness_report.json)"
+        },
+        {
+          "name": "pack_artifact_digest:decision_packet_R10",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:decision_packet_R10",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_ymd2ord/decision_packets/R10.json)"
+        },
+        {
+          "name": "pack_artifact_digest:decision_packet_R11",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:decision_packet_R11",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_ymd2ord/decision_packets/R11.json)"
+        },
+        {
+          "name": "pack_artifact_digest:decision_packet_R7",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:decision_packet_R7",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_ymd2ord/decision_packets/R7.json)"
+        },
+        {
+          "name": "pack_content:requirements_artifact",
+          "layer": "semantic",
+          "kind": "requirements_content",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:verified_contract",
+          "layer": "semantic",
+          "kind": "verified_contract_verdict",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:fixture_documentation",
+          "layer": "semantic",
+          "kind": "fixture_documentation",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:generated_weak_true_true_provenance",
+          "layer": "semantic",
+          "kind": "provenance_record",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:mutation_control_matrix",
+          "layer": "semantic",
+          "kind": "mutation_control_observations",
+          "edge_class": "finite_observation",
+          "present": true,
+          "independent": true,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:agent_spec_quality_producer",
+          "layer": "semantic",
+          "kind": "spec_quality_producer",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:epoch_refinement_before_traceability",
+          "layer": "semantic",
+          "kind": "traceability_correspondence",
+          "edge_class": "assumed_correspondence",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:agent_fixture_traceability",
+          "layer": "semantic",
+          "kind": "traceability_correspondence",
+          "edge_class": "assumed_correspondence",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:epoch_ordinal_refinement_review",
+          "layer": "semantic",
+          "kind": "refinement_review_record",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:spec_validation_before_epoch_refinement",
+          "layer": "semantic",
+          "kind": "validation_verdicts",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:spec_validation_after_epoch_refinement",
+          "layer": "semantic",
+          "kind": "validation_verdicts",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:spec_validation_after_epoch_refinement_reqlinked",
+          "layer": "semantic",
+          "kind": "validation_verdicts",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:spec_refinement_candidates",
+          "layer": "semantic",
+          "kind": "refinement_candidates_content",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:readiness_report",
+          "layer": "semantic",
+          "kind": "readiness_verdict",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:decision_packet_R10",
+          "layer": "semantic",
+          "kind": "decision_packet_content",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:decision_packet_R11",
+          "layer": "semantic",
+          "kind": "decision_packet_content",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:decision_packet_R7",
+          "layer": "semantic",
+          "kind": "decision_packet_content",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "report_content:approval_surfaces",
+          "layer": "semantic",
+          "kind": "approval_surfaces",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "approval surfaces are producer-declared unreviewed states \u2014 never evidence of human review"
+        },
+        {
+          "name": "report_content:requirement_classification",
+          "layer": "semantic",
+          "kind": "requirement_classification",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "requirement classification rows mirror producer-declared statuses \u2014 the assignment itself is never consumer-established here"
+        },
+        {
+          "name": "report_content:readiness_verdict",
+          "layer": "semantic",
+          "kind": "readiness_verdict",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "the readiness verdict is the producer's packaging claim \u2014 producer-declared even when internally consistent"
+        },
+        {
+          "name": "requirements_content:host_observations",
+          "layer": "semantic",
+          "kind": "host_observations",
+          "edge_class": "finite_observation",
+          "present": true,
+          "independent": true,
+          "detail": "bounded input-output observations \u2014 finite evidence, never host semantic equivalence"
+        }
+      ],
+      "edges_not_established": [
+        {
+          "name": "approval_or_human_review",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "business_or_production_adequacy",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "decision_packet_human_adoption",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "extraction_fidelity",
+          "edge_class": "unsupported",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "host_observations_finite_not_equivalence",
+          "edge_class": "finite_observation",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "host_semantic_equivalence",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "implementation_correctness",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "mutation_controls_finite_not_correctness",
+          "edge_class": "finite_observation",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "natural_language_to_clause_correspondence",
+          "edge_class": "assumed_correspondence",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "requirements_intent_fidelity",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "validation_consumer_replay_in_this_pack",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        }
+      ],
+      "by_class": {
+        "content_identity": {
+          "established": 58,
+          "failed": 0,
+          "not_established": 0
+        },
+        "semantic_equality": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 0
+        },
+        "translation_validation": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 0
+        },
+        "finite_observation": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 2
+        },
+        "producer_declared": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 0
+        },
+        "assumed_correspondence": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 1
+        },
+        "unsupported": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 1
+        },
+        "not_established": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 7
+        }
+      },
+      "present_but_not_independent": [
+        "pack_content:requirements_artifact",
+        "pack_content:verified_contract",
+        "pack_content:fixture_documentation",
+        "pack_content:generated_weak_true_true_provenance",
+        "pack_content:agent_spec_quality_producer",
+        "pack_content:epoch_refinement_before_traceability",
+        "pack_content:agent_fixture_traceability",
+        "pack_content:epoch_ordinal_refinement_review",
+        "pack_content:spec_validation_before_epoch_refinement",
+        "pack_content:spec_validation_after_epoch_refinement",
+        "pack_content:spec_validation_after_epoch_refinement_reqlinked",
+        "pack_content:spec_refinement_candidates",
+        "pack_content:readiness_report",
+        "pack_content:decision_packet_R10",
+        "pack_content:decision_packet_R11",
+        "pack_content:decision_packet_R7",
+        "report_content:approval_surfaces",
+        "report_content:requirement_classification",
+        "report_content:readiness_verdict"
+      ]
+    },
+    "real_migration_payment_ledger": {
+      "lane": "real_migration_payment_ledger",
+      "ok": true,
+      "digest_edges_failed": [],
+      "taxonomy_problems": [],
+      "edges": [
+        {
+          "name": "report_input_pin:mutation_controls",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "digest recomputed byte-exactly"
+        },
+        {
+          "name": "report_input_pin:refinement_candidates",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "digest recomputed byte-exactly"
+        },
+        {
+          "name": "report_input_pin:requirements",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "digest recomputed byte-exactly"
+        },
+        {
+          "name": "report_input_pin:traceability",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "digest recomputed byte-exactly"
+        },
+        {
+          "name": "report_input_pin:validation_reqlinked",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "digest recomputed byte-exactly"
+        },
+        {
+          "name": "chain:candidates_pin_validation",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "candidates\u2192validation chain pin recomputed byte-exactly"
+        },
+        {
+          "name": "chain:traceability_pin_requirements",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "traceability\u2192requirements chain pin recomputed byte-exactly"
+        },
+        {
+          "name": "chain:validation_provenance_pin_original",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "validation\u2192original-validation chain pin recomputed byte-exactly"
+        },
+        {
+          "name": "input_pack_binding:mutation_controls",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "report input pin and pack artifact entry bind the same path"
+        },
+        {
+          "name": "input_pack_binding:refinement_candidates",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "report input pin and pack artifact entry bind the same path"
+        },
+        {
+          "name": "input_pack_binding:requirements",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "report input pin and pack artifact entry bind the same path"
+        },
+        {
+          "name": "input_pack_binding:traceability",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "report input pin and pack artifact entry bind the same path"
+        },
+        {
+          "name": "input_pack_binding:validation_reqlinked",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "report input pin and pack artifact entry bind the same path"
+        },
+        {
+          "name": "pack_presence:fixture_documentation",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:mutation_control_matrix",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:readiness_report",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:requirements_artifact",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:spec_refinement_candidates",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:verified_contract",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "required core artifact present exactly once"
+        },
+        {
+          "name": "pack_presence:traceability",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "exactly one lane traceability artifact present"
+        },
+        {
+          "name": "pack_presence:validation_reqlinked",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "exactly one reqlinked validation artifact present"
+        },
+        {
+          "name": "pack_presence:decision_packet_L2",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "open-row decision packet present on disk and covered exactly once in the pack"
+        },
+        {
+          "name": "pack_presence:decision_packet_L3",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "open-row decision packet present on disk and covered exactly once in the pack"
+        },
+        {
+          "name": "pack_presence:decision_packet_L5",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "open-row decision packet present on disk and covered exactly once in the pack"
+        },
+        {
+          "name": "pack_presence:decision_packet_L6",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "open-row decision packet present on disk and covered exactly once in the pack"
+        },
+        {
+          "name": "pack_presence:decision_packet_P1",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "open-row decision packet present on disk and covered exactly once in the pack"
+        },
+        {
+          "name": "pack_presence:decision_packet_P6",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "open-row decision packet present on disk and covered exactly once in the pack"
+        },
+        {
+          "name": "pack_presence:decision_packet_P7",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "open-row decision packet present on disk and covered exactly once in the pack"
+        },
+        {
+          "name": "pack_artifact_digest:requirements_artifact",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:requirements_artifact",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_payment_ledger/requirements.json)"
+        },
+        {
+          "name": "pack_artifact_digest:verified_contract",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:verified_contract",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (lane_glob: mumei/*.mm)"
+        },
+        {
+          "name": "pack_artifact_digest:fixture_documentation",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:fixture_documentation",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_payment_ledger/README.md)"
+        },
+        {
+          "name": "pack_artifact_digest:template_split_cents_provenance",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:template_split_cents_provenance",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_payment_ledger/template_split_cents_provenance.mm)"
+        },
+        {
+          "name": "pack_artifact_digest:mutation_control_matrix",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:mutation_control_matrix",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_payment_ledger/mutation_controls.json)"
+        },
+        {
+          "name": "pack_artifact_digest:curated_traceability",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:curated_traceability",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_payment_ledger/agent_traceability.json)"
+        },
+        {
+          "name": "pack_artifact_digest:spec_validation_current",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:spec_validation_current",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_payment_ledger/spec_validation_current.json)"
+        },
+        {
+          "name": "pack_artifact_digest:spec_validation_current_reqlinked",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:spec_validation_current_reqlinked",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json)"
+        },
+        {
+          "name": "pack_artifact_digest:spec_refinement_candidates",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:spec_refinement_candidates",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_payment_ledger/spec_refinement_candidates.json)"
+        },
+        {
+          "name": "pack_crosslink:readiness_report",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:readiness_report",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_payment_ledger/readiness_report.json)"
+        },
+        {
+          "name": "pack_artifact_digest:decision_packet_L2",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:decision_packet_L2",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_payment_ledger/decision_packets/L2.json)"
+        },
+        {
+          "name": "pack_artifact_digest:decision_packet_L3",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:decision_packet_L3",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_payment_ledger/decision_packets/L3.json)"
+        },
+        {
+          "name": "pack_artifact_digest:decision_packet_L5",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:decision_packet_L5",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_payment_ledger/decision_packets/L5.json)"
+        },
+        {
+          "name": "pack_artifact_digest:decision_packet_L6",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:decision_packet_L6",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_payment_ledger/decision_packets/L6.json)"
+        },
+        {
+          "name": "pack_artifact_digest:decision_packet_P1",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:decision_packet_P1",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_payment_ledger/decision_packets/P1.json)"
+        },
+        {
+          "name": "pack_artifact_digest:decision_packet_P6",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:decision_packet_P6",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_payment_ledger/decision_packets/P6.json)"
+        },
+        {
+          "name": "pack_artifact_digest:decision_packet_P7",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "pack digest recomputed byte-exactly"
+        },
+        {
+          "name": "pack_binding:decision_packet_P7",
+          "layer": "digest",
+          "edge_class": "content_identity",
+          "established": true,
+          "independent": true,
+          "detail": "artifact id binds its canonical path (exact: scenarios/real_migration_payment_ledger/decision_packets/P7.json)"
+        },
+        {
+          "name": "pack_content:requirements_artifact",
+          "layer": "semantic",
+          "kind": "requirements_content",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:verified_contract",
+          "layer": "semantic",
+          "kind": "verified_contract_verdict",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:fixture_documentation",
+          "layer": "semantic",
+          "kind": "fixture_documentation",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:template_split_cents_provenance",
+          "layer": "semantic",
+          "kind": "provenance_record",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:mutation_control_matrix",
+          "layer": "semantic",
+          "kind": "mutation_control_observations",
+          "edge_class": "finite_observation",
+          "present": true,
+          "independent": true,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:curated_traceability",
+          "layer": "semantic",
+          "kind": "traceability_correspondence",
+          "edge_class": "assumed_correspondence",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:spec_validation_current",
+          "layer": "semantic",
+          "kind": "validation_verdicts",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:spec_validation_current_reqlinked",
+          "layer": "semantic",
+          "kind": "validation_verdicts",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:spec_refinement_candidates",
+          "layer": "semantic",
+          "kind": "refinement_candidates_content",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:readiness_report",
+          "layer": "semantic",
+          "kind": "readiness_verdict",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:decision_packet_L2",
+          "layer": "semantic",
+          "kind": "decision_packet_content",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:decision_packet_L3",
+          "layer": "semantic",
+          "kind": "decision_packet_content",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:decision_packet_L5",
+          "layer": "semantic",
+          "kind": "decision_packet_content",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:decision_packet_L6",
+          "layer": "semantic",
+          "kind": "decision_packet_content",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:decision_packet_P1",
+          "layer": "semantic",
+          "kind": "decision_packet_content",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:decision_packet_P6",
+          "layer": "semantic",
+          "kind": "decision_packet_content",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "pack_content:decision_packet_P7",
+          "layer": "semantic",
+          "kind": "decision_packet_content",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "artifact content present; the edge class caps what presence means \u2014 a matching digest never upgrades the semantic class"
+        },
+        {
+          "name": "report_content:approval_surfaces",
+          "layer": "semantic",
+          "kind": "approval_surfaces",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "approval surfaces are producer-declared unreviewed states \u2014 never evidence of human review"
+        },
+        {
+          "name": "report_content:requirement_classification",
+          "layer": "semantic",
+          "kind": "requirement_classification",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "requirement classification rows mirror producer-declared statuses \u2014 the assignment itself is never consumer-established here"
+        },
+        {
+          "name": "report_content:readiness_verdict",
+          "layer": "semantic",
+          "kind": "readiness_verdict",
+          "edge_class": "producer_declared",
+          "present": true,
+          "independent": false,
+          "detail": "the readiness verdict is the producer's packaging claim \u2014 producer-declared even when internally consistent"
+        },
+        {
+          "name": "requirements_content:host_observations",
+          "layer": "semantic",
+          "kind": "host_observations",
+          "edge_class": "finite_observation",
+          "present": true,
+          "independent": true,
+          "detail": "bounded input-output observations \u2014 finite evidence, never host semantic equivalence"
+        }
+      ],
+      "edges_not_established": [
+        {
+          "name": "approval_or_human_review",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "business_or_production_adequacy",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "decision_packet_human_adoption",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "extraction_fidelity",
+          "edge_class": "unsupported",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "host_observations_finite_not_equivalence",
+          "edge_class": "finite_observation",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "host_semantic_equivalence",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "implementation_correctness",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "mutation_controls_finite_not_correctness",
+          "edge_class": "finite_observation",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "natural_language_to_clause_correspondence",
+          "edge_class": "assumed_correspondence",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "requirements_intent_fidelity",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        },
+        {
+          "name": "validation_consumer_replay_in_this_pack",
+          "edge_class": "not_established",
+          "disposition": "fail_closed"
+        }
+      ],
+      "by_class": {
+        "content_identity": {
+          "established": 62,
+          "failed": 0,
+          "not_established": 0
+        },
+        "semantic_equality": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 0
+        },
+        "translation_validation": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 0
+        },
+        "finite_observation": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 2
+        },
+        "producer_declared": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 0
+        },
+        "assumed_correspondence": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 1
+        },
+        "unsupported": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 1
+        },
+        "not_established": {
+          "established": 0,
+          "failed": 0,
+          "not_established": 7
+        }
+      },
+      "present_but_not_independent": [
+        "pack_content:requirements_artifact",
+        "pack_content:verified_contract",
+        "pack_content:fixture_documentation",
+        "pack_content:template_split_cents_provenance",
+        "pack_content:curated_traceability",
+        "pack_content:spec_validation_current",
+        "pack_content:spec_validation_current_reqlinked",
+        "pack_content:spec_refinement_candidates",
+        "pack_content:readiness_report",
+        "pack_content:decision_packet_L2",
+        "pack_content:decision_packet_L3",
+        "pack_content:decision_packet_L5",
+        "pack_content:decision_packet_L6",
+        "pack_content:decision_packet_P1",
+        "pack_content:decision_packet_P6",
+        "pack_content:decision_packet_P7",
+        "report_content:approval_surfaces",
+        "report_content:requirement_classification",
+        "report_content:readiness_verdict"
+      ]
+    }
+  },
+  "producer_declared_accepted": false,
+  "trust_boundary": "migration trust reporting is additive and report-only \u2014 it never replaces the readiness validators or the consumer-pilot re-checks, and it never establishes approval, correctness, production or business adequacy, or host semantic equivalence. Cryptographic chain integrity and semantic chain correctness are different things: digest edges establish which bytes the evidence is about; the semantic edge class caps what those bytes can mean. Finite observations stay finite; producer-declared verdicts stay producer-declared; assumed correspondences stay assumed without an explicit recorded consumer opt-in."
+}
