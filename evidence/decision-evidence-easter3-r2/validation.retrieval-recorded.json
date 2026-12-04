@@ -1,0 +1,12 @@
+{
+  "digest_bindings_recomputed": {
+    "actor_policy_sha256": "e04a373adf3a9b9fb69ac092cc2f7d48af2c03af731879587c30f37d8fddc74e",
+    "event_record_sha256": "6531dfa34034f0f3da10afe8d9adaafd3ef0f71ffe94a9755d35c97282319d8b",
+    "packet_sha256": "e1848e39ee97af34c14c449ec3f8b8e8ef04e0548d9810f60793a119a5a3c09c"
+  },
+  "packet_binding_source": "consumer_derived",
+  "problems": [],
+  "schema": "mumei-audit-consumer-pilot.decision-evidence-validation/v0",
+  "status": "verified",
+  "verification_ceiling": "internally and digest-wise consistent retrieval-recorded decision evidence \u2014 this establishes the vendored chain's internal consistency only. Retrieval metadata evidences the acquisition process, never that GitHub or the human actually produced the content; the decision itself is a business/domain decision record, never approval, correctness, adequacy, or semantic equivalence"
+}

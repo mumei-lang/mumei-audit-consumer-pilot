@@ -201,3 +201,55 @@ class TestCli:
         )
         assert proc.returncode != 0
         assert "missing_evidence" in proc.stdout
+
+
+class TestPacketBindingSource:
+    """consumer-derived packet binding for retrieval-recorded events — the
+    live retrieval machinery never embeds binding (retrieval-only), so the
+    consumer independently derives it. Never upgraded to a producer claim."""
+
+    REAL = PACK / "external-event.retrieval-recorded.json"
+    CONSUMED = PACK / "decision-packet-R2.consumed.json"
+
+    def _real(self):
+        return vde.validate_vendored(
+            event_bytes=self.REAL.read_bytes(),
+            policy_bytes=(PACK / "actor-policy.json").read_bytes(),
+            packet_bytes=self.CONSUMED.read_bytes(),
+            open_rows={"R2"}, all_rows={"R1", "R2", "R3"},
+        )
+
+    def test_real_retrieval_recorded_validates_verified(self):
+        out = self._real()
+        assert out["status"] == "verified", out.get("problems")
+        assert out["packet_binding_source"] == "consumer_derived"
+        assert "business/domain decision record" in out["verification_ceiling"]
+
+    def test_embedded_binding_mismatch_fails_closed(self):
+        ev = json.loads(self.REAL.read_text())
+        ev["packet_binding"] = {"packet_sha256": "0" * 64}
+        out = vde.validate_vendored(
+            event_bytes=json.dumps(ev).encode(),
+            policy_bytes=(PACK / "actor-policy.json").read_bytes(),
+            packet_bytes=self.CONSUMED.read_bytes(),
+            open_rows={"R2"}, all_rows={"R1", "R2", "R3"},
+        )
+        assert out["status"] == "failed"
+        assert any("packet binding digest" in p for p in out["problems"])
+
+    def test_fixture_without_binding_fails_closed(self):
+        ev = json.loads((PACK / "external-event.fixture.json").read_text())
+        ev.pop("packet_binding", None)
+        out = vde.validate_vendored(
+            event_bytes=json.dumps(ev).encode(),
+            policy_bytes=(PACK / "actor-policy.json").read_bytes(),
+            packet_bytes=(PACK / "decision-packet-R2.json").read_bytes(),
+            open_rows={"R2"}, all_rows={"R1", "R2", "R3"},
+        )
+        assert out["status"] == "failed"
+        assert any("packet binding absent" in p for p in out["problems"])
+
+    def test_fixture_cap_unchanged_with_embedded_binding(self):
+        out = _valid()
+        assert out["status"] == "fixture_only_validated"
+        assert out["packet_binding_source"] == "producer_embedded"
