@@ -73,61 +73,88 @@ def make_real_shaped(bundle):
     """Transform the committed synthetic fixture into a test-generated real-shaped bundle.
     This is not represented as real evidence; it only proves the machinery does not
     structurally require synthetic markers."""
-    replacements = {
-        "synthetic://iteration1-report": "artifact://iteration1-report",
-        "synthetic://candidates": "artifact://candidates",
-        "synthetic://vacuity/PY04-D10-run1": "artifact://vacuity/PY04-D10-run1",
-        "synthetic://retention/PY04-D10-run1": "artifact://retention/PY04-D10-run1",
-        "synthetic://row-evidence/PY04-D10-run1": "artifact://row-evidence/PY04-D10-run1",
-    }
+    def realref(reference):
+        return reference.replace("synthetic://", "artifact://", 1) if isinstance(reference, str) else reference
+
     pin = load(bundle, "PINNED_SOURCE.json")
     pin["synthetic_fixture"] = False
     pin["boundary"] = rv.REAL_SHAPED_BUNDLE_BOUNDARY
     for entry in pin["files"]:
         if entry["role"] == "artifact":
-            entry["reference"] = replacements[entry["reference"]]
-    save(bundle, "PINNED_SOURCE.json", pin)
+            entry["reference"] = realref(entry["reference"])
 
-    for rel in [
-        "artifacts/baseline_iteration1.json",
-        "artifacts/candidate_manifest.json",
-        "artifacts/vacuity_PY04-D10_run1.json",
-        "artifacts/retention_PY04-D10_run1.json",
-        "artifacts/row_evidence_PY04-D10_run1.json",
-    ]:
+    # Remove synthetic markers from every JSON artifact and replace textual notes;
+    # schema-exact artifacts (candidate manifest, iteration-1 report) carry no marker.
+    for artifact_path in sorted((bundle / "artifacts").glob("*.json")):
+        rel = str(artifact_path.relative_to(bundle))
         obj = load(bundle, rel)
         obj.pop("synthetic", None)
         if rel.endswith("baseline_iteration1.json"):
             obj["boundary"] = "test-generated real-shaped iteration-1 artifact fixture — schema-shape test data only"
-        elif rel.endswith("candidate_manifest.json"):
-            obj["candidates"][0]["note"] = "test-generated real-shaped structural fixture only"
         elif rel.endswith("vacuity_PY04-D10_run1.json"):
             obj["reason"] = "test-generated real-shaped witness replay fixture"
         elif rel.endswith("retention_PY04-D10_run1.json"):
             obj["reason"] = "test-generated real-shaped retention fixture"
         elif rel.endswith("row_evidence_PY04-D10_run1.json"):
             obj["note"] = "test-generated real-shaped row evidence fixture only"
+        elif rel.startswith("artifacts/candidate_") and not rel.endswith("candidate_manifest.json"):
+            obj["note"] = "test-generated real-shaped structural fixture only"
         save(bundle, rel, obj)
+
+    # Candidate artifact bytes changed, so recompute manifest entries and references.
+    manifest_rel = "artifacts/candidate_manifest.json"
+    manifest = load(bundle, manifest_rel)
+    for entry in manifest["entries"]:
+        entry["artifact_reference"] = realref(entry["artifact_reference"])
+        pin_entry = next(e for e in pin["files"] if e.get("reference") == entry["artifact_reference"])
+        data = (bundle / pin_entry["path"]).read_bytes()
+        entry["sha256"] = hashlib.sha256(data).hexdigest()
+        entry["byte_count"] = len(data)
+    save(bundle, manifest_rel, manifest)
+
+    # Real-shaped dry runs must pin a policy document and executor identity.
+    policy_rel = "artifacts/policy_document.json"
+    save(bundle, policy_rel, {
+        "schema": "test-generated-policy-document/v0",
+        "policy_id": "test-generated-real-shaped-policy",
+        "note": "test-generated real-shaped structural fixture only",
+    })
+    policy_bytes = (bundle / policy_rel).read_bytes()
+    policy_sha = hashlib.sha256(policy_bytes).hexdigest()
+    pin["files"].append({"path": policy_rel, "reference": "artifact://policy-document", "role": "artifact", "sha256": policy_sha})
 
     plan = load(bundle, "plan.json")
     generation = plan["candidate_generation"]
-    generation["candidate_bytes"]["manifest_reference"] = replacements[generation["candidate_bytes"]["manifest_reference"]]
+    generation["candidate_bytes"]["manifest_reference"] = realref(generation["candidate_bytes"]["manifest_reference"])
+    manifest_bytes = (bundle / manifest_rel).read_bytes()
+    generation["candidate_bytes"]["manifest_digest"] = hashlib.sha256(manifest_bytes).hexdigest()
+    generation["candidate_bytes"]["byte_count"] = len(manifest_bytes)
     generation["provenance"] = {"class": "producer_declared", "trust_basis": rv.PRODUCER_DECLARED_TRUST_BASIS}
+    generation["policy_document"] = {"reference": "artifact://policy-document", "sha256": policy_sha}
+    plan["measurement_executor"] = {
+        "mode": "pinned_binary",
+        "source_commit": "0" * 40,
+        "binary_sha256": "1" * 64,
+        "version": "test-generated-real-shaped-v0",
+    }
     for cohort in plan["cohorts"].values():
         binding = cohort["baseline_labels_binding"]
-        binding["artifact_reference"] = replacements[binding["artifact_reference"]]
+        binding["artifact_reference"] = realref(binding["artifact_reference"])
         binding["sha256"] = hashlib.sha256((bundle / "artifacts" / "baseline_iteration1.json").read_bytes()).hexdigest()
-    generation["candidate_bytes"]["manifest_digest"] = hashlib.sha256((bundle / "artifacts" / "candidate_manifest.json").read_bytes()).hexdigest()
-    generation["candidate_bytes"]["byte_count"] = len((bundle / "artifacts" / "candidate_manifest.json").read_bytes())
     save(bundle, "plan.json", plan)
 
     report = load(bundle, "report.confirmatory.json")
     report["synthetic"] = False
+    entries = {f"{e['cohort_key']['id']}/run{e['cohort_key']['run']}": e for e in manifest["entries"]}
     for row in report["rows"]:
+        key = f"{row['cohort_key']['id']}/run{row['cohort_key']['run']}"
+        entry = entries[key]
+        row["candidate_artifact"] = {"reference": entry["artifact_reference"], "sha256": entry["sha256"]}
         for artifact in row["evidence_artifacts"]:
-            artifact["reference"] = replacements[artifact["reference"]]
+            artifact["reference"] = realref(artifact["reference"])
     save(bundle, "report.confirmatory.json", report)
 
+    save(bundle, "PINNED_SOURCE.json", pin)
     refresh_plan_and_report_binding(bundle)
     refresh_report_artifact_digests(bundle)
 
@@ -427,7 +454,7 @@ def test_candidate_bytes_digest_tamper_fails(tmp_path):
     save(bundle, "plan.json", plan)
     repin(bundle)
     report, code = run(bundle)
-    assert code == 1 and "manifest digest mismatch" in problems(report)
+    assert code == 1 and "manifest raw sha256 mismatch" in problems(report)
 
 
 def test_candidate_byte_count_tamper_fails(tmp_path):
@@ -438,6 +465,147 @@ def test_candidate_byte_count_tamper_fails(tmp_path):
     repin(bundle)
     report, code = run(bundle)
     assert code == 1 and "byte_count mismatch" in problems(report)
+
+
+def test_candidate_manifest_raw_sha256_mismatch_rejected(tmp_path):
+    b=clone(tmp_path); rel=b/'artifacts'/'candidate_manifest.json'; rel.write_bytes(rel.read_bytes()+b' '); repin(b)
+    r,c=run(b); assert c==1 and 'manifest raw sha256 mismatch' in problems(r)
+
+
+def test_candidate_manifest_byte_count_mismatch_rejected(tmp_path):
+    b=clone(tmp_path); p=load(b,'plan.json'); p['candidate_generation']['candidate_bytes']['byte_count']+=1; save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'manifest byte_count mismatch' in problems(r)
+
+
+def test_candidate_manifest_missing_cohort_key_rejected(tmp_path):
+    b=clone(tmp_path); rel='artifacts/candidate_manifest.json'; m=load(b,rel); m['entries']=m['entries'][1:]; save(b,rel,m); repin(b)
+    r,c=run(b); assert c==1 and 'cohort key coverage mismatch' in problems(r) and 'missing=' in problems(r)
+
+
+def test_candidate_manifest_extra_cohort_key_rejected(tmp_path):
+    b=clone(tmp_path); rel='artifacts/candidate_manifest.json'; m=load(b,rel); extra=dict(m['entries'][0]); extra['cohort_key']={'id':'ZZ99-D99','run':1}; m['entries'].append(extra); save(b,rel,m); repin(b)
+    r,c=run(b); assert c==1 and 'cohort key coverage mismatch' in problems(r) and 'extra=' in problems(r)
+
+
+def test_candidate_manifest_duplicate_cohort_key_rejected(tmp_path):
+    b=clone(tmp_path); rel='artifacts/candidate_manifest.json'; m=load(b,rel); m['entries'].append(dict(m['entries'][0])); save(b,rel,m); repin(b)
+    r,c=run(b); assert c==1 and 'duplicate key' in problems(r)
+
+
+def test_candidate_artifact_sha256_mismatch_rejected(tmp_path):
+    b=clone(tmp_path); rel=b/'artifacts'/'candidate_PY04-D10_run1.json'; rel.write_bytes(rel.read_bytes()+b' '); repin(b)
+    r,c=run(b); assert c==1 and 'candidate artifact sha256 mismatch' in problems(r)
+
+
+def test_candidate_artifact_byte_count_mismatch_rejected(tmp_path):
+    b=clone(tmp_path); rel='artifacts/candidate_manifest.json'; m=load(b,rel)
+    entry=next(e for e in m['entries'] if e['cohort_key']['id']=='PY04-D10'); entry['byte_count']+=1; save(b,rel,m); repin(b)
+    r,c=run(b); assert c==1 and 'candidate artifact byte_count mismatch' in problems(r)
+
+
+def test_candidate_manifest_bytes_missing_rejected(tmp_path):
+    b=clone(tmp_path); (b/'artifacts'/'candidate_manifest.json').unlink()
+    r,c=run(b); assert c==1 and 'referenced manifest bytes absent' in problems(r)
+
+
+def test_candidate_artifact_bytes_missing_rejected(tmp_path):
+    b=clone(tmp_path); (b/'artifacts'/'candidate_PY04-D10_run1.json').unlink()
+    r,c=run(b); assert c==1 and 'candidate artifact bytes absent' in problems(r)
+
+
+def test_report_row_candidate_artifact_mismatch_rejected(tmp_path):
+    b=clone(tmp_path); report_obj=load(b,'report.confirmatory.json'); report_obj['rows'][0]['candidate_artifact']['sha256']='0'*64; save(b,'report.confirmatory.json',report_obj); repin(b)
+    r,c=run(b); assert c==1 and 'does not exactly match manifest entry' in problems(r)
+
+
+def test_report_row_candidate_artifact_reference_mismatch_rejected(tmp_path):
+    b=clone(tmp_path); report_obj=load(b,'report.confirmatory.json'); report_obj['rows'][0]['candidate_artifact']['reference']='synthetic://candidate/PY03-D05-run1'; save(b,'report.confirmatory.json',report_obj); repin(b)
+    r,c=run(b); assert c==1 and 'does not exactly match manifest entry' in problems(r)
+
+
+def test_real_shaped_policy_document_malformed_shape_rejected(tmp_path):
+    b=clone(tmp_path); make_real_shaped(b); p=load(b,'plan.json'); p['candidate_generation']['policy_document']={'reference':'artifact://policy-document'}; save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'candidate_generation.policy_document: shape mismatch' in problems(r)
+
+
+def test_real_shaped_policy_document_missing_rejected(tmp_path):
+    b=clone(tmp_path); make_real_shaped(b); (b/'artifacts'/'policy_document.json').unlink()
+    r,c=run(b); assert c==1 and 'policy_document: referenced bytes absent' in problems(r)
+
+
+def test_real_shaped_policy_document_digest_mismatch_rejected(tmp_path):
+    b=clone(tmp_path); make_real_shaped(b); rel=b/'artifacts'/'policy_document.json'; rel.write_bytes(rel.read_bytes()+b' '); repin(b)
+    r,c=run(b); assert c==1 and 'policy_document: sha256 mismatch' in problems(r)
+
+
+def test_real_shaped_synthetic_executor_mixture_rejected(tmp_path):
+    b=clone(tmp_path); make_real_shaped(b); p=load(b,'plan.json'); p['measurement_executor']={'mode':'synthetic_no_measurement'}; save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'producer_declared candidates require pinned_binary executor' in problems(r)
+
+
+def test_synthetic_pinned_executor_mixture_rejected(tmp_path):
+    b=clone(tmp_path); p=load(b,'plan.json'); p['measurement_executor']={'mode':'pinned_binary','source_commit':'0'*40,'binary_sha256':'1'*64,'version':'v0'}; save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'synthetic candidates require synthetic_no_measurement executor' in problems(r)
+
+
+def test_real_shaped_vacuity_plan_digest_absent_rejected(tmp_path):
+    b=clone(tmp_path); make_real_shaped(b); rel='artifacts/vacuity_PY04-D10_run1.json'; v=load(b,rel); v.pop('plan_digest'); save(b,rel,v); refresh_report_artifact_digests(b)
+    r,c=run(b); assert c==1 and 'real-shaped protocol requires plan_digest' in problems(r)
+
+
+def test_real_shaped_vacuity_plan_digest_mismatch_rejected(tmp_path):
+    b=clone(tmp_path); make_real_shaped(b); rel='artifacts/vacuity_PY04-D10_run1.json'; v=load(b,rel); v['plan_digest']='0'*64; save(b,rel,v); refresh_report_artifact_digests(b)
+    r,c=run(b); assert c==1 and 'declared plan_digest does not bind the frozen plan' in problems(r)
+
+
+def test_candidate_manifest_schema_mismatch_rejected(tmp_path):
+    b=clone(tmp_path); rel='artifacts/candidate_manifest.json'; m=load(b,rel); m['schema_version']='mumei-demo.invented-candidate-manifest/v999'; save(b,rel,m); repin(b)
+    r,c=run(b); assert c==1 and 'must exactly equal iteration2 candidate manifest schema' in problems(r)
+
+
+def test_candidate_manifest_entry_exact_keys_rejected(tmp_path):
+    b=clone(tmp_path); rel='artifacts/candidate_manifest.json'; m=load(b,rel); m['entries'][0]['unexpected']=1; save(b,rel,m); repin(b)
+    r,c=run(b); assert c==1 and 'candidate_manifest.entries[0]: shape mismatch' in problems(r)
+
+
+def test_measurement_executor_missing_rejected(tmp_path):
+    b=clone(tmp_path); p=load(b,'plan.json'); p.pop('measurement_executor'); save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'measurement_executor' in problems(r)
+
+
+def test_pinned_executor_source_commit_malformed_rejected(tmp_path):
+    b=clone(tmp_path); make_real_shaped(b); p=load(b,'plan.json'); p['measurement_executor']['source_commit']='abc'; save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'source_commit: must be exact 40-char lowercase hex commit' in problems(r)
+
+
+def test_synthetic_nonnull_policy_document_rejected(tmp_path):
+    b=clone(tmp_path); p=load(b,'plan.json'); p['candidate_generation']['policy_document']={'reference':'synthetic://policy','sha256':'0'*64}; save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'synthetic dry-run must carry null policy_document' in problems(r)
+
+
+def test_synthetic_marker_exemption_cannot_be_reused_by_other_artifacts(tmp_path):
+    b=clone(tmp_path); rel='artifacts/row_evidence_PY04-D10_run1.json'; artifact=load(b,rel); artifact.pop('synthetic'); artifact['schema_version']=rv.CANDIDATE_MANIFEST_SCHEMA; save(b,rel,artifact); refresh_report_artifact_digests(b)
+    r,c=run(b); assert c==1 and 'JSON artifact lacks explicit synthetic=true marker' in problems(r)
+
+
+def test_invalidation_required_rule_missing_rejected(tmp_path):
+    b=clone(tmp_path); p=load(b,'plan.json'); p['post_outcome_invalidation']['rules']=p['post_outcome_invalidation']['rules'][1:]; save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'missing required verbatim rule' in problems(r)
+
+
+def test_invalidation_malformed_shape_rejected(tmp_path):
+    b=clone(tmp_path); p=load(b,'plan.json'); p['post_outcome_invalidation']=['not-an-object']; save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'exact object shape {rules} required' in problems(r)
+
+
+def test_invalidation_extra_key_rejected(tmp_path):
+    b=clone(tmp_path); p=load(b,'plan.json'); p['post_outcome_invalidation']['partial_salvage_allowed']=True; save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'exact object shape {rules} required' in problems(r)
+
+
+def test_invalidation_duplicate_rule_rejected(tmp_path):
+    b=clone(tmp_path); p=load(b,'plan.json'); rules=p['post_outcome_invalidation']['rules']; rules.append(rules[0]); save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'duplicate rules prohibited' in problems(r)
 
 
 def test_iteration1_row_mapping_reference_missing_fails(tmp_path):
