@@ -535,3 +535,47 @@ class TestTopLevelWholesale:
         mutate_json(tr, lambda d: d.__setitem__("report_only", False))
         repin(b, "trust-report.json")
         assert run(b)["overall"] != "verified"
+
+
+class TestTopLevelKeyExactness:
+    """residual blocking regression: extra top-level keys are smuggled truth
+    claims — the report shape must be exactly the deterministic vocabulary."""
+
+    def test_extra_overclaim_key_fails(self, tmp_path):
+        b = mirror(tmp_path)
+        tr = b / "trust-report.json"
+        mutate_json(tr, lambda d: d.__setitem__("approval", True))
+        repin(b, "trust-report.json")
+        r = run(b)
+        assert r["overall"] != "verified"
+        assert any("exactly" in p for p in r["problems"])
+
+    def test_extra_innocuous_key_fails(self, tmp_path):
+        b = mirror(tmp_path)
+        tr = b / "trust-report.json"
+        mutate_json(tr, lambda d: d.__setitem__("note", "harmless looking"))
+        repin(b, "trust-report.json")
+        assert run(b)["overall"] != "verified"
+
+    def test_missing_key_fails(self, tmp_path):
+        b = mirror(tmp_path)
+        tr = b / "trust-report.json"
+        mutate_json(tr, lambda d: d.pop("taxonomy_problems"))
+        repin(b, "trust-report.json")
+        r = run(b)
+        assert r["overall"] != "verified"
+        assert any("exactly" in p for p in r["problems"])
+
+    def test_missing_lanes_key_fails(self, tmp_path):
+        b = mirror(tmp_path)
+        tr = b / "trust-report.json"
+        mutate_json(tr, lambda d: d.pop("lanes"))
+        repin(b, "trust-report.json")
+        assert run(b)["overall"] != "verified"
+
+    def test_correctness_key_fails(self, tmp_path):
+        b = mirror(tmp_path)
+        tr = b / "trust-report.json"
+        mutate_json(tr, lambda d: d.__setitem__("correctness", "established"))
+        repin(b, "trust-report.json")
+        assert run(b)["overall"] != "verified"

@@ -629,6 +629,11 @@ def validate_report_shape(report: object) -> list[str]:
         # a producer-recorded opt-in binds nothing consumer-side, but it must
         # be surfaced loudly rather than passing silently
         problems.append("vendored report records a producer-side opt-in — the consumer never adopts producer-declared acceptance; this lane validates the no-opt-in deterministic artifact only")
+    expected_top_keys = {"schema_version", "lanes", "ok", "producer_declared_accepted", "report_only", "taxonomy_problems", "trust_boundary"}
+    if isinstance(report, dict) and set(report.keys()) != expected_top_keys:
+        extra = sorted(set(report.keys()) - expected_top_keys)
+        missing = sorted(expected_top_keys - set(report.keys()))
+        problems.append(f"top-level keys must be exactly {sorted(expected_top_keys)} — extra keys {extra} risk smuggled truth claims (e.g. approval/authority vocabulary), missing keys {missing} break the deterministic contract; both fail closed")
     if report.get("trust_boundary") != EXPECTED_TRUST_BOUNDARY:
         problems.append("trust_boundary text diverges from the consumer-pinned deterministic wording — a weakened or strengthened boundary changes what the report means; prose drift is taxonomy drift and fails closed")
 
