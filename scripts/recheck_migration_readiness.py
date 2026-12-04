@@ -849,7 +849,9 @@ def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
                 if report.get(key) != expected.get(key):
                     problems.append(f"report field {key!r} diverges from independent re-derivation of the vendored inputs — tampered, fabricated, or stale content never survives wholesale recomputation")
             recomputed["wholesale_rederivation"] = "compared" if report == expected else "divergent"
-        except Exception as exc:  # noqa: S110 — malformed input shapes already fail closed upstream; the wholesale pass is additive strictness and must never traceback
+        except (AttributeError, TypeError, KeyError, IndexError) as exc:
+            # malformed input shapes already fail closed upstream — the wholesale
+            # pass is additive strictness and must never introduce a traceback
             recomputed["wholesale_rederivation"] = f"skipped: {type(exc).__name__}"
 
     # --- pack cross-pin recomputed byte-exact
