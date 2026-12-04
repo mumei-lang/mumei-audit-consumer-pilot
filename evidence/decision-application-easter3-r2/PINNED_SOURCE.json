@@ -84,6 +84,41 @@
       "vendored": "spec_validation_current_reqlinked.json"
     }
   ],
+  "lane_descriptor": {
+    "after_open_rows": [],
+    "artifact_names": {
+      "application": "app_application.json",
+      "contract": "mumei__easter3.mm",
+      "event": "app_external-event.retrieval-recorded.json",
+      "pack": "evidence__pack.json",
+      "packet": "app_decision-packet.consumed.json",
+      "policy": "policy_authorized_decision_actors.json",
+      "readiness": "readiness_report.json",
+      "requirements": "requirements.json",
+      "requirements_after": "app_requirements.after.json",
+      "requirements_before": "requirements.before.json",
+      "traceability": "agent_traceability.json"
+    },
+    "before_open_rows": [
+      "R2"
+    ],
+    "expected_transition": {
+      "after_status": "formalized",
+      "before_status": "needs_review"
+    },
+    "lane": "real_migration_easter3",
+    "requirement_id": "R2",
+    "schema": "mumei-audit-consumer-pilot.decision-application-lane-descriptor/v0",
+    "schemas": {
+      "application": "mumei-demo.human-decision-application/v0",
+      "command": "mumei-demo.human-decision-command/v0",
+      "event": "mumei-demo.external-decision-event/v0",
+      "pack": "mumei-demo.easter3-evidence-pack/v0",
+      "packet": "mumei-demo.human-decision-packet/v0",
+      "policy": "mumei-demo.decision-actor-policy/v0"
+    },
+    "traceability_requirement_id": "REQ-R2"
+  },
   "merged_via": {
     "byte_identity_basis": "content sha256 digests \u2014 commit existence is never the evidentiary basis",
     "merge_commit": "64d9e5cfa17eff9604b3b4b12eb79944aea9ead3",

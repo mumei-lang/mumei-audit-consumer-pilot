@@ -273,3 +273,194 @@ def test_retrieval_recorded_classification_required(bundle_copy):
     mutate_json(bundle_copy, "app_external-event.retrieval-recorded.json", mut)
     report = run(bundle_copy)
     assert report["outcome"] == "failed"
+
+
+# ---------- data-driven generalization (synthetic second lane) ----------
+
+def synthesize_second_lane(bundle, lane="real_migration_payment", row="P1", trace="REQ-P1"):
+    """Rewrite the vendored easter3 bundle into a coherent synthetic second
+    lane — same machinery, different data. All digests re-pinned."""
+    def load(name):
+        return json.loads((bundle / name).read_text())
+    def save(name, obj):
+        (bundle / name).write_text(json.dumps(obj, indent=2, sort_keys=True) + "\n")
+
+    for name in ("requirements.json", "app_requirements.after.json", "requirements.before.json"):
+        obj = load(name)
+        for r in obj["requirements"]:
+            if r.get("id") == "R2":
+                r["id"] = row
+        save(name, obj)
+
+    trace_obj = load("agent_traceability.json")
+    for r in trace_obj["requirements"]:
+        if r.get("requirement_id") == "REQ-R2":
+            r["requirement_id"] = trace
+    save("agent_traceability.json", trace_obj)
+
+    event = load("app_external-event.retrieval-recorded.json")
+    command = json.loads(event["event"]["body"])
+    command["lane"] = lane
+    command["requirement_id"] = row
+    body = json.dumps(command, sort_keys=True)
+    event["event"]["body"] = body
+    import hashlib as hl
+    event["event"]["body_sha256"] = hl.sha256(body.encode()).hexdigest()
+    save("app_external-event.retrieval-recorded.json", event)
+
+    app = load("app_application.json")
+    app["lane"] = lane
+    app["row"] = row
+    diff = app["readiness_diff"]
+    diff["before_open_rows"] = [row]
+    diff["row_status_change"]["row"] = row
+    save("app_application.json", app)
+
+    packet = load("app_decision-packet.consumed.json")
+    packet["lane"] = lane
+    packet["requirement_id"] = row
+    save("app_decision-packet.consumed.json", packet)
+
+    # cascade digests must stay coherent — a real producer lane would carry
+    # correct content-identity edges; recompute them for the synthetic surface
+    app = load("app_application.json")
+    ids = app["input_identities"]
+    ids["event_record_sha256"] = hl.sha256((bundle / "app_external-event.retrieval-recorded.json").read_bytes()).hexdigest()
+    save("app_application.json", app)
+
+    pin0 = json.loads((bundle / "PINNED_SOURCE.json").read_text())
+    by_producer = {e["producer_path"]: e["vendored"] for e in pin0["files"] if "revision" not in e}
+    readiness = load("readiness_report.json")
+    for key, ref in (readiness.get("inputs") or {}).items():
+        if isinstance(ref, dict) and ref.get("path") in by_producer:
+            ref["sha256"] = hl.sha256((bundle / by_producer[ref["path"]]).read_bytes()).hexdigest()
+    save("readiness_report.json", readiness)
+
+    pack = load("evidence__pack.json")
+    for art in pack.get("artifacts") or []:
+        vendored = by_producer.get(art.get("path"))
+        if vendored and art.get("edge_class") == "content_identity":
+            art["sha256"] = hl.sha256((bundle / vendored).read_bytes()).hexdigest()
+    save("evidence__pack.json", pack)
+
+    pin = json.loads((bundle / "PINNED_SOURCE.json").read_text())
+    desc = pin["lane_descriptor"]
+    desc["lane"] = lane
+    desc["requirement_id"] = row
+    desc["traceability_requirement_id"] = trace
+    desc["before_open_rows"] = [row]
+    (bundle / "PINNED_SOURCE.json").write_text(json.dumps(pin, indent=2, sort_keys=True) + "\n")
+    repin(bundle)
+
+
+def test_synthetic_second_lane_verifies_without_code_changes(bundle_copy):
+    """The same engine validates a different lane/row surface purely from
+    descriptor data — no harness edit. This is the generalization evidence."""
+    synthesize_second_lane(bundle_copy)
+    report = run(bundle_copy)
+    assert report["outcome"] == "verified", report["problems"][:3]
+    assert report["lane"] == "real_migration_payment"
+    assert report["row"] == "P1"
+
+
+def test_descriptor_absent_fails_closed(bundle_copy):
+    pin_path = bundle_copy / "PINNED_SOURCE.json"
+    pin = json.loads(pin_path.read_text())
+    del pin["lane_descriptor"]
+    pin_path.write_text(json.dumps(pin, indent=2, sort_keys=True) + "\n")
+    report = run(bundle_copy)
+    assert report["outcome"] == "not_established"
+    assert "descriptor" in report["detail"]
+
+
+def test_descriptor_unsupported_schema_version_fails_closed(bundle_copy):
+    pin_path = bundle_copy / "PINNED_SOURCE.json"
+    pin = json.loads(pin_path.read_text())
+    pin["lane_descriptor"]["schema"] = "mumei-audit-consumer-pilot.decision-application-lane-descriptor/v99"
+    pin_path.write_text(json.dumps(pin, indent=2, sort_keys=True) + "\n")
+    report = run(bundle_copy)
+    assert report["outcome"] == "not_established"
+    assert "unsupported" in report["detail"]
+
+
+def test_descriptor_missing_keys_fails_closed(bundle_copy):
+    pin_path = bundle_copy / "PINNED_SOURCE.json"
+    pin = json.loads(pin_path.read_text())
+    del pin["lane_descriptor"]["artifact_names"]["pack"]
+    pin_path.write_text(json.dumps(pin, indent=2, sort_keys=True) + "\n")
+    report = run(bundle_copy)
+    assert report["outcome"] == "not_established"
+
+
+def test_descriptor_lane_mismatch_fails_closed(bundle_copy):
+    """Descriptor claims a different lane than the artifacts carry — the
+    command/application/packet bindings must fail closed."""
+    pin_path = bundle_copy / "PINNED_SOURCE.json"
+    pin = json.loads(pin_path.read_text())
+    pin["lane_descriptor"]["lane"] = "real_migration_other"
+    pin_path.write_text(json.dumps(pin, indent=2, sort_keys=True) + "\n")
+    report = run(bundle_copy)
+    assert report["outcome"] == "failed"
+
+
+def test_descriptor_wrong_row_fails_closed(bundle_copy):
+    pin_path = bundle_copy / "PINNED_SOURCE.json"
+    pin = json.loads(pin_path.read_text())
+    pin["lane_descriptor"]["requirement_id"] = "R9"
+    pin_path.write_text(json.dumps(pin, indent=2, sort_keys=True) + "\n")
+    report = run(bundle_copy)
+    assert report["outcome"] == "failed"
+
+
+def test_descriptor_transition_mismatch_fails_closed(bundle_copy):
+    pin_path = bundle_copy / "PINNED_SOURCE.json"
+    pin = json.loads(pin_path.read_text())
+    pin["lane_descriptor"]["expected_transition"]["before_status"] = "assumed"
+    pin_path.write_text(json.dumps(pin, indent=2, sort_keys=True) + "\n")
+    report = run(bundle_copy)
+    assert report["outcome"] == "failed"
+
+
+def test_descriptor_pack_schema_mismatch_fails_closed(bundle_copy):
+    pin_path = bundle_copy / "PINNED_SOURCE.json"
+    pin = json.loads(pin_path.read_text())
+    pin["lane_descriptor"]["schemas"]["pack"] = "mumei-demo.other-pack/v0"
+    pin_path.write_text(json.dumps(pin, indent=2, sort_keys=True) + "\n")
+    report = run(bundle_copy)
+    assert report["outcome"] == "failed"
+
+
+# ---------- easter3 regression invariance ----------
+
+def test_easter3_report_surface_unchanged_by_generalization():
+    """Regression pin: the generalization slice must not alter the easter3
+    lane's outcome, check surface, digests, or boundary wording."""
+    report, code = rda.recheck()
+    assert report["outcome"] == "verified"
+    assert code == 0
+    assert len(report["checks"]) == 31
+    assert [c["check"] for c in report["checks"]] == [
+        "pin_integrity", "strict_json_no_duplicate_keys", "event_schema",
+        "event_retrieval_recorded_classification", "event_url_shape", "event_body_digest",
+        "event_actor_present", "event_command_binding", "retrieval_metadata_acquisition_only",
+        "application_schema", "application_lane_row", "application_decision_is_record",
+        "application_event_digest_binding", "policy_schema", "application_policy_digest_binding",
+        "actor_authorized", "revalidation_spec_identity", "readiness_diff_shape",
+        "no_declared_cross_row_effects", "application_landed_verbatim", "independent_cross_row_diff",
+        "r2_formalized_in_requirements", "traceability_mirror_formalized", "approval_never_upgraded",
+        "pack_content_identity_cascade", "pack_requirements_pin", "readiness_input_digest_cascade",
+        "readiness_packaging_only", "consumed_packet_targeting", "packet_retirement_note",
+        "no_upgrade_laundering",
+    ]
+    assert all(c["ok"] for c in report["checks"])
+    assert report["lane"] == "real_migration_easter3"
+    assert report["row"] == "R2"
+    assert report["boundary"] == (
+        "independent consumer re-check establishes internal consistency and digest integrity of the "
+        "producer-published evidence chain only — never approval, correctness, adequacy, business "
+        "suitability, detection, or semantic equivalence; the decision remains a business/domain "
+        "decision record"
+    )
+    assert report["packet_binding_source"] == "digest-bound vendored bytes — recomputed independently; never producer text"
+    assert report["chain_binding_basis"].startswith("retrieval-recorded evidence is producer-declared acquisition evidence only")
+    assert report["producer_revision"] == "64d9e5cfa17eff9604b3b4b12eb79944aea9ead3"

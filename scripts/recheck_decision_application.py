@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""Independent consumer re-check of the easter3 R2 decision-application evidence
-chain (consumer-pilot#100).
+"""Independent consumer re-check of decision-application evidence chains
+(consumer-pilot#100; generalized data-driven slice).
 
-The artifacts (mumei-demo#567 head, schema family ``mumei-demo.*``) are vendored
-byte-for-byte under ``evidence/decision-application-easter3-r2/`` at the producer
-revisions recorded in ``PINNED_SOURCE.json``. This harness treats them as
+The easter3 R2 artifacts (mumei-demo#567 merged surface, schema family
+``mumei-demo.*``) are vendored byte-for-byte under
+``evidence/decision-application-easter3-r2/`` at the producer revisions recorded
+in ``PINNED_SOURCE.json``. Lane identity, row targeting, artifact names, schema
+versions, and the expected before/after transition are NOT hard-coded: they come
+from the ``lane_descriptor`` object embedded in the bundle pin
+(``mumei-audit-consumer-pilot.decision-application-lane-descriptor/v0``), so a
+future lane (e.g. payment_ledger P1) is pinned by data, not by editing this
+harness. Missing, malformed, or unsupported-version descriptors fail closed. This harness treats them as
 untrusted bytes and independently verifies, fail-closed, without importing or
 executing any producer code:
 
@@ -60,6 +66,16 @@ BUNDLE = ROOT / "evidence" / "decision-application-easter3-r2"
 
 REPORT_SCHEMA = "mumei-audit-consumer-pilot.decision-application-recheck/v0"
 PIN_SCHEMA = "mumei-audit-consumer-pilot.decision-application-pin/v0"
+DESCRIPTOR_SCHEMA = "mumei-audit-consumer-pilot.decision-application-lane-descriptor/v0"
+DESCRIPTOR_REQUIRED_KEYS = {
+    "lane", "requirement_id", "traceability_requirement_id", "expected_transition",
+    "before_open_rows", "after_open_rows", "artifact_names", "schemas",
+}
+ARTIFACT_NAME_KEYS = {
+    "event", "application", "packet", "policy", "requirements", "requirements_before",
+    "requirements_after", "traceability", "pack", "readiness", "contract",
+}
+SCHEMA_KEYS = {"event", "command", "application", "packet", "policy", "pack"}
 EVENT_SCHEMA = "mumei-demo.external-decision-event/v0"
 COMMAND_SCHEMA = "mumei-demo.human-decision-command/v0"
 APPLICATION_SCHEMA = "mumei-demo.human-decision-application/v0"
@@ -159,6 +175,51 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
     if pin_err or not isinstance(pin, dict) or pin.get("schema") != PIN_SCHEMA:
         return {"schema": REPORT_SCHEMA, "outcome": "not_established", "detail": f"pin file invalid: {pin_err or 'schema drift'}"}, 1
 
+    # --- lane descriptor: data-driven lane identity, fail closed ---------------
+    desc = pin.get("lane_descriptor")
+    desc_problems = []
+    if not isinstance(desc, dict):
+        desc_problems.append("lane descriptor absent or not an object")
+    else:
+        if desc.get("schema") != DESCRIPTOR_SCHEMA:
+            desc_problems.append(f"lane descriptor schema {desc.get('schema')!r} unsupported — exact {DESCRIPTOR_SCHEMA} required, drift fails closed")
+        missing = sorted(DESCRIPTOR_REQUIRED_KEYS - set(desc))
+        if missing:
+            desc_problems.append(f"lane descriptor missing keys: {missing}")
+        else:
+            if not isinstance(desc.get("lane"), str) or not desc["lane"].strip():
+                desc_problems.append("descriptor lane missing or empty")
+            if not isinstance(desc.get("requirement_id"), str) or not desc["requirement_id"].strip():
+                desc_problems.append("descriptor requirement_id missing or empty")
+            transition = desc.get("expected_transition")
+            if not isinstance(transition, dict) or not all(isinstance(transition.get(k), str) for k in ("before_status", "after_status")):
+                desc_problems.append("descriptor expected_transition malformed")
+            if not isinstance(desc.get("before_open_rows"), list) or not isinstance(desc.get("after_open_rows"), list):
+                desc_problems.append("descriptor open-row surfaces malformed")
+            names = desc.get("artifact_names")
+            if not isinstance(names, dict) or sorted(ARTIFACT_NAME_KEYS - set(names)) or not all(isinstance(v, str) for v in names.values()):
+                desc_problems.append("descriptor artifact_names incomplete or malformed")
+            schemas = desc.get("schemas")
+            if not isinstance(schemas, dict) or sorted(SCHEMA_KEYS - set(schemas)) or not all(isinstance(v, str) for v in schemas.values()):
+                desc_problems.append("descriptor schemas incomplete or malformed")
+    if desc_problems:
+        return {
+            "schema": REPORT_SCHEMA,
+            "outcome": "not_established",
+            "detail": "lane descriptor invalid — " + "; ".join(desc_problems),
+            "descriptor_problems": desc_problems,
+        }, 1
+
+    LANE = desc["lane"]
+    ROW = desc["requirement_id"]
+    TRACE_ROW = desc["traceability_requirement_id"]
+    BEFORE_STATUS = desc["expected_transition"]["before_status"]
+    AFTER_STATUS = desc["expected_transition"]["after_status"]
+    BEFORE_OPEN = desc["before_open_rows"]
+    AFTER_OPEN = desc["after_open_rows"]
+    NAMES = desc["artifact_names"]
+    SCHEMAS = desc["schemas"]
+
     # --- pin integrity: vendored bytes match their pins --------------------
     blobs: dict[str, bytes] = {}
     pin_ok = True
@@ -195,8 +256,8 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
         return parsed.get(name)
 
     # --- event record internal consistency ----------------------------------
-    event = artifact("app_external-event.retrieval-recorded.json")
-    ev_ok = isinstance(event, dict) and event.get("schema") == EVENT_SCHEMA
+    event = artifact(NAMES["event"])
+    ev_ok = isinstance(event, dict) and event.get("schema") == SCHEMAS["event"]
     check("event_schema", ev_ok, "event record schema exact v0 — stale or migrated schema rejected")
     if ev_ok:
         prov = event.get("record_provenance") or {}
@@ -219,15 +280,15 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
             command, _cmd_err = strict_json_loads(body.encode("utf-8"))
             cmd_ok = (
                 isinstance(command, dict)
-                and command.get("schema") == COMMAND_SCHEMA
-                and command.get("lane") == "real_migration_easter3"
-                and command.get("requirement_id") == "R2"
+                and command.get("schema") == SCHEMAS["command"]
+                and command.get("lane") == LANE
+                and command.get("requirement_id") == ROW
                 and command.get("decision") in CANONICAL_DECISIONS
             )
             check(
                 "event_command_binding",
                 cmd_ok,
-                "body parses strict as pinned decision command targeting lane real_migration_easter3 row R2 with canonical decision",
+                f"body parses strict as pinned decision command targeting lane {LANE} row {ROW} with canonical decision",
             )
         retr = event.get("retrieval") or {}
         check(
@@ -240,29 +301,29 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
         actor = None
 
     # --- application artifact -------------------------------------------------
-    app = artifact("app_application.json")
-    app_ok = isinstance(app, dict) and app.get("schema") == APPLICATION_SCHEMA
+    app = artifact(NAMES["application"])
+    app_ok = isinstance(app, dict) and app.get("schema") == SCHEMAS["application"]
     check("application_schema", app_ok, "application artifact schema exact v0")
     if app_ok:
-        check("application_lane_row", app.get("lane") == "real_migration_easter3" and app.get("row") == "R2", "application targets lane easter3 row R2")
+        check("application_lane_row", app.get("lane") == LANE and app.get("row") == ROW, f"application targets lane {LANE} row {ROW}")
         check("application_decision_is_record", app.get("decision") in CANONICAL_DECISIONS, "decision value is canonical alternative — a business/domain record")
         identities = app.get("input_identities") or {}
-        ev_digest_ok = identities.get("event_record_sha256") == sha256(blobs["app_external-event.retrieval-recorded.json"])
+        ev_digest_ok = identities.get("event_record_sha256") == sha256(blobs[NAMES["event"]])
         check(
             "application_event_digest_binding",
             ev_digest_ok,
             "application event-record digest recomputed from vendored bytes matches" if ev_digest_ok else "event-record digest mismatch — swapped event evidence fails closed",
         )
-        policy = artifact("policy_authorized_decision_actors.json")
-        pol_ok = isinstance(policy, dict) and policy.get("schema") == POLICY_SCHEMA
+        policy = artifact(NAMES["policy"])
+        pol_ok = isinstance(policy, dict) and policy.get("schema") == SCHEMAS["policy"]
         check("policy_schema", pol_ok, "actor policy schema exact v0")
         if pol_ok:
-            pol_digest_ok = identities.get("actor_policy_sha256") == sha256(blobs["policy_authorized_decision_actors.json"])
+            pol_digest_ok = identities.get("actor_policy_sha256") == sha256(blobs[NAMES["policy"]])
             check("application_policy_digest_binding", pol_digest_ok, "actor policy digest binding recomputed")
             actor_ok = actor in (policy.get("authorized_actors") or [])
             check("actor_authorized", actor_ok, f"event actor {actor!r} is in the authorized policy set" if actor_ok else f"actor {actor!r} NOT in authorized set — forged or unauthorized actor fails closed")
         reval = app.get("revalidation") or {}
-        spec_digest = sha256(blobs["mumei__easter3.mm"])
+        spec_digest = sha256(blobs[NAMES["contract"]])
         spec_ok = reval.get("spec_sha256") == spec_digest and reval.get("spec_unchanged") is True
         check(
             "revalidation_spec_identity",
@@ -272,22 +333,22 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
         diff = app.get("readiness_diff") or {}
         rc = diff.get("row_status_change") or {}
         diff_ok = (
-            diff.get("before_open_rows") == ["R2"]
-            and diff.get("after_open_rows") == []
-            and rc.get("row") == "R2"
-            and rc.get("before") == "needs_review"
-            and rc.get("after") == "formalized"
+            diff.get("before_open_rows") == BEFORE_OPEN
+            and diff.get("after_open_rows") == AFTER_OPEN
+            and rc.get("row") == ROW
+            and rc.get("before") == BEFORE_STATUS
+            and rc.get("after") == AFTER_STATUS
         )
-        check("readiness_diff_shape", diff_ok, "readiness diff claims exactly the R2 needs_review→formalized transition")
+        check("readiness_diff_shape", diff_ok, f"readiness diff claims exactly the {ROW} {BEFORE_STATUS}→{AFTER_STATUS} transition")
         check("no_declared_cross_row_effects", app.get("cross_row_effects") == [], "no declared cross-row effects")
 
     # --- independent before/after cross-row verification ----------------------
-    before = artifact("requirements.before.json")
-    after = artifact("app_requirements.after.json")
-    lane_req = artifact("requirements.json")
+    before = artifact(NAMES["requirements_before"])
+    after = artifact(NAMES["requirements_after"])
+    lane_req = artifact(NAMES["requirements"])
     if all(isinstance(x, dict) for x in (before, after, lane_req)):
         # byte-identity: the lane file IS the after-state — application landed verbatim
-        landed = blobs["requirements.json"] == blobs["app_requirements.after.json"]
+        landed = blobs[NAMES["requirements"]] == blobs[NAMES["requirements_after"]]
         check("application_landed_verbatim", landed, "post-decision lane requirements byte-identical to application after-state")
         brows = {r.get("id"): r for r in before.get("requirements") or [] if isinstance(r, dict)}
         arows = {r.get("id"): r for r in after.get("requirements") or [] if isinstance(r, dict)}
@@ -299,29 +360,29 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
             bs, as_ = b.pop("status", None), a.pop("status", None)
             if b != a:
                 hidden.append(f"row {rid}: non-status content changed")
-            if rid == "R2":
-                if not (bs == "needs_review" and as_ == "formalized"):
-                    hidden.append(f"row R2: status transition {bs}→{as_} is not the claimed needs_review→formalized")
+            if rid == ROW:
+                if not (bs == BEFORE_STATUS and as_ == AFTER_STATUS):
+                    hidden.append(f"row {ROW}: status transition {bs}→{as_} is not the claimed {BEFORE_STATUS}→{AFTER_STATUS}")
             elif bs != as_:
                 hidden.append(f"row {rid}: status changed {bs}→{as_} — hidden cross-row effect")
         check(
             "independent_cross_row_diff",
             not hidden,
-            "independent before/after diff touches exactly R2 status — no hidden cross-row effects" if not hidden else "; ".join(hidden),
+            f"independent before/after diff touches exactly {ROW} status — no hidden cross-row effects" if not hidden else "; ".join(hidden),
         )
-        r2 = arows.get("R2") or {}
-        check("r2_formalized_in_requirements", r2.get("status") == "formalized", "R2 status formalized in post-decision requirements")
+        r2 = arows.get(ROW) or {}
+        check("r2_formalized_in_requirements", r2.get("status") == AFTER_STATUS, f"{ROW} status {AFTER_STATUS} in post-decision requirements")
     else:
         problems.append("requirements artifacts missing or malformed — cross-row verification impossible")
 
     # --- traceability mirror ----------------------------------------------------
-    trace = artifact("agent_traceability.json")
+    trace = artifact(NAMES["traceability"])
     if isinstance(trace, dict):
-        rows = [r for r in trace.get("requirements") or [] if isinstance(r, dict) and r.get("requirement_id") == "REQ-R2"]
+        rows = [r for r in trace.get("requirements") or [] if isinstance(r, dict) and r.get("requirement_id") == TRACE_ROW]
         if rows:
             mirror = rows[0]
-            m_ok = mirror.get("status") == "formalized"
-            check("traceability_mirror_formalized", m_ok, "traceability mirror REQ-R2 formalized")
+            m_ok = mirror.get("status") == AFTER_STATUS
+            check("traceability_mirror_formalized", m_ok, f"traceability mirror {TRACE_ROW} {AFTER_STATUS}")
             approval = mirror.get("approval") or {}
             check(
                 "approval_never_upgraded",
@@ -329,13 +390,13 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
                 "approval mirror stays unreviewed — the decision record never upgrades to approval",
             )
         else:
-            problems.append("traceability mirror: REQ-R2 row absent")
+            problems.append(f"traceability mirror: {TRACE_ROW} row absent")
     else:
         problems.append("traceability artifact malformed")
 
     # --- digest cascade: pack + readiness ---------------------------------------
-    pack = artifact("evidence__pack.json")
-    if isinstance(pack, dict) and pack.get("schema") == PACK_SCHEMA:
+    pack = artifact(NAMES["pack"])
+    if isinstance(pack, dict) and pack.get("schema") == SCHEMAS["pack"]:
         vendored_by_producer_path = {}
         for entry in pin["files"]:
             if "revision" not in entry:  # before-state is a different revision — not pack-covered
@@ -357,13 +418,13 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
         req_entry = next((a for a in pack.get("artifacts") or [] if a.get("id") == "requirements_artifact"), {})
         check(
             "pack_requirements_pin",
-            req_entry.get("sha256") == sha256(blobs["requirements.json"]),
+            req_entry.get("sha256") == sha256(blobs[NAMES["requirements"]]),
             "pack requirements pin matches the post-decision requirements bytes",
         )
     else:
         problems.append("evidence pack malformed or schema drift")
 
-    readiness = artifact("readiness_report.json")
+    readiness = artifact(NAMES["readiness"])
     if isinstance(readiness, dict):
         inputs = readiness.get("inputs") or {}
         input_failures = []
@@ -393,17 +454,17 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
         problems.append("readiness report malformed")
 
     # --- consumed packet consistency ---------------------------------------------
-    packet = artifact("app_decision-packet.consumed.json")
-    if isinstance(packet, dict) and packet.get("schema") == PACKET_SCHEMA:
+    packet = artifact(NAMES["packet"])
+    if isinstance(packet, dict) and packet.get("schema") == SCHEMAS["packet"]:
         pkt_ok = (
-            packet.get("lane") == "real_migration_easter3"
-            and packet.get("requirement_id") == "R2"
+            packet.get("lane") == LANE
+            and packet.get("requirement_id") == ROW
             and packet.get("state") == "pending_human_decision"
         )
         check(
             "consumed_packet_targeting",
             pkt_ok,
-            "consumed packet targeted lane easter3 row R2 in pending_human_decision — the exact pre-decision open row",
+            f"consumed packet targeted lane {LANE} row {ROW} in pending_human_decision — the exact pre-decision open row",
         )
         check(
             "packet_retirement_note",
@@ -415,7 +476,7 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
 
     # --- laundering scan -----------------------------------------------------------
     before_count = len(problems)
-    for name in ("app_application.json", "app_external-event.retrieval-recorded.json", "readiness_report.json", "agent_traceability.json", "requirements.json"):
+    for name in (NAMES["application"], NAMES["event"], NAMES["readiness"], NAMES["traceability"], NAMES["requirements"]):
         obj = artifact(name)
         if obj is not None:
             scan_status_surfaces(obj, name, problems)
@@ -426,8 +487,8 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
     report = {
         "schema": REPORT_SCHEMA,
         "outcome": outcome,
-        "lane": "real_migration_easter3",
-        "row": "R2",
+        "lane": LANE,
+        "row": ROW,
         "producer_revision": pin["producer_revision"],
         "producer_revision_note": pin.get("producer_revision_note"),
         "packet_binding_source": "digest-bound vendored bytes — recomputed independently; never producer text",
