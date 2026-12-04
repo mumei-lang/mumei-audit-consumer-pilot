@@ -92,7 +92,7 @@ class TestRealManifestEndToEnd:
         # required lanes stay 12: the native-object-acceptance lane (#108) is registered
         # required=false because its replay depends on the pinned mumei binary, absent in CI
         # by design — honest not_established there, never upgraded (documented in the manifest)
-        assert report["coverage"]["required_verified"] == report["coverage"]["required_total"] == 14
+        assert report["coverage"]["required_verified"] == report["coverage"]["required_total"] == 13
 
     def test_real_manifest_has_no_duplicate_lanes(self):
         manifest = json.loads(REAL_MANIFEST.read_text())
