@@ -47,12 +47,79 @@ def refresh_report_artifact_digests(bundle):
         # witness rows bind through the same digest-bearing evidence edges
         for artifact in row["evidence_artifacts"]:
             ref = artifact["reference"]
-            if ref.startswith("synthetic://vacuity/"):
+            if "/vacuity/" in ref:
                 row["vacuity_control_evidence"]["artifact_digest"] = artifact["sha256"]
-            if ref.startswith("synthetic://retention/"):
+            if "/retention/" in ref:
                 row["baseline_witness_retention"]["artifact_digest"] = artifact["sha256"]
     save(bundle, "report.confirmatory.json", report)
     repin(bundle)
+
+
+def refresh_plan_and_report_binding(bundle):
+    plan = load(bundle, "plan.json")
+    digest = rv.plan_digest(plan)
+    plan["plan_digest"] = digest
+    save(bundle, "plan.json", plan)
+    vac_rel = "artifacts/vacuity_PY04-D10_run1.json"
+    vacuity = load(bundle, vac_rel)
+    vacuity["plan_digest"] = digest
+    save(bundle, vac_rel, vacuity)
+    report = load(bundle, "report.confirmatory.json")
+    report["evaluation_plan_digest"] = digest
+    save(bundle, "report.confirmatory.json", report)
+
+
+def make_real_shaped(bundle):
+    """Transform the committed synthetic fixture into a test-generated real-shaped bundle.
+    This is not represented as real evidence; it only proves the machinery does not
+    structurally require synthetic markers."""
+    replacements = {
+        "synthetic://iteration1-report": "artifact://iteration1-report",
+        "synthetic://candidates": "artifact://candidates",
+        "synthetic://vacuity/PY04-D10-run1": "artifact://vacuity/PY04-D10-run1",
+        "synthetic://retention/PY04-D10-run1": "artifact://retention/PY04-D10-run1",
+        "synthetic://row-evidence/PY04-D10-run1": "artifact://row-evidence/PY04-D10-run1",
+    }
+    pin = load(bundle, "PINNED_SOURCE.json")
+    pin["synthetic_fixture"] = False
+    pin["boundary"] = rv.REAL_SHAPED_BUNDLE_BOUNDARY
+    for entry in pin["files"]:
+        if entry["role"] == "artifact":
+            entry["reference"] = replacements[entry["reference"]]
+    save(bundle, "PINNED_SOURCE.json", pin)
+
+    for rel in [
+        "artifacts/baseline_iteration1.json",
+        "artifacts/candidate_manifest.json",
+        "artifacts/vacuity_PY04-D10_run1.json",
+        "artifacts/retention_PY04-D10_run1.json",
+        "artifacts/row_evidence_PY04-D10_run1.json",
+    ]:
+        obj = load(bundle, rel)
+        obj.pop("synthetic", None)
+        save(bundle, rel, obj)
+
+    plan = load(bundle, "plan.json")
+    generation = plan["candidate_generation"]
+    generation["candidate_bytes"]["manifest_reference"] = replacements[generation["candidate_bytes"]["manifest_reference"]]
+    generation["provenance"] = {"class": "producer_declared", "trust_basis": rv.PRODUCER_DECLARED_TRUST_BASIS}
+    for cohort in plan["cohorts"].values():
+        binding = cohort["baseline_labels_binding"]
+        binding["artifact_reference"] = replacements[binding["artifact_reference"]]
+        binding["sha256"] = hashlib.sha256((bundle / "artifacts" / "baseline_iteration1.json").read_bytes()).hexdigest()
+    generation["candidate_bytes"]["manifest_digest"] = hashlib.sha256((bundle / "artifacts" / "candidate_manifest.json").read_bytes()).hexdigest()
+    generation["candidate_bytes"]["byte_count"] = len((bundle / "artifacts" / "candidate_manifest.json").read_bytes())
+    save(bundle, "plan.json", plan)
+
+    report = load(bundle, "report.confirmatory.json")
+    report["synthetic"] = False
+    for row in report["rows"]:
+        for artifact in row["evidence_artifacts"]:
+            artifact["reference"] = replacements[artifact["reference"]]
+    save(bundle, "report.confirmatory.json", report)
+
+    refresh_plan_and_report_binding(bundle)
+    refresh_report_artifact_digests(bundle)
 
 
 def run(bundle):
@@ -115,7 +182,7 @@ def test_bundle_boundary_overclaim_rejected(tmp_path):
     pin["boundary"] += " and correctness evidence"
     save(bundle, "PINNED_SOURCE.json", pin)
     report, code = run(bundle)
-    assert code == 1 and "synthetic non-promotion boundary mismatch" in problems(report)
+    assert code == 1 and "non-promotion boundary mismatch" in problems(report)
 
 
 def test_cli_nonzero_for_tampered_bundle(tmp_path):
@@ -367,7 +434,7 @@ def test_iteration1_row_mapping_reference_missing_fails(tmp_path):
     bundle = clone(tmp_path)
     rel = "artifacts/baseline_iteration1.json"
     artifact = load(bundle, rel)
-    artifact["rows"] = [r for r in artifact["rows"] if r["artifact_row_reference"] != "artifact-row-PY04-D10-run1"]
+    artifact["rows"] = [r for r in artifact["rows"] if not (r["id"] == "PY04-D10" and r["run"] == 1)]
     save(bundle, rel, artifact)
     repin(bundle)
     report, code = run(bundle)
@@ -403,5 +470,111 @@ def test_baseline_composition_tamper_rejected(tmp_path):
     r,c=run(b); assert c==1 and 'baseline_composition.correct_behavior_rows' in problems(r)
 
 def test_zero_correct_composition_makes_retained_unmeasurable(tmp_path):
-    b=clone(tmp_path); p=load(b,'plan.json'); comp=p['cohorts']['confirmatory']['baseline_composition']; comp['correct_behavior_rows']=1; comp['correct_behavior_distinct_defects']=0; save(b,'plan.json',p); repin(b)
+    b=clone(tmp_path); p=load(b,'plan.json'); cohort=p['cohorts']['confirmatory']
+    label=cohort['baseline_labels']['PY04-D10/run1']; label['is_correct_behavior']=False
+    cohort['baseline_composition'].update(correct_behavior_rows=0, correct_behavior_distinct_defects=0, unclassified_rows=1)
+    save(b,'plan.json',p); repin(b)
     r,c=run(b); assert c==1 and 'structurally unmeasurable' in problems(r)
+
+
+def test_real_shaped_bundle_positive(tmp_path):
+    bundle = clone(tmp_path)
+    make_real_shaped(bundle)
+    report, code = run(bundle)
+    assert code == 0, problems(report)
+    assert report["outcome"] == "verified"
+
+
+def test_real_iteration1_flat_rows_positive(tmp_path):
+    bundle = clone(tmp_path)
+    artifact = load(bundle, "artifacts/baseline_iteration1.json")
+    assert artifact["schema"] == rv.ITERATION1_SCHEMA
+    row = next(r for r in artifact["rows"] if r["id"] == "PY04-D10" and r["run"] == 1)
+    assert row["baseline_is_correct_behavior"] is True
+    report, code = run(bundle)
+    assert code == 0 and report["outcome"] == "verified"
+
+
+def test_invented_nested_iteration1_shape_rejected(tmp_path):
+    bundle = clone(tmp_path)
+    rel = "artifacts/baseline_iteration1.json"
+    artifact = load(bundle, rel)
+    row = next(r for r in artifact["rows"] if r["id"] == "PY04-D10" and r["run"] == 1)
+    row["baseline_label"] = {
+        "buggy_outcome": row["baseline_buggy_outcome_verbatim"],
+        "fixed_outcome": row["baseline_fixed_outcome_verbatim"],
+        "is_false_acceptance": row["baseline_is_false_acceptance"],
+        "is_correct_behavior": row["baseline_is_correct_behavior"],
+    }
+    row["artifact_row_reference"] = "artifact-row-invented"
+    save(bundle, rel, artifact)
+    repin(bundle)
+    report, code = run(bundle)
+    assert code == 1 and "invented nested baseline_label/artifact_row_reference shape" in problems(report)
+
+
+def test_iteration1_binding_schema_skip_prevented(tmp_path):
+    bundle = clone(tmp_path)
+    plan = load(bundle, "plan.json")
+    for cohort in plan["cohorts"].values():
+        cohort["baseline_labels_binding"]["artifact_schema"] = "mumei-demo.invented-iteration1/v999"
+    save(bundle, "plan.json", plan)
+    repin(bundle)
+    report, code = run(bundle)
+    assert code == 1 and "artifact_schema must exactly equal" in problems(report)
+
+
+def test_retention_defect_id_mismatch_rejected(tmp_path):
+    bundle = clone(tmp_path)
+    rel = "artifacts/retention_PY04-D10_run1.json"
+    artifact = load(bundle, rel)
+    artifact["defect_id"] = "PY03-D05"
+    save(bundle, rel, artifact)
+    refresh_report_artifact_digests(bundle)
+    report, code = run(bundle)
+    assert code == 1 and "defect_id does not match report row cohort defect id" in problems(report)
+
+
+def test_schema_valid_bytes_absent_vacuity_is_not_verified(tmp_path):
+    bundle = clone(tmp_path)
+    report_obj = load(bundle, "report.confirmatory.json")
+    row = report_obj["rows"][0]
+    row["vacuity_control_evidence"]["verdict"] = "unknown"
+    row["vacuity_control_evidence"]["artifact_digest"] = None
+    save(bundle, "report.confirmatory.json", report_obj)
+    repin(bundle)
+    report, code = run(bundle)
+    assert code == 1 and "schema-valid bytes-absent vacuity verdict" in problems(report)
+    assert "consumer strict byte verification treats this as not verified" in problems(report)
+
+def test_iteration1_row_mapping_wrong_key_position_rejected(tmp_path):
+    b=clone(tmp_path); p=load(b,'plan.json')
+    p['cohorts']['confirmatory']['baseline_labels_binding']['row_mapping']['PY04-D10/run1']='rows[id=PY03-D05,run=1]'
+    save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'different artifact row than the cohort key' in problems(r)
+
+def test_iteration1_duplicate_rows_rejected(tmp_path):
+    b=clone(tmp_path); rel='artifacts/baseline_iteration1.json'; artifact=load(b,rel)
+    artifact['rows'].append(dict(artifact['rows'][0])); save(b,rel,artifact); repin(b)
+    r,c=run(b); assert c==1 and 'duplicate id/run rows' in problems(r)
+
+def test_not_established_rules_non_string_rejected(tmp_path):
+    b=clone(tmp_path); p=load(b,'plan.json'); p['classification']['not_established_rules']=['valid',1]
+    save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'non-empty string array' in problems(r)
+
+def test_merged_prohibited_non_string_rejected(tmp_path):
+    b=clone(tmp_path); p=load(b,'plan.json'); p['classification']['merged_outcome_fields_prohibited']=['outcome','merged_outcome','post_replacement_outcome',1]
+    save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'merged_outcome_fields_prohibited' in problems(r)
+
+def test_producer_declared_missing_trust_basis_rejected(tmp_path):
+    b=clone(tmp_path); p=load(b,'plan.json'); p['candidate_generation']['provenance']={'class':'producer_declared'}
+    save(b,'plan.json',p); repin(b)
+    r,c=run(b); assert c==1 and 'trust_basis' in problems(r)
+
+def test_candidate_provenance_class_in_witness_position_rejected(tmp_path):
+    b=clone(tmp_path); report_obj=load(b,'report.confirmatory.json')
+    report_obj['rows'][0]['baseline_witness_retention']['witness_provenance_classification']='producer_declared'
+    save(b,'report.confirmatory.json',report_obj); repin(b)
+    r,c=run(b); assert c==1 and 'outside pinned classes' in problems(r)

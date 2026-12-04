@@ -17,17 +17,23 @@ For a bundle whose artifact references are backed by bytes, the consumer indepen
 - separation of direct requires-witness vacuity vocabulary (`nonempty_witness_replayed`, `witness_inconsistent`, `unknown`, `not_established`) from baseline defect witness retention vocabulary (`retained`, `excluded`, `unknown`, `not_established`)
 - sha256 recomputation for candidate-manifest bytes, iteration-1 baseline artifact bytes, row evidence bytes, vacuity artifact bytes, and retention artifact bytes
 - vacuity and retention artifact schema/boundary exactness and agreement between the artifact-internal verdict and the report-row claimed verdict
-- existence and basic shape of iteration-1 artifact rows referenced by `row_mapping`; absent bytes or absent rows make the lane `not_established`
+- exact iteration-1 baseline artifact schema `mumei-demo.replacement-implementation-recheck/v0`; canonical `rows[id=<id>,run=<run>]` row-reference resolution; row key position agreement; duplicate-row rejection; and verbatim flat-field agreement for `baseline_buggy_outcome_verbatim`, `baseline_fixed_outcome_verbatim`, `baseline_is_false_acceptance`, and `baseline_is_correct_behavior`
+- retention artifact `defect_id` agreement with the report row cohort defect id
+- machine-readable `baseline_composition` recomputation and structural measurability: a cohort with zero false-acceptance distinct defects cannot establish false-acceptance classifications, and a cohort with zero correct-behavior distinct defects cannot establish correct-behavior classifications
 
 The fixture uses `correct_behavior_retained` for a baseline-correct row with post-replacement outcomes `(buggy refuted, fixed proven)`, while a training fixture row expresses the real-corpus false-acceptance outcome pair `(buggy proven, fixed proven)` as frozen inputs. Neither fixture row is real evidence.
 
 ## Producer-declared versus consumer-verified
 
-The result object separates `consumer_verified` from `producer_declared_not_consumer_verified`. Candidate-generation provenance, declared visibility completeness, freeze-time process ordering, held-out non-access, solver outcomes, and semantic properties remain producer-declared unless separately established by independent machinery. Missing artifact bytes are never treated as verified.
+The result object separates `consumer_verified` from `producer_declared_not_consumer_verified`. Candidate-generation provenance, declared visibility completeness, freeze-time process ordering, held-out non-access, solver outcomes, and semantic properties remain producer-declared unless separately established by independent machinery. Missing artifact bytes are never treated as verified. The producer schema permits a vacuity `unknown`/`not_established` row without an artifact digest; this consumer deliberately strictens that position to byte-backed verification only and reports it as schema-valid but bytes-absent, therefore not verified. Vacuity artifact candidate-level relevance beyond schema/digest/plan binding and candidate-level relevance of row evidence are listed as producer-declared because the current schema does not encode enough edges for independent verification.
 
-## Schema amendment seam
+## Real-shaped bundles and synthetic non-promotion
 
-Producer v2 schema amendment is pending for candidate provenance vocabulary and machine-readable cohort baseline composition/measurability. Amendment-sensitive assumptions are isolated in constants near the top of the consumer script: `PLAN_TOP_LEVEL_KEYS`, `COHORT_EXACT_KEYS`, `BASELINE_BINDING_KEYS`, `REPORT_TOP_LEVEL_KEYS`, `REPORT_ROW_KEYS`, `CANDIDATE_PROVENANCE_CLASSES`, and `WITNESS_PROVENANCE_CLASSES`. Core byte/digest/verdict/cross-row machinery is independent of that amendment and is expected to survive it.
+The machinery accepts real-shaped bundles structurally: `producer_declared` candidate provenance with exact `trust_basis=producer_declaration_only_not_machine_verified`, non-`synthetic://` artifact references, and `report.synthetic=false` are not automatic failures. Those producer declarations remain unverified. The schema reference revision is mumei-demo merge commit `42985d07c95de337100008a5eedfcbb8616e49f3` (#592).
+
+The committed bundle remains explicitly synthetic. When `bundle.synthetic_fixture=true`, the consumer additionally requires synthetic candidate provenance, `synthetic://` references, `report.synthetic=true`, and explicit synthetic markers in JSON artifacts. This non-promotion rule applies only to synthetic bundles; it is not a structural rejection of real-shaped evidence.
+
+Amendment-sensitive assumptions remain isolated in constants near the top of the consumer script: `PLAN_TOP_LEVEL_KEYS`, `COHORT_EXACT_KEYS`, `BASELINE_BINDING_KEYS`, `REPORT_TOP_LEVEL_KEYS`, `REPORT_ROW_KEYS`, `CANDIDATE_PROVENANCE_CLASSES`, and `WITNESS_PROVENANCE_CLASSES`.
 
 ## Boundary
 
@@ -35,4 +41,4 @@ The lane outcome vocabulary is only `verified` or `not_established`. `verified` 
 
 ## Negative coverage
 
-`tests/test_iteration2_v2_consumer_recheck.py` covers digest mismatch, missing artifact bytes, malformed artifact JSON, verdict mismatch in both witness artifact families, cross-vocabulary injection in both directions, baseline boolean and artifact-row-reference tampering, cohort coverage mismatch, wrong classification, operational-failure precedence, floats, duplicate keys, real-looking provenance, false synthetic markers, undeclared provenance retained laundering, merged/bare outcome injection, decision-table oracle violation, denominator/candidate byte-count/digest tampering, missing iteration-1 row references, wrong artifact schema, boundary tampering, and CLI non-zero failure.
+`tests/test_iteration2_v2_consumer_recheck.py` covers digest mismatch, missing artifact bytes, malformed artifact JSON, verdict mismatch in both witness artifact families, cross-vocabulary injection in both directions, baseline boolean and artifact-row-reference tampering, cohort coverage mismatch, wrong classification, operational-failure precedence, floats, duplicate keys, real-looking provenance, false synthetic markers, undeclared provenance retained laundering, merged/bare outcome injection, decision-table oracle violation, denominator/candidate byte-count/digest tampering, missing iteration-1 row references, wrong artifact schema, boundary tampering, CLI non-zero failure, real-shaped positive acceptance, real iteration-1 flat-row compatibility, invented nested baseline-row rejection, artifact-schema skip prevention, retention defect mismatch, wrong-key row mapping, duplicate iteration-1 rows, bytes-absent vacuity control failure, and structural unmeasurability.

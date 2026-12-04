@@ -26,7 +26,7 @@ REPORT_SCHEMA = "mumei-demo.iteration2-measurement-report/v1"
 CLASSIFICATION_SCHEMA = "mumei-demo.iteration2-classification/v2"
 REPLAY_WITNESS_SCHEMA = "mumei-demo.replay-witness-evaluation/v0"
 RETENTION_SCHEMA = "mumei-demo.baseline-witness-retention-evaluation/v0"
-ITERATION1_SCHEMA = "mumei-demo.iteration1-measurement-report/v1"
+ITERATION1_SCHEMA = "mumei-demo.replacement-implementation-recheck/v0"
 CANONICALIZATION = "json-utf8-sort-keys-compact-excluding-plan_digest"
 CANONICALIZATION_SPEC = (
     "portable canonical JSON: UTF-8 encoding, object keys sorted lexicographically at every depth, "
@@ -63,9 +63,8 @@ BASELINE_OUTCOMES = {"proven", "refuted", "inconclusive"}
 POST_OUTCOMES = {"proven", "refuted", "inconclusive", "unknown", "timeout"}
 RETENTION_VOCABULARY = {"retained", "excluded", "unknown", "not_established"}
 VACUITY_VOCABULARY = {"nonempty_witness_replayed", "witness_inconsistent", "unknown", "not_established"}
-# Producer v2 schema amendment is pending. Keep the amendment-sensitive
-# surfaces isolated here rather than embedded in control flow: when the amended
-# schema lands, these constants are the single consumer-side update seam.
+# Producer v2 schema #592 exact-shape assumptions are isolated here rather than
+# embedded in control flow, so future schema amendments have one consumer-side update seam.
 WITNESS_PROVENANCE_CLASSES = {"mumei_counterexample_on_buggy", "hand_picked", "undeclared", "synthetic"}
 CANDIDATE_PROVENANCE_CLASSES = {"synthetic", "producer_declared"}
 PRODUCER_DECLARED_TRUST_BASIS = "producer_declaration_only_not_machine_verified"
@@ -88,7 +87,13 @@ BUNDLE_BOUNDARY = (
     "candidate cohort, baseline, measurement, resolution, correctness, adequacy, approval, separation, "
     "detection, or semantic-equivalence evidence"
 )
-PRODUCER_REFERENCE_COMMIT = "fbb23e8257c3288aa7ef650be6c46b0d4e2ada8b"
+REAL_SHAPED_BUNDLE_BOUNDARY = (
+    "real-shaped iteration-2 evidence bundle — consumer verifies internal consistency, digest integrity, "
+    "schema exactness, and artifact-byte verdict agreement only; producer declarations and semantic properties "
+    "remain unverified"
+)
+ROW_REFERENCE_PATTERN = re.compile(r"^rows\[id=([A-Z0-9]+-D[0-9]+),run=([1-9][0-9]*)\]$")
+PRODUCER_REFERENCE_COMMIT = "42985d07c95de337100008a5eedfcbb8616e49f3"
 CONDITION_KEYS = {
     "solver_operational_failure", "vacuity_control_failure", "baseline_false_acceptance",
     "baseline_correct_behavior", "post_buggy", "post_fixed",
@@ -458,10 +463,11 @@ def validate_plan(plan, problems: list) -> None:
         if classification["schema_version"] != CLASSIFICATION_SCHEMA:
             problems.append("classification.schema_version: unknown schema")
         validate_decision_table(classification["decision_table"], problems)
-        if not isinstance(classification["not_established_rules"], list) or not classification["not_established_rules"]:
-            problems.append("classification.not_established_rules: required non-empty array")
+        rules = classification["not_established_rules"]
+        if not isinstance(rules, list) or not rules or not all(isinstance(rule, str) and rule for rule in rules):
+            problems.append("classification.not_established_rules: required non-empty string array")
         prohibited = classification["merged_outcome_fields_prohibited"]
-        if not isinstance(prohibited, list) or not MERGED_FIELD_NAMES <= set(prohibited):
+        if not isinstance(prohibited, list) or not all(isinstance(item, str) for item in prohibited) or not MERGED_FIELD_NAMES <= set(prohibited):
             problems.append("classification.merged_outcome_fields_prohibited: must prohibit canonical merged names")
 
     vacuity = plan.get("vacuity_control")
@@ -564,11 +570,14 @@ def validate_report_shape(report, problems: list) -> None:
                 problems.append(f"{vp}.verdict: retention vocabulary injected into vacuity evidence")
             elif verdict not in VACUITY_VOCABULARY:
                 problems.append(f"{vp}.verdict: outside vacuity vocabulary")
-            if vac["artifact_schema"] != REPLAY_WITNESS_SCHEMA:
-                problems.append(f"{vp}.artifact_schema: must exactly equal replay witness artifact schema")
-            if not valid_sha256(vac["artifact_digest"]):
+            bytes_absent_control_failure = vac["artifact_digest"] is None and verdict in {"unknown", "not_established"}
+            if bytes_absent_control_failure:
+                problems.append(f"{vp}.artifact_digest: schema-valid bytes-absent vacuity verdict — consumer strict byte verification treats this as not verified")
+            elif not valid_sha256(vac["artifact_digest"]):
                 problems.append(f"{vp}.artifact_digest: malformed")
-            if vac["boundary"] != REPLAY_WITNESS_BOUNDARY:
+            if not bytes_absent_control_failure and vac["artifact_schema"] != REPLAY_WITNESS_SCHEMA:
+                problems.append(f"{vp}.artifact_schema: must exactly equal replay witness artifact schema")
+            if not bytes_absent_control_failure and vac["boundary"] != REPLAY_WITNESS_BOUNDARY:
                 problems.append(f"{vp}.boundary: must match replay witness boundary verbatim")
         ret = row["baseline_witness_retention"]
         tp = f"{path}.baseline_witness_retention"
@@ -661,15 +670,24 @@ def validate_cross(report, plan, problems: list) -> None:
                     problems.append(f"cross: rows[{index}] baseline {field} does not verbatim-match frozen plan label")
             if ref.get("artifact_row_reference") != mapping.get(rendered):
                 problems.append(f"cross: rows[{index}] artifact_row_reference does not match frozen row_mapping")
-        reapplied = reapply_classification(table, row)
+        # Classification inputs are the frozen primary booleans from the plan,
+        # never the report row's repeated copy or any outcome-pair rederivation.
+        row_for_classification = dict(row)
+        frozen_ref = dict(row.get("baseline_label_reference") or {})
+        if isinstance(label, dict):
+            frozen_ref["is_false_acceptance"] = label.get("is_false_acceptance")
+            frozen_ref["is_correct_behavior"] = label.get("is_correct_behavior")
+        row_for_classification["baseline_label_reference"] = frozen_ref
+        reapplied = reapply_classification(table, row_for_classification)
         if reapplied is not None and row.get("classification") != reapplied:
             problems.append(f"cross: rows[{index}] classification {row.get('classification')!r} does not match re-applied frozen table {reapplied!r}")
-        composition = cohort.get("baseline_composition") or {}
         cls = row.get("classification")
-        if cls in {"false_acceptance_resolution", "over_strengthening_indicator", "not_resolved"} and composition.get("false_acceptance_distinct_defects") == 0:
-            problems.append(f"cross: rows[{index}] {cls} is structurally unmeasurable — cohort has zero false-acceptance distinct defects")
-        if cls in {"correct_behavior_retained", "regression"} and composition.get("correct_behavior_distinct_defects") == 0:
-            problems.append(f"cross: rows[{index}] {cls} is structurally unmeasurable — cohort has zero correct-behavior distinct defects")
+        fa_defects = {key.split("/run", 1)[0] for key, label in labels.items() if isinstance(label, dict) and label.get("is_false_acceptance") is True}
+        correct_defects = {key.split("/run", 1)[0] for key, label in labels.items() if isinstance(label, dict) and label.get("is_correct_behavior") is True}
+        if cls in {"false_acceptance_resolution", "over_strengthening_indicator", "not_resolved"} and not fa_defects:
+            problems.append(f"cross: rows[{index}] {cls} is structurally unmeasurable — consumer-recomputed cohort has zero false-acceptance distinct defects")
+        if cls in {"correct_behavior_retained", "regression"} and not correct_defects:
+            problems.append(f"cross: rows[{index}] {cls} is structurally unmeasurable — consumer-recomputed cohort has zero correct-behavior distinct defects")
 
 
 def load_bundle(bundle: Path):
@@ -682,8 +700,12 @@ def load_bundle(bundle: Path):
         problems.append("bundle: schema missing or unsupported")
         return pin, {}, {}, problems
     exact_keys(pin, {"schema", "synthetic_fixture", "boundary", "producer_reference", "files"}, "bundle", problems)
-    if pin.get("boundary") != BUNDLE_BOUNDARY:
-        problems.append("bundle.boundary: exact synthetic non-promotion boundary mismatch")
+    synthetic_fixture = pin.get("synthetic_fixture")
+    if not isinstance(synthetic_fixture, bool):
+        problems.append("bundle.synthetic_fixture: explicit boolean required")
+    expected_boundary = BUNDLE_BOUNDARY if synthetic_fixture is True else REAL_SHAPED_BUNDLE_BOUNDARY
+    if pin.get("boundary") != expected_boundary:
+        problems.append("bundle.boundary: exact synthetic/real-shaped non-promotion boundary mismatch")
     producer = pin.get("producer_reference")
     if exact_keys(producer, {"repository", "merge_commit", "note"}, "bundle.producer_reference", problems) and (
         producer.get("repository") != "mumei-lang/mumei-demo" or producer.get("merge_commit") != PRODUCER_REFERENCE_COMMIT
@@ -761,14 +783,25 @@ def validate_candidate_bytes(plan, artifacts, problems: list) -> None:
         problems.append("candidate_bytes: byte_count mismatch against artifact bytes")
 
 
-def baseline_rows_by_reference(document):
+def resolve_iteration1_row_reference(reference):
+    """Resolve the #591 generator row reference form rows[id=<id>,run=<run>].
+    Anything else is malformed — no invented artifact-row indirection is accepted."""
+    if not isinstance(reference, str):
+        return None
+    match = ROW_REFERENCE_PATTERN.fullmatch(reference)
+    if not match:
+        return None
+    return match.group(1), int(match.group(2))
+
+
+def iteration1_rows_by_position(document):
     rows = document.get("rows") if isinstance(document, dict) else None
     if not isinstance(rows, list):
         return {}
     result = {}
     for row in rows:
-        if isinstance(row, dict) and isinstance(row.get("artifact_row_reference"), str):
-            result[row["artifact_row_reference"]] = row
+        if isinstance(row, dict) and isinstance(row.get("id"), str) and isinstance(row.get("run"), int) and not isinstance(row.get("run"), bool):
+            result[(row["id"], row["run"])] = row
     return result
 
 
@@ -794,23 +827,49 @@ def validate_iteration1_bindings(plan, artifacts, problems: list) -> None:
         document = cache[reference]
         if not isinstance(document, dict):
             continue
-        if binding.get("artifact_schema") == ITERATION1_SCHEMA and document.get("schema") != ITERATION1_SCHEMA:
-            problems.append(f"baseline_labels_binding.{cohort_name}: artifact schema mismatch")
-        rows = baseline_rows_by_reference(document)
+        if binding.get("artifact_schema") != ITERATION1_SCHEMA:
+            problems.append(f"baseline_labels_binding.{cohort_name}: artifact_schema must exactly equal {ITERATION1_SCHEMA}")
+        if document.get("schema") != ITERATION1_SCHEMA:
+            problems.append(f"baseline_labels_binding.{cohort_name}: iteration-1 artifact bytes schema mismatch")
+        raw_rows = document.get("rows")
+        rows = iteration1_rows_by_position(document)
+        if isinstance(raw_rows, list):
+            positions = [ (row.get("id"), row.get("run")) for row in raw_rows if isinstance(row, dict) ]
+            if len(positions) != len(set(positions)):
+                problems.append(f"baseline_labels_binding.{cohort_name}: iteration-1 artifact contains duplicate id/run rows")
         mapping = binding.get("row_mapping") or {}
         labels = cohort.get("baseline_labels") or {}
         for key, row_reference in mapping.items():
-            artifact_row = rows.get(row_reference)
+            position = resolve_iteration1_row_reference(row_reference)
+            if position is None:
+                problems.append(f"baseline_labels_binding.{cohort_name}.{key}: row_mapping reference is not the canonical rows[id=<id>,run=<run>] form")
+                continue
+            key_parts = key.rsplit("/run", 1)
+            expected_position = (key_parts[0], int(key_parts[1])) if len(key_parts) == 2 and key_parts[1].isdigit() else None
+            if position != expected_position:
+                problems.append(f"baseline_labels_binding.{cohort_name}.{key}: row_mapping reference points at a different artifact row than the cohort key")
+                continue
+            artifact_row = rows.get(position)
             if artifact_row is None:
                 problems.append(f"baseline_labels_binding.{cohort_name}.{key}: row_mapping reference absent from iteration-1 artifact")
                 continue
-            label = artifact_row.get("baseline_label")
-            if not exact_keys(label, {"buggy_outcome", "fixed_outcome", "is_false_acceptance", "is_correct_behavior"}, f"baseline_labels_binding.{cohort_name}.{key}.baseline_label", problems):
+            flat_fields = {
+                "buggy_outcome": "baseline_buggy_outcome_verbatim",
+                "fixed_outcome": "baseline_fixed_outcome_verbatim",
+                "is_false_acceptance": "baseline_is_false_acceptance",
+                "is_correct_behavior": "baseline_is_correct_behavior",
+            }
+            missing = [artifact_field for artifact_field in flat_fields.values() if artifact_field not in artifact_row]
+            if missing:
+                problems.append(f"baseline_labels_binding.{cohort_name}.{key}: iteration-1 artifact row lacks flat baseline fields {missing}")
+                continue
+            if "baseline_label" in artifact_row or "artifact_row_reference" in artifact_row:
+                problems.append(f"baseline_labels_binding.{cohort_name}.{key}: invented nested baseline_label/artifact_row_reference shape is not the real iteration-1 artifact shape")
                 continue
             frozen = labels.get(key) or {}
-            for field in ("buggy_outcome", "fixed_outcome", "is_false_acceptance", "is_correct_behavior"):
-                if label.get(field) != frozen.get(field):
-                    problems.append(f"baseline_labels_binding.{cohort_name}.{key}: artifact row {field} diverges from frozen plan label")
+            for plan_field, artifact_field in flat_fields.items():
+                if artifact_row.get(artifact_field) != frozen.get(plan_field):
+                    problems.append(f"baseline_labels_binding.{cohort_name}.{key}: artifact row {artifact_field} diverges from frozen plan label")
 
 
 def validate_witness_artifacts(report, plan, artifacts, problems: list) -> None:
@@ -829,7 +888,11 @@ def validate_witness_artifacts(report, plan, artifacts, problems: list) -> None:
             if isinstance(artifact, dict) and artifact.get("sha256") == vac.get("artifact_digest"):
                 reference = artifact.get("reference")
         item = artifacts.get(reference)
-        document = artifact_json(item, f"{base}.vacuity artifact", problems)
+        if vac.get("artifact_digest") is None and vac.get("verdict") in {"unknown", "not_established"}:
+            item = None
+            document = None
+        else:
+            document = artifact_json(item, f"{base}.vacuity artifact", problems)
         if isinstance(document, dict):
             if document.get("schema") != REPLAY_WITNESS_SCHEMA:
                 problems.append(f"{base}.vacuity artifact: schema mismatch")
@@ -837,8 +900,8 @@ def validate_witness_artifacts(report, plan, artifacts, problems: list) -> None:
                 problems.append(f"{base}.vacuity artifact: artifact verdict does not match row claimed verdict")
             if document.get("boundary") != REPLAY_WITNESS_BOUNDARY:
                 problems.append(f"{base}.vacuity artifact: boundary mismatch")
-            if document.get("plan_digest") != digest:
-                problems.append(f"{base}.vacuity artifact: plan_digest does not bind the frozen plan")
+            if document.get("plan_digest") is not None and document.get("plan_digest") != digest:
+                problems.append(f"{base}.vacuity artifact: declared plan_digest does not bind the frozen plan")
         if item is not None and sha256_bytes(item["bytes"]) != vac.get("artifact_digest"):
             problems.append(f"{base}.vacuity artifact: sha256 mismatch")
 
@@ -861,6 +924,9 @@ def validate_witness_artifacts(report, plan, artifacts, problems: list) -> None:
                 problems.append(f"{base}.retention artifact: boundary mismatch")
             if document.get("witness_provenance_classification") != ret.get("witness_provenance_classification"):
                 problems.append(f"{base}.retention artifact: provenance classification mismatch")
+            row_key = row.get("cohort_key") or {}
+            if document.get("defect_id") != row_key.get("id"):
+                problems.append(f"{base}.retention artifact: defect_id does not match report row cohort defect id")
         if item is not None and sha256_bytes(item["bytes"]) != ret.get("artifact_digest"):
             problems.append(f"{base}.retention artifact: sha256 mismatch")
 
@@ -885,8 +951,14 @@ def validate_row_evidence_bytes(report, artifacts, problems: list) -> None:
 
 
 def enforce_synthetic_fixture_boundaries(pin, plan, report, artifacts, problems: list) -> None:
-    if pin.get("synthetic_fixture") is not True:
-        problems.append("bundle.synthetic_fixture: this lane requires explicit synthetic fixture marking")
+    """Enforce non-promotion only for bundles declared synthetic.
+
+    Real-shaped bundles are accepted structurally: producer_declared candidate
+    provenance, non-synthetic references, and report.synthetic=false are valid,
+    but remain declarations rather than consumer-verified semantic truth."""
+    synthetic_fixture = pin.get("synthetic_fixture")
+    if synthetic_fixture is not True:
+        return
     if isinstance(report, dict) and report.get("synthetic") is not True:
         problems.append("report.synthetic: synthetic fixture cannot claim real measurement evidence")
     provenance = (((plan or {}).get("candidate_generation") or {}).get("provenance") or {}) if isinstance(plan, dict) else {}
@@ -955,15 +1027,18 @@ def recheck(bundle: Path | None = None):
             "frozen baseline label/report row verbatim agreement",
             "machine decision-table oracle conformance and per-row classification re-application",
             "bundle artifact byte sha256 recomputation",
-            "vacuity/retention artifact schema, boundary, and verdict agreement",
+            "vacuity/retention artifact schema, boundary, defect relevance, and verdict agreement",
+            "strict byte-backed verification even where producer schema permits bytes-absent unknown/not_established vacuity rows",
         ],
         "producer_declared_not_consumer_verified": [
             "candidate generation provenance and declared visibility completeness",
             "held-out non-access and freeze-time process ordering",
             "solver/measurement outcomes unless separately re-executed with pinned binaries",
+            "vacuity artifact candidate-level relevance beyond schema/digest/plan binding",
+            "candidate-level relevance of row evidence not machine-encoded by the schema",
             "semantic adequacy, correctness, approval, resolution, separation, detection, and semantic equivalence",
         ],
-        "synthetic_fixture_boundary": "the committed bundle is explicitly synthetic machinery fixture evidence only and never real iteration-2 cohort evidence",
+        "synthetic_fixture_boundary": "when bundle.synthetic_fixture is true, the bundle is explicitly synthetic machinery fixture evidence only and never real iteration-2 cohort evidence",
         "checks": checks,
         "problems": problems,
     }
