@@ -559,6 +559,37 @@ class TestPackLaneExports:
         assert export["edges"] == []
         assert any(g["name"].startswith("malformed_check:") for g in export["edges_not_established"])
 
+    def test_reserved_prefix_check_name_rejected(self):
+        # attack: a check literally named malformed_check_entry must never
+        # collide with the floor's synthetic gap of the same name
+        export = sx.export_from_checks([
+            {"name": "malformed_check_entry", "edge_class": "content_identity", "status": "established"},
+            42,
+        ], [])
+        edge_names = [e["name"] for e in export["edges"]]
+        gap_names = [g["name"] for g in export["edges_not_established"]]
+        assert not set(edge_names) & set(gap_names)
+        assert "malformed_check_entry" not in edge_names
+
+    def test_unclassifiable_prefix_check_name_rejected(self):
+        export = sx.export_from_checks(
+            [{"name": "unclassifiable_check:x", "edge_class": "content_identity", "status": "established"}], [])
+        assert export["edges"] == []
+
+    def test_edge_gap_collision_degrades_edge(self):
+        export = sx.export_from_checks(
+            [{"name": "pin", "edge_class": "verified_correctness", "status": "established"},
+             {"name": "pin", "edge_class": "content_identity", "status": "established"}], [])
+        names = [e["name"] for e in export["edges"]]
+        gaps = [g["name"] for g in export["edges_not_established"]]
+        assert not set(names) & set(gaps)
+
+    def test_never_established_collision_edge_not_counted(self):
+        export = sx.export_from_checks(
+            [{"name": "approval", "edge_class": "content_identity", "status": "established"}], ["approval"])
+        names = [e["name"] for e in export["edges"]]
+        assert "approval" not in names
+
     def test_row_semantics_key_exact(self):
         # regression: a comment once corrupted the key literal — the unified
         # passthrough key must be exactly row_semantics

@@ -138,6 +138,10 @@ def export_from_checks(checks: list, never_established: list) -> dict:
         "unsupported",
     }
     malformed = False
+    # reserved synthetic prefixes: a real check name must never occupy the
+    # same flat namespace as the floor's synthetic gap names, or an
+    # established edge and a not-established gap can coexist under one name
+    reserved = ("malformed_check", "unclassifiable_check")
     for check in checks:
         # presence floor: a malformed or unclassifiable check is never
         # silently dropped — partial coverage must not read as full
@@ -148,7 +152,13 @@ def export_from_checks(checks: list, never_established: list) -> dict:
             continue
         name = check.get("name")
         cls = check.get("edge_class")
-        if not isinstance(name, str) or not name or ":" in name or not isinstance(cls, str):
+        if (
+            not isinstance(name, str)
+            or not name
+            or ":" in name
+            or not isinstance(cls, str)
+            or name.startswith(reserved)
+        ):
             malformed = True
             gaps.append(gap(f"malformed_check:{name if isinstance(name, str) and name and ':' not in name else 'unnamed'}", "not_established"))
             continue
@@ -161,5 +171,17 @@ def export_from_checks(checks: list, never_established: list) -> dict:
             # unknown class: the check recomputation exists but its class is
             # outside the pinned vocabulary — explicit gap, never silent
             gaps.append(gap(f"unclassifiable_check:{name}", "not_established"))
+    # edge/gap name collision in the flat namespace is never allowed to
+    # stand — degrade the colliding edge to a gap
+    gap_names = {g["name"] for g in gaps}
+    clean_edges = []
+    for e in edges:
+        if e["name"] in gap_names:
+            gaps.append(gap(f"malformed_check:{e['name']}", "not_established"))
+        else:
+            clean_edges.append(e)
     merged_gaps = gaps + gaps_from_never_established(never_established)
-    return make_export(edges, merged_gaps)
+    # never-established gap names colliding with edges degrade the edge too
+    ne_names = {g["name"] for g in merged_gaps}
+    final_edges = [e for e in clean_edges if e["name"] not in ne_names]
+    return make_export(final_edges, merged_gaps)
