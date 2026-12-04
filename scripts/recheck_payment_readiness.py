@@ -39,6 +39,10 @@ import json
 import sys
 from pathlib import Path
 
+import sys as _sxsys
+_sxsys.path.insert(0, str(Path(__file__).resolve().parent))
+import semantic_export as sx
+
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "evidence" / "payment-readiness"
 
@@ -393,9 +397,23 @@ def run(bundle_root: Path) -> dict:
         problems_top.append("PINNED_SOURCE.json missing — no evidence of which producer bytes were consumed")
 
     lane = check_readiness(bundle_root)
+    recomputed = lane.get("independent_recomputations") or {}
+    pack_pin = lane.get("pack_cross_pin") or {}
+    lane["semantic"] = sx.make_export(
+        [
+            sx.digest_edge("chain_input_digests", bool(recomputed.get("chain_digests_match"))),
+            sx.digest_edge("wholesale_rederivation_object_equality", recomputed.get("wholesale_rederivation") == "compared"),
+            sx.digest_edge("pack_cross_pin:readiness_report", pack_pin.get("status") == "consistent"),
+            sx.semantic_edge("approval_surface_scan", "finite_observation", True),
+            sx.semantic_edge("readiness_verdict", "producer_declared", lane.get("readiness_observed") is not None),
+        ],
+        sx.gaps_from_never_established(NEVER_ESTABLISHED),
+    )
     return {
         "schema": REPORT_SCHEMA,
         "producer_commit_consumed": producer_commit,
+        # single-lane recheck: the lane's own export is the top-level export
+        "semantic": lane["semantic"],
         "lane": lane,
         "status": "fail" if (lane["status"] != "pass" or problems_top) else "pass",
         "top_level_problems": problems_top,

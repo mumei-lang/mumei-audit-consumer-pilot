@@ -173,6 +173,22 @@ def run_lane(lane: dict, repo_root: Path) -> dict:
         )
         return result
 
+    # additive passthrough (consumer-pilot#104): when the lane emits an
+    # edge-level semantic export, carry it into the unified entry so the
+    # semantic trust rollup can consume it without re-running lanes. the
+    # passthrough never alters outcome verification — outcomes stay exactly
+    # as established above
+    semantic = report.get("semantic")
+    if isinstance(semantic, dict):
+        result["semantic"] = semantic
+    # aggregate lanes (migration-trust-report) carry per-row reports instead
+    per_row = {}
+    for row_key, row in (report.get("lanes") or {}).items() if isinstance(report.get("lanes"), dict) else []:
+        if isinstance(row, dict) and isinstance(row.get("semantic"), dict):
+            per_row[row_key] = row["semantic"]
+    if per_row:
+        result["row_semantics"] = per_row
+
     success = lane.get("success", {})
     value = report.get(success.get("field"))
     matched = value in success.get("values", [])

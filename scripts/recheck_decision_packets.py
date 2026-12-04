@@ -38,6 +38,10 @@ import posixpath
 import sys
 from pathlib import Path
 
+import sys as _sxsys
+_sxsys.path.insert(0, str(Path(__file__).resolve().parent))
+import semantic_export as sx
+
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "evidence" / "decision-packets"
 
@@ -344,11 +348,25 @@ def recheck(bundle: Path = BUNDLE) -> dict:
                     if not ref.get("absence_reason"):
                         lane_problems.append(f"{prefix}: absent reference {ref.get('label')} without explicit absence_reason — absence must never read as zero")
 
+        lane_edges = [
+            sx.digest_edge("pinned_bytes_digest_verification", not any("digest mismatch" in x or "pinned file missing" in x for x in problems)),
+            sx.digest_edge("packet_reference_digest_bindings", not any("digest mismatch for" in x or "referenced artifact missing" in x for x in lane_problems)),
+            sx.semantic_edge("packet_shape_validation", "finite_observation", True),
+            sx.semantic_edge("decision_content", "producer_declared", bool(packet_ids)),
+        ]
+        lane_gaps = [
+            sx.gap("human_decision", "unsupported"),
+            sx.gap("approval", "unsupported"),
+            sx.gap("semantic_verification_of_references", "semantic_equality"),
+        ]
         report["lanes"][lane] = {
             "status": "verified" if not lane_problems else "failed",
             "open_rows": len(open_rows),
             "packets": len(packet_ids),
             "problems": lane_problems,
+            # additive edge-level export for the unified semantic rollup —
+            # decision content stays producer-declared, never verified
+            "semantic": sx.make_export(lane_edges, lane_gaps),
         }
         problems.extend(lane_problems)
 
@@ -362,6 +380,9 @@ def recheck(bundle: Path = BUNDLE) -> dict:
         "not_established: no human decision exists or is implied — the packets are preparation for a decision that has not happened",
         "packet markdown files are vendored for inspection but only the machine-readable packets are verified",
     ]
+    report["semantic"] = sx.merge_row_exports(
+        {lane: entry.get("semantic") for lane, entry in report["lanes"].items()}
+    )
     if not problems:
         report["overall"] = "verified"
     return report

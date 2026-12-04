@@ -38,6 +38,10 @@ import json
 import sys
 from pathlib import Path
 
+import sys as _sxsys
+_sxsys.path.insert(0, str(Path(__file__).resolve().parent))
+import semantic_export as sx
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from refinement_candidates_boundary import validate_refinement_candidates_doc  # noqa: E402
 
@@ -174,6 +178,15 @@ def check_lane(lane: str, artifact_rel: str, bundle_root: Path) -> dict:
         except (json.JSONDecodeError, UnicodeDecodeError):
             problems.append("vendored pack.json is not parseable — cross-pin impossible")
 
+    edges = [
+        sx.digest_edge("artifact_digest_recomputed", bool(artifact_digest) and not problems),
+        sx.digest_edge("pack_cross_pin", pack_pin.get("status") == "consistent" if isinstance(pack_pin, dict) else False),
+        sx.digest_edge("reference_resolution", resolved_count > 0),
+        sx.semantic_edge("structural_shape_scan", "finite_observation", True),
+        sx.semantic_edge("generation_status_content", "producer_declared", doc.get("generation_status") is not None),
+        sx.semantic_edge("candidate_content", "producer_declared", len(candidates) > 0),
+    ]
+    gaps = sx.gaps_from_never_established(NEVER_ESTABLISHED)
     return {
         "lane": lane,
         "artifact": artifact_rel,
@@ -184,6 +197,8 @@ def check_lane(lane: str, artifact_rel: str, bundle_root: Path) -> dict:
         "generation_status": doc.get("generation_status"),
         "resolved_ref_count": resolved_count,
         "pack_cross_pin": pack_pin,
+        # additive edge-level export for the unified semantic rollup
+        "semantic": sx.make_export(edges, gaps),
     }
 
 
@@ -280,6 +295,9 @@ def run(bundle_root: Path) -> dict:
     return {
         "schema": REPORT_SCHEMA,
         "producer_commit_consumed": producer_commit,
+        "semantic": sx.merge_row_exports(
+            {lane: result.get("semantic") for lane, result in lanes.items()}
+        ),
         "lanes": lanes,
         "status": "fail" if (failing or problems_top) else "pass",
         "top_level_problems": problems_top,
