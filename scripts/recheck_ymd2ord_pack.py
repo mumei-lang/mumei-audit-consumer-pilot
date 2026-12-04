@@ -28,6 +28,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import semantic_export as sx
+
 REPORT_SCHEMA = "mumei-audit-consumer-pilot.ymd2ord-recheck/v0"
 
 REQUIREMENT_IDS = [f"R{i}" for i in range(1, 12)]
@@ -1314,6 +1317,7 @@ def recheck(directory: Path, mumei_bin: str | None) -> dict:
         "schema": REPORT_SCHEMA,
         "ok": ok,
         "checks": checks,
+        "semantic": sx.export_from_checks(checks, NEVER_ESTABLISHED),
         "never_established": never,
         "independence_disclosure": (
             "content identity, reference arithmetic, matrix structural consistency and "

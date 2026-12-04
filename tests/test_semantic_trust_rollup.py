@@ -487,3 +487,155 @@ class TestExportHelpers:
         s = sx.semantic_edge("y", "producer_declared", True)
         assert "present" not in d and "established" in d
         assert "established" not in s and "present" in s
+
+
+class TestPackLaneExports:
+    """consumer-pilot#106: pack/decision-edge lanes export only what their
+    checks genuinely recompute — never inflated."""
+
+    def test_export_from_checks_digest_identity_only(self):
+        checks = [
+            {"name": "content_identity", "edge_class": "content_identity", "status": "established"},
+            {"name": "host_observations", "edge_class": "finite_observation", "status": "established"},
+        ]
+        export = sx.export_from_checks(checks, [])
+        layers = {e["name"]: e["layer"] for e in export["edges"]}
+        assert layers["content_identity"] == "digest"
+        assert layers["host_observations"] == "semantic"
+        assert "established" not in export["edges"][1]  # semantic layer never carries truth
+
+    def test_export_from_checks_failed_check_not_established(self):
+        checks = [{"name": "content_identity", "edge_class": "content_identity", "status": "failed"}]
+        export = sx.export_from_checks(checks, [])
+        assert export["edges"][0]["established"] is False
+
+    def test_export_from_checks_never_invents_classes(self):
+        checks = [{"name": "evil", "edge_class": "verified_correctness", "status": "established"}]
+        export = sx.export_from_checks(checks, [])
+        assert export["edges"] == []  # unknown class never enters the export
+
+    def test_export_from_checks_colon_name_dropped(self):
+        checks = [{"name": "evil:name", "edge_class": "content_identity", "status": "established"}]
+        assert sx.export_from_checks(checks, [])["edges"] == []
+
+    def test_export_from_checks_never_established_gaps(self):
+        export = sx.export_from_checks([], ["host_semantic_equivalence", "approval"])
+        names = {g["name"] for g in export["edges_not_established"]}
+        assert names == {"host_semantic_equivalence", "approval"}
+
+    def test_pack_lane_export_survives_rollup_validation(self):
+        export = sx.export_from_checks(
+            [{"name": "content_identity", "edge_class": "content_identity", "status": "established"}],
+            ["approval"],
+        )
+        unified = {"lanes": [{"lane_id": "easter3-pack", "outcome": "verified", "semantic": export}]}
+        r = build(unified=unified)
+        assert r["lanes"]["lane:easter3-pack"]["semantic_coverage"] == "established"
+
+    def test_pack_lane_export_tampered_class_invalid(self):
+        export = sx.export_from_checks(
+            [{"name": "content_identity", "edge_class": "content_identity", "status": "established"}], [])
+        export["edges"][0]["edge_class"] = "semantic_equality"  # laundering attack
+        unified = {"lanes": [{"lane_id": "easter3-pack", "outcome": "verified", "semantic": export}]}
+        r = build(unified=unified)
+        assert r["lanes"]["lane:easter3-pack"]["semantic_coverage"] == "invalid"
+
+    def test_malformed_check_explicit_gap_never_silent(self):
+        export = sx.export_from_checks([42, {"no_name": True}], [])
+        assert export["edges"] == []
+        gap_names = [g["name"] for g in export["edges_not_established"]]
+        assert "malformed_check_entry" in gap_names
+        assert any(n.startswith("malformed_check:") for n in gap_names)
+
+    def test_unknown_class_check_explicit_gap(self):
+        export = sx.export_from_checks(
+            [{"name": "evil", "edge_class": "verified_correctness", "status": "established"}], [])
+        assert export["edges"] == []
+        assert any(g["name"] == "unclassifiable_check:evil" for g in export["edges_not_established"])
+
+    def test_colon_check_name_explicit_gap(self):
+        export = sx.export_from_checks(
+            [{"name": "evil:name", "edge_class": "content_identity", "status": "established"}], [])
+        assert export["edges"] == []
+        assert any(g["name"].startswith("malformed_check:") for g in export["edges_not_established"])
+
+    def test_reserved_prefix_check_name_rejected(self):
+        # attack: a check literally named malformed_check_entry must never
+        # collide with the floor's synthetic gap of the same name
+        export = sx.export_from_checks([
+            {"name": "malformed_check_entry", "edge_class": "content_identity", "status": "established"},
+            42,
+        ], [])
+        edge_names = [e["name"] for e in export["edges"]]
+        gap_names = [g["name"] for g in export["edges_not_established"]]
+        assert not set(edge_names) & set(gap_names)
+        assert "malformed_check_entry" not in edge_names
+
+    def test_unclassifiable_prefix_check_name_rejected(self):
+        export = sx.export_from_checks(
+            [{"name": "unclassifiable_check:x", "edge_class": "content_identity", "status": "established"}], [])
+        assert export["edges"] == []
+
+    def test_edge_gap_collision_degrades_edge(self):
+        export = sx.export_from_checks(
+            [{"name": "pin", "edge_class": "verified_correctness", "status": "established"},
+             {"name": "pin", "edge_class": "content_identity", "status": "established"}], [])
+        names = [e["name"] for e in export["edges"]]
+        gaps = [g["name"] for g in export["edges_not_established"]]
+        assert not set(names) & set(gaps)
+
+    def test_never_established_collision_edge_not_counted(self):
+        export = sx.export_from_checks(
+            [{"name": "approval", "edge_class": "content_identity", "status": "established"}], ["approval"])
+        names = [e["name"] for e in export["edges"]]
+        assert "approval" not in names
+
+    def test_duplicate_edge_names_never_counted(self):
+        # attack: two same-named edges must not double-count in the rollup
+        export = sx.export_from_checks([
+            {"name": "pin", "edge_class": "content_identity", "status": "established"},
+            {"name": "pin", "edge_class": "content_identity", "status": "established"},
+        ], [])
+        assert export["edges"] == []
+        assert any(g["name"] == "malformed_check:pin" for g in export["edges_not_established"])
+
+    def test_duplicate_mixed_classes_never_counted(self):
+        export = sx.export_from_checks([
+            {"name": "pin", "edge_class": "content_identity", "status": "established"},
+            {"name": "pin", "edge_class": "finite_observation", "status": "established"},
+        ], [])
+        assert export["edges"] == []
+
+    def test_unique_edges_unaffected_by_duplicate_floor(self):
+        export = sx.export_from_checks([
+            {"name": "pin", "edge_class": "content_identity", "status": "established"},
+            {"name": "scan", "edge_class": "finite_observation", "status": "established"},
+        ], [])
+        assert len(export["edges"]) == 2
+
+    def test_never_established_collision_explicit_not_silent(self):
+        export = sx.export_from_checks(
+            [{"name": "approval", "edge_class": "content_identity", "status": "established"}], ["approval"])
+        assert "approval" not in [e["name"] for e in export["edges"]]
+        # the collision is explicit — the name surfaces as a malformed gap too
+        assert any(g["name"] == "malformed_check:approval" for g in export["edges_not_established"])
+
+    def test_no_dead_malformed_variable(self):
+        import inspect
+        src = inspect.getsource(sx.export_from_checks)
+        assert "malformed = False" not in src
+
+    def test_row_semantics_key_exact(self):
+        # regression: a comment once corrupted the key literal — the unified
+        # passthrough key must be exactly row_semantics
+        import inspect
+        import run_consumer_recheck as ucr
+        src = inspect.getsource(ucr)
+        assert 'result["row_semantics"]' in src
+        assert "row_semantics  #" not in src
+
+    def test_measurement_lanes_honestly_uncovered(self):
+        unified = {"lanes": [{"lane_id": "multi-round-measurement", "outcome": "verified"}]}
+        r = build(unified=unified)
+        assert r["lanes"]["lane:multi-round-measurement"]["semantic_coverage"] == "not_established"
+        assert "lane:multi-round-measurement" in r["uncovered_lanes"]

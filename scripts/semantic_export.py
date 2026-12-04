@@ -117,3 +117,90 @@ def merge_row_exports(row_exports: dict) -> dict:
         for g in export["edges_not_established"]:
             gaps.append({**g, "name": f"{row}:{g['name']}"})
     return make_export(edges, gaps)
+
+
+def export_from_checks(checks: list, never_established: list) -> dict:
+    """Derive a lane export from a pack lane's per-check results. Each check
+    is genuine edge-level consumer recomputation: content_identity checks
+    recompute byte digests or structural byte-level comparisons (digest
+    layer, boolean established); every other class stays semantic-layer
+    presence — a finite observation, an assumed correspondence or a
+    producer-declared surface, never truth. Checks whose names carry the
+    merge separator or are malformed never enter the export."""
+    edges: list[dict] = []
+    gaps: list[dict] = []
+    semantic_classes = {
+        "finite_observation",
+        "assumed_correspondence",
+        "producer_declared",
+        "translation_validation",
+        "semantic_equality",
+        "unsupported",
+    }
+    # reserved synthetic prefixes: a real check name must never occupy the
+    # same flat namespace as the floor's synthetic gap names, or an
+    # established edge and a not-established gap can coexist under one name
+    reserved = ("malformed_check", "unclassifiable_check")
+    for check in checks:
+        # presence floor: a malformed or unclassifiable check is never
+        # silently dropped — partial coverage must not read as full
+        # coverage, so it surfaces as an explicit gap
+        if not isinstance(check, dict):
+            gaps.append(gap("malformed_check_entry", "not_established"))
+            continue
+        name = check.get("name")
+        cls = check.get("edge_class")
+        if (
+            not isinstance(name, str)
+            or not name
+            or ":" in name
+            or not isinstance(cls, str)
+            or name.startswith(reserved)
+        ):
+            gaps.append(gap(f"malformed_check:{name if isinstance(name, str) and name and ':' not in name else 'unnamed'}", "not_established"))
+            continue
+        ok = check.get("status") == "established"
+        if cls == "content_identity":
+            edges.append(digest_edge(name, ok))
+        elif cls in semantic_classes:
+            edges.append(semantic_edge(name, cls, ok))
+        else:
+            # unknown class: the check recomputation exists but its class is
+            # outside the pinned vocabulary — explicit gap, never silent
+            gaps.append(gap(f"unclassifiable_check:{name}", "not_established"))
+    # duplicate edge names inside one export are aliasing — double counting
+    # or shadowing, so neither copy may count as coverage; both degrade to
+    # an explicit malformed gap
+    seen: dict[str, int] = {}
+    for e in edges:
+        seen[e["name"]] = seen.get(e["name"], 0) + 1
+    deduped = []
+    dropped: list[str] = []
+    for e in edges:
+        if seen[e["name"]] > 1:
+            if e["name"] not in dropped:
+                dropped.append(e["name"])
+        else:
+            deduped.append(e)
+    for name in dropped:
+        gaps.append(gap(f"malformed_check:{name}", "not_established"))
+    # edge/gap name collision in the flat namespace is never allowed to
+    # stand — degrade the colliding edge to a gap, never silently
+    gap_names = {g["name"] for g in gaps}
+    clean_edges = []
+    for e in deduped:
+        if e["name"] in gap_names:
+            gaps.append(gap(f"malformed_check:{e['name']}", "not_established"))
+        else:
+            clean_edges.append(e)
+    merged_gaps = gaps + gaps_from_never_established(never_established)
+    # never-established gap names colliding with edges surface the collision
+    # as an explicit gap — the edge never counts silently
+    ne_names = {g["name"] for g in merged_gaps}
+    final_edges = []
+    for e in clean_edges:
+        if e["name"] in ne_names:
+            merged_gaps.append(gap(f"malformed_check:{e['name']}", "not_established"))
+        else:
+            final_edges.append(e)
+    return make_export(final_edges, merged_gaps)
