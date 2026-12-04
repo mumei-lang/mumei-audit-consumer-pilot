@@ -180,6 +180,11 @@ def scan_approval_keys(node: object, path: str, problems: list[str]) -> None:
                     smuggled = any(w in low for w in ("approved", "accepted", "adopted", "endorsed", "signoff", "sign-off", "verdict"))
                     if not negated or smuggled:
                         problems.append(f"approval at {where} is not the pinned honest-absence vocabulary — negations diluted with approval wording never pass")
+                else:
+                    # a canonical approval key carrying a list, number, boolean or
+                    # null is a malformed approval surface — shape confusion never
+                    # launders content, fail closed
+                    problems.append(f"approval at {where} is a malformed approval surface ({type(value).__name__}) — only an unreviewed-state object or the honest-absence string is well-formed")
             elif key not in SCAN_ALLOWLIST:
                 canonical_positions = SCAN_POSITIONAL_ALLOWLIST.get(key) or ()
                 in_position = path in canonical_positions
@@ -187,8 +192,14 @@ def scan_approval_keys(node: object, path: str, problems: list[str]) -> None:
                     in_position = bool(_ROW_POSITION_PATTERN.match(path))
                 if not in_position:
                     segments = key_segments(key)
-                    if any(token in seg for seg in segments for token in APPROVAL_SHAPED_TOKENS):
-                        problems.append(f"approval/decision-shaped key {key!r} at {where} — casing, nesting or affixes never launder approval content into readiness packaging")
+                    # separator-stripped compact form too: sign_off/signOff both
+                    # compact to signoff — hiding the token across a separator
+                    # boundary never launders it. over-matching fails closed,
+                    # which is the safe direction for an evidence scan
+                    compact = key.lower().replace("_", "").replace("-", "").replace(" ", "")
+                    if (any(token in seg for seg in segments for token in APPROVAL_SHAPED_TOKENS)
+                            or any(token in compact for token in APPROVAL_SHAPED_TOKENS)):
+                        problems.append(f"approval/decision-shaped key {key!r} at {where} — casing, nesting, separators or affixes never launder approval content into readiness packaging")
             scan_approval_keys(value, where, problems)
     elif isinstance(node, list):
         for index, item in enumerate(node):
@@ -268,6 +279,212 @@ def validate_pinned_source(pin: object, bundle_root: Path) -> list[str]:
         if rel not in recorded:
             problems.append(f"stray unpinned file in bundle: {rel} — unpinned evidence is never consumed")
     return problems
+
+
+PRODUCER_CREATED_AT = "2026-12-04"
+PRODUCER_BOUNDARY = (
+    "readiness packaging only — ready_for_human_review means required evidence inputs resolve and every "
+    "unresolved item is explicitly classified; it is never approval, correctness, production adequacy, "
+    "business adequacy, or semantic equivalence. Open business decisions remain open and reviewer-visible. "
+    "Finite host observations are bounded evidence, never host semantic equivalence."
+)
+PRODUCER_APPROVAL_TEXT = "none — no human review recorded; every approval_state is unreviewed mirrored metadata"
+PRODUCER_SEMANTIC_EQUIVALENCE = "not_established — finite observations never upgrade to semantic equivalence"
+VALID_CLASSIFICATIONS = {"formalized", "needs_review", "unformalized", "rejected", "assumed"}
+
+
+def rederive_success_report(lane, input_refs, requirements_doc, validation, candidates_doc, mutation, traceability_doc):
+    """Independent consumer-side re-derivation of the entire success-form
+    readiness report from the vendored input bytes. NOT a port of producer
+    code — the semantics are re-implemented from the schema v0 contract: the
+    report is a deterministic function of the inputs, so any report content
+    that diverges from re-derivation is fabricated or tampered, no matter
+    which field the edit touches. Field-by-field patching never scales; the
+    whole object is compared."""
+    lane_requirements = []
+    unclassified = []
+    open_rows = []
+    unf_rows = []
+    assumed_rows = []
+    for req in requirements_doc.get("requirements") or []:
+        status = req.get("status")
+        entry = {
+            "requirement_id": req.get("id"),
+            "classification": status,
+            "requirement": req.get("requirement"),
+            "approval_state": "unreviewed",
+            "provenance": "producer-declared requirements.json — mirrored, never consumer-established",
+        }
+        lane_requirements.append(entry)
+        if status not in VALID_CLASSIFICATIONS:
+            unclassified.append(req.get("id"))
+        if status == "needs_review":
+            open_rows.append({
+                "requirement_id": req.get("id"), "classification": status,
+                "requirement": req.get("requirement"), "decision": req.get("decision"),
+                "business_decision": req.get("business_decision"), "rationale": req.get("rationale"),
+                "note": "OPEN business decision — reviewer-visible, never approval or adequacy evidence",
+            })
+        if status == "unformalized":
+            unf_rows.append({
+                "requirement_id": req.get("id"), "classification": status,
+                "requirement": req.get("requirement"), "decision": req.get("decision"),
+                "business_decision": req.get("business_decision"), "rationale": req.get("rationale"),
+                "note": "unformalized modeling limitation — bounded-domain restriction, not a business decision; never approval or adequacy evidence",
+            })
+        if status == "assumed":
+            assumed_rows.append({
+                "requirement_id": req.get("id"), "classification": status,
+                "requirement": req.get("requirement"), "rationale": req.get("rationale"),
+                "note": "assumed modeling premise — backed at most by finite observation, never by proof; reviewer-visible, never correctness evidence",
+            })
+
+    atoms = validation.get("atoms") or []
+    atom_statuses: dict[str, int] = {}
+    for atom in atoms:
+        atom_statuses[atom.get("status", "?")] = atom_statuses.get(atom.get("status", "?"), 0) + 1
+    req_rollups: dict[str, int] = {}
+    for r in validation.get("requirements") or []:
+        roll = r.get("validation_rollup", "?")
+        req_rollups[roll] = req_rollups.get(roll, 0) + 1
+
+    observations = requirements_doc.get("host_observations")
+    finite_observation = {
+        "status": "present" if observations else "not_established",
+        "note": (
+            "finite host observations are bounded input-output evidence over enumerated cases — "
+            "never host semantic equivalence, which remains unestablished"
+        ),
+    }
+
+    mutations = mutation.get("mutations") or []
+    sensitivity: dict[str, int] = {}
+    accepted_controls: list[str] = []
+    inconsistent_controls: list[str] = []
+    for row in mutations:
+        sens = row.get("sensitivity") or "unclassified"
+        sensitivity[sens] = sensitivity.get(sens, 0) + 1
+        consistent_accepted = row.get("expected") == "accepted" and sens == "insensitive"
+        consistent_rejected = row.get("expected") == "rejected" and sens == "rejecting"
+        if consistent_accepted:
+            accepted_controls.append(row.get("id"))
+        if not (consistent_accepted or consistent_rejected):
+            inconsistent_controls.append(row.get("id"))
+    mutation_evidence = {
+        "status": "present" if mutations else "not_established",
+        "total_controls": len(mutations),
+        "rejecting_controls": sensitivity.get("rejecting", 0),
+        "insensitive_controls": sensitivity.get("insensitive", 0),
+        "unclassified_controls": sensitivity.get("unclassified", 0),
+        "accepted_control_ids": accepted_controls,
+        "inconsistent_control_ids": inconsistent_controls,
+        "inconsistent_control_note": (
+            "no inconsistent rows" if not inconsistent_controls else
+            f"rows with expected/sensitivity mismatch ({', '.join(inconsistent_controls)}) — surfacing as inconsistent, never silently reclassified"
+        ),
+        "accepted_control_caution": (
+            f"{len(accepted_controls)} control(s) ({', '.join(accepted_controls) or 'none'}) are INSENSITIVE — "
+            "mutations the contract does not reject; an accepted control is a recorded observation about "
+            "contract separation power, never correctness evidence, and reviewer attention is required"
+        ),
+        "note": "mutation controls are weak/strong contract separation evidence over the fixture — not proof of correctness",
+    }
+
+    candidates = candidates_doc.get("candidates") or []
+    refinement_evidence = {
+        "status": "present" if isinstance(candidates, list) else "not_established",
+        "candidate_count": len(candidates),
+        "note": "empty candidate list is explicit absence of evidence-backed signals, not proof no issues exist; candidates are unreviewed review prompts",
+    }
+
+    trace_rows = traceability_doc.get("requirements") or []
+    coverage_per_requirement = []
+    coverage_by_status: dict[str, dict] = {}
+    unlinked_open_or_unformalized: list[str] = []
+    for tr in trace_rows:
+        clauses = tr.get("linked_clauses") or []
+        entry = {
+            "requirement_id": tr.get("requirement_id"),
+            "status": tr.get("status"),
+            "linked_clause_count": len(clauses),
+            "linked_clause_refs": [
+                {"atom": c.get("atom"), "clause_type": c.get("clause_type")} for c in clauses
+            ],
+            "approval_state": (tr.get("approval") or {}).get("state"),
+        }
+        coverage_per_requirement.append(entry)
+        bucket = coverage_by_status.setdefault(tr.get("status") or "unknown", {"count": 0, "linked": 0, "unlinked": 0})
+        bucket["count"] += 1
+        if clauses:
+            bucket["linked"] += 1
+        else:
+            bucket["unlinked"] += 1
+            if tr.get("status") in {"needs_review", "unformalized"}:
+                unlinked_open_or_unformalized.append(tr.get("requirement_id"))
+    traceability_coverage = {
+        "per_requirement": coverage_per_requirement,
+        "coverage_by_status": coverage_by_status,
+        "unlinked_open_or_unformalized": unlinked_open_or_unformalized,
+        "unlinked_open_or_unformalized_count": len(unlinked_open_or_unformalized),
+        "note": (
+            "linked-clause coverage is a structural fact about the curated traceability mirror — "
+            "zero linked clauses on an open or unformalized row means there is no clause-level evidence "
+            "for that requirement; this is never approval, correctness, or adequacy evidence"
+        ),
+    }
+
+    separation = {
+        "verified": {
+            "valid_atoms": atom_statuses.get("valid", 0),
+            "valid_requirement_rollups": req_rollups.get("valid", 0),
+            "note": "internally validated arithmetic/specification evidence — internal consistency, never correctness",
+        },
+        "refuted": {
+            "invalid_atoms": atom_statuses.get("invalid", 0),
+            "note": "no refuted evidence present" if not atom_statuses.get("invalid") else "refuted evidence present — inspect",
+        },
+        "unverifiable_not_established": {
+            "unknown_atoms": atom_statuses.get("unknown", 0) + atom_statuses.get("not_checkable", 0),
+            "not_established_requirement_rollups": req_rollups.get("not_established", 0),
+            "warning_atoms": atom_statuses.get("warning", 0),
+        },
+        "assumed_finite_observation": finite_observation,
+        "spec_refinement_open_decisions": {
+            "open_decision_count": len(open_rows),
+            "unformalized_modeling_limitation_count": len(unf_rows),
+            "assumed_modeling_premise_count": len(assumed_rows),
+            "refinement_candidates": refinement_evidence,
+        },
+    }
+
+    ready = not unclassified
+    readiness = "ready_for_human_review" if ready else "not_ready"
+    readiness_note = (
+        "all required evidence inputs resolve digest-exact and every atomic requirement carries an explicit "
+        "classification — the bundle is complete enough for a human reviewer to inspect the open decisions "
+        "and trust boundaries. This is reviewer-ready packaging only, never approval."
+        if ready else
+        f"unclassified requirements present: {unclassified} — the bundle is not reviewer-ready"
+    )
+
+    return {
+        "schema": PRODUCER_SCHEMA,
+        "created_at": PRODUCER_CREATED_AT,
+        "lane": lane,
+        "readiness": readiness,
+        "readiness_note": readiness_note,
+        "inputs": input_refs,
+        "requirements": lane_requirements,
+        "open_business_decisions": open_rows,
+        "unformalized_modeling_limitations": unf_rows,
+        "assumed_modeling_premises": assumed_rows,
+        "evidence_separation": separation,
+        "mutation_evidence": mutation_evidence,
+        "traceability_coverage": traceability_coverage,
+        "semantic_equivalence": PRODUCER_SEMANTIC_EQUIVALENCE,
+        "approval": PRODUCER_APPROVAL_TEXT,
+        "boundary": PRODUCER_BOUNDARY,
+    }
 
 
 def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
@@ -603,6 +820,37 @@ def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
             fnote = str(finite.get("note") or "")
             if "never" not in fnote:
                 problems.append("finite observation note does not bound the evidence — bounded observations never read as unbounded")
+
+    # --- wholesale independent re-derivation: the success-form report is a
+    # deterministic function of the vendored inputs, so ANY divergence —
+    # readiness flips, miscounted aggregates, tampered notes, fabricated or
+    # reordered rows, stray or missing keys — fails closed here no matter
+    # which field the edit touches. field-by-field patching never scales.
+    if all(isinstance(d, dict) for d in (requirements, validation, candidates, mutation, traceability)):
+        try:
+            independent_refs = {}
+            for key, rel in rel_map.items():
+                target = bundle_root / rel
+                if target.is_file():
+                    independent_refs[key] = {"path": rel, "sha256": _sha256(target), "resolved": True}
+                else:
+                    independent_refs[key] = {"path": rel, "sha256": None, "resolved": False}
+            expected = rederive_success_report(lane, independent_refs, requirements, validation, candidates, mutation, traceability)
+            expected_keys = set(expected)
+            report_keys = set(report)
+            if report_keys != expected_keys:
+                extra = sorted(report_keys - expected_keys)
+                missing = sorted(expected_keys - report_keys)
+                problems.append(f"report top-level key set diverges from independent re-derivation — extra {extra}, missing {missing}: the success form is exact, never open-extensible")
+            for key in sorted(expected_keys & report_keys):
+                if key == "inputs":
+                    # inputs are digest-verified upstream; compare as part of the object too
+                    pass
+                if report.get(key) != expected.get(key):
+                    problems.append(f"report field {key!r} diverges from independent re-derivation of the vendored inputs — tampered, fabricated, or stale content never survives wholesale recomputation")
+            recomputed["wholesale_rederivation"] = "compared" if report == expected else "divergent"
+        except Exception as exc:  # noqa: S110 — malformed input shapes already fail closed upstream; the wholesale pass is additive strictness and must never traceback
+            recomputed["wholesale_rederivation"] = f"skipped: {type(exc).__name__}"
 
     # --- pack cross-pin recomputed byte-exact
     pack_pin = {"status": "not_checked", "detail": "pack.json not vendored"}

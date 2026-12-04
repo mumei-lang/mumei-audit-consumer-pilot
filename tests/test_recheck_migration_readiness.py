@@ -425,6 +425,52 @@ class TestApprovalScan:
         assert report["status"] == "fail"
         assert any("fabricated text" in p for p in lane_problems(report))
 
+    @pytest.mark.parametrize("label,mut,expect", [
+        ("readiness flip", lambda d: d.__setitem__("readiness", "not_ready"), "'readiness' diverges"),
+        ("separation aggregate tamper", lambda d: d["evidence_separation"]["verified"].__setitem__("valid_atoms", 99), "'evidence_separation' diverges"),
+        ("coverage aggregate tamper", lambda d: d["traceability_coverage"]["coverage_by_status"]["formalized"].__setitem__("count", 99), "'traceability_coverage' diverges"),
+        ("coverage fabricated row", lambda d: d["traceability_coverage"]["per_requirement"].append({"requirement_id": "FAKE", "status": "formalized", "linked_clause_count": 3, "linked_clause_refs": [], "approval_state": "unreviewed"}), "'traceability_coverage' diverges"),
+        ("mutation id list tamper", lambda d: d["mutation_evidence"].__setitem__("accepted_control_ids", ["M7"]), "'mutation_evidence' diverges"),
+        ("readiness note tamper", lambda d: d.__setitem__("readiness_note", "all good, ship it"), "readiness"),
+        ("provenance text tamper", lambda d: d["requirements"][0].__setitem__("provenance", "human-reviewed"), "'requirements' diverges"),
+        ("extra top-level key", lambda d: d.__setitem__("extra_field", 1), "key set diverges"),
+        ("missing top-level key", lambda d: d.pop("semantic_equivalence"), "key set diverges"),
+    ])
+    def test_wholesale_rederivation_attack_classes(self, label, mut, expect, tmp_path):
+        # full digest+pack machine-consistent repair — ONLY the semantic
+        # re-derivation layer can fire, so these are never vacuous pin failures
+        bundle = mirror_bundle(tmp_path)
+        rep_path = lane_file(bundle, LANE, "readiness_report.json")
+        def apply(d):
+            mut(d)
+        mutate_json(rep_path, apply)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail", label
+        assert any(expect in p for p in lane_problems(report)), (label, lane_problems(report))
+
+    @pytest.mark.parametrize("key", ["sign_off", "signOff", "sign-off", "humanSignOff"])
+    def test_separator_compacted_signoff_keys_fail(self, key, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["requirements"][0][key] = "done"
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail", key
+        assert any("shaped key" in p for p in lane_problems(report)), (key, lane_problems(report))
+
+    @pytest.mark.parametrize("badval", [[], 0, True, None, 3.5])
+    def test_malformed_nondict_nonstring_approval_fails(self, badval, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["requirements"][0]["approval"] = badval
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail", badval
+        assert any("malformed approval surface" in p or "shaped key" in p for p in lane_problems(report)), (badval, lane_problems(report))
+
     def test_deep_nested_approval_key_fails(self, tmp_path):
         bundle = mirror_bundle(tmp_path)
         def mut(d):
