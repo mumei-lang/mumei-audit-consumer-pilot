@@ -471,6 +471,49 @@ class TestApprovalScan:
         assert report["status"] == "fail", badval
         assert any("malformed approval surface" in p or "shaped key" in p for p in lane_problems(report)), (badval, lane_problems(report))
 
+    def test_unhashable_requirement_status_fails_without_traceback(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["requirements"][0]["status"] = ["formalized"]
+        mutate_json(lane_file(bundle, LANE, "requirements.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)  # must not raise
+        assert report["status"] == "fail"
+
+    def test_wholesale_skip_on_shapevalid_inputs_fails_closed(self, tmp_path):
+        # mutation sensitivity as unhashable list: passes the shape floor
+        # (rows are dicts) but crashes the re-derivation — a silent skip on
+        # shape-valid inputs must fail closed
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["mutations"][0]["sensitivity"] = ["insensitive"]
+        mutate_json(lane_file(bundle, LANE, "mutation_controls.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("silently did not apply" in p for p in lane_problems(report)), lane_problems(report)
+
+    def test_created_at_rotation_fails(self, tmp_path):
+        # the pinned created_at is a schema-v0 constant — rotating it is a
+        # schema-level event, never a content edit that passes
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["created_at"] = "2026-12-05"
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("created_at" in p for p in lane_problems(report)), lane_problems(report)
+
+    def test_created_at_null_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["created_at"] = None
+        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+
     def test_deep_nested_approval_key_fails(self, tmp_path):
         bundle = mirror_bundle(tmp_path)
         def mut(d):
