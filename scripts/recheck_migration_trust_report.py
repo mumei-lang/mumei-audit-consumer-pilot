@@ -44,6 +44,19 @@ BUNDLE = Path(__file__).resolve().parents[1] / "evidence" / "migration-trust-rep
 REPORT_SCHEMA = "mumei-audit-consumer-pilot.migration-trust-report-recheck/v0"
 PIN_SCHEMA = "mumei-audit-consumer-pilot.migration-trust-report-pin/v0"
 TRUST_SCHEMA = "mumei-demo.migration-trust-report/v0"
+
+# the trust boundary text is deterministic producer output — the consumer pins
+# the exact wording because a weakened or strengthened boundary changes what
+# the report means; prose drift is taxonomy drift and fails closed
+EXPECTED_TRUST_BOUNDARY = (
+    "migration trust reporting is additive and report-only — it never replaces the readiness "
+    "validators or the consumer-pilot re-checks, and it never establishes approval, correctness, "
+    "production or business adequacy, or host semantic equivalence. Cryptographic chain integrity "
+    "and semantic chain correctness are different things: digest edges establish which bytes the "
+    "evidence is about; the semantic edge class caps what those bytes can mean. Finite observations "
+    "stay finite; producer-declared verdicts stay producer-declared; assumed correspondences stay "
+    "assumed without an explicit recorded consumer opt-in."
+)
 LANES = ("real_migration_easter3", "real_migration_ymd2ord", "real_migration_payment_ledger")
 
 # ---------------------------------------------------------------------------
@@ -616,8 +629,8 @@ def validate_report_shape(report: object) -> list[str]:
         # a producer-recorded opt-in binds nothing consumer-side, but it must
         # be surfaced loudly rather than passing silently
         problems.append("vendored report records a producer-side opt-in — the consumer never adopts producer-declared acceptance; this lane validates the no-opt-in deterministic artifact only")
-    if not isinstance(report.get("trust_boundary"), str) or "never" not in report.get("trust_boundary", ""):
-        problems.append("trust_boundary text missing or weakened — the boundary statement is part of the machine-readable contract")
+    if report.get("trust_boundary") != EXPECTED_TRUST_BOUNDARY:
+        problems.append("trust_boundary text diverges from the consumer-pinned deterministic wording — a weakened or strengthened boundary changes what the report means; prose drift is taxonomy drift and fails closed")
 
     for lane in LANES:
         lr = lanes.get(lane) if isinstance(lanes, dict) else None
@@ -764,6 +777,30 @@ def recheck(bundle: Path = BUNDLE) -> dict:
             "edge_count": len(rederived.get("edges") or []),
             "problems": lane_problems,
         }
+
+    # top-level wholesale re-derivation: per-lane object equality is not
+    # enough — the deterministic composition layer (ok synthesis, taxonomy
+    # problem aggregation, boundary wording, schema/report_only/opt-in
+    # constants) is itself producer output and must be reproducible by the
+    # consumer, or the producer can distort the verdict layer undetected
+    if isinstance(vendored, dict) and isinstance(vendored.get("lanes"), dict):
+        lane_order = [l for l in vendored["lanes"] if l in LANES]
+        lane_objs = [vendored["lanes"][l] for l in lane_order if isinstance(vendored["lanes"][l], dict)]
+        expected_taxonomy_problems = [p for lo in lane_objs for p in (lo.get("taxonomy_problems") if isinstance(lo.get("taxonomy_problems"), list) else [])]
+        expected_ok = all(lo.get("ok") is True for lo in lane_objs) and len(lane_objs) == len(LANES) and not expected_taxonomy_problems
+        top_level_expectations = {
+            "schema_version": TRUST_SCHEMA,
+            "report_only": True,
+            "producer_declared_accepted": False,
+            "ok": expected_ok,
+            "taxonomy_problems": expected_taxonomy_problems,
+            "trust_boundary": EXPECTED_TRUST_BOUNDARY,
+        }
+        for key, expected in top_level_expectations.items():
+            if vendored.get(key) != expected:
+                report["problems"].append(
+                    f"top-level {key} diverges from the consumer re-derivation — the verdict composition layer is not an honest function of the per-lane reports"
+                )
 
     if not report["problems"]:
         report["overall"] = "verified"

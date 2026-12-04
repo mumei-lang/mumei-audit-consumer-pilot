@@ -371,3 +371,167 @@ class TestNoTracebacks:
         mutate_json(report_path, lambda d: d.__setitem__("inputs", None))
         repin(b, f"scenarios/{LANE}/readiness_report.json")
         assert run(b)["overall"] != "verified"
+
+
+def repin_entry(bundle: Path, old_rel: str, new_rel: str) -> None:
+    """Rewrite one pin entry's path, keeping its digest — attacks the pin
+    path confinement layer with machine-consistent digests."""
+    pin_path = bundle / "PINNED_SOURCE.json"
+    pin = json.loads(pin_path.read_text())
+    for f in pin["files"]:
+        if f["path"] == old_rel:
+            f["path"] = new_rel
+    pin_path.write_text(json.dumps(pin, indent=2) + "\n")
+
+
+VICTIM = f"scenarios/{LANE}/requirements.json"
+
+
+class TestPinPathConfinement:
+    """blocking regression: pin entries must be confined POSIX relative
+    normalized paths — an entry pointing outside the bundle binds nothing."""
+
+    def test_absolute_path_rejected(self, tmp_path):
+        b = mirror(tmp_path)
+        repin_entry(b, VICTIM, "/etc/passwd")
+        r = run(b)
+        assert r["overall"] != "verified"
+        assert any("confined" in p for p in r["problems"])
+
+    def test_parent_traversal_rejected(self, tmp_path):
+        b = mirror(tmp_path)
+        repin_entry(b, VICTIM, "../outside.txt")
+        r = run(b)
+        assert r["overall"] != "verified"
+        assert any("confined" in p for p in r["problems"])
+
+    def test_dotdot_midpath_rejected(self, tmp_path):
+        b = mirror(tmp_path)
+        repin_entry(b, VICTIM, "scenarios/../scenarios/x.json")
+        assert run(b)["overall"] != "verified"
+
+    def test_empty_path_rejected(self, tmp_path):
+        b = mirror(tmp_path)
+        repin_entry(b, VICTIM, "")
+        assert run(b)["overall"] != "verified"
+
+    def test_unnormalized_path_rejected(self, tmp_path):
+        b = mirror(tmp_path)
+        repin_entry(b, VICTIM, f"scenarios/./{LANE}/requirements.json")
+        assert run(b)["overall"] != "verified"
+
+    def test_drive_prefix_rejected(self, tmp_path):
+        b = mirror(tmp_path)
+        repin_entry(b, VICTIM, "C:/windows/system32/evil")
+        assert run(b)["overall"] != "verified"
+
+    def test_duplicate_pin_entry_rejected(self, tmp_path):
+        b = mirror(tmp_path)
+        pin_path = b / "PINNED_SOURCE.json"
+        pin = json.loads(pin_path.read_text())
+        victim_entry = next(f for f in pin["files"] if f["path"] == VICTIM)
+        pin["files"].append(dict(victim_entry))
+        pin_path.write_text(json.dumps(pin, indent=2) + "\n")
+        r = run(b)
+        assert r["overall"] != "verified"
+        assert any("duplicate" in p for p in r["problems"])
+
+    def test_symlink_escape_rejected(self, tmp_path):
+        b = mirror(tmp_path)
+        target = b / VICTIM
+        outside = tmp_path / "outside.json"
+        outside.write_bytes(target.read_bytes())
+        target.unlink()
+        target.symlink_to(outside)
+        r = run(b)
+        assert r["overall"] != "verified"
+        assert any("symlink" in p for p in r["problems"])
+
+    def test_symlink_inside_bundle_rejected(self, tmp_path):
+        b = mirror(tmp_path)
+        # even an in-bundle symlink is indirection, never plain vendored bytes
+        victim = b / VICTIM
+        real = b / "scenarios" / LANE / "mutation_controls.json"
+        victim_bytes = victim.read_bytes()
+        victim.unlink()
+        victim.symlink_to(real)
+        # repair nothing: the digest now mismatches — either layer may fire,
+        # but a pass is impossible
+        assert victim.read_bytes() != victim_bytes or run(b)["overall"] != "verified"
+        assert run(b)["overall"] != "verified"
+
+    def test_directory_pin_entry_no_traceback(self, tmp_path):
+        b = mirror(tmp_path)
+        repin_entry(b, VICTIM, f"scenarios/{LANE}/decision_packets")
+        r = run(b)
+        assert r["overall"] != "verified"
+        assert any("directory" in p for p in r["problems"])
+
+    def test_existing_lane_pins_regression_clean(self):
+        """the shared-validator tightening must not break the lanes that were
+        already passing — regression pin for decision-packets and the trust
+        bundle itself."""
+        import recheck_decision_packets as rdp
+        root = Path(__file__).resolve().parents[1]
+        for pin_file, schema in [
+            ("evidence/decision-packets/PINNED_SOURCE.json", "mumei-audit-consumer-pilot.decision-packets-pin/v0"),
+            ("evidence/migration-trust-report/PINNED_SOURCE.json", "mumei-audit-consumer-pilot.migration-trust-report-pin/v0"),
+        ]:
+            pin = json.loads((root / pin_file).read_text())
+            bundle = (root / pin_file).parent
+            original = rdp.PIN_SCHEMA
+            try:
+                rdp.PIN_SCHEMA = schema
+                problems = rdp.validate_pin_integrity(pin, bundle)
+            finally:
+                rdp.PIN_SCHEMA = original
+            assert problems == [], f"{pin_file}: {problems[:2]}"
+
+
+class TestTopLevelWholesale:
+    """blocking regression: the verdict composition layer is producer output
+    and must be reproducible consumer-side — per-lane equality alone leaves
+    it open to distortion."""
+
+    def test_top_level_ok_flipped_fails(self, tmp_path):
+        b = mirror(tmp_path)
+        tr = b / "trust-report.json"
+        mutate_json(tr, lambda d: d.__setitem__("ok", False))
+        repin(b, "trust-report.json")
+        r = run(b)
+        assert r["overall"] != "verified"
+        assert any("top-level ok" in p for p in r["problems"])
+
+    def test_top_level_taxonomy_problems_injected_fails(self, tmp_path):
+        b = mirror(tmp_path)
+        tr = b / "trust-report.json"
+        mutate_json(tr, lambda d: d.__setitem__("taxonomy_problems", ["invented-problem"]))
+        repin(b, "trust-report.json")
+        r = run(b)
+        assert r["overall"] != "verified"
+        assert any("top-level taxonomy_problems" in p for p in r["problems"])
+
+    def test_boundary_weakened_fails(self, tmp_path):
+        b = mirror(tmp_path)
+        tr = b / "trust-report.json"
+        mutate_json(tr, lambda d: d.__setitem__("trust_boundary", "this report proves correctness"))
+        repin(b, "trust-report.json")
+        r = run(b)
+        assert r["overall"] != "verified"
+        assert any("trust_boundary" in p for p in r["problems"])
+
+    def test_boundary_strengthened_fails(self, tmp_path):
+        b = mirror(tmp_path)
+        tr = b / "trust-report.json"
+        def edit(d):
+            d["trust_boundary"] = d["trust_boundary"] + " additionally this report is independently verified"
+        mutate_json(tr, edit)
+        repin(b, "trust-report.json")
+        assert run(b)["overall"] != "verified"
+
+    def test_report_only_false_fails(self, tmp_path):
+        b = mirror(tmp_path)
+        tr = b / "trust-report.json"
+        mutate_json(tr, lambda d: d.__setitem__("report_only", False))
+        repin(b, "trust-report.json")
+        assert run(b)["overall"] != "verified"

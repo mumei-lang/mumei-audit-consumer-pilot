@@ -35,6 +35,7 @@ import argparse
 import hashlib
 import json
 import sys
+import posixpath
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -143,6 +144,8 @@ def validate_pin_integrity(pin: object, bundle: Path) -> list[str]:
         problems.append("pin files must be a list")
         return problems
     pinned: dict[str, str] = {}
+    malformed_paths: set[str] = set()
+    bundle_root = bundle.resolve()
     for i, entry in enumerate(entries):
         if not isinstance(entry, dict):
             problems.append(f"pin files entry {i} is not an object — malformed registration fails closed")
@@ -152,17 +155,51 @@ def validate_pin_integrity(pin: object, bundle: Path) -> list[str]:
         if not isinstance(rel, str) or not isinstance(digest, str):
             problems.append(f"pin files entry {i} missing string path/sha256")
             continue
+        # pin paths are POSIX relative normalized paths confined to the
+        # bundle: absolute paths, drive prefixes, empty paths, dot segments
+        # and parent traversal never name vendored evidence — a pin entry
+        # pointing outside the bundle binds nothing the consumer verified
+        segments = rel.split("/")
+        if (
+            not rel
+            or rel.startswith("/")
+            or rel.startswith("~")
+            or (len(rel) >= 2 and rel[1] == ":")
+            or posixpath.normpath(rel) != rel
+            or any(seg in ("", ".", "..") for seg in segments)
+        ):
+            problems.append(f"pin files entry {i} path is not a confined POSIX relative normalized path: {rel!r} — out-of-bundle pins bind nothing")
+            malformed_paths.add(rel)
+            continue
+        if rel in pinned:
+            problems.append(f"pin files entry duplicates path: {rel} — duplicate registrations are ambiguous, never trusted")
+            continue
         pinned[rel] = digest
     for rel, digest in sorted(pinned.items()):
         target = bundle / rel
+        try:
+            resolved = target.resolve()
+            resolved.relative_to(bundle_root)
+        except (ValueError, OSError):
+            problems.append(f"pinned path escapes the bundle via symlink: {rel} — symlink escapes are never vendored evidence")
+            continue
         if not target.exists():
             problems.append(f"pinned file missing: {rel}")
-        elif sha256(target.read_bytes()) != digest:
-            problems.append(f"pinned file digest mismatch (tampered or stale): {rel}")
+        elif target.is_dir():
+            problems.append(f"pinned path is a directory, never a file digest: {rel}")
+        else:
+            try:
+                if sha256(target.read_bytes()) != digest:
+                    problems.append(f"pinned file digest mismatch (tampered or stale): {rel}")
+            except OSError:
+                problems.append(f"pinned file unreadable: {rel} — unreadable bytes fail closed")
     for path in sorted(bundle.rglob("*")):
+        if path.is_symlink():
+            problems.append(f"symlink present in bundle: {path.relative_to(bundle)} — vendored evidence is plain bytes, never indirection")
+            continue
         if path.is_file() and path.name != "PINNED_SOURCE.json":
             rel = str(path.relative_to(bundle))
-            if rel not in pinned:
+            if rel not in pinned and rel not in malformed_paths:
                 problems.append(f"unpinned file present in bundle: {rel} — undeclared bytes are not evidence")
     return problems
 
