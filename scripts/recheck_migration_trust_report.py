@@ -781,6 +781,29 @@ def recheck(bundle: Path = BUNDLE) -> dict:
             "rederived_ok": rederived.get("ok"),
             "edge_count": len(rederived.get("edges") or []),
             "problems": lane_problems,
+            # additive machine-readable semantic export for the unified
+            # trust rollup: the consumer re-derived these edges byte-exactly
+            # from vendored evidence — digest-layer edges are independently
+            # re-derived content identity; semantic-layer edges are
+            # presence/classification only, never truth
+            "semantic": {
+                "schema": "mumei-audit-consumer-pilot.lane-semantic-export/v0",
+                "by_class": rederived.get("by_class"),
+                "edges_not_established": [
+                    {"name": g.get("name"), "edge_class": g.get("edge_class"), "disposition": g.get("disposition")}
+                    for g in (rederived.get("edges_not_established") or [])
+                ],
+                "present_but_not_independent": rederived.get("present_but_not_independent"),
+                "edges": [
+                    {
+                        "name": e.get("name"),
+                        "layer": e.get("layer"),
+                        "edge_class": e.get("edge_class"),
+                        **({"established": e.get("established")} if e.get("layer") == "digest" else {"present": e.get("present")}),
+                    }
+                    for e in (rederived.get("edges") or [])
+                ],
+            },
         }
 
     # top-level wholesale re-derivation: per-lane object equality is not

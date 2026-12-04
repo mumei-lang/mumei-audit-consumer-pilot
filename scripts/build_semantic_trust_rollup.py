@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""Unified semantic trust rollup for the consumer pilot (consumer-pilot#102).
+
+Consumes only machine-readable outputs of consumer lanes — never producer
+code, never network — and emits one machine-readable rollup artifact that
+separates what the consumer independently re-derived from what remains
+producer-declared, assumed, or not established. Design rules:
+
+- no single score: per-lane and per-class counts with visible denominators,
+  uncovered lanes listed explicitly;
+- lane outcome verification stays separate from semantic classification —
+  a verified lane never implies semantic correctness, approval or adequacy;
+- lanes without edge-level semantic exports are ``not_established`` for
+  semantic rollup coverage, never inferred stronger;
+- digest equality is byte/content identity only and never upgrades semantic
+  meaning; vocabulary drift fails closed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+ROLLUP_SCHEMA = "mumei-audit-consumer-pilot.semantic-trust-rollup/v0"
+LANE_EXPORT_SCHEMA = "mumei-audit-consumer-pilot.lane-semantic-export/v0"
+
+# pinned cross-lane semantic vocabulary, consistent with the migration trust
+# report taxonomy — unknown classes are never absorbed, they fail closed
+SEMANTIC_VOCABULARY = (
+    "content_identity",
+    "finite_observation",
+    "producer_declared",
+    "assumed_correspondence",
+    "translation_validation",
+    "semantic_equality",
+    "unsupported",
+    "not_established",
+)
+
+# classes the consumer independently re-derives byte/content-level — the
+# only classes that may ever appear in the independently-established counts
+INDEPENDENTLY_REDERIVED_CLASSES = frozenset(
+    {"content_identity", "finite_observation", "translation_validation", "semantic_equality"}
+)
+
+APPROVAL_VOCABULARY = ("approv", "correct", "adequa", "verified_semantics", "score")
+
+
+def _run_lane(script: Path, *extra_args: str) -> tuple[dict | None, str]:
+    """Run one consumer lane and parse its machine-readable stdout report."""
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(script), *extra_args],
+            capture_output=True, text=True, timeout=900, cwd=ROOT,
+        )
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        return None, f"lane execution failed — fail closed: {type(exc).__name__}"
+    try:
+        return json.loads(proc.stdout), ""
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return None, "lane output unparseable — fail closed, never silently omitted"
+
+
+def build_rollup(*, lane_runner=None) -> dict:
+    """Build the unified semantic trust rollup. ``lane_runner`` is injectable
+    for tests; the default runs the real consumer lane subprocesses."""
+    problems: list[str] = []
+    run = lane_runner or _run_lane
+
+    migration_report, err = run(ROOT / "scripts" / "recheck_migration_trust_report.py", "--json")
+    if migration_report is None:
+        problems.append(f"migration-trust-report lane unavailable: {err}")
+
+    rollup_lanes: dict[str, dict] = {}
+    if isinstance(migration_report, dict):
+        for lane, lane_report in sorted((migration_report.get("lanes") or {}).items()):
+            rollup_lanes[lane] = _classify_migration_lane(lane, lane_report, problems)
+
+    # every other registered unified lane is enumerated explicitly: their
+    # outcome is consumed from the one-command runner, but without an
+    # edge-level semantic export their rollup coverage is not_established —
+    # never inferred stronger, never silently omitted
+    unified_report, unified_err = run(ROOT / "scripts" / "run_consumer_recheck.py")  # prints the json report to stdout by default
+    if isinstance(unified_report, dict):
+        unified_lanes = unified_report.get("lanes")
+        if not isinstance(unified_lanes, list):
+            problems.append("unified report lanes malformed — fail closed, never silently omitted")
+            unified_lanes = []
+        for lane_data in unified_lanes:
+            if not isinstance(lane_data, dict) or not lane_data.get("lane_id"):
+                problems.append("unified lane entry malformed — fail closed")
+                continue
+            lane_id = str(lane_data["lane_id"])
+            outcome = lane_data.get("outcome")
+            rollup_lanes[f"lane:{lane_id}"] = {
+                "lane_outcome": outcome,
+                "outcome_semantics_separation": (
+                    "the lane outcome verifies internal consistency of vendored bytes — "
+                    "it implies nothing about semantic correctness"
+                ),
+                "semantic_coverage": "not_established",
+                "semantic_coverage_reason": (
+                    "this lane exposes no edge-level semantic export — coverage is not_established "
+                    "regardless of lane outcome, never zero and never inferred"
+                ),
+                "per_class": {},
+                "independently_rederived": {},
+                "producer_declared_present": [],
+                "assumed_correspondence_present": [],
+                "not_established_edges": [],
+            }
+    else:
+        problems.append(f"unified lane outcomes unavailable: {unified_err}")
+
+    lanes = {
+        "schema": ROLLUP_SCHEMA,
+        "boundary": (
+            "semantic classification is evidence-edge bookkeeping only — never approval, "
+            "correctness, adequacy, semantic equivalence of implementations, or producer "
+            "honesty; digest equality is byte/content identity; lane outcome verification "
+            "is internal consistency under the consumer harness; absence of edge metadata "
+            "is not_established, never zero coverage"
+        ),
+        "problems": problems,
+        "lanes": rollup_lanes,
+        "uncovered_lanes": _uncovered_lanes(rollup_lanes),
+    }
+    return lanes
+
+
+def _classify_migration_lane(lane: str, lane_report: object, problems: list[str]) -> dict:
+    """Classify one migration lane's semantic export. Never upgrades:
+    producer-declared stays producer-declared even when digest identity
+    holds; assumed correspondence stays visibly assumed."""
+    base = {
+        "lane_outcome": lane_report.get("status") if isinstance(lane_report, dict) else None,
+        "outcome_semantics_separation": (
+            "the lane outcome verifies internal consistency of vendored bytes — "
+            "it implies nothing about semantic correctness"
+        ),
+        "semantic_coverage": "not_established",
+        "per_class": {},
+        "independently_rederived": {},
+        "producer_declared_present": [],
+        "assumed_correspondence_present": [],
+        "not_established_edges": [],
+    }
+    if not isinstance(lane_report, dict):
+        problems.append(f"{lane}: lane report malformed — semantic coverage not_established")
+        return base
+    export = lane_report.get("semantic")
+    if not isinstance(export, dict) or export.get("schema") != LANE_EXPORT_SCHEMA:
+        # a verified lane without semantic edge metadata is honestly
+        # not_established for rollup coverage — never inferred stronger
+        problems.append(
+            f"{lane}: no edge-level semantic export — semantic coverage not_established regardless of lane outcome"
+        )
+        return base
+
+    per_class: dict[str, dict[str, int]] = {
+        cls: {"established": 0, "failed": 0, "present": 0, "not_established": 0}
+        for cls in SEMANTIC_VOCABULARY
+    }
+    independently: dict[str, int] = {cls: 0 for cls in sorted(INDEPENDENTLY_REDERIVED_CLASSES)}
+    producer_declared: list[str] = []
+    assumed: list[str] = []
+    gaps: list[str] = []
+
+    edges = export.get("edges")
+    if not isinstance(edges, list):
+        problems.append(f"{lane}: semantic export edges malformed — fail closed")
+        return base
+    for edge in edges:
+        if not isinstance(edge, dict):
+            problems.append(f"{lane}: semantic edge entry malformed — fail closed")
+            continue
+        cls = edge.get("edge_class")
+        if cls not in SEMANTIC_VOCABULARY:
+            problems.append(
+                f"{lane}: edge {edge.get('name')!r} class {cls!r} outside the pinned semantic vocabulary — "
+                "taxonomy drift fails closed, never upgraded"
+            )
+            continue
+        if edge.get("layer") == "digest":
+            if cls != "content_identity":
+                # digest-layer edges are byte/content identity only — a
+                # digest edge carrying any semantic class is byte identity
+                # laundering into semantic meaning, never absorbed
+                problems.append(
+                    f"{lane}: digest edge {edge.get('name')!r} carries class {cls!r} — "
+                    "digest-layer edges are content identity only, byte identity never upgrades semantic meaning"
+                )
+                continue
+            state = "established" if edge.get("established") else "failed"
+            per_class[cls][state] += 1
+            if edge.get("established"):
+                independently[cls] += 1
+        else:
+            per_class[cls]["present"] += int(bool(edge.get("present")))
+            if edge.get("present") and cls == "producer_declared":
+                producer_declared.append(str(edge.get("name")))
+            if edge.get("present") and cls == "assumed_correspondence":
+                assumed.append(str(edge.get("name")))
+
+    for gap in export.get("edges_not_established") or []:
+        if isinstance(gap, dict):
+            cls = gap.get("edge_class")
+            if cls in SEMANTIC_VOCABULARY:
+                gaps.append(str(gap.get("name")))
+                per_class[cls]["not_established"] += 1
+            else:
+                problems.append(f"{lane}: gap {gap.get('name')!r} class outside vocabulary — fail closed")
+
+    return {
+        **base,
+        "semantic_coverage": "established",
+        "per_class": per_class,
+        "independently_rederived": independently,
+        "producer_declared_present": sorted(producer_declared),
+        "assumed_correspondence_present": sorted(assumed),
+        "not_established_edges": sorted(gaps),
+    }
+
+
+def _uncovered_lanes(rollup_lanes: dict) -> list[str]:
+    """Lanes with no semantic rollup coverage — explicit, never hidden."""
+    return sorted(
+        lane for lane, data in rollup_lanes.items() if data.get("semantic_coverage") != "established"
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report", type=Path, default=None)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    rollup = build_rollup()
+    rendered = json.dumps(rollup, indent=2, sort_keys=True) + "\n"
+    if args.report:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(rendered)
+    else:
+        print(rendered, end="")
+    if rollup["problems"]:
+        print("semantic trust rollup FAILED", file=sys.stderr)
+        return 1
+    print("semantic trust rollup clean", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
