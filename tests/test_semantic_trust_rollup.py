@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import build_semantic_trust_rollup as rollup_mod
+import semantic_export as sx
 import pytest
 
 EDGE_DIGEST = {"name": "report_input_pin:requirements_artifact", "layer": "digest", "edge_class": "content_identity", "established": True}
@@ -20,18 +21,22 @@ GAP = {"name": "machine_tv", "edge_class": "semantic_equality", "disposition": "
 def _migration_report(edges=None, gaps=None, status="verified", schema=rollup_mod.LANE_EXPORT_SCHEMA):
     edges = edges if edges is not None else [copy.deepcopy(EDGE_DIGEST), copy.deepcopy(EDGE_SEMANTIC_PD)]
     gaps = gaps if gaps is not None else [copy.deepcopy(GAP)]
+    def row():
+        return {
+            "status": status,
+            "semantic": {
+                "schema": schema,
+                "edges": copy.deepcopy(edges),
+                "edges_not_established": copy.deepcopy(gaps),
+                "by_class": {},
+                "present_but_not_independent": [],
+            },
+        }
     return {
         "lanes": {
-            "real_migration_easter3": {
-                "status": status,
-                "semantic": {
-                    "schema": schema,
-                    "edges": edges,
-                    "edges_not_established": gaps,
-                    "by_class": {},
-                    "present_but_not_independent": [],
-                },
-            }
+            "real_migration_easter3": row(),
+            "real_migration_payment_ledger": row(),
+            "real_migration_ymd2ord": row(),
         }
     }
 
@@ -284,3 +289,201 @@ class TestMainCli:
             assert rollup_mod.main() == 1
         finally:
             rollup_mod._run_lane = original
+
+
+class TestAggregateComposition:
+    """consumer-pilot#104: the migration-trust-report aggregate lane composes
+    coverage from its child rows — never spuriously uncovered, never inflated."""
+
+    def _build(self, unified_lanes):
+        unified = {"lanes": unified_lanes}
+        return build(unified=unified)
+
+    def test_aggregate_established_when_children_established(self):
+        r = self._build([{"lane_id": "migration-trust-report", "outcome": "verified"}])
+        agg = r["lanes"]["lane:migration-trust-report"]
+        assert agg["semantic_coverage"] == "established"
+        assert "composed-of-child-rows" in agg["composition"]
+        assert all(v == "established" for v in agg["child_coverage"].values())
+
+    def test_aggregate_no_independent_counts(self):
+        r = self._build([{"lane_id": "migration-trust-report", "outcome": "verified"}])
+        agg = r["lanes"]["lane:migration-trust-report"]
+        # edges stay with the child rows — never double-counted at aggregate
+        assert agg["independently_rederived"] == {}
+        assert agg["per_class"] == {}
+
+    def test_aggregate_invalid_when_child_invalid(self):
+        edges = [dict(EDGE_DIGEST, edge_class="semantic_equality")]
+        unified = {"lanes": [{"lane_id": "migration-trust-report", "outcome": "verified"}]}
+        r = build(migration=_migration_report(edges=edges), unified=unified)
+        agg = r["lanes"]["lane:migration-trust-report"]
+        assert agg["semantic_coverage"] == "invalid"
+
+
+class TestLaneExportClassification:
+    """lane-level semantic exports pass through the same strict validation."""
+
+    def _export_lane(self, edges, gaps=None):
+        export = sx.make_export(edges, gaps or [])
+        unified = {"lanes": [{"lane_id": "migration-readiness", "outcome": "verified", "semantic": export}]}
+        return build(unified=unified)
+
+    def test_lane_with_export_classified(self):
+        edges = [sx.digest_edge("pin", True), sx.semantic_edge("scan", "finite_observation", True)]
+        r = self._export_lane(edges)
+        lane = r["lanes"]["lane:migration-readiness"]
+        assert lane["semantic_coverage"] == "established"
+        assert lane["independently_rederived"]["content_identity"] == 1
+
+    def test_lane_export_fake_class_invalid(self):
+        edges = [sx.digest_edge("pin", True, edge_class="content_identity"),
+                 {"name": "evil", "layer": "digest", "edge_class": "semantic_equality", "established": True}]
+        r = self._export_lane(edges)
+        assert r["lanes"]["lane:migration-readiness"]["semantic_coverage"] == "invalid"
+
+    def test_lane_export_layer_reversal_invalid(self):
+        edges = [{"name": "evil", "layer": "semantic", "edge_class": "content_identity", "present": True}]
+        r = self._export_lane(edges)
+        assert r["lanes"]["lane:migration-readiness"]["semantic_coverage"] == "invalid"
+
+    def test_lane_without_export_stays_uncovered(self):
+        unified = {"lanes": [{"lane_id": "ymd2ord-pack", "outcome": "verified"}]}
+        r = build(unified=unified)
+        lane = r["lanes"]["lane:ymd2ord-pack"]
+        assert lane["semantic_coverage"] == "not_established"
+        assert "lane:ymd2ord-pack" in r["uncovered_lanes"]
+
+    def test_empty_export_lane_not_established(self):
+        r = self._export_lane([])
+        lane = r["lanes"]["lane:migration-readiness"]
+        assert lane["semantic_coverage"] == "not_established"
+
+
+class TestExportHelpers:
+    def test_merge_row_exports_namespaces(self):
+        e1 = sx.make_export([sx.digest_edge("pin", True)], [])
+        merged = sx.merge_row_exports({"rowA": e1, "rowB": e1})
+        names = [e["name"] for e in merged["edges"]]
+        assert names == ["rowA:pin", "rowB:pin"]
+
+    def test_merge_missing_row_export_presence_floor(self):
+        merged = sx.merge_row_exports({"rowA": None})
+        assert merged["edges"] == []
+        # never silent: the missing row surfaces as an explicit gap
+        names = [g["name"] for g in merged["edges_not_established"]]
+        assert names == ["rowA:semantic_export"]
+        assert merged["edges_not_established"][0]["edge_class"] == "not_established"
+
+    def test_merge_malformed_row_export_presence_floor(self):
+        good = sx.make_export([sx.digest_edge("pin", True)], [])
+        merged = sx.merge_row_exports({"rowA": good, "rowB": {"schema": "evil"}})
+        assert any(g["name"] == "rowB:semantic_export" for g in merged["edges_not_established"])
+        # good rows still contribute their edges
+        assert [e["name"] for e in merged["edges"]] == ["rowA:pin"]
+
+    def test_merge_edges_missing_shape_floor(self):
+        bad = {"schema": sx.EXPORT_SCHEMA}  # schema-valid but edges absent
+        merged = sx.merge_row_exports({"rowA": bad})
+        assert merged["edges"] == []
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_edges_not_list_no_crash(self):
+        bad = {"schema": sx.EXPORT_SCHEMA, "edges": "evil", "edges_not_established": []}
+        merged = sx.merge_row_exports({"rowA": bad})  # must never raise
+        assert merged["edges"] == []
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_gaps_not_list_no_crash(self):
+        bad = {"schema": sx.EXPORT_SCHEMA, "edges": [], "edges_not_established": 42}
+        merged = sx.merge_row_exports({"rowA": bad})  # must never raise
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_nondict_members_floor_whole_row(self):
+        bad = {"schema": sx.EXPORT_SCHEMA, "edges": [42, "x", None], "edges_not_established": []}
+        merged = sx.merge_row_exports({"rowA": bad})
+        assert merged["edges"] == []  # nothing silently kept, nothing dropped-and-counted
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_missing_name_member_never_fused(self):
+        bad = {"schema": sx.EXPORT_SCHEMA,
+               "edges": [{"layer": "digest", "edge_class": "content_identity", "established": True}],
+               "edges_not_established": []}
+        merged = sx.merge_row_exports({"rowB": bad})
+        names = [e["name"] for e in merged["edges"]]
+        assert "rowB:None" not in names and names == []
+        assert any(g["name"] == "rowB:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_nonstring_name_member_floor(self):
+        bad = {"schema": sx.EXPORT_SCHEMA,
+               "edges": [{"name": 7, "layer": "digest", "edge_class": "content_identity", "established": True}],
+               "edges_not_established": []}
+        merged = sx.merge_row_exports({"rowB": bad})
+        assert merged["edges"] == []
+        assert any(g["name"] == "rowB:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_malformed_gap_member_floor(self):
+        good_edge = sx.digest_edge("pin", True)
+        bad = {"schema": sx.EXPORT_SCHEMA, "edges": [dict(good_edge)], "edges_not_established": [{}]}
+        merged = sx.merge_row_exports({"rowA": bad})
+        # the malformed gap member poisons the whole row — even its valid edges are not kept
+        assert merged["edges"] == []
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_colon_in_member_name_rejected(self):
+        bad = sx.make_export([sx.digest_edge("evil:pin", True)], [])
+        merged = sx.merge_row_exports({"rowA": bad})
+        assert merged["edges"] == []
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_colon_in_gap_name_rejected(self):
+        bad = sx.make_export([], [sx.gap("evil:gap", "unsupported")])
+        merged = sx.merge_row_exports({"rowA": bad})
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_colon_in_row_key_rejected(self):
+        good = sx.make_export([sx.digest_edge("pin", True)], [])
+        merged = sx.merge_row_exports({"evil:row": good})
+        assert merged["edges"] == []
+        names = [g["name"] for g in merged["edges_not_established"]]
+        assert "evil:row:semantic_export" in names
+
+    def test_merge_edge_gap_name_collision_rejected(self):
+        bad = sx.make_export([sx.digest_edge("pin", True)], [sx.gap("pin", "unsupported")])
+        merged = sx.merge_row_exports({"rowA": bad})
+        assert merged["edges"] == []
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_duplicate_member_names_rejected(self):
+        bad = sx.make_export([sx.digest_edge("pin", True), sx.digest_edge("pin", False)], [])
+        merged = sx.merge_row_exports({"rowA": bad})
+        assert merged["edges"] == []  # no double counting, no shadowing
+        assert any(g["name"] == "rowA:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_valid_row_unaffected_by_malformed_sibling(self):
+        good = sx.make_export([sx.digest_edge("pin", True)], [])
+        bad = {"schema": sx.EXPORT_SCHEMA, "edges": None, "edges_not_established": []}
+        merged = sx.merge_row_exports({"rowA": good, "rowB": bad})
+        assert [e["name"] for e in merged["edges"]] == ["rowA:pin"]
+        assert any(g["name"] == "rowB:semantic_export" for g in merged["edges_not_established"])
+
+    def test_merge_missing_row_gap_visible_in_rollup(self):
+        export = sx.merge_row_exports({"rowA": None})
+        unified = {"lanes": [{"lane_id": "migration-readiness", "outcome": "verified", "semantic": export}]}
+        r = build(unified=unified)
+        lane = r["lanes"]["lane:migration-readiness"]
+        assert "rowA:semantic_export" in lane["not_established_edges"]
+
+    def test_gaps_from_never_established_classes(self):
+        gaps = sx.gaps_from_never_established(["approval", "semantic_equivalence", "unknown_future_item"])
+        by_name = {g["name"]: g["edge_class"] for g in gaps}
+        assert by_name["approval"] == "unsupported"
+        assert by_name["semantic_equivalence"] == "semantic_equality"
+        # unknown entries degrade to unsupported, never dropped
+        assert by_name["unknown_future_item"] == "unsupported"
+
+    def test_export_shape_discipline(self):
+        d = sx.digest_edge("x", True)
+        s = sx.semantic_edge("y", "producer_declared", True)
+        assert "present" not in d and "established" in d
+        assert "established" not in s and "present" in s

@@ -97,23 +97,37 @@ def build_rollup(*, lane_runner=None) -> dict:
                 continue
             lane_id = str(lane_data["lane_id"])
             outcome = lane_data.get("outcome")
-            rollup_lanes[f"lane:{lane_id}"] = {
-                "lane_outcome": outcome,
-                "outcome_semantics_separation": (
-                    "the lane outcome verifies internal consistency of vendored bytes — "
-                    "it implies nothing about semantic correctness"
-                ),
-                "semantic_coverage": "not_established",
-                "semantic_coverage_reason": (
-                    "this lane exposes no edge-level semantic export — coverage is not_established "
-                    "regardless of lane outcome, never zero and never inferred"
-                ),
-                "per_class": {},
-                "independently_rederived": {},
-                "producer_declared_present": [],
-                "assumed_correspondence_present": [],
-                "not_established_edges": [],
-            }
+            key = f"lane:{lane_id}"
+            if lane_id == "migration-trust-report":
+                # aggregate lane: its semantic content IS the child migration
+                # rows'. composing coverage from children is honest — the
+                # aggregate re-derives nothing independently beyond them, and
+                # the composition never inflates: worst child state wins
+                rollup_lanes[key] = _compose_aggregate_lane(
+                    lane_id, outcome, lane_data, rollup_lanes, problems
+                )
+            elif isinstance(lane_data.get("semantic"), dict):
+                rollup_lanes[key] = _classify_lane_export(
+                    key, outcome, lane_data["semantic"], problems
+                )
+            else:
+                rollup_lanes[key] = {
+                    "lane_outcome": outcome,
+                    "outcome_semantics_separation": (
+                        "the lane outcome verifies internal consistency of vendored bytes — "
+                        "it implies nothing about semantic correctness"
+                    ),
+                    "semantic_coverage": "not_established",
+                    "semantic_coverage_reason": (
+                        "this lane exposes no edge-level semantic export — coverage is not_established "
+                        "regardless of lane outcome, never zero and never inferred"
+                    ),
+                    "per_class": {},
+                    "independently_rederived": {},
+                    "producer_declared_present": [],
+                    "assumed_correspondence_present": [],
+                    "not_established_edges": [],
+                }
     else:
         problems.append(f"unified lane outcomes unavailable: {unified_err}")
 
@@ -274,6 +288,54 @@ def _classify_migration_lane(lane: str, lane_report: object, problems: list[str]
         "assumed_correspondence_present": sorted(assumed),
         "not_established_edges": sorted(gaps),
     }
+
+
+def _empty_lane_coverage(outcome) -> dict:
+    return {
+        "lane_outcome": outcome,
+        "outcome_semantics_separation": (
+            "the lane outcome verifies internal consistency of vendored bytes — "
+            "it implies nothing about semantic correctness"
+        ),
+        "semantic_coverage": "not_established",
+        "per_class": {},
+        "independently_rederived": {},
+        "producer_declared_present": [],
+        "assumed_correspondence_present": [],
+        "not_established_edges": [],
+    }
+
+
+def _classify_lane_export(key: str, outcome, export: dict, problems: list[str]) -> dict:
+    """Classify one unified lane's own semantic export with the same strict
+    layer/key validation as the migration rows."""
+    fake_report = {"status": outcome, "semantic": export}
+    classified = _classify_migration_lane(key, fake_report, problems)
+    classified["lane_outcome"] = outcome
+    return classified
+
+
+def _compose_aggregate_lane(lane_id: str, outcome, lane_data: dict, rollup_lanes: dict, problems: list[str]) -> dict:
+    """Compose the migration-trust-report aggregate lane's coverage from its
+    child migration rows. Never inflates: the composition is worst-child-wins
+    and the derivation is explicit — the aggregate independently re-derives
+    nothing beyond what the child rows already expose."""
+    child_keys = ["real_migration_easter3", "real_migration_payment_ledger", "real_migration_ymd2ord"]
+    states = {k: (rollup_lanes.get(k) or {}).get("semantic_coverage") for k in child_keys}
+    base = _empty_lane_coverage(outcome)
+    base["composition"] = "composed-of-child-rows — no independent edge re-derivation beyond the child migration rows"
+    base["child_coverage"] = states
+    if any(state == "invalid" for state in states.values()):
+        base["semantic_coverage"] = "invalid"
+    elif all(state == "established" for state in states.values()):
+        base["semantic_coverage"] = "established"
+        # the aggregate exposes no edges of its own — per-class counts stay
+        # with the child rows, never double-counted here
+    elif all(state in {"established", "not_established"} for state in states.values()) and any(states.values()):
+        base["semantic_coverage"] = "not_established"
+    else:
+        base["semantic_coverage"] = "not_established"
+    return base
 
 
 def _uncovered_lanes(rollup_lanes: dict) -> list[str]:

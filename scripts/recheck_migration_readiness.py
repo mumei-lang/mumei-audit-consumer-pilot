@@ -40,6 +40,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import semantic_export as sx
+
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "evidence" / "migration-readiness"
 
@@ -915,12 +918,27 @@ def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
         except (json.JSONDecodeError, UnicodeDecodeError):
             problems.append("vendored pack.json is not parseable — cross-pin impossible")
 
+    edges = [
+        sx.digest_edge("chain_input_digests", bool(recomputed.get("chain_digests_match"))),
+        sx.digest_edge(
+            "wholesale_rederivation_object_equality",
+            recomputed.get("wholesale_rederivation") == "compared",
+        ),
+        sx.digest_edge("pack_cross_pin_readiness_report", pack_pin.get("status") == "consistent"),
+        sx.semantic_edge("approval_surface_scan", "finite_observation", True),
+        sx.semantic_edge("readiness_verdict", "producer_declared", readiness is not None),
+    ]
+    gaps = sx.gaps_from_never_established(NEVER_ESTABLISHED)
     return {
         "status": "fail" if problems else "pass",
         "problems": problems,
         "readiness_observed": readiness,
         "pack_cross_pin": pack_pin,
         "independent_recomputations": recomputed,
+        # additive edge-level export for the unified semantic rollup
+        # (consumer-pilot#104) — digest edges are byte/content identity of
+        # vendored bytes; the readiness verdict stays producer-declared
+        "semantic": sx.make_export(edges, gaps),
     }
 
 
@@ -946,6 +964,11 @@ def run(bundle_root: Path) -> dict:
     return {
         "schema": REPORT_SCHEMA,
         "producer_commit_consumed": producer_commit,
+        # additive lane-level semantic export (consumer-pilot#104): merged
+        # per-row edges, namespaced by row — never invented coverage
+        "semantic": sx.merge_row_exports(
+            {lane: result.get("semantic") for lane, result in lanes.items()}
+        ),
         "lanes": lanes,
         "status": "fail" if (any_fail or problems_top) else "pass",
         "top_level_problems": problems_top,
