@@ -1,0 +1,252 @@
+import hashlib
+import json
+import shutil
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import recheck_iteration2_v2_evidence_v1 as rv
+
+SRC = Path(__file__).resolve().parents[1] / "evidence" / "iteration2-v2-full-protocol-synthetic"
+
+def clone(tmp_path):
+    dst=tmp_path/"bundle"; shutil.copytree(SRC,dst); return dst
+
+def load(b,rel): return json.loads((b/rel).read_text())
+def save(b,rel,obj): (b/rel).write_text(json.dumps(obj,ensure_ascii=False,sort_keys=True,separators=(",",":")))
+def sha(data): return hashlib.sha256(data).hexdigest()
+def repin(b):
+    pin=load(b,"PINNED_SOURCE.json")
+    for e in pin["files"]: e["sha256"]=sha((b/e["path"]).read_bytes())
+    save(b,"PINNED_SOURCE.json",pin)
+def run(b): return rv.recheck(b)
+def problems(r): return " | ".join(r["problems"])
+def refresh_plan_binding(b):
+    plan=load(b,"plan.json"); plan["plan_digest"]=rv.base.plan_digest(plan); save(b,"plan.json",plan); d=plan["plan_digest"]
+    for p in b.glob("report.*.json"):
+        r=load(b,str(p.relative_to(b))); r["evaluation_plan_digest"]=d; save(b,str(p.relative_to(b)),r)
+    for p in (b/"artifacts").glob("vacuity_*.json"):
+        v=load(b,str(p.relative_to(b))); v["plan_digest"]=d; save(b,str(p.relative_to(b)),v)
+    if (b/"measurement_manifest.json").exists():
+        m=load(b,"measurement_manifest.json"); m["evaluation_plan_digest"]=d; save(b,"measurement_manifest.json",m)
+    repin(b)
+def remove_file_entry(b,path):
+    pin=load(b,"PINNED_SOURCE.json"); pin["files"]=[e for e in pin["files"] if e["path"]!=path]; save(b,"PINNED_SOURCE.json",pin)
+    if (b/path).exists(): (b/path).unlink()
+    repin(b)
+def write_record(b,name="invalidation_record.json",trigger=rv.HELD_OUT_RULE):
+    plan=load(b,"plan.json"); ev=b/"artifacts"/"invalidation_evidence.json"
+    obj={"schema_version":rv.RECORD_SCHEMA,"evaluation_plan_digest":plan["plan_digest"],"trigger_verbatim":trigger,"trigger_source":"synthetic rehearsal scan","trigger_scope":{"cohorts":["held_out"],"entire_measurement":False},"invalidation_effect":"entire_measurement","evidence_reference":{"reference":"synthetic://invalidation-evidence","sha256":sha(ev.read_bytes())},"actor_identity":"synthetic rehearsal actor","declared_timestamp":"synthetic timestamp","trust_boundary":rv.RECORD_TRUST_BOUNDARY,"salvage_performed":False}
+    save(b,name,obj); pin=load(b,"PINNED_SOURCE.json"); pin["files"].append({"path":name,"role":"invalidation_record","sha256":sha((b/name).read_bytes())}); save(b,"PINNED_SOURCE.json",pin); repin(b)
+    return obj,sha((b/name).read_bytes())
+def add_pre_measurement_access(b,cohort="held_out"):
+    m=load(b,"measurement_manifest.json"); src=next(e for e in m["artifact_access_log"] if e["cohort_scope"]==cohort)
+    m["artifact_access_log"].append({"script_identity":"synthetic-measurement-rehearsal@v0","artifact_reference":src["artifact_reference"],"artifact_sha256":src["artifact_sha256"],"cohort_scope":cohort,"access_phase":"pre_measurement"})
+    save(b,"measurement_manifest.json",m); repin(b)
+
+
+
+def walk_refs(value):
+    if isinstance(value,str): return "evidence://" + value[len("synthetic://"):] if value.startswith("synthetic://") else value
+    if isinstance(value,list): return [walk_refs(x) for x in value]
+    if isinstance(value,dict): return {k:walk_refs(v) for k,v in value.items()}
+    return value
+
+def make_real_shaped(b):
+    pin=load(b,"PINNED_SOURCE.json")
+    artifact_paths=[e["path"] for e in pin["files"] if e["role"]=="artifact"]
+    for rel in artifact_paths:
+        obj=walk_refs(load(b,rel))
+        if isinstance(obj,dict): obj.pop("synthetic",None)
+        save(b,rel,obj)
+    path_by_ref={}
+    for e in pin["files"]:
+        if e["role"]=="artifact": path_by_ref["evidence://"+e["reference"][len("synthetic://"):]]=e["path"]
+    def artefact_bytes(ref): return (b/path_by_ref[ref]).read_bytes()
+    cmobj=load(b,"artifacts/candidate_manifest.json")
+    for entry in cmobj["entries"]:
+        data=artefact_bytes(entry["artifact_reference"]); entry["sha256"]=sha(data); entry["byte_count"]=len(data)
+    save(b,"artifacts/candidate_manifest.json",cmobj)
+    plan=walk_refs(load(b,"plan.json"))
+    generation=plan["candidate_generation"]; cm=(b/"artifacts"/"candidate_manifest.json").read_bytes()
+    generation["candidate_bytes"]["manifest_digest"]=sha(cm); generation["candidate_bytes"]["byte_count"]=len(cm)
+    generation["policy_document"]["sha256"]=sha(artefact_bytes(generation["policy_document"]["reference"]))
+    for cohort in plan["cohorts"].values(): cohort["baseline_labels_binding"]["sha256"]=sha(artefact_bytes(cohort["baseline_labels_binding"]["artifact_reference"]))
+    plan["plan_digest"]=rv.base.plan_digest(plan); save(b,"plan.json",plan)
+    for vp in (b/"artifacts").glob("vacuity_*.json"):
+        rel=str(vp.relative_to(b)); vac=load(b,rel); vac["plan_digest"]=plan["plan_digest"]; save(b,rel,vac)
+    manifest_entries={f"{e['cohort_key']['id']}/run{e['cohort_key']['run']}":e for e in load(b,"artifacts/candidate_manifest.json")["entries"]}
+    for rp in b.glob("report.*.json"):
+        rel=str(rp.relative_to(b)); rep=walk_refs(load(b,rel)); rep["synthetic"]=False; rep["evaluation_plan_digest"]=plan["plan_digest"]
+        for row in rep["rows"]:
+            key=f"{row['cohort_key']['id']}/run{row['cohort_key']['run']}"; entry=manifest_entries[key]
+            row["candidate_artifact"]={"reference":entry["artifact_reference"],"sha256":entry["sha256"]}
+            for ev in row["evidence_artifacts"]: ev["sha256"]=sha(artefact_bytes(ev["reference"]))
+            row["vacuity_control_evidence"]["artifact_digest"]=row["evidence_artifacts"][0]["sha256"]
+            row["baseline_witness_retention"]["artifact_digest"]=row["evidence_artifacts"][1]["sha256"]
+        save(b,rel,rep)
+    mm=walk_refs(load(b,"measurement_manifest.json")); mm["evaluation_plan_digest"]=plan["plan_digest"]
+    for entry in mm["artifact_access_log"]: entry["artifact_sha256"]=sha(artefact_bytes(entry["artifact_reference"]))
+    save(b,"measurement_manifest.json",mm)
+    pin=walk_refs(pin); pin["synthetic_fixture"]=False; pin["boundary"]=rv.base.REAL_SHAPED_BUNDLE_BOUNDARY; save(b,"PINNED_SOURCE.json",pin); repin(b)
+
+def test_positive_full_protocol_four_cohorts_verified():
+    r,c=run(SRC); assert c==0 and r["outcome"]=="verified" and r["wholesale_invalidation_demotion"] is False
+    assert "semantic appropriateness of candidate artifacts" in " ".join(r["producer_declared_not_consumer_verified"])
+    assert "not machine-encoded" not in json.dumps(r)
+    assert "per_cohort" not in r
+
+
+def test_test_generated_real_shaped_bundle_positive(tmp_path):
+    b=clone(tmp_path); make_real_shaped(b)
+    r,c=run(b); assert c==0 and r["outcome"]=="verified", problems(r)
+
+
+def test_real_shaped_pin_with_synthetic_internals_rejected(tmp_path):
+    b=clone(tmp_path); pin=load(b,"PINNED_SOURCE.json"); pin["synthetic_fixture"]=False; pin["boundary"]=rv.base.REAL_SHAPED_BUNDLE_BOUNDARY; save(b,"PINNED_SOURCE.json",pin); repin(b)
+    r,c=run(b); assert c==1 and "real-shaped bundle rejects synthetic:// references" in problems(r)
+
+
+def test_missing_report_cohort_mismatch(tmp_path):
+    b=clone(tmp_path); remove_file_entry(b,"report.training.json")
+    r,c=run(b); assert c==1 and "missing_reports=['training']" in problems(r)
+
+
+def test_extra_report_cohort_mismatch(tmp_path):
+    b=clone(tmp_path); m=load(b,"measurement_manifest.json"); m["cohorts_measured"].remove("training"); save(b,"measurement_manifest.json",m); repin(b)
+    r,c=run(b); assert c==1 and "unexpected_reports=['training']" in problems(r)
+
+
+def test_duplicate_report_cohort_rejected(tmp_path):
+    b=clone(tmp_path); shutil.copy(b/"report.training.json",b/"report.auxiliary.json"); repin(b)
+    r,c=run(b); assert c==1 and "duplicate report cohort training" in problems(r)
+
+
+def test_valid_invalidation_record_wholesale_demotion(tmp_path):
+    b=clone(tmp_path); __obj,digest=write_record(b); m=load(b,"measurement_manifest.json"); m["invalidation_declaration"]={"invalidation_occurred":True,"record_digests":[digest]}; save(b,"measurement_manifest.json",m); repin(b)
+    r,c=run(b); assert c==1 and r["outcome"]=="not_established" and r["wholesale_invalidation_demotion"] is True and r["consumer_verified"]==[] and "per_cohort" not in r
+
+
+def test_abort_without_manifest_still_scans_record_and_demotes(tmp_path):
+    b=clone(tmp_path); _obj,_digest=write_record(b); remove_file_entry(b,"measurement_manifest.json")
+    r,c=run(b); assert c==1 and r["wholesale_invalidation_demotion"] is True and "measurement incomplete" in problems(r) and r["outcome"]=="not_established"
+
+
+def test_false_declaration_with_valid_record_rejected(tmp_path):
+    b=clone(tmp_path); write_record(b)
+    r,c=run(b); assert c==1 and "false invalidation declaration contradicted" in problems(r)
+
+
+def test_true_declaration_missing_digest_rejected(tmp_path):
+    b=clone(tmp_path); m=load(b,"measurement_manifest.json"); m["invalidation_declaration"]={"invalidation_occurred":True,"record_digests":[]}; save(b,"measurement_manifest.json",m); repin(b)
+    r,c=run(b); assert c==1 and "true requires record_digests" in problems(r)
+
+
+def test_true_declaration_wrong_digest_rejected(tmp_path):
+    b=clone(tmp_path); write_record(b); m=load(b,"measurement_manifest.json"); m["invalidation_declaration"]={"invalidation_occurred":True,"record_digests":["0"*64]}; save(b,"measurement_manifest.json",m); repin(b)
+    r,c=run(b); assert c==1 and "digest set does not exactly equal" in problems(r)
+
+
+def test_wrong_trigger_rule_rejected(tmp_path):
+    b=clone(tmp_path); write_record(b,trigger="invented invalidation rule")
+    r,c=run(b); assert c==1 and "not an exact frozen invalidation rule" in problems(r) and r["wholesale_invalidation_demotion"] is False
+
+
+def test_pre_measurement_heldout_false_positive_baseline():
+    _r,c=run(SRC); assert c==0 and not any(e["access_phase"]=="pre_measurement" for e in load(SRC,"measurement_manifest.json")["artifact_access_log"])
+
+
+def test_pre_measurement_heldout_access_false_declaration_rejected(tmp_path):
+    b=clone(tmp_path); add_pre_measurement_access(b)
+    r,c=run(b); assert c==1 and "contradicts false invalidation declaration" in problems(r)
+
+
+def test_pre_measurement_heldout_access_with_record_demotes(tmp_path):
+    b=clone(tmp_path); add_pre_measurement_access(b); _obj,digest=write_record(b); m=load(b,"measurement_manifest.json"); m["invalidation_declaration"]={"invalidation_occurred":True,"record_digests":[digest]}; save(b,"measurement_manifest.json",m); repin(b)
+    r,c=run(b); assert c==1 and r["wholesale_invalidation_demotion"] is True and "requires valid exact-rule" not in problems(r)
+
+
+def test_access_unresolvable_reference_rejected(tmp_path):
+    b=clone(tmp_path); m=load(b,"measurement_manifest.json"); m["artifact_access_log"][0]["artifact_reference"]="synthetic://missing"; save(b,"measurement_manifest.json",m); repin(b)
+    r,c=run(b); assert c==1 and "strict resolution failed" in problems(r)
+
+
+def test_access_digest_mismatch_rejected(tmp_path):
+    b=clone(tmp_path); m=load(b,"measurement_manifest.json"); m["artifact_access_log"][0]["artifact_sha256"]="0"*64; save(b,"measurement_manifest.json",m); repin(b)
+    r,c=run(b); assert c==1 and "does not recompute from resolved bytes" in problems(r)
+
+
+def test_manifest_executor_mismatch_rejected(tmp_path):
+    b=clone(tmp_path); m=load(b,"measurement_manifest.json"); m["executor_identity"]["binary_sha256"]="0"*64; save(b,"measurement_manifest.json",m); repin(b)
+    r,c=run(b); assert c==1 and "executor identity does not exactly match" in problems(r)
+
+
+def test_synthetic_plan_binding_rejected(tmp_path):
+    b=clone(tmp_path); p=load(b,"plan.json"); p["measurement_executor"]={"mode":"synthetic_no_measurement"}; p["candidate_generation"]["provenance"]={"class":"synthetic"}; p["candidate_generation"]["policy_document"]=None; save(b,"plan.json",p); refresh_plan_binding(b)
+    r,c=run(b); assert c==1 and "synthetic_no_measurement plan cannot bind" in problems(r)
+
+
+def test_candidate_chain_mismatch_in_any_report_pollutes_single_verdict(tmp_path):
+    b=clone(tmp_path); rel="report.held_out.json"; rep=load(b,rel); rep["rows"][0]["candidate_artifact"]["sha256"]="0"*64; save(b,rel,rep); repin(b)
+    r,c=run(b); assert c==1 and r["outcome"]=="not_established" and r["consumer_verified"]==[] and "does not exactly match manifest entry" in problems(r) and "per_cohort" not in r
+
+
+def test_invalidation_evidence_digest_mismatch_rejected(tmp_path):
+    b=clone(tmp_path); write_record(b); (b/"artifacts"/"invalidation_evidence.json").write_text("changed"); repin(b)
+    r,c=run(b); assert c==1 and "evidence_reference sha256 mismatch" in problems(r)
+
+
+def test_pin_synthetic_fixture_must_be_boolean(tmp_path):
+    b=clone(tmp_path); pin=load(b,"PINNED_SOURCE.json"); pin["synthetic_fixture"]=None; save(b,"PINNED_SOURCE.json",pin); repin(b)
+    r,c=run(b); assert c==1 and "synthetic_fixture: boolean required" in problems(r)
+
+
+def test_nonobject_invalidation_record_fails_closed_without_crash(tmp_path):
+    b=clone(tmp_path); save(b,"invalidation_record.json",[]); pin=load(b,"PINNED_SOURCE.json"); pin["files"].append({"path":"invalidation_record.json","role":"invalidation_record","sha256":sha((b/"invalidation_record.json").read_bytes())}); save(b,"PINNED_SOURCE.json",pin); repin(b)
+    r,c=run(b); assert c==1 and "invalidation record object required" in problems(r)
+
+
+def test_malformed_manifest_and_record_nested_types_fail_closed_without_crash(tmp_path):
+    b=clone(tmp_path); m=load(b,"measurement_manifest.json"); m["invalidation_declaration"]=[]; save(b,"measurement_manifest.json",m)
+    obj,_digest=write_record(b); obj["evidence_reference"]=[]; save(b,"invalidation_record.json",obj); repin(b)
+    r,c=run(b); assert c==1 and "expected object" in problems(r)
+
+
+def test_pin_synthetic_fixture_rejects_integer_coercion(tmp_path):
+    b=clone(tmp_path); pin=load(b,"PINNED_SOURCE.json"); pin["synthetic_fixture"]=1; save(b,"PINNED_SOURCE.json",pin); repin(b)
+    r,c=run(b); assert c==1 and "synthetic_fixture: boolean required" in problems(r)
+
+
+def test_manifest_invalidation_occurred_rejects_integer_coercion(tmp_path):
+    b=clone(tmp_path); m=load(b,"measurement_manifest.json"); m["invalidation_declaration"]["invalidation_occurred"]=1; save(b,"measurement_manifest.json",m); repin(b)
+    r,c=run(b); assert c==1 and "invalidation_occurred: boolean required" in problems(r)
+
+
+def test_pin_digest_mismatch_does_not_prevent_invalidation_scan(tmp_path):
+    b=clone(tmp_path); write_record(b); (b/"artifacts"/"invalidation_evidence.json").write_text("changed")
+    r,c=run(b); assert c==1 and "sha256 mismatch" in problems(r) and r["wholesale_invalidation_demotion"] is True
+
+
+def test_nonstring_access_and_measured_entries_fail_closed_without_crash(tmp_path):
+    b=clone(tmp_path); m=load(b,"measurement_manifest.json"); m["artifact_access_log"][0]["artifact_reference"]={"invented":"object"}; m["artifact_access_log"][0]["cohort_scope"]={"invented":"object"}; m["cohorts_measured"]=[{"invented":"object"}]; save(b,"measurement_manifest.json",m); repin(b)
+    r,c=run(b); assert c==1 and "artifact_reference: required" in problems(r) and "cohort_scope: unknown" in problems(r)
+
+
+def test_nonstring_file_role_fails_closed_without_crash(tmp_path):
+    b=clone(tmp_path); pin=load(b,"PINNED_SOURCE.json"); pin["files"][0]["role"]=[]; save(b,"PINNED_SOURCE.json",pin); repin(b)
+    r,c=run(b); assert c==1 and "role: unsupported" in problems(r)
+
+
+def test_pin_boundary_exactness_fail_closed(tmp_path):
+    b=clone(tmp_path); pin=load(b,"PINNED_SOURCE.json"); pin["boundary"]+=" and correctness evidence"; save(b,"PINNED_SOURCE.json",pin); repin(b)
+    r,c=run(b); assert c==1 and "non-promotion boundary mismatch" in problems(r)
+
+
+def test_invalid_plan_full_stops_before_invalidation_scan(tmp_path):
+    b=clone(tmp_path); write_record(b); p=load(b,"plan.json"); p["schema_version"]="invented"; save(b,"plan.json",p); repin(b)
+    r,c=run(b); assert c==1 and r["wholesale_invalidation_demotion"] is False and len(r["checks"])==2 and "unknown schema" in problems(r)
+
+
+def test_plan_digest_mismatched_record_does_not_count_as_valid_demotion(tmp_path):
+    b=clone(tmp_path); obj,_digest=write_record(b); obj["evaluation_plan_digest"]="0"*64; save(b,"invalidation_record.json",obj); repin(b)
+    r,c=run(b); assert c==1 and r["wholesale_invalidation_demotion"] is False and "record does not bind frozen plan digest" in problems(r)

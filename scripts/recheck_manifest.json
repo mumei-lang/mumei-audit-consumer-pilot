@@ -284,6 +284,22 @@
      "verified"
     ]
    }
+  },
+  {
+   "argv": [],
+   "evidence_root": "evidence/iteration2-v2-full-protocol-synthetic",
+   "lane_id": "iteration2-v2-full-protocol-synthetic-recheck",
+   "pin_file": "evidence/iteration2-v2-full-protocol-synthetic/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.iteration2-v2-evidence-bundle/v1",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.iteration2-v2-evidence-recheck/v1",
+   "required": true,
+   "script": "scripts/recheck_iteration2_v2_evidence_v1.py",
+   "success": {
+    "field": "outcome",
+    "values": [
+     "verified"
+    ]
+   }
   }
  ],
  "schema": "mumei-audit-consumer-pilot.recheck-manifest/v0"
