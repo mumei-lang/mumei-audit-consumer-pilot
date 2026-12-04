@@ -93,7 +93,6 @@ class TestRealManifestEndToEnd:
         # required=false because its replay depends on the pinned mumei binary, absent in CI
         # by design — honest not_established there, never upgraded (documented in the manifest)
         assert report["coverage"]["required_verified"] == report["coverage"]["required_total"] == 14
-||||||| parent of 94d8c4a (independent decision-application recheck lane — #100 preparation)
 
     def test_real_manifest_has_no_duplicate_lanes(self):
         manifest = json.loads(REAL_MANIFEST.read_text())
