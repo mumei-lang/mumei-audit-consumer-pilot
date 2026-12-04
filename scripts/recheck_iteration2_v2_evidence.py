@@ -950,30 +950,53 @@ def validate_row_evidence_bytes(report, artifacts, problems: list) -> None:
                 problems.append(f"{label}: sha256 mismatch against referenced bytes")
 
 
-def enforce_synthetic_fixture_boundaries(pin, plan, report, artifacts, problems: list) -> None:
-    """Enforce non-promotion only for bundles declared synthetic.
+def enforce_bundle_declared_class_consistency(pin, plan, report, artifacts, problems: list) -> None:
+    """Enforce consistency of the bundle's declared evidence class.
 
-    Real-shaped bundles are accepted structurally: producer_declared candidate
-    provenance, non-synthetic references, and report.synthetic=false are valid,
-    but remain declarations rather than consumer-verified semantic truth."""
+    Synthetic bundles must be synthetic everywhere. Real-shaped bundles must be
+    declaration-only producer evidence everywhere structurally visible to the
+    consumer; mixed synthetic internals are contradictions, not merely
+    unverifiable producer claims. In real-shaped JSON artifacts the top-level
+    `synthetic` key is prohibited entirely (rather than allowing false), so the
+    evidence class has exactly one machine-readable source: the bundle/report
+    declarations."""
     synthetic_fixture = pin.get("synthetic_fixture")
-    if synthetic_fixture is not True:
-        return
-    if isinstance(report, dict) and report.get("synthetic") is not True:
-        problems.append("report.synthetic: synthetic fixture cannot claim real measurement evidence")
     provenance = (((plan or {}).get("candidate_generation") or {}).get("provenance") or {}) if isinstance(plan, dict) else {}
-    if provenance.get("class") != "synthetic":
-        problems.append("candidate_generation.provenance.class: synthetic fixture must use explicit synthetic provenance, never real-looking provenance")
-    for reference, item in artifacts.items():
-        if not reference.startswith("synthetic://"):
-            problems.append(f"artifact {reference}: synthetic fixture references must use explicit synthetic:// namespace")
-        document = None
-        if item["path"].endswith(".json"):
-            parse_problems = []
-            document = parse_strict(item["bytes"], f"artifact {reference}", parse_problems)
-            problems.extend(parse_problems)
-        if isinstance(document, dict) and document.get("synthetic") is not True:
-            problems.append(f"artifact {reference}: JSON artifact lacks explicit synthetic=true marker")
+
+    def parse_json_artifact(reference, item):
+        if not item["path"].endswith(".json"):
+            return None
+        parse_problems = []
+        document = parse_strict(item["bytes"], f"artifact {reference}", parse_problems)
+        problems.extend(parse_problems)
+        return document
+
+    if synthetic_fixture is True:
+        if isinstance(report, dict) and report.get("synthetic") is not True:
+            problems.append("report.synthetic: synthetic fixture cannot claim real measurement evidence")
+        if provenance.get("class") != "synthetic":
+            problems.append("candidate_generation.provenance.class: synthetic fixture must use explicit synthetic provenance, never real-looking provenance")
+        for reference, item in artifacts.items():
+            if not reference.startswith("synthetic://"):
+                problems.append(f"artifact {reference}: synthetic fixture references must use explicit synthetic:// namespace")
+            document = parse_json_artifact(reference, item)
+            if isinstance(document, dict) and document.get("synthetic") is not True:
+                problems.append(f"artifact {reference}: JSON artifact lacks explicit synthetic=true marker")
+        return
+
+    if synthetic_fixture is False:
+        if isinstance(report, dict) and report.get("synthetic") is not False:
+            problems.append("report.synthetic: real-shaped bundle requires explicit synthetic=false")
+        if provenance.get("class") != "producer_declared":
+            problems.append("candidate_generation.provenance.class: real-shaped bundle requires producer_declared candidate provenance")
+        if provenance.get("trust_basis") != PRODUCER_DECLARED_TRUST_BASIS:
+            problems.append("candidate_generation.provenance.trust_basis: real-shaped bundle requires exact declaration-only trust basis")
+        for reference, item in artifacts.items():
+            if reference.startswith("synthetic://"):
+                problems.append(f"artifact {reference}: real-shaped bundle cannot use synthetic:// references")
+            document = parse_json_artifact(reference, item)
+            if isinstance(document, dict) and "synthetic" in document:
+                problems.append(f"artifact {reference}: real-shaped JSON artifact must not contain a synthetic marker field")
 
 
 def recheck(bundle: Path | None = None):
@@ -1016,8 +1039,8 @@ def recheck(bundle: Path | None = None):
         check("artifact_bytes_digests_verdicts", len(problems) == before, "artifact reference bytes exist, sha256 recomputes, witness schemas/boundaries match, and artifact verdicts equal row verdicts")
         before = len(problems)
         if isinstance(pin, dict):
-            enforce_synthetic_fixture_boundaries(pin, plan, report, artifacts, problems)
-        check("synthetic_fixture_nonpromotion", len(problems) == before, "synthetic fixture cannot masquerade as real cohort evidence or real-looking provenance")
+            enforce_bundle_declared_class_consistency(pin, plan, report, artifacts, problems)
+        check("bundle_declared_class_consistency", len(problems) == before, "synthetic/real-shaped bundle declarations are internally consistent and neither masquerades as the other class")
 
     outcome = "verified" if not problems else "not_established"
     verification_scope = [

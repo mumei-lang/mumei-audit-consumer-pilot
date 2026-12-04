@@ -495,6 +495,67 @@ def test_real_shaped_bundle_positive(tmp_path):
     assert report["outcome"] == "verified"
 
 
+def test_real_shaped_pin_with_synthetic_internals_rejected(tmp_path):
+    bundle = clone(tmp_path)
+    pin = load(bundle, "PINNED_SOURCE.json")
+    pin["synthetic_fixture"] = False
+    pin["boundary"] = rv.REAL_SHAPED_BUNDLE_BOUNDARY
+    save(bundle, "PINNED_SOURCE.json", pin)
+    report, code = run(bundle)
+    detail = problems(report)
+    assert code == 1
+    assert "real-shaped bundle requires explicit synthetic=false" in detail
+    assert "real-shaped bundle requires producer_declared candidate provenance" in detail
+    assert "real-shaped bundle cannot use synthetic:// references" in detail
+    assert "real-shaped JSON artifact must not contain a synthetic marker field" in detail
+
+
+def test_real_shaped_residual_synthetic_marker_rejected(tmp_path):
+    bundle = clone(tmp_path)
+    make_real_shaped(bundle)
+    rel = "artifacts/row_evidence_PY04-D10_run1.json"
+    artifact = load(bundle, rel)
+    artifact["synthetic"] = True
+    save(bundle, rel, artifact)
+    refresh_report_artifact_digests(bundle)
+    report, code = run(bundle)
+    assert code == 1 and "real-shaped JSON artifact must not contain a synthetic marker field" in problems(report)
+
+
+def test_real_shaped_false_synthetic_marker_rejected(tmp_path):
+    bundle = clone(tmp_path)
+    make_real_shaped(bundle)
+    rel = "artifacts/row_evidence_PY04-D10_run1.json"
+    artifact = load(bundle, rel)
+    artifact["synthetic"] = False
+    save(bundle, rel, artifact)
+    refresh_report_artifact_digests(bundle)
+    report, code = run(bundle)
+    assert code == 1 and "real-shaped JSON artifact must not contain a synthetic marker field" in problems(report)
+
+
+def test_real_shaped_report_synthetic_true_mixture_rejected(tmp_path):
+    bundle = clone(tmp_path)
+    make_real_shaped(bundle)
+    report_obj = load(bundle, "report.confirmatory.json")
+    report_obj["synthetic"] = True
+    save(bundle, "report.confirmatory.json", report_obj)
+    repin(bundle)
+    report, code = run(bundle)
+    assert code == 1 and "real-shaped bundle requires explicit synthetic=false" in problems(report)
+
+
+def test_real_shaped_producer_declared_missing_trust_basis_rejected(tmp_path):
+    bundle = clone(tmp_path)
+    make_real_shaped(bundle)
+    plan = load(bundle, "plan.json")
+    plan["candidate_generation"]["provenance"] = {"class": "producer_declared"}
+    save(bundle, "plan.json", plan)
+    repin(bundle)
+    report, code = run(bundle)
+    assert code == 1 and "real-shaped bundle requires exact declaration-only trust basis" in problems(report)
+
+
 def test_real_iteration1_flat_rows_positive(tmp_path):
     bundle = clone(tmp_path)
     artifact = load(bundle, "artifacts/baseline_iteration1.json")
