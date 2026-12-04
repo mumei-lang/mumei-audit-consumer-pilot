@@ -1,242 +1,258 @@
 {
-  "lanes": [
-    {
-      "argv": [],
-      "evidence_root": "evidence/decision-packets",
-      "lane_id": "decision-packets",
-      "pin_file": "evidence/decision-packets/PINNED_SOURCE.json",
-      "pin_schema": "mumei-audit-consumer-pilot.decision-packets-pin/v0",
-      "recheck_report_schema": "mumei-audit-consumer-pilot.decision-packets-recheck/v0",
-      "required": true,
-      "script": "scripts/recheck_decision_packets.py",
-      "success": {
-        "field": "overall",
-        "values": [
-          "verified"
-        ]
-      }
-    },
-    {
-      "argv": [
-        "--json"
-      ],
-      "evidence_root": "evidence/multi-round-measurement",
-      "lane_id": "multi-round-measurement",
-      "pin_file": "evidence/multi-round-measurement/PINNED_SOURCE.json",
-      "pin_schema": "mumei-audit-consumer-pilot.multi-round-measurement-pin/v0",
-      "recheck_report_schema": "mumei-audit-consumer-pilot.multi-round-measurement-recheck/v0",
-      "required": true,
-      "script": "scripts/recheck_multi_round_measurement.py",
-      "success": {
-        "field": "overall",
-        "values": [
-          "established"
-        ]
-      }
-    },
-    {
-      "argv": [
-        "--json"
-      ],
-      "evidence_root": "evidence/payment-readiness",
-      "lane_id": "payment-readiness",
-      "pin_file": "evidence/payment-readiness/PINNED_SOURCE.json",
-      "pin_schema": "mumei-audit-consumer-pilot.payment-readiness-pin/v0",
-      "recheck_report_schema": "mumei-audit-consumer-pilot.payment-readiness-recheck/v0",
-      "required": true,
-      "script": "scripts/recheck_payment_readiness.py",
-      "success": {
-        "field": "status",
-        "values": [
-          "pass"
-        ]
-      }
-    },
-    {
-      "argv": [
-        "--json"
-      ],
-      "evidence_root": "evidence/refinement-candidates",
-      "lane_id": "refinement-candidates",
-      "pin_file": "evidence/refinement-candidates/PINNED_SOURCE.json",
-      "pin_schema": "mumei-audit-consumer-pilot.refinement-candidates-pin/v0",
-      "recheck_report_schema": "mumei-audit-consumer-pilot.refinement-candidates-recheck/v0",
-      "required": true,
-      "script": "scripts/recheck_refinement_candidates.py",
-      "success": {
-        "field": "status",
-        "values": [
-          "pass"
-        ]
-      }
-    },
-    {
-      "argv": [
-        "--json"
-      ],
-      "evidence_root": "evidence/replacement-measurement",
-      "lane_id": "replacement-measurement",
-      "pin_file": "evidence/replacement-measurement/PINNED_SOURCE.json",
-      "pin_schema": "mumei-audit-consumer-pilot.replacement-measurement-pin/v0",
-      "recheck_report_schema": "mumei-audit-consumer-pilot.replacement-measurement-recheck/v0",
-      "required": true,
-      "script": "scripts/recheck_replacement_measurement.py",
-      "success": {
-        "field": "status",
-        "values": [
-          "pass"
-        ]
-      }
-    },
-    {
-      "argv": [
-        "--json"
-      ],
-      "evidence_root": "evidence/reqlinked-validation",
-      "lane_id": "reqlinked-validation",
-      "pin_file": "evidence/reqlinked-validation/PINNED_SOURCE.json",
-      "pin_schema": "mumei-audit-consumer-pilot.reqlinked-validation-pin/v0",
-      "recheck_report_schema": "mumei-audit-consumer-pilot.reqlinked-validation-recheck/v0",
-      "required": true,
-      "script": "scripts/recheck_reqlinked_validation.py",
-      "success": {
-        "field": "status",
-        "values": [
-          "pass"
-        ]
-      }
-    },
-    {
-      "argv": [
-        "--pack-dir",
-        "evidence/easter3-pack",
-        "--json"
-      ],
-      "evidence_root": "evidence/easter3-pack",
-      "lane_id": "easter3-pack",
-      "pin_file": "evidence/easter3-pack/PINNED_SOURCE.json",
-      "pin_schema": "mumei-audit-consumer-pilot.pinned-source/v0",
-      "recheck_report_schema": "mumei-audit-consumer-pilot.easter3-recheck/v0",
-      "required": true,
-      "script": "scripts/recheck_easter3_pack.py",
-      "success": {
-        "field": "ok",
-        "values": [
-          true
-        ]
-      }
-    },
-    {
-      "argv": [
-        "--pack-dir",
-        "evidence/payment-ledger-pack",
-        "--json"
-      ],
-      "evidence_root": "evidence/payment-ledger-pack",
-      "lane_id": "payment-ledger-pack",
-      "pin_file": "evidence/payment-ledger-pack/PINNED_SOURCE.json",
-      "pin_schema": "mumei-audit-consumer-pilot.pinned-evidence-source/v0",
-      "recheck_report_schema": "mumei-audit-consumer-pilot.payment-ledger-recheck/v0",
-      "required": true,
-      "script": "scripts/recheck_payment_ledger_pack.py",
-      "success": {
-        "field": "ok",
-        "values": [
-          true
-        ]
-      }
-    },
-    {
-      "argv": [
-        "--pack-dir",
-        "evidence/ymd2ord-pack",
-        "--json"
-      ],
-      "evidence_root": "evidence/ymd2ord-pack",
-      "lane_id": "ymd2ord-pack",
-      "pin_file": "evidence/ymd2ord-pack/PINNED_SOURCE.json",
-      "pin_schema": "mumei-audit-consumer-pilot.pinned-evidence-source/v0",
-      "recheck_report_schema": "mumei-audit-consumer-pilot.ymd2ord-recheck/v0",
-      "required": true,
-      "script": "scripts/recheck_ymd2ord_pack.py",
-      "success": {
-        "field": "ok",
-        "values": [
-          true
-        ]
-      }
-    },
-    {
-      "argv": [],
-      "evidence_root": "evidence/decision-packets",
-      "lane_id": "pack-decision-edges",
-      "pin_file": "evidence/decision-packets/PINNED_SOURCE.json",
-      "pin_schema": "mumei-audit-consumer-pilot.decision-packets-pin/v0",
-      "recheck_report_schema": "mumei-audit-consumer-pilot.pack-decision-edges-recheck/v0",
-      "required": true,
-      "script": "scripts/recheck_pack_decision_edges.py",
-      "success": {
-        "field": "overall",
-        "values": [
-          "verified"
-        ]
-      }
-    },
-    {
-      "argv": [
-        "--json"
-      ],
-      "evidence_root": "evidence/migration-readiness",
-      "lane_id": "migration-readiness",
-      "pin_file": "evidence/migration-readiness/PINNED_SOURCE.json",
-      "pin_schema": "mumei-audit-consumer-pilot.migration-readiness-pin/v0",
-      "recheck_report_schema": "mumei-audit-consumer-pilot.migration-readiness-recheck/v0",
-      "required": true,
-      "script": "scripts/recheck_migration_readiness.py",
-      "success": {
-        "field": "status",
-        "values": [
-          "pass"
-        ]
-      }
-    },
-    {
-      "argv": [
-        "--json"
-      ],
-      "evidence_root": "evidence/migration-trust-report",
-      "lane_id": "migration-trust-report",
-      "pin_file": "evidence/migration-trust-report/PINNED_SOURCE.json",
-      "pin_schema": "mumei-audit-consumer-pilot.migration-trust-report-pin/v0",
-      "recheck_report_schema": "mumei-audit-consumer-pilot.migration-trust-report-recheck/v0",
-      "required": true,
-      "script": "scripts/recheck_migration_trust_report.py",
-      "success": {
-        "field": "overall",
-        "values": [
-          "verified"
-        ]
-      }
-    },
-    {
-      "argv": [
-        "--json"
-      ],
-      "environment_note": "verdict-consistency replay requires the pinned mumei binary, which is absent in CI by design \u2014 the lane honestly reports not_established there. Offline validation (digest identity, shape, negative space, fail-closed tamper paths) is environment-independent and always runs. Requiring verified would force either vendoring a binary into git or dishonestly upgrading an absent harness \u2014 neither is acceptable.",
-      "evidence_root": "evidence/native-object-acceptance",
-      "lane_id": "native-object-acceptance",
-      "pin_file": "evidence/native-object-acceptance/PINNED_SOURCE.json",
-      "pin_schema": "mumei-audit-consumer-pilot.native-object-acceptance-pin/v0",
-      "recheck_report_schema": "mumei-audit-consumer-pilot.native-object-acceptance-recheck/v0",
-      "required": false,
-      "script": "scripts/recheck_native_object_acceptance.py",
-      "success": {
-        "field": "overall",
-        "values": [
-          "verified"
-        ]
-      }
-    }
-  ],
-  "schema": "mumei-audit-consumer-pilot.recheck-manifest/v0"
+ "lanes": [
+  {
+   "argv": [],
+   "evidence_root": "evidence/decision-packets",
+   "lane_id": "decision-packets",
+   "pin_file": "evidence/decision-packets/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.decision-packets-pin/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.decision-packets-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_decision_packets.py",
+   "success": {
+    "field": "overall",
+    "values": [
+     "verified"
+    ]
+   }
+  },
+  {
+   "argv": [
+    "--json"
+   ],
+   "evidence_root": "evidence/multi-round-measurement",
+   "lane_id": "multi-round-measurement",
+   "pin_file": "evidence/multi-round-measurement/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.multi-round-measurement-pin/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.multi-round-measurement-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_multi_round_measurement.py",
+   "success": {
+    "field": "overall",
+    "values": [
+     "established"
+    ]
+   }
+  },
+  {
+   "argv": [
+    "--json"
+   ],
+   "evidence_root": "evidence/payment-readiness",
+   "lane_id": "payment-readiness",
+   "pin_file": "evidence/payment-readiness/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.payment-readiness-pin/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.payment-readiness-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_payment_readiness.py",
+   "success": {
+    "field": "status",
+    "values": [
+     "pass"
+    ]
+   }
+  },
+  {
+   "argv": [
+    "--json"
+   ],
+   "evidence_root": "evidence/refinement-candidates",
+   "lane_id": "refinement-candidates",
+   "pin_file": "evidence/refinement-candidates/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.refinement-candidates-pin/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.refinement-candidates-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_refinement_candidates.py",
+   "success": {
+    "field": "status",
+    "values": [
+     "pass"
+    ]
+   }
+  },
+  {
+   "argv": [
+    "--json"
+   ],
+   "evidence_root": "evidence/replacement-measurement",
+   "lane_id": "replacement-measurement",
+   "pin_file": "evidence/replacement-measurement/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.replacement-measurement-pin/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.replacement-measurement-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_replacement_measurement.py",
+   "success": {
+    "field": "status",
+    "values": [
+     "pass"
+    ]
+   }
+  },
+  {
+   "argv": [
+    "--json"
+   ],
+   "evidence_root": "evidence/reqlinked-validation",
+   "lane_id": "reqlinked-validation",
+   "pin_file": "evidence/reqlinked-validation/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.reqlinked-validation-pin/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.reqlinked-validation-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_reqlinked_validation.py",
+   "success": {
+    "field": "status",
+    "values": [
+     "pass"
+    ]
+   }
+  },
+  {
+   "argv": [
+    "--pack-dir",
+    "evidence/easter3-pack",
+    "--json"
+   ],
+   "evidence_root": "evidence/easter3-pack",
+   "lane_id": "easter3-pack",
+   "pin_file": "evidence/easter3-pack/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.pinned-source/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.easter3-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_easter3_pack.py",
+   "success": {
+    "field": "ok",
+    "values": [
+     true
+    ]
+   }
+  },
+  {
+   "argv": [
+    "--pack-dir",
+    "evidence/payment-ledger-pack",
+    "--json"
+   ],
+   "evidence_root": "evidence/payment-ledger-pack",
+   "lane_id": "payment-ledger-pack",
+   "pin_file": "evidence/payment-ledger-pack/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.pinned-evidence-source/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.payment-ledger-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_payment_ledger_pack.py",
+   "success": {
+    "field": "ok",
+    "values": [
+     true
+    ]
+   }
+  },
+  {
+   "argv": [
+    "--pack-dir",
+    "evidence/ymd2ord-pack",
+    "--json"
+   ],
+   "evidence_root": "evidence/ymd2ord-pack",
+   "lane_id": "ymd2ord-pack",
+   "pin_file": "evidence/ymd2ord-pack/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.pinned-evidence-source/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.ymd2ord-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_ymd2ord_pack.py",
+   "success": {
+    "field": "ok",
+    "values": [
+     true
+    ]
+   }
+  },
+  {
+   "argv": [],
+   "evidence_root": "evidence/decision-packets",
+   "lane_id": "pack-decision-edges",
+   "pin_file": "evidence/decision-packets/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.decision-packets-pin/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.pack-decision-edges-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_pack_decision_edges.py",
+   "success": {
+    "field": "overall",
+    "values": [
+     "verified"
+    ]
+   }
+  },
+  {
+   "argv": [
+    "--json"
+   ],
+   "evidence_root": "evidence/migration-readiness",
+   "lane_id": "migration-readiness",
+   "pin_file": "evidence/migration-readiness/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.migration-readiness-pin/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.migration-readiness-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_migration_readiness.py",
+   "success": {
+    "field": "status",
+    "values": [
+     "pass"
+    ]
+   }
+  },
+  {
+   "argv": [
+    "--json"
+   ],
+   "evidence_root": "evidence/migration-trust-report",
+   "lane_id": "migration-trust-report",
+   "pin_file": "evidence/migration-trust-report/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.migration-trust-report-pin/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.migration-trust-report-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_migration_trust_report.py",
+   "success": {
+    "field": "overall",
+    "values": [
+     "verified"
+    ]
+   }
+  },
+  {
+   "argv": [],
+   "evidence_root": "evidence/decision-application-easter3-r2",
+   "lane_id": "decision-application-easter3-r2",
+   "pin_file": "evidence/decision-application-easter3-r2/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.decision-application-pin/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.decision-application-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_decision_application.py",
+   "success": {
+    "field": "outcome",
+    "values": [
+     "verified"
+    ]
+   }
+  },
+  {
+   "argv": [
+    "--json"
+   ],
+   "environment_note": "verdict-consistency replay requires the pinned mumei binary, which is absent in CI by design \u2014 the lane honestly reports not_established there. Offline validation (digest identity, shape, negative space, fail-closed tamper paths) is environment-independent and always runs. Requiring verified would force either vendoring a binary into git or dishonestly upgrading an absent harness \u2014 neither is acceptable.",
+   "evidence_root": "evidence/native-object-acceptance",
+   "lane_id": "native-object-acceptance",
+   "pin_file": "evidence/native-object-acceptance/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.native-object-acceptance-pin/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.native-object-acceptance-recheck/v0",
+   "required": false,
+   "script": "scripts/recheck_native_object_acceptance.py",
+   "success": {
+    "field": "overall",
+    "values": [
+     "verified"
+    ]
+   }
+  }
+ ],
+ "schema": "mumei-audit-consumer-pilot.recheck-manifest/v0"
 }

@@ -1,0 +1,466 @@
+#!/usr/bin/env python3
+"""Independent consumer re-check of the easter3 R2 decision-application evidence
+chain (consumer-pilot#100).
+
+The artifacts (mumei-demo#567 head, schema family ``mumei-demo.*``) are vendored
+byte-for-byte under ``evidence/decision-application-easter3-r2/`` at the producer
+revisions recorded in ``PINNED_SOURCE.json``. This harness treats them as
+untrusted bytes and independently verifies, fail-closed, without importing or
+executing any producer code:
+
+- vendored bytes match the sha256 pins (integrity boundary)
+- strict JSON with no duplicate keys in every vendored artifact
+- the external-event record is internally consistent: URL shape, actor present,
+  body digest recomputed, the body itself parses as a decision command of the
+  pinned schema targeting this lane/row with a canonical decision
+- retrieval-recorded evidence is classified as producer-declared acquisition
+  evidence only — never proof that GitHub, the API, or the human produced the
+  content; the report keeps this chain-binding basis explicit and separate from
+  fixture-capped evidence
+- actor policy binding: the policy digest in the application artifact matches
+  the vendored policy bytes and the event actor is in the authorized set
+- the application artifact's event-record digest matches the vendored event bytes
+- the consumed packet targets the same lane/row in ``pending_human_decision``
+- the before/after requirements diff touches exactly the R2 status transition
+  the application claims — hidden cross-row effects fail closed; the before
+  bytes are independently vendored from the pre-decision base revision, never
+  from producer text inside the application artifact
+- the post-decision lane requirements bytes are byte-identical to the
+  application after-state — the application landed verbatim
+- R2 is formalized in the post-decision requirements and the traceability
+  mirror agrees, with approval never upgraded beyond unreviewed
+- the digest cascade across traceability / reqlinked validation / refinement
+  candidates / readiness report / evidence pack recomputes exactly: every
+  content-identity edge in the pack matches the vendored bytes, and the
+  readiness input digests match the vendored bytes
+- revalidation spec identity: the application's spec sha256 matches the
+  vendored contract bytes pinned in the pack
+- no approval/correctness/adequacy/semantic-equivalence upgrade vocabulary in
+  machine status surfaces; decision remains a business/domain decision record
+
+What this establishes: internal consistency and digest integrity of the
+producer-published evidence chain under independent consumer re-computation.
+What it never establishes: that the external event actually happened as
+recorded (retrieval-recorded evidence is producer-declared acquisition
+evidence), approval, correctness, adequacy, business suitability, or semantic
+equivalence of anything.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BUNDLE = ROOT / "evidence" / "decision-application-easter3-r2"
+
+REPORT_SCHEMA = "mumei-audit-consumer-pilot.decision-application-recheck/v0"
+PIN_SCHEMA = "mumei-audit-consumer-pilot.decision-application-pin/v0"
+EVENT_SCHEMA = "mumei-demo.external-decision-event/v0"
+COMMAND_SCHEMA = "mumei-demo.human-decision-command/v0"
+APPLICATION_SCHEMA = "mumei-demo.human-decision-application/v0"
+PACKET_SCHEMA = "mumei-demo.human-decision-packet/v0"
+POLICY_SCHEMA = "mumei-demo.decision-actor-policy/v0"
+PACK_SCHEMA = "mumei-demo.easter3-evidence-pack/v0"
+
+CANONICAL_DECISIONS = {"accept", "reject", "narrow_domain", "defer", "reformulate"}
+
+# upgrade-claim vocabulary that must never appear in machine status surfaces —
+# a decision record is business/domain only
+PROHIBITED_UPGRADE_TOKENS = (
+    "correctness", "correct", "adequacy", "adequate", "approved",
+    "semantic_equivalence", "semantically_equivalent", "production_ready",
+)
+# boundary/negated contexts where these tokens legitimately appear — the scan
+# only flags tokens in value positions of machine status keys
+STATUS_KEYS = {"status", "state", "decision", "outcome", "verdict", "readiness", "classification"}
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def strict_json_loads(blob: bytes) -> tuple[object, str | None]:
+    """Strict JSON parse rejecting duplicate keys — duplicates are ambiguous
+    evidence and fail closed."""
+
+    def no_dupes(pairs):
+        keys = [k for k, _ in pairs]
+        if len(keys) != len(set(keys)):
+            raise ValueError("duplicate key")
+        return dict(pairs)
+
+    try:
+        return json.loads(blob.decode("utf-8"), object_pairs_hook=no_dupes), None
+    except (ValueError, UnicodeDecodeError) as exc:
+        return None, f"strict JSON parse failed (malformed or duplicate keys): {exc}"
+
+
+def _walk_key_values(node, path=()):
+    if isinstance(node, dict):
+        for key, value in node.items():
+            yield path + (key,), value
+            yield from _walk_key_values(value, path + (key,))
+    elif isinstance(node, list):
+        for index, item in enumerate(node):
+            yield from _walk_key_values(item, path + (str(index),))
+
+
+def scan_status_surfaces(artifact: object, label: str, problems: list) -> None:
+    """Machine status surfaces never carry upgrade vocabulary — a positive
+    correctness/adequacy/approval claim in a status-shaped value is laundering.
+    Negated and boundary uses (`unreviewed`, `not_established`, readiness
+    vocabulary) are legitimate and exactly why only positive claim tokens
+    flag."""
+    for path, value in _walk_key_values(artifact):
+        if not isinstance(value, str):
+            continue
+        key = path[-1] if path else ""
+        if key not in STATUS_KEYS:
+            continue
+        low = value.lower().replace("-", "_").replace(" ", "_")
+        for token in PROHIBITED_UPGRADE_TOKENS:
+            # negated/boundary forms are honest labeling, never upgrades
+            if token in low and not any(neg in low for neg in ("unreviewed", "not_established", "never", "no_", "not_", "none")):
+                # readiness vocabulary that is explicitly packaging-scoped is legitimate
+                if low in ("ready_for_human_review", "unreviewed", "validated", "applied_to_copy", "formalized", "needs_review", "measured", "success"):
+                    continue
+                problems.append(f"{label}: status surface {'.'.join(path)} carries upgrade-shaped value {value!r} — laundering fails closed")
+
+
+def recheck(bundle: Path | None = None) -> tuple[dict, int]:
+    """Run the independent re-check against a bundle directory (default: the
+    committed vendored bundle). Returns (report, exit_code) — exit 0 only when
+    the outcome is verified."""
+    bundle = bundle or BUNDLE
+    problems: list[str] = []
+    checks: list[dict] = []
+
+    def check(name: str, ok: bool, detail: str) -> None:
+        checks.append({"check": name, "ok": bool(ok), "detail": detail})
+        if not ok:
+            problems.append(f"{name}: {detail}")
+
+    if not bundle.is_dir():
+        return {
+            "schema": REPORT_SCHEMA,
+            "outcome": "missing_evidence",
+            "detail": "evidence bundle absent — absence is never success",
+        }, 2
+
+    pin_bytes = (bundle / "PINNED_SOURCE.json").read_bytes() if (bundle / "PINNED_SOURCE.json").exists() else None
+    if pin_bytes is None:
+        return {"schema": REPORT_SCHEMA, "outcome": "missing_evidence", "detail": "PINNED_SOURCE.json absent"}, 2
+    pin, pin_err = strict_json_loads(pin_bytes)
+    if pin_err or not isinstance(pin, dict) or pin.get("schema") != PIN_SCHEMA:
+        return {"schema": REPORT_SCHEMA, "outcome": "not_established", "detail": f"pin file invalid: {pin_err or 'schema drift'}"}, 1
+
+    # --- pin integrity: vendored bytes match their pins --------------------
+    blobs: dict[str, bytes] = {}
+    pin_ok = True
+    for entry in pin["files"]:
+        path = bundle / entry["vendored"]
+        if not path.exists():
+            pin_ok = False
+            problems.append(f"pin integrity: vendored file missing: {entry['vendored']}")
+            continue
+        blob = path.read_bytes()
+        blobs[entry["vendored"]] = blob
+        if sha256(blob) != entry["sha256"]:
+            pin_ok = False
+            problems.append(f"pin integrity: digest mismatch on {entry['vendored']} — vendored bytes tampered or stale")
+    check("pin_integrity", pin_ok, "all vendored bytes match PINNED_SOURCE.json sha256 pins")
+    if not pin_ok:
+        return {"schema": REPORT_SCHEMA, "outcome": "failed", "checks": checks, "problems": problems}, 1
+
+    # --- strict JSON everywhere ---------------------------------------------
+    parsed: dict[str, object] = {}
+    strict_ok = True
+    for name, blob in blobs.items():
+        if not name.endswith(".json"):
+            continue
+        obj, err = strict_json_loads(blob)
+        if err:
+            strict_ok = False
+            problems.append(f"strict JSON: {name}: {err}")
+        else:
+            parsed[name] = obj
+    check("strict_json_no_duplicate_keys", strict_ok, "every vendored JSON artifact parses strictly with no duplicate keys")
+
+    def artifact(name):
+        return parsed.get(name)
+
+    # --- event record internal consistency ----------------------------------
+    event = artifact("app_external-event.retrieval-recorded.json")
+    ev_ok = isinstance(event, dict) and event.get("schema") == EVENT_SCHEMA
+    check("event_schema", ev_ok, "event record schema exact v0 — stale or migrated schema rejected")
+    if ev_ok:
+        prov = event.get("record_provenance") or {}
+        check(
+            "event_retrieval_recorded_classification",
+            prov.get("kind") == "retrieval-recorded",
+            "event is retrieval-recorded — producer-declared acquisition evidence, never external truth",
+        )
+        ev = event.get("event") or {}
+        url = ev.get("url") or ""
+        url_ok = bool(re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/issues/\d+#issuecomment-\d+", url))
+        check("event_url_shape", url_ok, "provenance URL shape is a well-formed github issue-comment URL" if url_ok else f"malformed provenance URL: {url!r}")
+        body = ev.get("body")
+        digest_ok = isinstance(body, str) and sha256(body.encode("utf-8")) == ev.get("body_sha256")
+        check("event_body_digest", digest_ok, "body sha256 recomputed from vendored text matches the record" if digest_ok else "body digest mismatch — edited body fails closed")
+        actor = ev.get("actor")
+        check("event_actor_present", isinstance(actor, str) and bool(actor.strip()), "event actor present")
+        command = None
+        if isinstance(body, str):
+            command, _cmd_err = strict_json_loads(body.encode("utf-8"))
+            cmd_ok = (
+                isinstance(command, dict)
+                and command.get("schema") == COMMAND_SCHEMA
+                and command.get("lane") == "real_migration_easter3"
+                and command.get("requirement_id") == "R2"
+                and command.get("decision") in CANONICAL_DECISIONS
+            )
+            check(
+                "event_command_binding",
+                cmd_ok,
+                "body parses strict as pinned decision command targeting lane real_migration_easter3 row R2 with canonical decision",
+            )
+        retr = event.get("retrieval") or {}
+        check(
+            "retrieval_metadata_acquisition_only",
+            isinstance(retr.get("response_sha256"), str) and isinstance(retr.get("retrieved_at"), str),
+            "retrieval metadata present — evidence of acquisition process only, never of external truth",
+        )
+    else:
+        command = None
+        actor = None
+
+    # --- application artifact -------------------------------------------------
+    app = artifact("app_application.json")
+    app_ok = isinstance(app, dict) and app.get("schema") == APPLICATION_SCHEMA
+    check("application_schema", app_ok, "application artifact schema exact v0")
+    if app_ok:
+        check("application_lane_row", app.get("lane") == "real_migration_easter3" and app.get("row") == "R2", "application targets lane easter3 row R2")
+        check("application_decision_is_record", app.get("decision") in CANONICAL_DECISIONS, "decision value is canonical alternative — a business/domain record")
+        identities = app.get("input_identities") or {}
+        ev_digest_ok = identities.get("event_record_sha256") == sha256(blobs["app_external-event.retrieval-recorded.json"])
+        check(
+            "application_event_digest_binding",
+            ev_digest_ok,
+            "application event-record digest recomputed from vendored bytes matches" if ev_digest_ok else "event-record digest mismatch — swapped event evidence fails closed",
+        )
+        policy = artifact("policy_authorized_decision_actors.json")
+        pol_ok = isinstance(policy, dict) and policy.get("schema") == POLICY_SCHEMA
+        check("policy_schema", pol_ok, "actor policy schema exact v0")
+        if pol_ok:
+            pol_digest_ok = identities.get("actor_policy_sha256") == sha256(blobs["policy_authorized_decision_actors.json"])
+            check("application_policy_digest_binding", pol_digest_ok, "actor policy digest binding recomputed")
+            actor_ok = actor in (policy.get("authorized_actors") or [])
+            check("actor_authorized", actor_ok, f"event actor {actor!r} is in the authorized policy set" if actor_ok else f"actor {actor!r} NOT in authorized set — forged or unauthorized actor fails closed")
+        reval = app.get("revalidation") or {}
+        spec_digest = sha256(blobs["mumei__easter3.mm"])
+        spec_ok = reval.get("spec_sha256") == spec_digest and reval.get("spec_unchanged") is True
+        check(
+            "revalidation_spec_identity",
+            spec_ok,
+            "revalidation spec sha256 recomputes to the vendored contract bytes — spec unchanged claim digest-verified, finite verifier output never correctness evidence",
+        )
+        diff = app.get("readiness_diff") or {}
+        rc = diff.get("row_status_change") or {}
+        diff_ok = (
+            diff.get("before_open_rows") == ["R2"]
+            and diff.get("after_open_rows") == []
+            and rc.get("row") == "R2"
+            and rc.get("before") == "needs_review"
+            and rc.get("after") == "formalized"
+        )
+        check("readiness_diff_shape", diff_ok, "readiness diff claims exactly the R2 needs_review→formalized transition")
+        check("no_declared_cross_row_effects", app.get("cross_row_effects") == [], "no declared cross-row effects")
+
+    # --- independent before/after cross-row verification ----------------------
+    before = artifact("requirements.before.json")
+    after = artifact("app_requirements.after.json")
+    lane_req = artifact("requirements.json")
+    if all(isinstance(x, dict) for x in (before, after, lane_req)):
+        # byte-identity: the lane file IS the after-state — application landed verbatim
+        landed = blobs["requirements.json"] == blobs["app_requirements.after.json"]
+        check("application_landed_verbatim", landed, "post-decision lane requirements byte-identical to application after-state")
+        brows = {r.get("id"): r for r in before.get("requirements") or [] if isinstance(r, dict)}
+        arows = {r.get("id"): r for r in after.get("requirements") or [] if isinstance(r, dict)}
+        hidden = []
+        if set(brows) != set(arows):
+            hidden.append(f"row set changed: {sorted(set(brows) ^ set(arows))}")
+        for rid in sorted(set(brows) & set(arows)):
+            b, a = dict(brows[rid]), dict(arows[rid])
+            bs, as_ = b.pop("status", None), a.pop("status", None)
+            if b != a:
+                hidden.append(f"row {rid}: non-status content changed")
+            if rid == "R2":
+                if not (bs == "needs_review" and as_ == "formalized"):
+                    hidden.append(f"row R2: status transition {bs}→{as_} is not the claimed needs_review→formalized")
+            elif bs != as_:
+                hidden.append(f"row {rid}: status changed {bs}→{as_} — hidden cross-row effect")
+        check(
+            "independent_cross_row_diff",
+            not hidden,
+            "independent before/after diff touches exactly R2 status — no hidden cross-row effects" if not hidden else "; ".join(hidden),
+        )
+        r2 = arows.get("R2") or {}
+        check("r2_formalized_in_requirements", r2.get("status") == "formalized", "R2 status formalized in post-decision requirements")
+    else:
+        problems.append("requirements artifacts missing or malformed — cross-row verification impossible")
+
+    # --- traceability mirror ----------------------------------------------------
+    trace = artifact("agent_traceability.json")
+    if isinstance(trace, dict):
+        rows = [r for r in trace.get("requirements") or [] if isinstance(r, dict) and r.get("requirement_id") == "REQ-R2"]
+        if rows:
+            mirror = rows[0]
+            m_ok = mirror.get("status") == "formalized"
+            check("traceability_mirror_formalized", m_ok, "traceability mirror REQ-R2 formalized")
+            approval = mirror.get("approval") or {}
+            check(
+                "approval_never_upgraded",
+                approval.get("state") == "unreviewed",
+                "approval mirror stays unreviewed — the decision record never upgrades to approval",
+            )
+        else:
+            problems.append("traceability mirror: REQ-R2 row absent")
+    else:
+        problems.append("traceability artifact malformed")
+
+    # --- digest cascade: pack + readiness ---------------------------------------
+    pack = artifact("evidence__pack.json")
+    if isinstance(pack, dict) and pack.get("schema") == PACK_SCHEMA:
+        vendored_by_producer_path = {}
+        for entry in pin["files"]:
+            if "revision" not in entry:  # before-state is a different revision — not pack-covered
+                vendored_by_producer_path[entry["producer_path"]] = entry["vendored"]
+        cascade_failures = []
+        for art in pack.get("artifacts") or []:
+            path = art.get("path")
+            vendored = vendored_by_producer_path.get(path)
+            if vendored is None:
+                cascade_failures.append(f"pack artifact {art.get('id')}: producer path not vendored — cascade incomplete")
+                continue
+            if art.get("edge_class") == "content_identity" and sha256(blobs[vendored]) != art.get("sha256"):
+                cascade_failures.append(f"pack artifact {art.get('id')}: content-identity digest mismatch")
+        check(
+            "pack_content_identity_cascade",
+            not cascade_failures,
+            "every content-identity edge in the evidence pack recomputes to the vendored bytes" if not cascade_failures else "; ".join(cascade_failures),
+        )
+        req_entry = next((a for a in pack.get("artifacts") or [] if a.get("id") == "requirements_artifact"), {})
+        check(
+            "pack_requirements_pin",
+            req_entry.get("sha256") == sha256(blobs["requirements.json"]),
+            "pack requirements pin matches the post-decision requirements bytes",
+        )
+    else:
+        problems.append("evidence pack malformed or schema drift")
+
+    readiness = artifact("readiness_report.json")
+    if isinstance(readiness, dict):
+        inputs = readiness.get("inputs") or {}
+        input_failures = []
+        for key, ref in inputs.items():
+            if not isinstance(ref, dict) or not ref.get("resolved"):
+                input_failures.append(f"readiness input {key}: unresolved")
+                continue
+            vendored = None
+            for entry in pin["files"]:
+                if entry["producer_path"] == ref.get("path") and "revision" not in entry:
+                    vendored = entry["vendored"]
+            if vendored is None:
+                input_failures.append(f"readiness input {key}: path not vendored")
+            elif sha256(blobs[vendored]) != ref.get("sha256"):
+                input_failures.append(f"readiness input {key}: digest mismatch")
+        check(
+            "readiness_input_digest_cascade",
+            not input_failures,
+            "readiness report input digests recompute to vendored bytes" if not input_failures else "; ".join(input_failures),
+        )
+        check(
+            "readiness_packaging_only",
+            readiness.get("readiness") == "ready_for_human_review",
+            "readiness is packaging readiness only — never approval or correctness",
+        )
+    else:
+        problems.append("readiness report malformed")
+
+    # --- consumed packet consistency ---------------------------------------------
+    packet = artifact("app_decision-packet.consumed.json")
+    if isinstance(packet, dict) and packet.get("schema") == PACKET_SCHEMA:
+        pkt_ok = (
+            packet.get("lane") == "real_migration_easter3"
+            and packet.get("requirement_id") == "R2"
+            and packet.get("state") == "pending_human_decision"
+        )
+        check(
+            "consumed_packet_targeting",
+            pkt_ok,
+            "consumed packet targeted lane easter3 row R2 in pending_human_decision — the exact pre-decision open row",
+        )
+        check(
+            "packet_retirement_note",
+            True,
+            "packet bytes vendored as consumed/retired — re-application fails closed producer-side; consumer verifies targeting only, retirement enforcement is producer machinery (noted, not verified)",
+        )
+    else:
+        problems.append("consumed packet malformed or schema drift")
+
+    # --- laundering scan -----------------------------------------------------------
+    before_count = len(problems)
+    for name in ("app_application.json", "app_external-event.retrieval-recorded.json", "readiness_report.json", "agent_traceability.json", "requirements.json"):
+        obj = artifact(name)
+        if obj is not None:
+            scan_status_surfaces(obj, name, problems)
+    check("no_upgrade_laundering", len(problems) == before_count, "no approval/correctness/adequacy upgrade vocabulary in machine status surfaces")
+
+    # --- outcome -------------------------------------------------------------------
+    outcome = "verified" if not problems else "failed"
+    report = {
+        "schema": REPORT_SCHEMA,
+        "outcome": outcome,
+        "lane": "real_migration_easter3",
+        "row": "R2",
+        "producer_revision": pin["producer_revision"],
+        "producer_revision_note": pin.get("producer_revision_note"),
+        "packet_binding_source": "digest-bound vendored bytes — recomputed independently; never producer text",
+        "chain_binding_basis": (
+            "retrieval-recorded evidence is producer-declared acquisition evidence only — internal and digest "
+            "consistency verified; whether GitHub, the API, or the human actually produced the content is "
+            "not established without live external retrieval or stronger transparency evidence"
+        ),
+        "fixture_cap_distinction": "this lane examines a retrieval-recorded chain pinned at a public PR head — distinct from fixture-capped rehearsal evidence, but equally not external-truth evidence",
+        "checks": checks,
+        "problems": problems,
+        "boundary": (
+            "independent consumer re-check establishes internal consistency and digest integrity of the "
+            "producer-published evidence chain only — never approval, correctness, adequacy, business "
+            "suitability, detection, or semantic equivalence; the decision remains a business/domain "
+            "decision record"
+        ),
+    }
+    return report, (0 if outcome == "verified" else 1)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=None)
+    args = parser.parse_args()
+    report, code = recheck()
+    blob = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    if args.output:
+        args.output.write_text(blob)
+    else:
+        print(blob, end="")
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

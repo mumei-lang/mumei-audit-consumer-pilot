@@ -1,0 +1,80 @@
+{
+  "schema": "mumei-demo.easter3-evidence-pack/v0",
+  "candidate": "dateutil.easter.easter (method-3 arithmetic core)",
+  "artifacts": [
+    {
+      "id": "requirements_artifact",
+      "path": "scenarios/real_migration_easter3/requirements.json",
+      "sha256": "0a39aa2dddbc982764f0474aa5f4bf37a1fdc53586d2df37407fd20132bb2e44",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity"
+    },
+    {
+      "id": "verified_contract",
+      "path": "scenarios/real_migration_easter3/mumei/easter3.mm",
+      "sha256": "887f3f356707cd4b3c0fc5792a24ed36dfe00432269d9144067dba0117c09315",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity"
+    },
+    {
+      "id": "fixture_documentation",
+      "path": "scenarios/real_migration_easter3/README.md",
+      "sha256": "7c1999542b8510ce09a0cdc57e4f07fe6162e1987061b58fb7bb21d9102f876c",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity"
+    },
+    {
+      "id": "mutation_control_matrix",
+      "path": "scenarios/real_migration_easter3/mutation_controls.json",
+      "sha256": "b6dde66ea8630f3f87a20d89303055332faec0e1985cb3757735ba5805d76346",
+      "edge_class": "content_identity",
+      "role": "mutation_sensitivity_matrix",
+      "adoption_evidence": false,
+      "producer_note": "Mutation rows are finite sensitivity controls; the insensitive domain-widening mutation is a fidelity gap, not host behavior evidence.",
+      "producer_classification": "finite_observation"
+    },
+    {
+      "id": "spec_validation_current",
+      "path": "scenarios/real_migration_easter3/spec_validation_current.json",
+      "sha256": "7548c2e89f1181ee1dfe7899a38654807a21a0b6f31ae473d88e0cf3c60b1028",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity",
+      "producer_metadata_note": "contemporaneous validation of the current agent-drafted spec \u2014 internal-consistency evidence only, never approval or adequacy"
+    },
+    {
+      "id": "spec_validation_current_reqlinked",
+      "path": "scenarios/real_migration_easter3/spec_validation_current_reqlinked.json",
+      "sha256": "c36963eb885216029cb7b12bb4dcd50e643f00cca84db43f2a533f1ce93253f5",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity",
+      "producer_metadata_note": "post-hoc regeneration of the contemporaneous validation with requirement traceability input \u2014 internal-consistency evidence only, never approval or adequacy"
+    },
+    {
+      "id": "spec_refinement_candidates",
+      "path": "scenarios/real_migration_easter3/spec_refinement_candidates.json",
+      "sha256": "98f089d6a575d9de7eec62ec4e500376469793cea0254c2cc8a66a5e6393dbe1",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity",
+      "producer_metadata_note": "deterministic report-only refinement candidates derived from the lane validation artifact \u2014 unreviewed review prompts, never adopted, never approval/correctness/adequacy evidence, never proof a validation warning was resolved"
+    },
+    {
+      "id": "curated_traceability",
+      "path": "scenarios/real_migration_easter3/agent_traceability.json",
+      "sha256": "2172dc9c69c9eda0589fa5ccc3901110f7541b53d34091a2821ad1c4fad51aec",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity",
+      "producer_metadata_note": "agent-authored fixture linkage (provenance relabeled per the #523/#524 audit) \u2014 producer-declared, never independent evidence of adequacy"
+    },
+    {
+      "id": "readiness_report",
+      "path": "scenarios/real_migration_easter3/readiness_report.json",
+      "sha256": "1886743ded82bde6418562fdd21c3b7b3f3b75902275a359b222d54a9af03d1b",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity",
+      "producer_metadata_note": "deterministic readiness packaging over digest-pinned lane evidence \u2014 ready_for_human_review is reviewer-ready packaging only, never approval/correctness/adequacy; open business decisions stay visible"
+    }
+  ],
+  "producer_boundary": "This pack pins fixture content. Consumer re-checks establish identity and finite observations only; they do not establish host semantic equivalence or business-domain adequacy. No generated weak artifact exists for this candidate: the deterministic no-LLM audit emitted zero migration candidates for this file.",
+  "consumer_recheck_boundary": "Established edges are limited to content identity, independently rerun finite observations, and the exhaustive in-domain concordance sweep. Method-parameter correspondence, out-of-domain host behavior, host semantic equivalence, and business/domain adequacy are not established.",
+  "producer_metadata_note": "producer_classification fields are producer_declared claims, additive and optional. They never upgrade or replace consumer-pinned edge classifications; cross-check verdicts follow the mismatch matrix documented in docs/analysis/2026-12-03-producer-edge-classification-metadata.md."
+}
