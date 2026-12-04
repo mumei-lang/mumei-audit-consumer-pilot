@@ -1,0 +1,92 @@
+{
+  "boundary": "vendored bytes are producer artifacts under independent consumer re-check \u2014 never trusted, never executed; retrieval-recorded evidence is producer-declared acquisition evidence only",
+  "files": [
+    {
+      "producer_path": "scenarios/real_migration_easter3/README.md",
+      "sha256": "7c1999542b8510ce09a0cdc57e4f07fe6162e1987061b58fb7bb21d9102f876c",
+      "vendored": "README.md"
+    },
+    {
+      "producer_path": "scenarios/real_migration_easter3/agent_traceability.json",
+      "sha256": "2172dc9c69c9eda0589fa5ccc3901110f7541b53d34091a2821ad1c4fad51aec",
+      "vendored": "agent_traceability.json"
+    },
+    {
+      "producer_path": "proofs/human-decision-application/easter3-r2/application.json",
+      "sha256": "4cd0820938e922cf0d9c97fa2af95fcdde73fced0dac4220f5d6466a7de24110",
+      "vendored": "app_application.json"
+    },
+    {
+      "producer_path": "proofs/human-decision-application/easter3-r2/decision-packet.consumed.json",
+      "sha256": "e1848e39ee97af34c14c449ec3f8b8e8ef04e0548d9810f60793a119a5a3c09c",
+      "vendored": "app_decision-packet.consumed.json"
+    },
+    {
+      "producer_path": "proofs/human-decision-application/easter3-r2/external-event.retrieval-recorded.json",
+      "sha256": "6531dfa34034f0f3da10afe8d9adaafd3ef0f71ffe94a9755d35c97282319d8b",
+      "vendored": "app_external-event.retrieval-recorded.json"
+    },
+    {
+      "producer_path": "proofs/human-decision-application/easter3-r2/requirements.after.json",
+      "sha256": "0a39aa2dddbc982764f0474aa5f4bf37a1fdc53586d2df37407fd20132bb2e44",
+      "vendored": "app_requirements.after.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_easter3/evidence/pack.json",
+      "sha256": "d65ee924a6520d7a6f52525b1189711825f2ae7483dffda0447ac7fb2fc654cf",
+      "vendored": "evidence__pack.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_easter3/mumei/easter3.mm",
+      "sha256": "887f3f356707cd4b3c0fc5792a24ed36dfe00432269d9144067dba0117c09315",
+      "vendored": "mumei__easter3.mm"
+    },
+    {
+      "producer_path": "scenarios/real_migration_easter3/mutation_controls.json",
+      "sha256": "b6dde66ea8630f3f87a20d89303055332faec0e1985cb3757735ba5805d76346",
+      "vendored": "mutation_controls.json"
+    },
+    {
+      "producer_path": "policy/authorized_decision_actors.json",
+      "sha256": "e04a373adf3a9b9fb69ac092cc2f7d48af2c03af731879587c30f37d8fddc74e",
+      "vendored": "policy_authorized_decision_actors.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_easter3/readiness_report.json",
+      "sha256": "1886743ded82bde6418562fdd21c3b7b3f3b75902275a359b222d54a9af03d1b",
+      "vendored": "readiness_report.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_easter3/requirements.json",
+      "revision": "18c011f059399e9cfe6a189e8174f1d10a1dd5fe",
+      "revision_role": "pre-decision base (mumei-demo main before #567) \u2014 enables independent cross-row diff verification",
+      "sha256": "f65df67bdc98ba87d20f60caf879d079167fbdb8f2ac4ed55fe7128605729563",
+      "vendored": "requirements.before.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_easter3/requirements.json",
+      "sha256": "0a39aa2dddbc982764f0474aa5f4bf37a1fdc53586d2df37407fd20132bb2e44",
+      "vendored": "requirements.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_easter3/spec_refinement_candidates.json",
+      "sha256": "98f089d6a575d9de7eec62ec4e500376469793cea0254c2cc8a66a5e6393dbe1",
+      "vendored": "spec_refinement_candidates.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_easter3/spec_validation_current.json",
+      "sha256": "7548c2e89f1181ee1dfe7899a38654807a21a0b6f31ae473d88e0cf3c60b1028",
+      "vendored": "spec_validation_current.json"
+    },
+    {
+      "producer_path": "scenarios/real_migration_easter3/spec_validation_current_reqlinked.json",
+      "sha256": "c36963eb885216029cb7b12bb4dcd50e643f00cca84db43f2a533f1ce93253f5",
+      "vendored": "spec_validation_current_reqlinked.json"
+    }
+  ],
+  "pinned_at": "2026-12-04",
+  "producer_repo": "mumei-lang/mumei-demo",
+  "producer_revision": "274ebc25723447d3361aaa400d4ccf27877f6f9b",
+  "producer_revision_note": "mumei-demo#567 public head \u2014 pre-merge pinned review surface; final closure requires re-verification against merged bytes",
+  "schema": "mumei-audit-consumer-pilot.decision-application-pin/v0"
+}
