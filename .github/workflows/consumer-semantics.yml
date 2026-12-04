@@ -32,7 +32,9 @@ on:
       - scripts/reformulate_independent.py
       - scripts/iteration2_evaluation_independent.py
       - scripts/recheck_iteration2_v2_evidence.py
+      - scripts/recheck_iteration2_v2_evidence_v1.py
       - evidence/iteration2-v2-synthetic/**
+      - evidence/iteration2-v2-full-protocol-synthetic/**
       - scripts/recheck_migration_trust_report.py
       - scripts/recheck_defer_decision_application.py
       - scripts/recheck_manifest.json
@@ -72,6 +74,7 @@ jobs:
           tests/test_reformulate_recheck.py
           tests/test_iteration2_evaluation_independent.py
           tests/test_iteration2_v2_consumer_recheck.py
+          tests/test_iteration2_v2_consumer_recheck_v1.py
           tests/test_ymd2ord_r11_consumer_recheck.py
           tests/test_payment_p1_consumer_recheck.py
           tests/test_payment_l2_consumer_recheck.py
