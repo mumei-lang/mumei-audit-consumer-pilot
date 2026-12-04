@@ -61,6 +61,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import narrow_domain_independent as ndi
+
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "evidence" / "decision-application-easter3-r2"
 
@@ -300,6 +303,9 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
         command = None
         actor = None
 
+    narrow_active = isinstance(command, dict) and command.get("decision") == "narrow_domain"
+    narrow_indeterminate = False
+
     # --- application artifact -------------------------------------------------
     app = artifact(NAMES["application"])
     app_ok = isinstance(app, dict) and app.get("schema") == SCHEMAS["application"]
@@ -324,12 +330,26 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
             check("actor_authorized", actor_ok, f"event actor {actor!r} is in the authorized policy set" if actor_ok else f"actor {actor!r} NOT in authorized set — forged or unauthorized actor fails closed")
         reval = app.get("revalidation") or {}
         spec_digest = sha256(blobs[NAMES["contract"]])
-        spec_ok = reval.get("spec_sha256") == spec_digest and reval.get("spec_unchanged") is True
-        check(
-            "revalidation_spec_identity",
-            spec_ok,
-            "revalidation spec sha256 recomputes to the vendored contract bytes — spec unchanged claim digest-verified, finite verifier output never correctness evidence",
-        )
+        if narrow_active:
+            after_bytes = blobs.get(NAMES.get("spec_after", ""), b"")
+            before_bytes = blobs.get(NAMES.get("spec_before", ""), b"")
+            spec_ok = (
+                reval.get("spec_sha256") == sha256(after_bytes)
+                and reval.get("spec_unchanged") == (before_bytes == after_bytes)
+                and bool(after_bytes)
+            )
+            check(
+                "revalidation_spec_identity",
+                spec_ok,
+                "revalidation spec sha256 recomputes to the vendored after-spec bytes and spec_unchanged matches the before/after byte comparison — finite verifier output never correctness evidence",
+            )
+        else:
+            spec_ok = reval.get("spec_sha256") == spec_digest and reval.get("spec_unchanged") is True
+            check(
+                "revalidation_spec_identity",
+                spec_ok,
+                "revalidation spec sha256 recomputes to the vendored contract bytes — spec unchanged claim digest-verified, finite verifier output never correctness evidence",
+            )
         diff = app.get("readiness_diff") or {}
         rc = diff.get("row_status_change") or {}
         diff_ok = (
@@ -482,8 +502,81 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
             scan_status_surfaces(obj, name, problems)
     check("no_upgrade_laundering", len(problems) == before_count, "no approval/correctness/adequacy upgrade vocabulary in machine status surfaces")
 
+    # --- narrow_domain independent recomputation (v1 command lanes) -------------
+    if isinstance(command, dict) and command.get("decision") == "narrow_domain":
+        v1_problems = ndi.validate_v1_command_shape(command)
+        schema_ok = command.get("schema") == ndi.COMMAND_V1_SCHEMA and command.get("schema") == SCHEMAS["command"]
+        if v1_problems or not schema_ok:
+            v1_detail = "; ".join(v1_problems + ([] if schema_ok else ["command schema diverges from descriptor-pinned version"]))
+        else:
+            v1_detail = "v1 command is exactly v0 keys + domain_restriction carrying narrow_domain"
+        check("narrow_v1_command_shape", not v1_problems and schema_ok, v1_detail)
+        restriction = command.get("domain_restriction")
+        shape_problems = ndi.validate_domain_restriction(restriction)
+        check(
+            "narrow_restriction_shape",
+            not shape_problems,
+            "domain_restriction exact shape valid — atom/clause_type/parameter/added_constraint, requires-only, parameter token consistent" if not shape_problems else "; ".join(shape_problems),
+        )
+        spec_before_name = NAMES.get("spec_before")
+        spec_after_name = NAMES.get("spec_after")
+        if not spec_before_name or not spec_after_name or spec_before_name not in blobs or spec_after_name not in blobs:
+            check(
+                "narrow_spec_evidence_present",
+                False,
+                "narrow_domain command but spec_before/spec_after artifact roles absent from descriptor or bundle — narrowing can never be verified without both byte surfaces, fail closed",
+            )
+        elif not shape_problems:
+            before_text = blobs[spec_before_name].decode("utf-8", errors="replace")
+            recomp = ndi.recompute_narrowing(before_text, atom=restriction["atom"], added_constraint=restriction["added_constraint"])
+            after_bytes = blobs[spec_after_name]
+            if recomp["status"] == "not_established":
+                # consumer cannot recompute — if the application claims a narrowing
+                # mode, that contradiction fails closed; otherwise not established
+                app_edit = (app.get("spec_edit") or {}) if isinstance(app, dict) else {}
+                claimed_mode = app_edit.get("mode")
+                if claimed_mode in ("strengthened", "confirmatory"):
+                    check(
+                        "narrow_independent_recomputation",
+                        False,
+                        f"application claims spec_edit mode {claimed_mode!r} but the atom/clause is not unambiguously locatable in the vendored before bytes — contradiction fails closed: {'; '.join(recomp['problems'])}",
+                    )
+                else:
+                    checks.append({
+                        "check": "narrow_independent_recomputation",
+                        "ok": False,
+                        "detail": f"independent recomputation impossible — {'; '.join(recomp['problems'])}; verdict not established",
+                    })
+                    narrow_indeterminate = True
+            else:
+                expected_after = recomp["spec_text"].encode("utf-8")
+                bytes_ok = expected_after == after_bytes
+                check(
+                    "narrow_independent_recomputation",
+                    bytes_ok,
+                    f"vendored after-spec bytes are exactly the independent recomputation ({recomp['status']}) — everything outside the target requires clause byte-invariant by construction" if bytes_ok else "vendored after-spec bytes diverge from the independent mechanical recomputation — tampered or misapplied narrowing fails closed",
+                )
+                app_edit = (app.get("spec_edit") or {}) if isinstance(app, dict) else {}
+                claimed_mode = app_edit.get("mode")
+                mode_ok = claimed_mode == recomp["status"]
+                check(
+                    "narrow_mode_agreement",
+                    mode_ok,
+                    f"application spec_edit mode {claimed_mode!r} matches independent recomputation" if mode_ok else f"application spec_edit mode {claimed_mode!r} contradicts independent recomputation {recomp['status']!r} — failed",
+                )
+                atom_ok = app_edit.get("atom") == restriction["atom"]
+                check(
+                    "narrow_atom_agreement",
+                    atom_ok,
+                    "application spec_edit atom matches the command restriction atom" if atom_ok else "application spec_edit atom diverges from the command restriction — cross-artifact contradiction fails closed",
+                )
     # --- outcome -------------------------------------------------------------------
-    outcome = "verified" if not problems else "failed"
+    if not problems and not narrow_indeterminate:
+        outcome = "verified"
+    elif not problems and narrow_indeterminate:
+        outcome = "not_established"
+    else:
+        outcome = "failed"
     report = {
         "schema": REPORT_SCHEMA,
         "outcome": outcome,
