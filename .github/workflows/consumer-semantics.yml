@@ -28,6 +28,9 @@ on:
       - evidence/replacement-measurement/**
       - scripts/run_consumer_recheck.py
       - scripts/recheck_decision_application.py
+      - scripts/capture_weekly_lane_observation.py
+      - scripts/validate_weekly_lane_observation.py
+      - evidence/weekly-lane-capture-rehearsal/**
       - scripts/narrow_domain_independent.py
       - scripts/reformulate_independent.py
       - scripts/iteration2_evaluation_independent.py
