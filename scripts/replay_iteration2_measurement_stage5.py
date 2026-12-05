@@ -78,10 +78,8 @@ def replay_stage5(bundle:Path,report:Path):
     m=re.search(r'Refused rows:\s*(.*?)\s+— all verbatim-FAIL',text,re.DOTALL)
     stated=set()
     if m:
-        for a,b,c in re.findall(r'\b([A-Z]{2,3}\d{2}-D\d{2}) run(\d+)(?:/(\d+))?',m.group(1)):
-            if c:
-                for n in range(int(b),int(c)+1): stated.add(f'{a}/run{n}')
-            else: stated.add(f'{a}/run{b}')
+        for a,runs in re.findall(r'\b([A-Z]{2,3}\d{2}-D\d{2}) run([0-9]+(?:/[0-9]+)*)',m.group(1)):
+            for n in runs.split('/'): stated.add(f'{a}/run{n}')
     actual_refused=set()
     for c in base.COHORT_NAMES: actual_refused.update((json.loads((bundle/f'report.{c}.json').read_text()).get('aggregation') or {}).get('generation_refused') or [])
     if stated!=actual_refused: problems.append('refused row prose identifiers mismatch')
