@@ -78,6 +78,8 @@ jobs:
           tests/test_ci_lane_coverage.py
           tests/test_clean_journey_fixture.py
           tests/test_suppression_provenance.py
+||||||| parent of 0376b0d (Implement B5 instrumentation phase one)
+          tests/test_instrumentation_events.py
           tests/test_decision_evidence_validation.py
           tests/test_defer_decision_consumer_recheck.py
           tests/test_evidence_join.py
