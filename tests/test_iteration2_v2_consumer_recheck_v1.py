@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import recheck_iteration2_generation_evidence as rg
 import recheck_iteration2_v2_evidence_v1 as rv
 
 SRC = Path(__file__).resolve().parents[1] / "evidence" / "iteration2-v2-full-protocol-synthetic"
@@ -237,6 +238,16 @@ def test_pre_measurement_heldout_access_with_record_demotes(tmp_path):
 def test_access_unresolvable_reference_rejected(tmp_path):
     b=clone(tmp_path); m=load(b,"measurement_manifest.json"); m["artifact_access_log"][0]["artifact_reference"]="synthetic://missing"; save(b,"measurement_manifest.json",m); repin(b)
     r,c=run(b); assert c==1 and "strict resolution failed" in problems(r)
+
+
+def test_iteration2_measurement_and_generation_lanes_pin_same_producer_revision():
+    assert rv.PRODUCER_REFERENCE_COMMIT == rg.PRODUCER_REFERENCE_COMMIT
+    measurement_pin = load(SRC, "PINNED_SOURCE.json")["producer_reference"]
+    generation_root = SRC.parent / "iteration2-generation-synthetic"
+    generation_pin = json.loads((generation_root / "PINNED_SOURCE.json").read_text())["producer_reference"]
+    for pin in (measurement_pin, generation_pin):
+        assert pin["repository"] == "mumei-lang/mumei-demo"
+        assert pin["merge_commit"] == rv.PRODUCER_REFERENCE_COMMIT
 
 
 def test_access_digest_mismatch_rejected(tmp_path):
