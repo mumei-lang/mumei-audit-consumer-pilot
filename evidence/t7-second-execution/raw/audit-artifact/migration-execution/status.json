@@ -1,0 +1,12 @@
+{
+  "boundary": "A verified generated .mm skeleton proves only the skeleton contract as written; it is not proof that host-language code implements the same behavior.",
+  "counts": {
+    "blocked": 1,
+    "operational_error": 0,
+    "ready_for_human_review": 0
+  },
+  "generated_artifacts_copied": 8,
+  "ready_count": 0,
+  "review_required": true,
+  "status": "emitted_by_audit_cli"
+}

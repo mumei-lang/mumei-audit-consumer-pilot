@@ -1,0 +1,11 @@
+{
+  "boundary": "friction evidence only \u2014 never correctness, approval, detection, resolution, or semantic-equivalence evidence",
+  "friction": [
+    "adoption artifacts pre-existed; this remains a scored re-execution/review journey rather than first historical adoption",
+    "B5 reviewer-time logging machinery is design-only, so reviewer-time partition remains not measurable",
+    "original historical suppression rationale is unknown; governance record explicitly records a fresh temporary decision without reconstructing history",
+    "initial C3 machinery rejected the real migration execution schema; this was fixed in PR #182 before scoring",
+    "round-4 measurement work was not inspected or used for this consumer journey"
+  ],
+  "schema": "mumei-audit-consumer-pilot.t7-friction-log/v0"
+}
