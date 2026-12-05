@@ -38,6 +38,7 @@ def test_positive_verified_multi_report_v1_package():
  r,c=run(SRC);assert c==0 and r["outcome"]=="verified",probs(r)
  assert "actual uniform-blind behavior" in " ".join(r["producer_declared_not_consumer_verified"])
  assert "iteration2-v2-evidence-bundle/v1" in r["integration"]
+ assert "benchmark input bytes not supplied" not in " ".join(r["producer_declared_not_consumer_verified"])
  assert len(REPORTS)==4
 
 def test_raw_draft_and_canonical_candidate_bytes_are_distinct():
@@ -81,7 +82,7 @@ def test_bundled_repo_relative_input_is_digest_verified(tmp_path):
 
 def test_explicit_external_pin_input_allowed_but_not_byte_verified(tmp_path):
  b=clone(tmp_path);e=load(b,"generation_evidence.json");e["access_log"][0]["artifact_reference"]="proofs/replacement_recheck/vendored/llm_contract_benchmark.json";save(b,"generation_evidence.json",e);repin(b)
- r,c=run(b);assert c==0 and "benchmark input bytes not supplied" in " ".join(r["producer_declared_not_consumer_verified"])
+ r,c=run(b);assert c==0 and "benchmark input bytes referenced only by external pin" in " ".join(r["producer_declared_not_consumer_verified"])
 
 def test_forbidden_input_access_rejected(tmp_path):
  b=clone(tmp_path);e=load(b,"generation_evidence.json");e["access_log"].append({"artifact_reference":"artifact://benchmark_input.json","artifact_sha256":e["access_log"][0]["artifact_sha256"],"declared_purpose":"iteration-1 outcome fields consultation"});save(b,"generation_evidence.json",e);repin(b)
@@ -139,6 +140,31 @@ def test_real_shaped_synthetic_marker_rejected(tmp_path):
 def test_secret_like_output_rejected(tmp_path):
  b=clone(tmp_path);path="generation/drafts/PY03-D05/run1.json";d=load(b,path);d["requires"]="api_key = 'not-a-real-credential-but-secret-shaped'";save(b,path,d);e=load(b,"generation_evidence.json");e["row_artifact_chain"][0]["draft_sha256"]=sha((b/path).read_bytes());save(b,"generation_evidence.json",e);sync_workspace(b,path)
  r,c=run(b);assert c==1 and "secret-looking" in probs(r)
+
+def set_prompt(b,text):
+ path="generation/prompts/PY03-D05/run1.txt";(b/path).write_text(text);digest=sha((b/path).read_bytes());e=load(b,"generation_evidence.json");e["row_artifact_chain"][0]["prompt_sha256"]=digest;save(b,"generation_evidence.json",e);sync_workspace(b,path)
+
+def test_domain_token_vault_prose_is_not_credential(tmp_path):
+ b=clone(tmp_path);set_prompt(b,"Benchmark specimen sol-01-token-vault is domain metadata for a DeFi token vault; this prose mentions token semantics without assignment or key structure.")
+ r,c=run(b);assert c==0,probs(r)
+
+def test_token_assignment_sentinel_rejected(tmp_path):
+ b=clone(tmp_path);set_prompt(b,"credential sentinel token = 'abc1234567890def' inside generated output")
+ r,c=run(b);assert c==1 and "secret-looking" in probs(r)
+
+def test_short_token_assignment_structure_still_rejected(tmp_path):
+ b=clone(tmp_path);set_prompt(b,"credential sentinel token = 'x' is structurally secret-shaped even when the value is short")
+ r,c=run(b);assert c==1 and "secret-looking" in probs(r)
+
+
+def test_bearer_token_sentinel_rejected(tmp_path):
+ b=clone(tmp_path);set_prompt(b,"authorization header sentinel Bearer abc1234567890def inside generated output")
+ r,c=run(b);assert c==1 and "secret-looking" in probs(r)
+
+def test_api_key_shape_sentinel_rejected(tmp_path):
+ b=clone(tmp_path);set_prompt(b,"provider key shaped sentinel sk-live-abc1234567890def inside generated output")
+ r,c=run(b);assert c==1 and "secret-looking" in probs(r)
+
 
 def test_report_frozen_plan_digest_binding_rejected(tmp_path):
  b=clone(tmp_path);rp="report.held_out.json";report=load(b,rp);report["evaluation_plan_digest"]="0"*64;save(b,rp,report);repin(b)
