@@ -249,9 +249,29 @@ def validate_bundle_inventory(bundle: Path):
     return inventory, row_keys, plan_digest, problems
 
 
+SIDECAR_V0_SCHEMA = "mumei-demo.iteration2-replay-sidecar/v0"
+SIDECAR_V0_TOP_KEYS = {"binding", "boundary", "executor", "invocation_contract", "measured_rows", "ports", "purpose", "schema", "z3_runtime"}
+PORT_V0_KEYS = {"defect_id", "run", "cohort", "buggy_mm_sha256", "fixed_mm_sha256", "port_path_in_producer_repo", "sidecar_files"}
+
+
 def validate_sidecar_manifest_shape(manifest, problems: list[str]) -> None:
     if not isinstance(manifest, dict):
         problems.append("sidecar manifest: object required")
+        return
+    if set(manifest) == SIDECAR_V0_TOP_KEYS:
+        binding = manifest.get("binding")
+        if not isinstance(binding, dict) or set(binding) != BINDING_KEYS:
+            problems.append("sidecar binding: exact keys violation")
+        else:
+            for key in ("target_bundle_tarball_sha256", "frozen_plan_digest"):
+                if not base.valid_sha256(binding[key]):
+                    problems.append(f"sidecar binding.{key}: malformed")
+            if not isinstance(binding["producer_machinery_revision"], str) or len(binding["producer_machinery_revision"]) != 40:
+                problems.append("sidecar binding.producer_machinery_revision: malformed")
+            if binding["producer_repo"] != "mumei-lang/mumei-demo":
+                problems.append("sidecar binding.producer_repo: unexpected repository")
+        if not isinstance(manifest.get("ports"), dict) or not manifest["ports"]:
+            problems.append("sidecar ports: non-empty object required")
         return
     if set(manifest) != SIDECAR_TOP_KEYS:
         problems.append(f"sidecar manifest: exact keys violation missing={sorted(SIDECAR_TOP_KEYS-set(manifest))} extra={sorted(set(manifest)-SIDECAR_TOP_KEYS)}")
@@ -279,6 +299,8 @@ def validate_sidecar_bytes(sidecar_root: Path, manifest, row_keys: list[str], pl
     inventory: dict = {"byte_closure": "not_checked"}
     if not isinstance(manifest, dict):
         return inventory
+    if set(manifest) == SIDECAR_V0_TOP_KEYS:
+        return validate_sidecar_bytes_v0(sidecar_root, manifest, row_keys, plan_digest, bundle, problems)
     if manifest.get("measured_rows") != len(row_keys):
         problems.append("sidecar measured_rows does not match measured report rows")
     binding = manifest.get("binding") or {}
@@ -383,6 +405,168 @@ def validate_sidecar_bytes(sidecar_root: Path, manifest, row_keys: list[str], pl
     return inventory
 
 
+
+
+def validate_sidecar_bytes_v0(sidecar_root: Path, manifest, row_keys: list[str], plan_digest: str | None, bundle: Path, problems: list[str]) -> dict:
+    """Round-4 one-shot packager format (mumei-demo.iteration2-replay-sidecar/v0).
+
+    Strictness preserved from the legacy validator: binding verification, byte closure,
+    port coverage, argv/env contract. v0 semantics differences, all verified mechanically:
+    - measured_rows counts covered rows including exactly the generation-refused rows
+      (refusal-annotated superset coverage, never silent skipping)
+    - binding.frozen_plan_digest pins the plan.json artifact byte sha256 (the canonical
+      plan digest binding is supplied transitively by target_bundle_tarball_sha256)
+    - ports include generation-refused rows with explicit absence annotation
+    """
+    inventory: dict = {"byte_closure": "not_checked", "sidecar_format": "v0"}
+    generation_refused = set()
+    plan = load_plan(bundle, problems)[0]
+    if isinstance(plan, dict):
+        generation_refused = set((plan.get("candidate_generation") or {}).get("refused_rows") or [])
+
+    binding = manifest.get("binding") or {}
+    plan_file = parse_file(bundle / "plan.json", "plan.json bytes", problems)
+    plan_bytes = (bundle / "plan.json").read_bytes() if (bundle / "plan.json").is_file() else None
+    if plan_bytes is not None and binding.get("frozen_plan_digest") != base.sha256_bytes(plan_bytes):
+        problems.append("sidecar binding frozen plan digest mismatch")
+    digests_path = bundle / "consumer_verification" / "digests.json"
+    if digests_path.is_file():
+        digests = parse_file(digests_path, "consumer verification digests", problems)
+        if isinstance(digests, dict) and binding.get("target_bundle_tarball_sha256") != digests.get("source_tarball_sha256"):
+            problems.append("sidecar binding target bundle tarball digest mismatch")
+
+    executor = manifest.get("executor")
+    if not isinstance(executor, dict):
+        problems.append("sidecar executor: object required")
+    else:
+        validate_file_pin(sidecar_root, executor, "sidecar executor", problems)
+        path = safe_sidecar_path(sidecar_root, executor.get("file"), "sidecar executor", problems)
+        if path is not None and not (path.stat().st_mode & stat.S_IXUSR):
+            problems.append("sidecar executor: executable bit absent")
+
+    runtime = manifest.get("z3_runtime")
+    if not isinstance(runtime, dict):
+        problems.append("sidecar z3_runtime: object required")
+    else:
+        files = runtime.get("files")
+        if not isinstance(files, dict) or not files:
+            problems.append("sidecar z3_runtime.files: non-empty object required")
+        else:
+            for name in sorted(files):
+                entry = files[name]
+                if not isinstance(entry, dict) or set(entry) != {"bytes", "sha256"}:
+                    problems.append(f"sidecar z3_runtime.files[{name}]: exact keys violation")
+                    continue
+                rel = (runtime.get("directory") or "") + "/" + name
+                path = safe_sidecar_path(sidecar_root, rel, f"sidecar z3_runtime {name}", problems)
+                if path is not None:
+                    data = path.read_bytes()
+                    if base.sha256_bytes(data) != entry["sha256"]:
+                        problems.append(f"sidecar z3_runtime {name}: sha256 mismatch")
+                    if len(data) != entry["bytes"]:
+                        problems.append(f"sidecar z3_runtime {name}: byte count mismatch")
+
+    ports = manifest.get("ports") if isinstance(manifest.get("ports"), dict) else {}
+    port_keys = sorted(ports)
+    expected_measured = sorted(row_keys)
+    measured_in_ports = sorted(k for k in port_keys if k in set(expected_measured))
+    if measured_in_ports != expected_measured:
+        problems.append(f"sidecar ports coverage mismatch missing={sorted(set(expected_measured)-set(measured_in_ports))}")
+    refused_in_ports = sorted(k for k in port_keys if k not in set(expected_measured))
+    if sorted(refused_in_ports) != sorted(generation_refused):
+        problems.append(f"sidecar ports extra rows are not exactly the generation-refused rows: extra={refused_in_ports} refused={sorted(generation_refused)}")
+    if manifest.get("measured_rows") != len(port_keys):
+        problems.append("sidecar measured_rows does not match covered port rows")
+
+    source_mismatches = []
+    witnessed_rows = 0
+    for key in port_keys:
+        entry = ports[key]
+        label = f"sidecar ports[{key}]"
+        if not isinstance(entry, dict) or not PORT_V0_KEYS <= set(entry):
+            problems.append(f"{label}: required keys violation")
+            continue
+        allowed_extra = {"vacuity_control_witness_raw_values", "vacuity_control_witness_sha256", "vacuity_witness_absent_reason"}
+        if set(entry) - PORT_V0_KEYS - allowed_extra:
+            problems.append(f"{label}: unexpected keys {sorted(set(entry)-PORT_V0_KEYS-allowed_extra)}")
+            continue
+        cid, run_text = key.split("/run", 1)
+        try:
+            run_number = int(run_text)
+        except ValueError:
+            run_number = -1
+        if entry["defect_id"] != cid or entry["run"] != run_number:
+            problems.append(f"{label}: key/defect/run mismatch")
+        files = entry.get("sidecar_files")
+        if not isinstance(files, dict):
+            problems.append(f"{label}.sidecar_files: object required")
+            continue
+        for variant in ("buggy", "fixed"):
+            expected_sha = entry.get(f"{variant}_mm_sha256")
+            if not base.valid_sha256(expected_sha):
+                problems.append(f"{label}.{variant}: malformed sha256 pin")
+            path = safe_sidecar_path(sidecar_root, files.get(variant), f"{label}.{variant}", problems)
+            if path is not None and base.sha256_bytes(path.read_bytes()) != expected_sha:
+                problems.append(f"{label}.{variant}: sha256 mismatch")
+        if key in generation_refused:
+            if not entry.get("vacuity_witness_absent_reason"):
+                problems.append(f"{label}: generation-refused row requires explicit witness absence annotation")
+        else:
+            witness_path = safe_sidecar_path(sidecar_root, files.get("vacuity_witness"), f"{label}.vacuity_witness", problems)
+            if witness_path is not None:
+                data = witness_path.read_bytes()
+                doc = base.parse_strict(data, f"{label}.vacuity_witness", problems)
+                if isinstance(doc, dict) and not isinstance(doc.get("witness_raw_values"), dict):
+                    problems.append(f"{label}.vacuity_witness: witness_raw_values object required")
+                # pin semantics (producer-declared, consumer-verified formula): sha256 of
+                # json.dumps(witness_raw_values, sort_keys=True) with Python default separators.
+                # implementation-dependent canonicalization — round-4 report registers the design gap.
+                if isinstance(doc, dict) and isinstance(doc.get("witness_raw_values"), dict):
+                    recomputed = base.sha256_bytes(json.dumps(doc["witness_raw_values"], sort_keys=True).encode())
+                    if not base.valid_sha256(entry.get("vacuity_control_witness_sha256")):
+                        problems.append(f"{label}.vacuity_witness: malformed sha256 pin")
+                    elif recomputed != entry["vacuity_control_witness_sha256"]:
+                        problems.append(f"{label}.vacuity_witness: sha256 pin does not recompute from witness raw values")
+                    elif entry.get("vacuity_control_witness_raw_values") != doc["witness_raw_values"]:
+                        problems.append(f"{label}.vacuity_witness: embedded raw values diverge from sidecar file")
+                    else:
+                        witnessed_rows += 1
+            bundle_vacuity = bundle / "iteration2" / "vacuity" / cid / f"run{run_text}"
+            if witness_path is not None and bundle_vacuity.is_file():
+                bundle_doc = base.parse_strict(bundle_vacuity.read_bytes(), f"bundle vacuity {key}", problems)
+                sidecar_doc = base.parse_strict(witness_path.read_bytes(), f"sidecar vacuity {key}", problems)
+                if isinstance(bundle_doc, dict) and isinstance(sidecar_doc, dict):
+                    if bundle_doc.get("witness_raw_values") != sidecar_doc.get("witness_raw_values"):
+                        problems.append(f"{label}: sidecar witness raw values diverge from bundle vacuity artifact")
+        row_evidence = bundle / "iteration2" / "row-evidence" / cid / f"run{run_text}"
+        if row_evidence.is_file():
+            doc = base.parse_strict(row_evidence.read_bytes(), f"row evidence {key}", problems)
+            if isinstance(doc, dict) and (doc.get("source_buggy_mm_sha256") != entry["buggy_mm_sha256"] or doc.get("source_fixed_mm_sha256") != entry["fixed_mm_sha256"]):
+                source_mismatches.append(key)
+    if source_mismatches:
+        problems.append(f"sidecar port digests diverge from row evidence source pins: {source_mismatches}")
+
+    invocation = manifest.get("invocation_contract")
+    if not isinstance(invocation, dict):
+        problems.append("sidecar invocation contract: object required")
+    else:
+        argv = invocation.get("argv")
+        if not isinstance(argv, list) or argv[1:] != ["verify", "--json", "case.mm"]:
+            problems.append("sidecar invocation argv exact contract mismatch")
+        loader = invocation.get("loader_environment")
+        ld = (loader or {}).get("LD_LIBRARY_PATH") if isinstance(loader, dict) else loader
+        if not isinstance(ld, str) or "z3-runtime" not in ld:
+            problems.append("sidecar loader environment does not close pinned libz3 resolution")
+
+    inventory.update({
+        "byte_closure": "checked",
+        "executor_sha256": (executor or {}).get("sha256") if isinstance(executor, dict) else None,
+        "port_rows": len(port_keys),
+        "witnessed_rows": witnessed_rows,
+        "refused_annotated_rows": len(refused_in_ports),
+    })
+    return inventory
+
 def validate_stage0(bundle: Path, sidecar_root: Path | None = None):
     bundle = bundle.resolve()
     bundle_inventory, row_keys, plan_digest, bundle_problems = validate_bundle_inventory(bundle)
@@ -470,8 +654,10 @@ def load_intermediate_docs(bundle: Path, row: dict, label: str, problems: list[s
     vacuity_doc, _vd = docs["vacuity"]
     retention_doc, _rd = docs["retention"]
     row_doc, _ed = docs["row_evidence"]
-    if vacuity_doc.get("schema") != base.REPLAY_WITNESS_SCHEMA:
+    if vacuity_doc.get("schema") not in base.REPLAY_WITNESS_SCHEMAS:
         problems.append(f"{label}.vacuity: unexpected artifact schema")
+    if vacuity_doc.get("schema") == base.REPLAY_WITNESS_SCHEMA_V1 and not isinstance(vacuity_doc.get("witness_raw_values"), dict):
+        problems.append(f"{label}.vacuity: v1 schema requires witness_raw_values object")
     if retention_doc.get("schema") != base.RETENTION_SCHEMA:
         problems.append(f"{label}.retention: unexpected artifact schema")
     if row_doc.get("schema") != "mumei-demo.iteration2-row-evidence/v0":

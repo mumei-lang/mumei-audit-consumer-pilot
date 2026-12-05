@@ -310,7 +310,9 @@ def test_iteration2_measurement_and_generation_lanes_pin_same_producer_revision(
     generation_pin = json.loads((generation_root / "PINNED_SOURCE.json").read_text())["producer_reference"]
     for pin in (measurement_pin, generation_pin):
         assert pin["repository"] == "mumei-lang/mumei-demo"
-        assert pin["merge_commit"] == rv.PRODUCER_REFERENCE_COMMIT
+        # Historical fixture bundles stay valid while the registry advances: membership in the
+        # explicit compatibility registry, not currency, is what lane validation requires.
+        assert pin["merge_commit"] in rv.PRODUCER_REVISION_COMPATIBILITY
 
 
 def test_access_digest_mismatch_rejected(tmp_path):
