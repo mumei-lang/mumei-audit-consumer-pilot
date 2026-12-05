@@ -235,8 +235,8 @@ def substitute_contract(port_text, atom, requires, ensures):
     if b < 0:
         return None
     header = port_text[m.start():b]
-    req = re.search(r"^(\s*requires:\s*)(.*);\s*$", header, re.MULTILINE)
-    ens = re.search(r"^(\s*ensures:\s*)(.*);\s*$", header, re.MULTILINE)
+    req = re.search(r"^([ \t]*requires:[ \t]*)([\s\S]*?);[ \t]*(?=\n)", header, re.MULTILINE)
+    ens = re.search(r"^([ \t]*ensures:[ \t]*)([\s\S]*?);[ \t]*(?=\n)", header, re.MULTILINE)
     if not req or not ens or req.end(2) > ens.start(2):
         return None
     new_header = header[:req.start(2)] + requires + header[req.end(2):ens.start(2)] + ensures + header[ens.end(2):]
@@ -244,8 +244,8 @@ def substitute_contract(port_text, atom, requires, ensures):
 
 
 def clause_neutral(text):
-    text = re.sub(r"^(\s*requires:\s*).*;\s*$", r"\g<1>__CLAUSE__;", text, flags=re.MULTILINE)
-    return re.sub(r"^(\s*ensures:\s*).*;\s*$", r"\g<1>__CLAUSE__;", text, flags=re.MULTILINE)
+    text = re.sub(r"^([ \t]*requires:[ \t]*)[\s\S]*?;[ \t]*(?=\n)", r"\g<1>__CLAUSE__;", text, flags=re.MULTILINE)
+    return re.sub(r"^([ \t]*ensures:[ \t]*)[\s\S]*?;[ \t]*(?=\n)", r"\g<1>__CLAUSE__;", text, flags=re.MULTILINE)
 
 
 def substitution_invariant(original, rendered):
@@ -289,6 +289,8 @@ def replay_stage2(bundle: Path, sidecar_root: Path | None):
     vacuity_mismatches = []
     vacuity_verified_rows = []
     vacuity_unknown_rows = []
+    retention_recomputed_rows = []
+    retention_missing_rows = []
     _plan, plan_digest = stage01.load_plan(bundle, problems)
     _reports, rows = stage01.load_reports(bundle, problems)
     sidecar_manifest = None
@@ -424,12 +426,15 @@ def replay_stage2(bundle: Path, sidecar_root: Path | None):
                                 problems.append(f"{label}: baseline witness counterexample shape malformed")
             if witness_values is None:
                 problems.append(f"{label}: baseline witness closure absent")
+                retention_missing_rows.append(key)
             else:
                 params = [p["name"] for p in candidate["params"]]
                 verdict, _reason = retention_verdict(candidate["requires"], params, candidate["types"], witness_values)
                 if verdict != retention.get("verdict"):
                     problems.append(f"{label}: independently recomputed retention verdict mismatch")
                     retention_mismatches.append(key)
+                else:
+                    retention_recomputed_rows.append(key)
                 if retention.get("witness_provenance_classification") != provenance:
                     problems.append(f"{label}: retention provenance transcription mismatch")
                     transcription_mismatches.append(key)
@@ -468,7 +473,11 @@ def replay_stage2(bundle: Path, sidecar_root: Path | None):
 
     component = {
         "row_field_transcription": "verified" if not transcription_mismatches else "not_established",
-        "baseline_witness_retention_recomputation": "verified" if not retention_mismatches else "not_established",
+                "baseline_witness_retention_recomputation": (
+            "verified" if not retention_mismatches and retention_recomputed_rows and not retention_missing_rows
+            else "missing_evidence" if not retention_mismatches and not retention_recomputed_rows
+            else "not_established"
+        ),
         "substitution_and_rendered_digest_recomputation": "verified" if not substitution_mismatches else "not_established",
                 "vacuity_control_witness_replay": (
             "missing_evidence" if missing_vacuity_rows and not vacuity_verified_rows
