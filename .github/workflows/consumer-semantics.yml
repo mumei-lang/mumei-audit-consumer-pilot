@@ -36,6 +36,7 @@ on:
       - scripts/recheck_iteration2_generation_evidence.py
       - scripts/iteration2_producer_compatibility.py
       - scripts/replay_iteration2_measurement_stage01.py
+      - scripts/replay_iteration2_measurement_stage2.py
       - evidence/iteration2-v2-synthetic/**
       - evidence/iteration2-v2-full-protocol-synthetic/**
       - evidence/iteration2-generation-synthetic/**
@@ -88,6 +89,7 @@ jobs:
           tests/test_evidence_menu_checklist.py
           tests/test_iteration2_multi_row_replay.py
           tests/test_iteration2_measurement_replay_stage01.py
+          tests/test_iteration2_measurement_replay_stage2.py
           tests/test_ymd2ord_r11_consumer_recheck.py
           tests/test_payment_p1_consumer_recheck.py
           tests/test_payment_l2_consumer_recheck.py
