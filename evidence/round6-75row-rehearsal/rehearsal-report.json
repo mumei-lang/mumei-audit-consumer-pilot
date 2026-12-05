@@ -1,0 +1,58 @@
+{
+  "boundary": "synthetic structural rehearsal only \u2014 never round-6 readiness, correctness, adequacy, approval, detection, resolution, separation, measurement outcome, copy intent, or semantic-equivalence evidence",
+  "checks": [
+    {
+      "name": "replay-sidecar closure and 75-key shape",
+      "outcome": "verified",
+      "problems": [],
+      "rows": 75
+    },
+    {
+      "name": "semantic-copy input validation",
+      "outcome": "verified",
+      "problems": [],
+      "rows": 75
+    },
+    {
+      "name": "central three-run cap source audit",
+      "outcome": "verified",
+      "problems": [],
+      "rows": null
+    },
+    {
+      "name": "exact executor replay",
+      "outcome": "not_established",
+      "problems": [
+        "exact executor replay not executable: fixture pins synthetic executor bytes rather than a real verifier closure and has no row-evidence transcripts"
+      ],
+      "rows": null
+    },
+    {
+      "name": "generation/measurement acceptance recheck",
+      "outcome": "not_established",
+      "problems": [
+        "generation/measurement acceptance recheck not executable: no complete 75-row synthetic iteration-2 bundle exists"
+      ],
+      "rows": null
+    },
+    {
+      "name": "stage1/stage2/stage3/stage5 replay",
+      "outcome": "not_established",
+      "problems": [
+        "stage1/stage2/stage3/stage5 replay not executable: report/artifact closure for a full 75-row synthetic bundle is absent"
+      ],
+      "rows": null
+    }
+  ],
+  "gaps": [
+    "exact executor replay not executable: fixture pins synthetic executor bytes rather than a real verifier closure and has no row-evidence transcripts",
+    "generation/measurement acceptance recheck not executable: no complete 75-row synthetic iteration-2 bundle exists",
+    "stage1/stage2/stage3/stage5 replay not executable: report/artifact closure for a full 75-row synthetic bundle is absent",
+    "semantic-copy consumer profile remains diverged from producer #696 v0 semantics and must be resolved before round-6 measurement",
+    "historical cross-round regression fixtures remain 3-run shaped and cannot prove 75-row outcome preservation"
+  ],
+  "outcome": "partial_rehearsal_gaps_present",
+  "schema": "mumei-audit-consumer-pilot.round6-75row-rehearsal/v0",
+  "synthetic_rows": 75,
+  "synthetic_shape": "15 ids x 5 runs"
+}
