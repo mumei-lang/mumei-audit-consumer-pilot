@@ -1,0 +1,62 @@
+{
+  "artifacts": [
+    {
+      "artifact_id": "proof-cert",
+      "byte_count": 4767,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "proof_certificate",
+      "origin": "consumer-held",
+      "path": "evidence/native-object-acceptance/bundle/proof-cert.json",
+      "schema": "unversioned-proof-cert",
+      "sha256": "6150baef6adbf7c20d5721e06e95e8b3e2eb925ca136a42855e9b46445ea647f"
+    },
+    {
+      "artifact_id": "native-bundle",
+      "byte_count": 3867,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "native_bundle",
+      "origin": "consumer-held",
+      "path": "evidence/native-object-acceptance/bundle/native-bundle.json",
+      "schema": "mumei.native-module-bundle/v2",
+      "sha256": "fd09086c47c8af45413578ad78d1e1d1b4d55a217c98bcd8e8f90c1e57267dd4"
+    }
+  ],
+  "boundary": "evidence linkage only",
+  "created_at": "2026-12-05T00:00:00Z",
+  "edges": [
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e1",
+      "edge_kind": "proof_certificate_binding",
+      "establishment": "not_established",
+      "evidence": [
+        "proof-cert",
+        "native-bundle"
+      ],
+      "from_artifact": "proof-cert",
+      "notes": "artifact bytes are digest-pinned, but no execution-log or atom-to-object join key establishes the chain edge",
+      "subject": null,
+      "to_artifact": "native-bundle"
+    }
+  ],
+  "join_id": "native-object-acceptance-v0",
+  "schema": "mumei-audit-consumer-pilot.evidence-join/v0",
+  "subjects": [],
+  "unresolved": [
+    {
+      "artifact_pair": [
+        "proof-cert",
+        "native-bundle"
+      ],
+      "blocking": true,
+      "reason": "complete execution-log/certificate/native join key absent",
+      "required_evidence": [
+        "execution log bytes",
+        "certificate atom to native object join key"
+      ],
+      "subject": null
+    }
+  ]
+}

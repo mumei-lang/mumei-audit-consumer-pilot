@@ -1,0 +1,62 @@
+{
+  "artifacts": [
+    {
+      "artifact_id": "audit",
+      "byte_count": 17433,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "audit",
+      "origin": "consumer-held",
+      "path": "evidence/t7-third-execution/raw/audit-artifact/audit.json",
+      "schema": "unversioned-audit",
+      "sha256": "8f4ce1ada52f2273c0102624425a8c7f2441765e7574f8f79e2629304deaf261"
+    },
+    {
+      "artifact_id": "migration-execution",
+      "byte_count": 6264,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "migration_execution",
+      "origin": "consumer-held",
+      "path": "evidence/t7-third-execution/raw/audit-artifact/migration-execution/migration_execution.json",
+      "schema": "mumei.migration-execution/v1",
+      "sha256": "3b443ce286d88dbd70d2f2dd6ba58043d73ebd2a5dd3e61611f5e4f00d0bca3d"
+    }
+  ],
+  "boundary": "evidence linkage only",
+  "created_at": "2026-12-05T00:00:00Z",
+  "edges": [
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e1",
+      "edge_kind": "audit_finding_reference",
+      "establishment": "producer_declared",
+      "evidence": [
+        "migration-execution"
+      ],
+      "from_artifact": "migration-execution",
+      "notes": "migration execution embeds producer-declared audit summary; this is not independent recomputation",
+      "subject": null,
+      "to_artifact": "audit"
+    }
+  ],
+  "join_id": "t7-third-audit-migration-v0",
+  "schema": "mumei-audit-consumer-pilot.evidence-join/v0",
+  "subjects": [],
+  "unresolved": [
+    {
+      "artifact_pair": [
+        "audit",
+        "migration-execution"
+      ],
+      "blocking": true,
+      "reason": "execution log and certificate chain absent from this artifact pair",
+      "required_evidence": [
+        "execution log bytes",
+        "proof certificate bytes",
+        "explicit chain join key"
+      ],
+      "subject": null
+    }
+  ]
+}
