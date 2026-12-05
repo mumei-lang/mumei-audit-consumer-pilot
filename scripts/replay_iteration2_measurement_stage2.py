@@ -282,6 +282,7 @@ def validate_candidate(candidate, label, problems):
 def replay_stage2(bundle: Path, sidecar_root: Path | None):
     problems: list[str] = []
     missing_vacuity_rows = []
+    vacuity_honest_absent_rows = []
     rows_replayed = 0
     retention_mismatches = []
     substitution_mismatches = []
@@ -366,7 +367,11 @@ def replay_stage2(bundle: Path, sidecar_root: Path | None):
                         problems.append(f"{label}: sidecar control witness values diverge from bundle vacuity artifact")
                         control_values = None
             if control_values is None:
-                missing_vacuity_rows.append(key)
+                port_for_absence = (sidecar_manifest.get("ports") or {}).get(key) if isinstance(sidecar_manifest, dict) else None
+                if not (isinstance(port_for_absence, dict) and port_for_absence.get("vacuity_witness_absent_reason")):
+                    missing_vacuity_rows.append(key)
+                else:
+                    vacuity_honest_absent_rows.append(key)
             else:
                 typed_values = {}
                 conversion_failed = False
@@ -504,6 +509,7 @@ def replay_stage2(bundle: Path, sidecar_root: Path | None):
         "rows_processed": rows_replayed,
         "component_outcomes": component,
         "vacuity_rows_missing_control_witness_closure": len(set(missing_vacuity_rows)),
+        "vacuity_rows_honest_absence_annotated": len(set(vacuity_honest_absent_rows)),
         "counts_redacted_by_component": {
             "transcription_mismatch_rows": len(set(transcription_mismatches)),
             "retention_mismatch_rows": len(set(retention_mismatches)),

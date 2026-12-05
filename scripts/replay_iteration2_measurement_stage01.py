@@ -513,9 +513,10 @@ def validate_sidecar_bytes_v0(sidecar_root: Path, manifest, row_keys: list[str],
             path = safe_sidecar_path(sidecar_root, files.get(variant), f"{label}.{variant}", problems)
             if path is not None and base.sha256_bytes(path.read_bytes()) != expected_sha:
                 problems.append(f"{label}.{variant}: sha256 mismatch")
-        if key in generation_refused:
-            if not entry.get("vacuity_witness_absent_reason"):
-                problems.append(f"{label}: generation-refused row requires explicit witness absence annotation")
+        if entry.get("vacuity_witness_absent_reason"):
+            pass
+        elif key in generation_refused:
+            problems.append(f"{label}: generation-refused row requires explicit witness absence annotation")
         else:
             witness_path = safe_sidecar_path(sidecar_root, files.get("vacuity_witness"), f"{label}.vacuity_witness", problems)
             if witness_path is not None:

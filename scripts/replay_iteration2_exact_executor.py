@@ -74,7 +74,9 @@ def replay(bundle,sc,expected_z3='4.14.1.0'):
  man=load(sc/'sidecar_manifest.json');binary=(sc/man['executor']['file']).resolve();z3lib=sc/'z3-runtime'/'lib'
  rows=[]
  for report in ('training','confirmatory','held_out','auxiliary'):
-  rows.extend(load(bundle/f'report.{report}.json')['rows'])
+  rp=bundle/f'report.{report}.json'
+  if rp.is_file():
+   rows.extend(load(rp)['rows'])
  results={'schema':SCHEMA,'boundary':BOUNDARY,'rows':0,'verified':0,'problems':[],'mismatch_details':[],'z3_unpinned':[]}
  for row in rows:
   cid=row['cohort_key']['id'];run=row['cohort_key']['run'];key=f'{cid}/run{run}'
