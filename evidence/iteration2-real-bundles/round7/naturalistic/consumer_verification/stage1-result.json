@@ -1,0 +1,400 @@
+{
+  "boundary": "stage 0/1 measurement-replay validation only — mechanical input closure, decision-table reapplication, digest integrity, coverage exactness, and report transcription consistency; never correctness, adequacy, approval, verifier correctness, build provenance, live defect detection, resolution, separation, or semantic-equivalence evidence",
+  "classification_values_redacted": true,
+  "compatibility_profile": {
+    "generation_refused_accounting": "required_exact_list",
+    "name": "iteration2-refusal-aware/v2",
+    "plan_digest": "0aab739a8e56f20e65fb3f0c0bbc36a2f1f8d6449ea633126d9fd21ec7db7965",
+    "retention_reason_transcription": "required_verbatim",
+    "rule": "reports must carry exact sorted generation_refused lists under refusal-aware accounting"
+  },
+  "consumer_verification_scope": [
+    "frozen decision-table schema/oracle validation",
+    "verbatim frozen baseline-label binding",
+    "row-evidence transcript and evaluator-artifact extraction consistency",
+    "independent per-row classification reapplication",
+    "refusal-aware measured-row coverage and cohort aggregation recomputation"
+  ],
+  "consumer_verified": [
+    "frozen decision-table schema/oracle validation",
+    "verbatim frozen baseline-label binding",
+    "row-evidence transcript and evaluator-artifact extraction consistency",
+    "independent per-row classification reapplication",
+    "refusal-aware measured-row coverage and cohort aggregation recomputation"
+  ],
+  "evaluation_plan_digest": "0aab739a8e56f20e65fb3f0c0bbc36a2f1f8d6449ea633126d9fd21ec7db7965",
+  "mismatched_row_keys_redacted": 0,
+  "outcome": "verified",
+  "problems": [],
+  "producer_declared_not_consumer_verified": [
+    "whether evaluator artifacts were correctly generated",
+    "whether transcripts are correct verifier outputs",
+    "correctness/adequacy/approval/detection/resolution/separation/semantic equivalence"
+  ],
+  "row_results": [
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "PY03-D03",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "PY03-D03",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "PY03-D03",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "PY03-D03",
+      "run": 4
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "PY03-D03",
+      "run": 5
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "PY03-D03",
+      "run": 6
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "PY03-D03",
+      "run": 7
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "SOL01-D07",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "SOL01-D07",
+      "run": 4
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "SOL01-D07",
+      "run": 7
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "TS03-D04",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "TS03-D04",
+      "run": 4
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "TS03-D04",
+      "run": 5
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "TS03-D04",
+      "run": 7
+    },
+    {
+      "classification_match": true,
+      "cohort": "confirmatory",
+      "id": "GO03-D06",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "confirmatory",
+      "id": "GO03-D06",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "confirmatory",
+      "id": "GO03-D06",
+      "run": 4
+    },
+    {
+      "classification_match": true,
+      "cohort": "confirmatory",
+      "id": "GO03-D06",
+      "run": 5
+    },
+    {
+      "classification_match": true,
+      "cohort": "confirmatory",
+      "id": "GO03-D06",
+      "run": 6
+    },
+    {
+      "classification_match": true,
+      "cohort": "confirmatory",
+      "id": "SOL03-D08",
+      "run": 4
+    },
+    {
+      "classification_match": true,
+      "cohort": "confirmatory",
+      "id": "SOL03-D08",
+      "run": 5
+    },
+    {
+      "classification_match": true,
+      "cohort": "confirmatory",
+      "id": "SOL03-D08",
+      "run": 6
+    },
+    {
+      "classification_match": true,
+      "cohort": "confirmatory",
+      "id": "SOL03-D08",
+      "run": 7
+    },
+    {
+      "classification_match": true,
+      "cohort": "held_out",
+      "id": "PY01-D10",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "held_out",
+      "id": "PY01-D10",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "held_out",
+      "id": "PY01-D10",
+      "run": 5
+    },
+    {
+      "classification_match": true,
+      "cohort": "held_out",
+      "id": "RS03-D02",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "held_out",
+      "id": "RS03-D02",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "held_out",
+      "id": "TS01-D07",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "held_out",
+      "id": "TS01-D07",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "held_out",
+      "id": "TS01-D07",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "held_out",
+      "id": "TS01-D07",
+      "run": 4
+    },
+    {
+      "classification_match": true,
+      "cohort": "held_out",
+      "id": "TS01-D07",
+      "run": 5
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY05-D01",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY05-D01",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY05-D01",
+      "run": 4
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY06-D01",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY06-D01",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY06-D01",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY06-D01",
+      "run": 4
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY06-D01",
+      "run": 5
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY07-D01",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY07-D01",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY07-D01",
+      "run": 4
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY07-D01",
+      "run": 5
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY08-D01",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY08-D01",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY08-D01",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY08-D01",
+      "run": 4
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY08-D01",
+      "run": 5
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "TS03-D09",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "TS03-D09",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "TS03-D09",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "TS03-D09",
+      "run": 4
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "TS03-D09",
+      "run": 5
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "TS04-D01",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "TS04-D01",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "TS04-D01",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "TS04-D01",
+      "run": 4
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "TS04-D01",
+      "run": 5
+    }
+  ],
+  "rows_matched": 60,
+  "rows_mismatched": 0,
+  "rows_reapplied": 60,
+  "schema": "mumei-audit-consumer-pilot.iteration2-measurement-replay-stage1/v0"
+}
