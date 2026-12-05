@@ -49,7 +49,7 @@ def test_run4_run5_identity_accepted(tmp_path):
  rows[0]['row_id']='X/run4'; rows[1]['row_id']='X/run5'; assert validate(doc(rows),tmp_path)['outcome']=='verified'
 
 def test_normalization_boundary(tmp_path):
- assert normalize_text('a  ==\n\n b\r\n')=='a==b'
+ assert normalize_text('a  ==\n\n b\r\n')=='a == b'
  assert tier(b'x+y',b'x + y',None)=='baseline-copy-normalized'
 
 def test_identifier_shape_mismatch_negative(tmp_path):
@@ -64,3 +64,16 @@ def test_duplicate_row_rejected(tmp_path):
 
 def test_unmeasured_nonprohibited_rejected(tmp_path):
  r=row(tmp_path,'r',b'a',b'a',tiername='baseline-copy-byte-identical',measured=False); assert validate(doc([r]),tmp_path)['outcome']=='not_established'
+
+def test_whitespace_normalization_does_not_merge_identifier_tokens():
+    assert tier(b'a b',b'ab',None)=='other'
+
+def test_absolute_artifact_path_rejected(tmp_path):
+    outside=tmp_path/'outside'; outside.write_bytes(b'x')
+    r={'row_id':'r','candidate':{'path':str(outside),'sha256':'0'*64,'byte_count':1},'baseline':pin(tmp_path,'base',b'x'),'exemplar':None,'producer_tier':'baseline-copy-byte-identical','direct_copy_prohibited':False,'measured':True}
+    assert validate(doc([r]),tmp_path)['outcome']=='not_established'
+
+def test_non_boolean_flags_rejected(tmp_path):
+    r=row(tmp_path,'r',b'x',b'x'); r['direct_copy_prohibited']='false'
+    assert validate(doc([r]),tmp_path)['outcome']=='not_established'
+
