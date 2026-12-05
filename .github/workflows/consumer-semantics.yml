@@ -80,6 +80,7 @@ jobs:
           tests/test_suppression_provenance.py
           tests/test_instrumentation_events.py
           tests/test_measurement_series_index.py
+          tests/test_iteration2_round7_lane_compat.py
           tests/test_decision_evidence_validation.py
           tests/test_defer_decision_consumer_recheck.py
           tests/test_evidence_join.py

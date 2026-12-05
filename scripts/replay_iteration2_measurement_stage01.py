@@ -182,8 +182,17 @@ def validate_bundle_inventory(bundle: Path):
             if binding.get("artifact_reference"):
                 binding_refs.add((binding["artifact_reference"], binding.get("sha256")))
         inventory["baseline_binding_references"] = len(binding_refs)
+        round7_lane = base.ROUND7_LANE_PLAN_DIGESTS.get(plan_digest) if plan_digest else None
         for reference, expected in sorted(binding_refs):
-            path = artifact_path(bundle, reference, "baseline binding", problems)
+            path = None
+            if round7_lane is not None and isinstance(reference, str) and reference == base.ROUND7_BASELINE_BINDING_REFERENCE_PREFIX + str(expected):
+                candidate_path = bundle / "iteration1.json"
+                if not candidate_path.is_file():
+                    problems.append("baseline binding: round-7 content-addressed iteration1 bytes absent")
+                else:
+                    path = candidate_path
+            else:
+                path = artifact_path(bundle, reference, "baseline binding", problems)
             if path is not None and base.sha256_bytes(path.read_bytes()) != expected:
                 problems.append("baseline binding: artifact sha256 mismatch")
 
