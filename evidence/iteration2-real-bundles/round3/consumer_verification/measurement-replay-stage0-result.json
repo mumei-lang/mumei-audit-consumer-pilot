@@ -1,0 +1,59 @@
+{
+  "boundary": "stage 0/1 measurement-replay validation only — mechanical input closure, decision-table reapplication, digest integrity, coverage exactness, and report transcription consistency; never correctness, adequacy, approval, verifier correctness, build provenance, live defect detection, resolution, separation, or semantic-equivalence evidence",
+  "bundle_closure": {
+    "outcome": "verified",
+    "problems": []
+  },
+  "consumer_verification_scope": [
+    "round-3 bundle file/digest/schema/refusal-aware inventory closure",
+    "measured-row intermediate artifact and transcript closure",
+    "replay-sidecar manifest binding and measured-row coverage closure",
+    "optional sidecar byte digest/byte-count/executable/runtime closure"
+  ],
+  "consumer_verified": [
+    "round-3 bundle file/digest/schema/refusal-aware inventory closure",
+    "measured-row intermediate artifact and transcript closure",
+    "replay-sidecar manifest binding and measured-row coverage closure",
+    "optional sidecar byte digest/byte-count/executable/runtime closure"
+  ],
+  "inventory": {
+    "baseline_binding_references": 1,
+    "candidate_entries": 26,
+    "cohort_rows": {
+      "auxiliary": 7,
+      "confirmatory": 5,
+      "held_out": 5,
+      "training": 9
+    },
+    "distinct_defects": 12,
+    "generation_lane_outcome": "verified",
+    "generation_refused_rows": 6,
+    "measured_rows": 26,
+    "measurement_lane_outcome": "verified",
+    "reports": 4,
+    "retention_artifacts": 26,
+    "row_evidence_artifacts": 26,
+    "rows_with_transcripts": 26,
+    "vacuity_artifacts": 26
+  },
+  "outcome": "verified",
+  "problems": [],
+  "producer_declared_not_consumer_verified": [
+    "executor build provenance and binary safety",
+    "producer output-stability classification",
+    "measurement correctness/adequacy/approval/detection/resolution/separation/semantic equivalence"
+  ],
+  "rows_measured": 26,
+  "schema": "mumei-audit-consumer-pilot.iteration2-measurement-replay-stage0/v0",
+  "sidecar_closure": {
+    "outcome": "verified",
+    "problems": []
+  },
+  "sidecar_inventory": {
+    "byte_closure": "checked",
+    "executor_sha256": "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f",
+    "port_rows": 26,
+    "witness_replay_inputs": 12,
+    "z3_runtime_sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4"
+  }
+}

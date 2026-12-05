@@ -1,0 +1,189 @@
+{
+  "boundary": "stage 0/1 measurement-replay validation only — mechanical input closure, decision-table reapplication, digest integrity, coverage exactness, and report transcription consistency; never correctness, adequacy, approval, verifier correctness, build provenance, live defect detection, resolution, separation, or semantic-equivalence evidence",
+  "classification_values_redacted": true,
+  "consumer_verification_scope": [
+    "frozen decision-table schema/oracle validation",
+    "verbatim frozen baseline-label binding",
+    "row-evidence transcript and evaluator-artifact extraction consistency",
+    "independent per-row classification reapplication",
+    "refusal-aware measured-row coverage and cohort aggregation recomputation"
+  ],
+  "consumer_verified": [
+    "frozen decision-table schema/oracle validation",
+    "verbatim frozen baseline-label binding",
+    "row-evidence transcript and evaluator-artifact extraction consistency",
+    "independent per-row classification reapplication",
+    "refusal-aware measured-row coverage and cohort aggregation recomputation"
+  ],
+  "evaluation_plan_digest": "cde75fde123067cc4db73fa6c15a10f6665ea90eba8c981235656d1d87677cc8",
+  "mismatched_row_keys_redacted": 0,
+  "outcome": "verified",
+  "problems": [],
+  "producer_declared_not_consumer_verified": [
+    "whether evaluator artifacts were correctly generated",
+    "whether transcripts are correct verifier outputs",
+    "correctness/adequacy/approval/detection/resolution/separation/semantic equivalence"
+  ],
+  "row_results": [
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "PY03-D03",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "PY03-D03",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "PY03-D03",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "SOL01-D07",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "SOL01-D07",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "TS03-D04",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "auxiliary",
+      "id": "TS03-D04",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "confirmatory",
+      "id": "GO03-D06",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "confirmatory",
+      "id": "GO03-D06",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "confirmatory",
+      "id": "RS01-D04",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "confirmatory",
+      "id": "SOL03-D08",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "confirmatory",
+      "id": "SOL03-D08",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "held_out",
+      "id": "PY01-D10",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "held_out",
+      "id": "PY01-D10",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "held_out",
+      "id": "RS03-D02",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "held_out",
+      "id": "RS03-D02",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "held_out",
+      "id": "TS01-D07",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY05-D01",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY05-D01",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY05-D01",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY06-D01",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY06-D01",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "PY06-D01",
+      "run": 3
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "TS03-D09",
+      "run": 1
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "TS03-D09",
+      "run": 2
+    },
+    {
+      "classification_match": true,
+      "cohort": "training",
+      "id": "TS03-D09",
+      "run": 3
+    }
+  ],
+  "rows_matched": 26,
+  "rows_mismatched": 0,
+  "rows_reapplied": 26,
+  "schema": "mumei-audit-consumer-pilot.iteration2-measurement-replay-stage1/v0"
+}
