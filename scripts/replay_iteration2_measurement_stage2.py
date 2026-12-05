@@ -407,8 +407,18 @@ def replay_stage2(bundle: Path, sidecar_root: Path | None):
 
             witness_values = None
             provenance = None
+            # v1 sidecar: baseline witness inputs live in replay_inputs/<defect>/replay.json
+            # with pins in replay_inputs/baseline_defect_witnesses.json (mumei-demo#680).
+            v1_input_pin = None
+            if sidecar_root is not None and (sidecar_root / "replay_inputs" / "baseline_defect_witnesses.json").is_file():
+                bw_index = stage01.parse_file(sidecar_root / "replay_inputs" / "baseline_defect_witnesses.json", "baseline witnesses index", problems)
+                if isinstance(bw_index, dict):
+                    for entry in bw_index.get("witnesses") or []:
+                        if isinstance(entry, dict) and entry.get("defect_id") == cid:
+                            witness_provenance_by_defect[cid] = entry.get("witness_provenance_classification", "undeclared")
+                            v1_input_pin = {"file": f"replay_inputs/{cid}/replay.json", "sha256": entry.get("sha256"), "bytes": entry.get("bytes")}
             if isinstance(sidecar_manifest, dict):
-                input_pin = (sidecar_manifest.get("replay_inputs") or {}).get(cid)
+                input_pin = (sidecar_manifest.get("replay_inputs") or {}).get(cid) or v1_input_pin
                 if isinstance(input_pin, dict):
                     path = stage01.safe_sidecar_path(sidecar_root, input_pin.get("file"), f"{label}.baseline witness", problems)
                     if path is not None:

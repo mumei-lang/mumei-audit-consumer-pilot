@@ -1,5 +1,6 @@
 {
  "source_tarball_sha256": "5b7c5ab02c923e5212c4a77ca81f92f04562568982e46d1055bd9b3d4ac7163d",
- "sidecar_tarball_sha256": "58e1db97487109a96373b074c5983376284a9d7dc326dab253e09f043c25bd55",
- "note": "sidecar v0 (pre-#680 rebuild) \u2014 replay_inputs baseline witness absence registered as packaging gap; sidecar bytes external, digests bind them"
+ "sidecar_tarball_sha256": "d52b6d7a71d0a39ae741b691c26aa8e015312065b32704b1b17e90d2035b1552",
+ "note": "final sidecar v1 \u2014 all consumer verification layers verified problems 0; sidecar bytes external, digests bind them",
+ "sidecar_supersession": "v0 58e1db97\u2026 superseded by v1 d52b6d7a\u2026 (replay_inputs baseline witnesses + schema v1 bump); measurement bytes unchanged"
 }
