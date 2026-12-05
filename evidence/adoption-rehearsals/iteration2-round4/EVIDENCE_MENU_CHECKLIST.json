@@ -1,0 +1,95 @@
+{
+  "boundary": "consumer evidence-menu validation covers checklist structure and digest binding only \u2014 never correctness, adequacy, approval, resolution, separation, detection, semantic equivalence, actor truth, timestamp truth, access-log completeness, or uniform-blind truth",
+  "checks": [
+    {
+      "evidence_class": "digest_integrity",
+      "evidence_reference": "bundle/consumer_verification/digests.json",
+      "id": "bundle-digest-integrity",
+      "notes": "source tarball sha256 5b7c5ab0\u2026, sidecar v1 sha256 d52b6d7a\u2026, and explicit v0\u2192v1 supersession are digest-pinned; consumer_verification overlay remains outside producer byte set",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "internal_consistency",
+      "evidence_reference": "bundle/consumer_verification/measurement-replay-stage0-result.json",
+      "id": "stage0-input-closure-inventory",
+      "notes": "round-4 bundle plus sidecar-v1 input closure inventory verified with problems zero",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "artifact_byte_verdict_agreement",
+      "evidence_reference": "bundle/consumer_verification/measurement-replay-stage1-result.json",
+      "id": "stage1-decision-table-reapplication",
+      "notes": "34/34 round-4 measured rows matched consumer decision-table reapplication; classification values are not quality claims",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "denominator_accounting",
+      "evidence_reference": "bundle/consumer_verification/measurement-replay-stage1-result.json",
+      "id": "stage1-denominator-accounting",
+      "notes": "refusal-aware adopted/refused exact coverage recomputed; seven model-refused rows excluded from measured denominators",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "artifact_byte_verdict_agreement",
+      "evidence_reference": "bundle/consumer_verification/measurement-replay-stage2-result.json",
+      "id": "stage2-deterministic-row-fields",
+      "notes": "row-field transcription, baseline witness retention recomputation, substitution invariant, and rendered digest recomputation verified for 34 rows",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "artifact_byte_verdict_agreement",
+      "evidence_reference": "bundle/consumer_verification/measurement-replay-stage2-result.json",
+      "id": "stage2-vacuity-control-closure",
+      "notes": "newly available in round-4: vacuity_control_witness_replay component is verified and vacuity_rows_missing_control_witness_closure is zero; remains scaffolding evidence only",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "artifact_byte_verdict_agreement",
+      "evidence_reference": "bundle/consumer_verification/measurement-replay-stage3-result.json",
+      "id": "stage3-deterministic-artifact-replay",
+      "notes": "34 rows reconstructed, four reports byte-exact, deterministic manifest fields exact",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "exact_replay",
+      "evidence_reference": "bundle/consumer_verification/exact-executor-replay-result.json",
+      "id": "stage4-broad-executor-rerun",
+      "notes": "broad duplicate executor rerun remains not adopted because exact transcript replay freshly executes rendered inputs; this checklist entry is design classification, not a pass",
+      "status": "not_applicable"
+    },
+    {
+      "evidence_class": "exact_replay",
+      "evidence_reference": "bundle/consumer_verification/exact-executor-replay-result.json",
+      "id": "sidecar-exact-transcript-replay",
+      "notes": "32/34 rows replayed exactly; PY08-D01/run2 and RS01-D04/run2 buggy/fixed transcript mismatches are recorded verbatim, so exact transcript agreement is not established",
+      "status": "not_established"
+    },
+    {
+      "evidence_class": "supersession_handling",
+      "evidence_reference": "bundle/consumer_verification/digests.json",
+      "id": "superseded-artifact-chain",
+      "notes": "sidecar v0 58e1db97\u2026 is explicitly superseded by v1 d52b6d7a\u2026 with measurement bytes unchanged",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "internal_consistency",
+      "evidence_reference": "bundle/consumer_verification/measurement-replay-stage5-result.json",
+      "id": "stage5-composed-report-consistency",
+      "notes": "round-4 composed-report stage-5 result is absent from the persisted consumer evidence overlay; missing evidence, not defect evidence",
+      "status": "not_established"
+    },
+    {
+      "evidence_class": "schema_exactness",
+      "evidence_reference": "bundle/consumer_verification/measurement-replay-stage0-result.json",
+      "id": "bundle-schema-exactness",
+      "notes": "strict schema/input closure validators apply exact-key and digest validation to the round-4 bundle and sidecar inputs",
+      "status": "verified"
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.evidence-menu-checklist/v0",
+  "subject": {
+    "bundle_path": "bundle",
+    "bundle_pin_sha256": "105d143bccf6247cf7787c37a8b237b53a2ca82cf96f11675aff38bb94549680",
+    "plan_digest": "59b39d3ccf9137d47cb850fdf704e5063fabb097afb64dc158b0677ea2f694ef"
+  }
+}
