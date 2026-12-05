@@ -1,0 +1,61 @@
+{
+  "boundary": "executor environment sensitivity evidence only \u2014 never correctness, adequacy, approval, detection, resolution, separation, or semantic-equivalence evidence",
+  "executor_sha256": "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f",
+  "glibc": {
+    "evidence_files": [
+      "executor-ldd.unset.txt",
+      "executor-readelf-needed.txt",
+      "executor-glibc-versions.txt"
+    ],
+    "host_version": "2.35",
+    "max_version_symbol_observed": "GLIBC_2.34",
+    "note": "dependency inventory only; no altered-glibc execution was possible or claimed"
+  },
+  "result_digests": {
+    "altered-live-result.json": {
+      "byte_count": 1448,
+      "sha256": "1228c662af42c7f2fdfad939c7fb2299e0fefa1b560f21b410ff34de92e20cbe"
+    },
+    "environment-control-summary.json": {
+      "byte_count": 62209,
+      "sha256": "7eca54dbbb43a711e881e6cbf5db654b86f1fcf6b0b903089327e9dbf0868754"
+    },
+    "environment-control-validation.stdout.json": {
+      "byte_count": 1161,
+      "sha256": "319567453e1dcb4796497ba82733a371cf51d823d211ddffb1dc53507340a144"
+    },
+    "executor-glibc-versions.txt": {
+      "byte_count": 296,
+      "sha256": "77c9747130584552b8307996a759415c4b40e1f70c0c17e4382aa42b69f8e460"
+    },
+    "executor-ldd.unset.txt": {
+      "byte_count": 729,
+      "sha256": "fa922453f4d384be2399423ff826e3dc0d440bb918baf77df59e2eb60e89b3b2"
+    },
+    "executor-readelf-needed.txt": {
+      "byte_count": 720,
+      "sha256": "dfc2bc3e5a55056b1e0230ab0299bfc4e6a42de184d82d9d65c447dd22fea438"
+    },
+    "negative-control-validation.stdout.json": {
+      "byte_count": 430,
+      "sha256": "b1178ee668da39d5691d53e4e73f808c7daeecb5c219617e5d61b1cd2fcb0a99"
+    },
+    "pinned-live-result.json": {
+      "byte_count": 53,
+      "sha256": "10d5dd65290e88e7447ed84cba09ef31e5d5579cc45e7ccfb98f5120caa414e4"
+    }
+  },
+  "schema": "mumei-audit-consumer-pilot.soname-trap-control-evidence/v0",
+  "soname_trap": {
+    "divergent_rows": 29,
+    "environment_control_validation": "environment-control-validation.stdout.json",
+    "exact_match_rows_under_unset_ld": 5,
+    "negative_control_validation": "negative-control-validation.stdout.json",
+    "pinned_rows_complete": 34,
+    "rows": 34,
+    "same_divergent_row_set_as_explicit_altered_z3": true,
+    "unset_ld_system_z3_sha256": "110399eb5b056236772889505fce7a9e862a81653f941e20da2d213d2a02d8a5",
+    "variant_transcript_total": 68,
+    "variant_transcripts_equal_to_explicit_altered_z3": 68
+  }
+}
