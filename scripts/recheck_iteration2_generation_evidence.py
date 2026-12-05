@@ -65,12 +65,13 @@ def scan(obj,path,problems,floats=True):
 def keyname(k): return f"{k.get('id')}/run{k.get('run')}" if isinstance(k,dict) else ""
 def valid_key(k): return isinstance(k,dict) and set(k)=={"id","run"} and isinstance(k.get("id"),str) and isinstance(k.get("run"),int) and not isinstance(k.get("run"),bool)
 
-def validate_policy(p,problems,lane_aware_round7=False):
+def validate_policy(p,problems,lane_aware_round7=False,expected_guidance_variant=None):
     keys={"schema_version","policy_id","inputs_allowlist","forbidden_inputs","uniform_blind_declaration","cohort_independence_declaration","llm_identity","output_artifact_rule","candidate_artifact_format","llm_output_boundary"}
     if lane_aware_round7: keys.add("guidance_variant")
+    elif "guidance_variant" in p: problems.append("policy.guidance_variant: unexpected outside round-7 lane compatibility")
     if not exact(p,keys,"policy",problems): return
     if lane_aware_round7 and p.get("guidance_variant") not in {"protection","naturalistic"}: problems.append("policy.guidance_variant: must be exactly protection or naturalistic")
-    elif "guidance_variant" in p and not lane_aware_round7: problems.append("policy.guidance_variant: unexpected outside round-7 lane compatibility")
+    elif lane_aware_round7 and expected_guidance_variant is not None and p.get("guidance_variant") != expected_guidance_variant: problems.append("policy.guidance_variant: does not match frozen plan lane")
     if p["schema_version"]!=POLICY_SCHEMA: problems.append("policy.schema_version: unknown schema")
     if not isinstance(p["policy_id"],str) or not p["policy_id"]: problems.append("policy.policy_id: required")
     if p["inputs_allowlist"]!=REQUIRED_ALLOW: problems.append("policy.inputs_allowlist: must exactly equal required allowlist")
@@ -228,11 +229,16 @@ def recheck(bundle:Path|None=None):
     producer_reference=(pin or {}).get("producer_reference") if isinstance(pin,dict) else {}
     compatibility_entry=producer_compat.PRODUCER_REVISION_COMPATIBILITY.get((producer_reference or {}).get("merge_commit"),{})
     refusal_aware=bool(compatibility_entry.get("generation_refusal_accounting"))
-    lane_aware_round7=bool(compatibility_entry.get("lane_aware_round7"))
+    producer_lane_compat=bool(compatibility_entry.get("lane_aware_round7"))
+    lane_aware_round7=False
+    plan_lane=None
     def check(name,before): checks.append({"check":name,"ok":len(problems)==before,"detail":name.replace('_',' ')})
     before=len(problems)
     plan=artifact_json((roles.get("plan") or [None])[0],"frozen plan",problems)
-    if isinstance(plan,dict): base.validate_plan(plan,problems,refusal_aware=refusal_aware)
+    if isinstance(plan,dict):
+        base.validate_plan(plan,problems,refusal_aware=refusal_aware)
+        plan_lane=base.ROUND7_LANE_PLAN_DIGESTS.get(base.plan_digest(plan))
+        lane_aware_round7=producer_lane_compat and plan_lane is not None
     else: problems.append("frozen plan: invalid object")
     if isinstance(plan,dict):
         all_plan_keys=set()
@@ -273,7 +279,7 @@ def recheck(bundle:Path|None=None):
     if policy_item is None: problems.append("frozen plan policy document reference unresolved")
     elif sha(policy_item["bytes"])!=((generation or {}).get("policy_document") or {}).get("sha256"): problems.append("frozen plan policy document digest mismatch")
     policy=artifact_json(policy_item,"generation policy",problems) if policy_item else None
-    if isinstance(policy,dict): validate_policy(policy,problems,lane_aware_round7=lane_aware_round7)
+    if isinstance(policy,dict): validate_policy(policy,problems,lane_aware_round7=lane_aware_round7,expected_guidance_variant=plan_lane)
     if isinstance(policy,dict) and isinstance(generation,dict) and policy.get("policy_id")!=generation.get("policy_id"): problems.append("frozen plan policy_id does not match policy document")
     check("frozen_plan_candidate_policy_binding",before)
 

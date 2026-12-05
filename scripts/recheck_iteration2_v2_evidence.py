@@ -24,10 +24,11 @@ DEFAULT_BUNDLE = ROOT / "evidence" / "iteration2-v2-synthetic"
 RESULT_SCHEMA = "mumei-audit-consumer-pilot.iteration2-v2-evidence-recheck/v0"
 BUNDLE_SCHEMA = "mumei-audit-consumer-pilot.iteration2-v2-evidence-bundle/v0"
 SUPPORTED_BUNDLE_SCHEMAS = {BUNDLE_SCHEMA, producer_compat.ITERATION2_V2_BUNDLE_SCHEMA}
-ROUND7_LANE_PLAN_DIGEST_PREFIXES = {
-    "9607b315": "protection",
-    "0aab739a": "naturalistic",
+ROUND7_LANE_PLAN_DIGESTS = {
+    "9607b3150b03a51f6f06fa3ab3a626416bd1f4a7fe7c8fae27be250a9f4a4de3": "protection",
+    "0aab739a8e56f20e65fb3f0c0bbc36a2f1f8d6449ea633126d9fd21ec7db7965": "naturalistic",
 }
+ROUND7_BASELINE_BINDING_REFERENCE_PREFIX = "round7-freeze-input-sha256:"
 PLAN_SCHEMA = "mumei-demo.iteration2-evaluation-plan/v2"
 REPORT_SCHEMA = "mumei-demo.iteration2-measurement-report/v1"
 CLASSIFICATION_SCHEMA = "mumei-demo.iteration2-classification/v2"
@@ -445,11 +446,11 @@ def validate_plan(plan, problems: list, refusal_aware: bool = False) -> None:
     if "plan_digest" in plan:
         expected.add("plan_digest")
     digest_before_shape = plan_digest(plan)
-    lane_aware_round7 = any(digest_before_shape.startswith(prefix) for prefix in ROUND7_LANE_PLAN_DIGEST_PREFIXES)
+    lane_aware_round7 = digest_before_shape in ROUND7_LANE_PLAN_DIGESTS
     if lane_aware_round7:
         expected.add("lane")
     exact_keys(plan, expected, "plan", problems)
-    if lane_aware_round7 and plan.get("lane") != next(lane for prefix, lane in ROUND7_LANE_PLAN_DIGEST_PREFIXES.items() if digest_before_shape.startswith(prefix)):
+    if lane_aware_round7 and plan.get("lane") != ROUND7_LANE_PLAN_DIGESTS[digest_before_shape]:
         problems.append("plan.lane: does not match the pinned round-7 lane-compat digest")
     elif "lane" in plan and not lane_aware_round7:
         problems.append("plan.lane: lane key accepted only for pinned round-7 compatibility digests")
@@ -646,7 +647,15 @@ def validate_report_shape(report, problems: list, refusal_aware: bool = False) -
     if not isinstance(report, dict):
         problems.append("report: expected object")
         return
-    exact_keys(report, REPORT_TOP_LEVEL_KEYS, "report", problems)
+    report_keys = set(REPORT_TOP_LEVEL_KEYS)
+    report_lane = ROUND7_LANE_PLAN_DIGESTS.get(report.get("evaluation_plan_digest"))
+    if report_lane is not None:
+        report_keys.add("lane")
+    exact_keys(report, report_keys, "report", problems)
+    if report_lane is not None and report.get("lane") != report_lane:
+        problems.append("report.lane: does not match pinned round-7 plan lane")
+    elif "lane" in report and report_lane is None:
+        problems.append("report.lane: lane key accepted only for pinned round-7 compatibility digests")
     if report.get("schema_version") != REPORT_SCHEMA:
         problems.append("report.schema_version: unknown schema")
     if not valid_sha256(report.get("evaluation_plan_digest")):
@@ -873,10 +882,13 @@ def load_bundle(bundle: Path):
     if pin.get("boundary") != expected_boundary:
         problems.append("bundle.boundary: exact synthetic/real-shaped non-promotion boundary mismatch")
     producer = pin.get("producer_reference")
-    if exact_keys(producer, {"repository", "merge_commit", "note"}, "bundle.producer_reference", problems) and (
-        producer.get("repository") != "mumei-lang/mumei-demo" or producer.get("merge_commit") not in ({PRODUCER_REFERENCE_COMMIT} | set(producer_compat.PRODUCER_REVISION_COMPATIBILITY))
-    ):
-        problems.append("bundle.producer_reference: unexpected producer schema reference revision")
+    if exact_keys(producer, {"repository", "merge_commit", "note"}, "bundle.producer_reference", problems):
+        if producer.get("repository") != "mumei-lang/mumei-demo":
+            problems.append("bundle.producer_reference: unexpected producer schema reference revision")
+        elif producer.get("merge_commit") == PRODUCER_REFERENCE_COMMIT and pin.get("schema") == BUNDLE_SCHEMA:
+            pass
+        else:
+            producer_compat.validate_producer_reference(pin, producer, "measurement", problems, "bundle.producer_reference")
     files = pin.get("files")
     if not isinstance(files, list) or not files:
         problems.append("bundle.files: expected non-empty array")
