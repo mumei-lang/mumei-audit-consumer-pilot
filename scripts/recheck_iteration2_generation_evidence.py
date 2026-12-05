@@ -213,7 +213,6 @@ def load_bundle(root):
             else: refs[ref]=item
         elif role in roles: roles[role].append(item)
     if len(roles["plan"])!=1: problems.append("bundle: exactly one frozen plan required")
-    if not roles["report"]: problems.append("bundle: at least one v2 measurement report required for candidate-pin projection")
     if len(roles["report"])>4: problems.append("bundle: at most four v2 measurement reports allowed")
     return pin,files,refs,roles,problems
 
@@ -223,16 +222,28 @@ def artifact_json(item,label,problems):
 def recheck(bundle:Path|None=None):
     root=bundle or Path(__file__).resolve().parents[1]/"evidence"/"iteration2-generation-synthetic"
     pin,files,refs,roles,problems=load_bundle(root); checks=[]; external_benchmark_unbundled=False
+    producer_reference=(pin or {}).get("producer_reference") if isinstance(pin,dict) else {}
+    compatibility_entry=producer_compat.PRODUCER_REVISION_COMPATIBILITY.get((producer_reference or {}).get("merge_commit"),{})
+    refusal_aware=bool(compatibility_entry.get("generation_refusal_accounting"))
     def check(name,before): checks.append({"check":name,"ok":len(problems)==before,"detail":name.replace('_',' ')})
     before=len(problems)
     plan=artifact_json((roles.get("plan") or [None])[0],"frozen plan",problems)
-    if isinstance(plan,dict): base.validate_plan(plan,problems)
+    if isinstance(plan,dict): base.validate_plan(plan,problems,refusal_aware=refusal_aware)
     else: problems.append("frozen plan: invalid object")
+    if isinstance(plan,dict):
+        all_plan_keys=set()
+        for cohort_doc in (plan.get("cohorts") or {}).values():
+            for key in (cohort_doc or {}).get("keys") or []:
+                if valid_key(key): all_plan_keys.add(keyname(key))
+        refused=set(((plan.get("candidate_generation") or {}).get("refused_rows")) or []) if refusal_aware else set()
+        measurable=bool(all_plan_keys-refused)
+        if measurable and not roles.get("report"): problems.append("bundle: at least one v2 measurement report required for candidate-pin projection")
+        if not measurable and roles.get("report"): problems.append("bundle: measurement reports present although every frozen plan row is generation-refused")
     reports={}
     for item in roles.get("report",[]):
         doc=artifact_json(item,item["path"],problems)
         if isinstance(doc,dict):
-            before_report=len(problems); base.validate_report_shape(doc,problems)
+            before_report=len(problems); base.validate_report_shape(doc,problems,refusal_aware=refusal_aware)
             cohort=doc.get("cohort")
             if cohort in reports: problems.append(f"{item['path']}: duplicate report cohort")
             elif len(problems)==before_report: reports[cohort]=(item,doc)
@@ -240,6 +251,7 @@ def recheck(bundle:Path|None=None):
         plan_digest=base.plan_digest(plan)
         for cohort,(_item,doc) in reports.items():
             if doc.get("evaluation_plan_digest")!=plan_digest: problems.append(f"measurement report {cohort}: does not bind frozen plan digest")
+            base.validate_cross(doc,plan,problems,refusal_aware=refusal_aware)
     check("v1_bundle_plan_and_v2_report_shape",before)
 
     before=len(problems)
@@ -289,7 +301,14 @@ def recheck(bundle:Path|None=None):
             if not isinstance(e["artifact_reference"],str) or not e["artifact_reference"].startswith("artifact://"): problems.append(f"{path}.artifact_reference: artifact:// required")
             if not issha(e["sha256"]): problems.append(f"{path}.sha256: malformed")
             if not isinstance(e["byte_count"],int) or isinstance(e["byte_count"],bool) or e["byte_count"]<1: problems.append(f"{path}.byte_count: positive integer required")
-    if mentries and set(mentries)!=plan_keys: problems.append(f"candidate manifest: cohort coverage does not exactly match frozen plan; missing={sorted(plan_keys-set(mentries))} extra={sorted(set(mentries)-plan_keys)}")
+    refused_keys=base.validate_refusals_chain(plan,refs,problems) if refusal_aware and isinstance(plan,dict) else set()
+    overlap_refused=set(mentries)&refused_keys
+    if overlap_refused: problems.append(f"candidate manifest: adopted entries overlap generation-refused keys {sorted(overlap_refused)}")
+    unknown_refused=refused_keys-plan_keys
+    if unknown_refused: problems.append(f"candidate_generation.refused_rows: keys absent from frozen plan cohorts {sorted(unknown_refused)}")
+    expected_adopted=plan_keys-refused_keys
+    if set(mentries)!=expected_adopted: problems.append(f"candidate manifest: adopted cohort coverage does not exactly match frozen plan under refusal-aware accounting; missing={sorted(expected_adopted-set(mentries))} extra={sorted(set(mentries)-expected_adopted)}")
+    if refusal_aware and (set(mentries)|refused_keys)!=plan_keys: problems.append("generation exact coverage mismatch: adopted ∪ refused does not exactly equal frozen plan cohort keys")
     if isinstance(evidence,dict) and isinstance(evidence.get("completion_declaration"),dict) and manifest_item is not None and sha(manifest_item["bytes"])!=evidence["completion_declaration"].get("candidate_manifest_digest"): problems.append("evidence.completion_declaration: candidate manifest digest mismatch")
     check("candidate_manifest_shape_and_frozen_coverage",before)
 
@@ -383,9 +402,9 @@ def recheck(bundle:Path|None=None):
             if ref.startswith("synthetic://"): problems.append(f"artifact {ref}: real-shaped bundle rejects synthetic:// references")
     check("declared_evidence_class_consistency",before)
 
-    scope=["generation policy schema/verbatim declaration exactness","generation evidence schema and trust-boundary exactness","frozen plan candidate/policy digest binding","workspace digest and byte-count recomputation for bundled bytes","row prompt/draft/candidate digest chain and candidate manifest/v2-report pin agreement","candidate type, provenance, canonicalization, and draft-contract preservation independent re-check","forbidden-input access declaration scan"]
+    scope=["generation policy schema/verbatim declaration exactness","generation evidence schema and trust-boundary exactness","frozen plan candidate/policy/refusals digest binding and adopted/refused exact coverage","workspace digest and byte-count recomputation for bundled bytes","row prompt/draft/candidate digest chain and candidate manifest/v2-report pin agreement","candidate type, provenance, canonicalization, and draft-contract preservation independent re-check","forbidden-input access declaration scan"]
     outcome="verified" if not problems else "not_established"
-    producer_declared=["LLM output quality, honesty, and correctness","actual uniform-blind behavior during generation","workspace manifest completeness","access log completeness and declared purposes","actor identity and declared timestamps","timestamped commitment authenticity"]
+    producer_declared=["LLM output quality, honesty, and correctness","FAIL response byte content and refusal circumstances beyond pinned digest/byte-count/rejection-record shape","actual uniform-blind behavior during generation","workspace manifest completeness","access log completeness and declared purposes","actor identity and declared timestamps","timestamped commitment authenticity"]
     if external_benchmark_unbundled: producer_declared.append("benchmark input bytes referenced only by external pin and not bundled as artifact bytes")
     producer_declared.append("semantic adequacy, correctness, approval, resolution, separation, detection, and semantic equivalence")
     result={"schema":RESULT_SCHEMA,"outcome":outcome,"boundary":BOUNDARY,"consumer_verified":scope if outcome=="verified" else [],"consumer_verification_scope":scope,"integration":"consumes the same mumei-audit-consumer-pilot.iteration2-v2-evidence-bundle/v1 package emitted by the bundle packager; plan and report roles are read from that bundle, while generation workspace bytes resolve at bundle-root-relative paths and artifact:// references resolve as location addresses","producer_declared_not_consumer_verified":producer_declared,"checks":checks,"problems":problems}

@@ -82,7 +82,7 @@ def validate_manifest(manifest, problems):
             if ex["pin_declaration"]!=UNPINNED_PIN_DECLARATION: problems.append("manifest.executor_identity.pin_declaration: unpinned declaration mismatch")
         else: problems.append("manifest.executor_identity.pin_status: unknown")
     measured=manifest["cohorts_measured"]
-    if not isinstance(measured,list) or not measured or any(c not in base.COHORT_NAMES for c in measured) or len(set(measured))!=len(measured):
+    if not isinstance(measured,list) or any(c not in base.COHORT_NAMES for c in measured) or len(set(measured))!=len(measured):
         problems.append("manifest.cohorts_measured: unique cohort members required")
     log=manifest["artifact_access_log"]
     if not isinstance(log,list): problems.append("manifest.artifact_access_log: array required")
@@ -159,19 +159,22 @@ def parse_item(item,label,problems):
 
 
 def result(problems,checks,demoted):
-    scope=["multi-cohort bundle file/digest identity","plan/report exact schemas and frozen baseline/classification re-application","measurement manifest executor identity, full-cohort coverage agreement, and invalidation digest chain","strict access-reference resolution, per-cohort candidate coverage, and artifact digest recomputation","bundle/report/plan evidence-class coherence and optional artifact marker consistency","candidate manifest/policy/artifact chain across all reports","iteration-1 baseline and witness artifact byte/verdict agreement"]
+    scope=["multi-cohort bundle file/digest identity","plan/report exact schemas and frozen baseline/classification re-application","measurement manifest executor identity, full-cohort coverage agreement, and invalidation digest chain","strict access-reference resolution, per-cohort adopted/refused exact coverage, and artifact digest recomputation","bundle/report/plan evidence-class coherence and optional artifact marker consistency","candidate manifest/policy/artifact chain across all reports","iteration-1 baseline and witness artifact byte/verdict agreement"]
     outcome="verified" if not problems and not demoted else "not_established"
-    return {"schema":RESULT_SCHEMA,"outcome":outcome,"boundary":"independent consumer re-check of internal consistency, digest integrity, schema exactness, strict reference resolution, evidence-class consistency, and wholesale invalidation demotion only — never correctness, adequacy, approval, resolution, separation, detection, or semantic-equivalence evidence","consumer_verified":scope if outcome=="verified" else [],"consumer_verification_scope":scope,"producer_declared_not_consumer_verified":["access log completeness and access-phase truth","actor identity and declared timestamps","executor binary existence/authenticity and policy-document authority","semantic appropriateness of candidate artifacts and measurement outcomes unless independently re-executed","held-out non-access and freeze-time process ordering beyond strict resolution of declared log entries","semantic adequacy, correctness, approval, resolution, separation, detection, and semantic equivalence"],"wholesale_invalidation_demotion":demoted,"checks":checks,"problems":problems}
+    return {"schema":RESULT_SCHEMA,"outcome":outcome,"boundary":"independent consumer re-check of internal consistency, digest integrity, schema exactness, strict reference resolution, evidence-class consistency, and wholesale invalidation demotion only — never correctness, adequacy, approval, resolution, separation, detection, or semantic-equivalence evidence","consumer_verified":scope if outcome=="verified" else [],"consumer_verification_scope":scope,"producer_declared_not_consumer_verified":["access log completeness and access-phase truth","actor identity and declared timestamps","executor binary existence/authenticity and policy-document authority","FAIL response byte content and refusal circumstances beyond pinned digest/byte-count/rejection-record shape","semantic appropriateness of candidate artifacts and measurement outcomes unless independently re-executed","held-out non-access and freeze-time process ordering beyond strict resolution of declared log entries","semantic adequacy, correctness, approval, resolution, separation, detection, and semantic equivalence"],"wholesale_invalidation_demotion":demoted,"checks":checks,"problems":problems}
 
 
 def recheck(bundle: Path|None=None):
     bundle=bundle or DEFAULT_BUNDLE; problems=[]; checks=[]
     def check(name,before): checks.append({"check":name,"ok":len(problems)==before,"detail":name.replace('_',' ')})
     pin,roles,report_items,artifacts,lp=load_bundle(bundle); before=len(problems); problems.extend(lp); check("bundle_v1_shape_and_file_digests",before)
+    producer_reference=(pin or {}).get("producer_reference") if isinstance(pin,dict) else {}
+    compatibility_entry=producer_compat.PRODUCER_REVISION_COMPATIBILITY.get((producer_reference or {}).get("merge_commit"),{})
+    refusal_aware=bool(compatibility_entry.get("generation_refusal_accounting"))
     before=len(problems)
     plan=parse_item((roles.get("plan") or [None])[0],"plan.json",problems) if roles else None
     if not isinstance(plan,dict): problems.append("plan: missing or invalid object")
-    if isinstance(plan,dict): base.validate_plan(plan,problems)
+    if isinstance(plan,dict): base.validate_plan(plan,problems,refusal_aware=refusal_aware)
     check("plan_v2_schema",before)
     if not isinstance(plan,dict) or len(problems)!=before:
         return result(problems,checks,False),1
@@ -182,7 +185,7 @@ def recheck(bundle: Path|None=None):
         doc=parse_item(item,item["path"],problems)
         if not isinstance(doc,dict): continue
         report_before=len(problems)
-        base.validate_report_shape(doc,problems)
+        base.validate_report_shape(doc,problems,refusal_aware=refusal_aware)
         cohort=doc.get("cohort")
         if cohort not in base.COHORT_NAMES: problems.append(f"{item['path']}: report cohort unknown")
         elif cohort in reports: problems.append(f"bundle: duplicate report cohort {cohort}")
@@ -191,8 +194,14 @@ def recheck(bundle: Path|None=None):
         if len(problems)==report_before: valid_report_cohorts.add(cohort)
     check("report_collection_cohort_uniqueness",before)
     plan_cohorts=set((plan.get("cohorts") or {}).keys())
-    if valid_report_cohorts!=plan_cohorts:
-        problems.append(f"reports: valid report cohorts do not exactly match frozen plan cohorts; missing={sorted(plan_cohorts-valid_report_cohorts)} unexpected={sorted(valid_report_cohorts-plan_cohorts)} — partial measurement is never verified")
+    refused_rows=set(((plan.get("candidate_generation") or {}).get("refused_rows")) or []) if refusal_aware else set()
+    measurable_plan_cohorts=set()
+    for cohort_name,cohort_doc in (plan.get("cohorts") or {}).items():
+        keys={base.cohort_key(item) for item in (cohort_doc or {}).get("keys") or [] if base.cohort_key(item)}
+        if keys-refused_rows:
+            measurable_plan_cohorts.add(cohort_name)
+    if valid_report_cohorts!=measurable_plan_cohorts:
+        problems.append(f"reports: valid report cohorts do not exactly match measurable frozen plan cohorts under refusal-aware accounting; missing={sorted(measurable_plan_cohorts-valid_report_cohorts)} unexpected={sorted(valid_report_cohorts-measurable_plan_cohorts)} — partial measurement is never verified")
 
     records=[]; valid_records={}
     before=len(problems)
@@ -266,8 +275,8 @@ def recheck(bundle: Path|None=None):
                 for e in log
             )
             if cohort in base.COHORT_NAMES and not covered: problems.append(f"manifest.artifact_access_log: no measurement-phase per-cohort candidate reference coverage for {cohort}; all-scope entries never count as cohort coverage")
-        if all(isinstance(c,str) for c in measured) and set(measured)!=plan_cohorts:
-            problems.append(f"manifest.cohorts_measured: does not exactly match frozen plan cohorts; missing_plan_cohorts={sorted(plan_cohorts-set(measured))} unexpected_measured={sorted(set(measured)-plan_cohorts)} — partial measurement is never verified")
+        if all(isinstance(c,str) for c in measured) and set(measured)!=measurable_plan_cohorts:
+            problems.append(f"manifest.cohorts_measured: does not exactly match measurable frozen plan cohorts under refusal-aware accounting; missing_plan_cohorts={sorted(measurable_plan_cohorts-set(measured))} unexpected_measured={sorted(set(measured)-measurable_plan_cohorts)} — partial measurement is never verified")
         pre=any(isinstance(e,dict) and e.get("access_phase")=="pre_measurement" and e.get("cohort_scope") in ("held_out","all") for e in log)
         decl=manifest.get("invalidation_declaration") if isinstance(manifest.get("invalidation_declaration"),dict) else {}
         if pre and decl.get("invalidation_occurred") is False: problems.append("manifest: pre-measurement held_out/all access contradicts false invalidation declaration")
@@ -279,9 +288,10 @@ def recheck(bundle: Path|None=None):
 
     before=len(problems)
     base.validate_iteration1_bindings(plan,artifacts,problems)
+    refusal_keys=base.validate_refusals_chain(plan,artifacts,problems) if refusal_aware else set()
     for cohort,(item,doc) in sorted(reports.items()):
-        base.validate_cross(doc,plan,problems)
-        base.validate_candidate_chain(plan,doc,artifacts,problems)
+        base.validate_cross(doc,plan,problems,refusal_aware=refusal_aware)
+        base.validate_candidate_chain(plan,doc,artifacts,problems,refusal_aware=refusal_aware,refused_keys=refusal_keys)
         base.validate_witness_artifacts(doc,plan,artifacts,problems,strict_real=pin.get("synthetic_fixture") is False)
         base.validate_row_evidence_bytes(doc,artifacts,problems)
     check("all_report_rows_candidate_baseline_witness_bytes",before)

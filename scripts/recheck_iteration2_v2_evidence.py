@@ -28,6 +28,8 @@ REPLAY_WITNESS_SCHEMA = "mumei-demo.replay-witness-evaluation/v0"
 RETENTION_SCHEMA = "mumei-demo.baseline-witness-retention-evaluation/v0"
 ITERATION1_SCHEMA = "mumei-demo.replacement-implementation-recheck/v0"
 CANDIDATE_MANIFEST_SCHEMA = "mumei-demo.iteration2-candidate-manifest/v0"
+REFUSALS_SCHEMA = "mumei-demo.iteration2-generation-refusals/v0"
+MODEL_REFUSAL_REJECTION_PREFIX = "model declared FAIL"
 CANONICALIZATION = "json-utf8-sort-keys-compact-excluding-plan_digest"
 CANONICALIZATION_SPEC = (
     "portable canonical JSON: UTF-8 encoding, object keys sorted lexicographically at every depth, "
@@ -423,7 +425,7 @@ def validate_cohort(name: str, cohort, problems: list) -> set:
     return keys
 
 
-def validate_plan(plan, problems: list) -> None:
+def validate_plan(plan, problems: list, refusal_aware: bool = False) -> None:
     if not isinstance(plan, dict):
         problems.append("plan: expected object")
         return
@@ -438,7 +440,10 @@ def validate_plan(plan, problems: list) -> None:
     generation = plan.get("candidate_generation")
     provenance_class = None
     executor_mode = None
-    if exact_keys(generation, {"policy_id", "candidate_bytes", "provenance", "policy_document"}, "candidate_generation", problems):
+    generation_keys = {"policy_id", "candidate_bytes", "provenance", "policy_document"}
+    if refusal_aware:
+        generation_keys |= {"refusals", "refused_rows"}
+    if exact_keys(generation, generation_keys, "candidate_generation", problems):
         if not isinstance(generation["policy_id"], str) or not generation["policy_id"]:
             problems.append("candidate_generation.policy_id: required")
         candidate_bytes = generation["candidate_bytes"]
@@ -465,6 +470,38 @@ def validate_plan(plan, problems: list) -> None:
                 problems.append("candidate_generation.policy_document.reference: required non-empty string")
             if not valid_sha256(policy_document["sha256"]):
                 problems.append("candidate_generation.policy_document.sha256: malformed")
+
+    if refusal_aware and isinstance(generation, dict):
+        is_synthetic_generation = provenance_class == "synthetic"
+        refusals_pin = generation.get("refusals")
+        if refusals_pin is None:
+            if not is_synthetic_generation:
+                problems.append("candidate_generation.refusals: required for non-synthetic provenance")
+        elif exact_keys(refusals_pin, {"reference", "sha256", "byte_count"}, "candidate_generation.refusals", problems):
+            if not isinstance(refusals_pin["reference"], str) or not refusals_pin["reference"]:
+                problems.append("candidate_generation.refusals.reference: required non-empty string")
+            if not valid_sha256(refusals_pin["sha256"]):
+                problems.append("candidate_generation.refusals.sha256: malformed")
+            rbc = refusals_pin["byte_count"]
+            if not isinstance(rbc, int) or isinstance(rbc, bool) or rbc < 1:
+                problems.append("candidate_generation.refusals.byte_count: must be positive integer")
+        refused_rows = generation.get("refused_rows")
+        if refused_rows is None:
+            if not is_synthetic_generation:
+                problems.append("candidate_generation.refused_rows: required for non-synthetic provenance")
+        elif not isinstance(refused_rows, list):
+            problems.append("candidate_generation.refused_rows: must be an array of cohort keys")
+        else:
+            seen_refused = set()
+            for rindex, rkey in enumerate(refused_rows):
+                if not isinstance(rkey, str) or not re.fullmatch(r"[A-Z0-9]+-D[0-9]+/run[0-9]+", rkey):
+                    problems.append(f"candidate_generation.refused_rows[{rindex}]: malformed cohort key")
+                elif rkey in seen_refused:
+                    problems.append(f"candidate_generation.refused_rows[{rindex}]: duplicate key {rkey}")
+                else:
+                    seen_refused.add(rkey)
+            if refused_rows and not isinstance(refusals_pin, dict):
+                problems.append("candidate_generation.refused_rows: non-empty refused keys require pinned refusals artifact")
 
     cohorts = plan.get("cohorts")
     key_sets = {}
@@ -557,6 +594,11 @@ def validate_plan(plan, problems: list) -> None:
             problems.append("executor/provenance coherence: producer_declared candidates require pinned_binary executor")
         if not isinstance(generation.get("policy_document"), dict):
             problems.append("executor/provenance coherence: producer_declared requires pinned policy_document")
+        if refusal_aware:
+            if not isinstance(generation.get("refusals"), dict):
+                problems.append("executor/provenance coherence: producer_declared requires pinned refusals artifact")
+            if not isinstance(generation.get("refused_rows"), list):
+                problems.append("executor/provenance coherence: producer_declared requires refused_rows accounting")
 
     invalidation = plan.get("post_outcome_invalidation")
     if not isinstance(invalidation, dict) or set(invalidation) != {"rules"}:
@@ -580,7 +622,7 @@ def validate_plan(plan, problems: list) -> None:
             problems.append("plan.plan_digest: does not match canonical plan bytes")
 
 
-def validate_report_shape(report, problems: list) -> None:
+def validate_report_shape(report, problems: list, refusal_aware: bool = False) -> None:
     if not isinstance(report, dict):
         problems.append("report: expected object")
         return
@@ -691,7 +733,23 @@ def validate_report_shape(report, problems: list) -> None:
                     if not valid_sha256(artifact["sha256"]):
                         problems.append(f"{ap}.sha256: malformed")
     aggregation = report.get("aggregation")
-    if exact_keys(aggregation, {"rows_measured", "distinct_defects", "cohort"}, "report.aggregation", problems):
+    aggregation_keys = {"rows_measured", "distinct_defects", "cohort"}
+    if refusal_aware:
+        aggregation_keys.add("generation_refused")
+    if exact_keys(aggregation, aggregation_keys, "report.aggregation", problems):
+        if refusal_aware:
+            gref = aggregation.get("generation_refused")
+            if not isinstance(gref, list):
+                problems.append("report.aggregation.generation_refused: array required")
+            else:
+                seen_gref = set()
+                for gindex, gkey in enumerate(gref):
+                    if not isinstance(gkey, str) or not re.fullmatch(r"[A-Z0-9]+-D[0-9]+/run[0-9]+", gkey):
+                        problems.append(f"report.aggregation.generation_refused[{gindex}]: malformed cohort key")
+                    elif gkey in seen_gref:
+                        problems.append(f"report.aggregation.generation_refused[{gindex}]: duplicate cohort key")
+                    else:
+                        seen_gref.add(gkey)
         if aggregation["rows_measured"] != len(rows):
             problems.append("report.aggregation.rows_measured: mismatch")
         if aggregation["cohort"] != report.get("cohort"):
@@ -714,7 +772,7 @@ def reapply_classification(table, row):
     return classify_with_table(table, state)
 
 
-def validate_cross(report, plan, problems: list) -> None:
+def validate_cross(report, plan, problems: list, refusal_aware: bool = False) -> None:
     if not isinstance(report, dict) or not isinstance(plan, dict):
         return
     if report.get("evaluation_plan_digest") != plan_digest(plan):
@@ -725,9 +783,18 @@ def validate_cross(report, plan, problems: list) -> None:
         problems.append("cross: report cohort absent from plan")
         return
     expected = {cohort_key(item) for item in cohort.get("keys", []) if cohort_key(item)}
+    refused_rows = set(((plan.get("candidate_generation") or {}).get("refused_rows")) or []) if refusal_aware else set()
+    refused_in_cohort = expected & refused_rows
+    expected -= refused_in_cohort
     actual = {cohort_key(row.get("cohort_key")) for row in report.get("rows", []) if isinstance(row, dict) and cohort_key(row.get("cohort_key"))}
     if actual != expected:
         problems.append(f"cross: cohort coverage mismatch; missing={sorted(expected - actual)} unexpected={sorted(actual - expected)}")
+    if actual & refused_in_cohort:
+        problems.append("cross: measured rows overlap generation-refused keys")
+    if refusal_aware:
+        accounted = (report.get("aggregation") or {}).get("generation_refused")
+        if not isinstance(accounted, list) or set(accounted) != refused_in_cohort or len(accounted) != len(set(accounted)):
+            problems.append("cross: report aggregation generation_refused does not exactly account cohort refused keys")
     labels = cohort.get("baseline_labels") or {}
     mapping = ((cohort.get("baseline_labels_binding") or {}).get("row_mapping")) or {}
     table = ((plan.get("classification") or {}).get("decision_table")) or []
@@ -840,7 +907,66 @@ def artifact_json(item, label: str, problems: list):
     return parse_strict(item["bytes"], label, problems)
 
 
-def validate_candidate_chain(plan, report, artifacts, problems: list) -> None:
+def validate_refusals_chain(plan, artifacts, problems: list) -> set:
+    """Verify the pinned generation-refusals artifact bytes and exact accounting keys.
+
+    The FAIL response bytes themselves are never persisted; their digest and byte
+    count are integrity/accounting evidence, never semantic evidence.
+    """
+    generation = (plan.get("candidate_generation") or {}) if isinstance(plan, dict) else {}
+    pin = generation.get("refusals")
+    declared_rows = generation.get("refused_rows")
+    declared = {key for key in declared_rows if isinstance(key, str)} if isinstance(declared_rows, list) else set()
+    if pin is None:
+        return declared
+    if not isinstance(pin, dict):
+        return declared
+    reference = pin.get("reference")
+    item = artifacts.get(reference)
+    if item is None:
+        problems.append("candidate_generation.refusals: referenced artifact bytes absent from bundle")
+        return declared
+    if sha256_bytes(item["bytes"]) != pin.get("sha256"):
+        problems.append("candidate_generation.refusals: sha256 mismatch against referenced bytes")
+    if len(item["bytes"]) != pin.get("byte_count"):
+        problems.append("candidate_generation.refusals: byte_count mismatch against referenced bytes")
+    document = artifact_json(item, "generation refusals artifact", problems)
+    if not isinstance(document, dict):
+        return declared
+    if not exact_keys(document, {"schema_version", "entries"}, "generation_refusals", problems):
+        return declared
+    if document.get("schema_version") != REFUSALS_SCHEMA:
+        problems.append("generation_refusals.schema_version: unknown schema")
+    entries = document.get("entries")
+    if not isinstance(entries, list):
+        problems.append("generation_refusals.entries: expected array")
+        return declared
+    seen = set()
+    for index, entry in enumerate(entries):
+        path = f"generation_refusals.entries[{index}]"
+        if not exact_keys(entry, {"cohort_key", "fail_bytes_sha256", "byte_count", "rejection_record"}, path, problems):
+            continue
+        rendered = cohort_key(entry["cohort_key"])
+        if rendered is None:
+            problems.append(f"{path}.cohort_key: malformed")
+        elif rendered in seen:
+            problems.append(f"{path}.cohort_key: duplicate key {rendered}")
+        else:
+            seen.add(rendered)
+        if not valid_sha256(entry.get("fail_bytes_sha256")):
+            problems.append(f"{path}.fail_bytes_sha256: malformed")
+        byte_count = entry.get("byte_count")
+        if not isinstance(byte_count, int) or isinstance(byte_count, bool) or byte_count < 1:
+            problems.append(f"{path}.byte_count: must be positive integer")
+        record = entry.get("rejection_record")
+        if not isinstance(record, str) or not record.startswith(MODEL_REFUSAL_REJECTION_PREFIX):
+            problems.append(f"{path}.rejection_record: must be the verbatim model-refusal rejection record")
+    if seen != declared:
+        problems.append(f"generation_refusals: coverage mismatch against plan refused_rows; missing={sorted(declared - seen)} extra={sorted(seen - declared)}")
+    return declared
+
+
+def validate_candidate_chain(plan, report, artifacts, problems: list, refusal_aware: bool = False, refused_keys=None) -> None:
     """Recompute the candidate manifest chain independently of producer output."""
     if not isinstance(plan, dict):
         return
@@ -863,7 +989,9 @@ def validate_candidate_chain(plan, report, artifacts, problems: list) -> None:
         if manifest_document.get("schema_version") != CANDIDATE_MANIFEST_SCHEMA:
             problems.append("candidate_manifest.schema_version: must exactly equal iteration2 candidate manifest schema")
         raw_entries = manifest_document.get("entries")
-        if not isinstance(raw_entries, list) or not raw_entries:
+        if not isinstance(raw_entries, list):
+            problems.append("candidate_manifest.entries: expected array")
+        elif not raw_entries and not refusal_aware:
             problems.append("candidate_manifest.entries: expected non-empty array")
         else:
             for index, entry in enumerate(raw_entries):
@@ -891,8 +1019,19 @@ def validate_candidate_chain(plan, report, artifacts, problems: list) -> None:
         for cohort in cohorts.values():
             if isinstance(cohort, dict):
                 expected_keys.update(cohort_key(item) for item in cohort.get("keys", []) if cohort_key(item))
-    if entries and entries.keys() != expected_keys:
-        problems.append(f"candidate_manifest: cohort key coverage mismatch; missing={sorted(expected_keys - entries.keys())} extra={sorted(entries.keys() - expected_keys)}")
+    if refused_keys is None:
+        refused_keys = validate_refusals_chain(plan, artifacts, problems) if refusal_aware else set()
+    unknown_refused = refused_keys - expected_keys
+    if unknown_refused:
+        problems.append(f"candidate_generation.refused_rows: keys absent from frozen plan cohorts {sorted(unknown_refused)}")
+    overlap_refused = set(entries) & refused_keys
+    if overlap_refused:
+        problems.append(f"candidate_manifest: adopted entries overlap generation-refused keys {sorted(overlap_refused)}")
+    expected_adopted = expected_keys - refused_keys
+    if entries.keys() != expected_adopted:
+        problems.append(f"candidate_manifest: cohort key coverage mismatch; missing={sorted(expected_adopted - entries.keys())} extra={sorted(entries.keys() - expected_adopted)}")
+    if refusal_aware and (set(entries) | refused_keys) != expected_keys:
+        problems.append("generation exact coverage mismatch: adopted ∪ refused does not exactly equal frozen plan cohort keys")
 
     for key, entry in entries.items():
         reference = entry.get("artifact_reference")

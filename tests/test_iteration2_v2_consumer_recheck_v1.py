@@ -24,10 +24,19 @@ def run(b): return rv.recheck(b)
 def problems(r): return " | ".join(r["problems"])
 def refresh_plan_binding(b):
     plan=load(b,"plan.json"); plan["plan_digest"]=rv.base.plan_digest(plan); save(b,"plan.json",plan); d=plan["plan_digest"]
-    for p in b.glob("report.*.json"):
-        r=load(b,str(p.relative_to(b))); r["evaluation_plan_digest"]=d; save(b,str(p.relative_to(b)),r)
     for p in (b/"artifacts").glob("vacuity_*.json"):
         v=load(b,str(p.relative_to(b))); v["plan_digest"]=d; save(b,str(p.relative_to(b)),v)
+    pin=load(b,"PINNED_SOURCE.json"); artifact_paths={e.get("reference"):e["path"] for e in pin["files"] if e["role"]=="artifact"}
+    def artefact_bytes(ref): return (b/artifact_paths[ref]).read_bytes()
+    for p in b.glob("report.*.json"):
+        r=load(b,str(p.relative_to(b))); r["evaluation_plan_digest"]=d
+        for row in r.get("rows",[]):
+            for ev in row.get("evidence_artifacts",[]):
+                if ev.get("reference") in artifact_paths: ev["sha256"]=sha(artefact_bytes(ev["reference"]))
+            if row.get("evidence_artifacts"):
+                row["vacuity_control_evidence"]["artifact_digest"]=row["evidence_artifacts"][0]["sha256"]
+                row["baseline_witness_retention"]["artifact_digest"]=row["evidence_artifacts"][1]["sha256"]
+        save(b,str(p.relative_to(b)),r)
     if (b/"measurement_manifest.json").exists():
         m=load(b,"measurement_manifest.json"); m["evaluation_plan_digest"]=d; save(b,"measurement_manifest.json",m)
     repin(b)
@@ -72,6 +81,9 @@ def convert_reference_scheme(b,target_scheme,strip_markers=False,reports_real=Fa
     generation=plan["candidate_generation"]; cm=(b/"artifacts"/"candidate_manifest.json").read_bytes()
     generation["candidate_bytes"]["manifest_digest"]=sha(cm); generation["candidate_bytes"]["byte_count"]=len(cm)
     generation["policy_document"]["sha256"]=sha(artefact_bytes(generation["policy_document"]["reference"]))
+    if isinstance(generation.get("refusals"),dict):
+        refusal_bytes=artefact_bytes(generation["refusals"]["reference"])
+        generation["refusals"]["sha256"]=sha(refusal_bytes); generation["refusals"]["byte_count"]=len(refusal_bytes)
     for cohort in plan["cohorts"].values(): cohort["baseline_labels_binding"]["sha256"]=sha(artefact_bytes(cohort["baseline_labels_binding"]["artifact_reference"]))
     plan["plan_digest"]=rv.base.plan_digest(plan); save(b,"plan.json",plan)
     for vp in (b/"artifacts").glob("vacuity_*.json"):
@@ -97,6 +109,57 @@ def make_real_shaped(b):
 
 def make_artifact_scheme_synthetic(b):
     convert_reference_scheme(b,"artifact://")
+
+
+
+def make_one_row_refused(b):
+    key={"id":"PY03-D05","run":1}; rendered="PY03-D05/run1"
+    plan=load(b,"plan.json"); cg=plan["candidate_generation"]
+    cg["refused_rows"]=[rendered]
+    pin=load(b,"PINNED_SOURCE.json")
+    ref_entry=next(e for e in pin["files"] if e.get("reference")==cg["refusals"]["reference"])
+    ref_obj=load(b,ref_entry["path"])
+    ref_obj["entries"]=[{"cohort_key":dict(key),"fail_bytes_sha256":"1"*64,"byte_count":4,"rejection_record":"model declared FAIL — model-refusal rejection under the prompt escape hatch, not a parse failure"}]
+    save(b,ref_entry["path"],ref_obj); ref_bytes=(b/ref_entry["path"]).read_bytes()
+    cg["refusals"]["sha256"]=sha(ref_bytes); cg["refusals"]["byte_count"]=len(ref_bytes)
+    cm_path="artifacts/candidate_manifest.json"; cm=load(b,cm_path)
+    cm["entries"]=[e for e in cm["entries"] if e["cohort_key"]!=key]
+    save(b,cm_path,cm); cm_bytes=(b/cm_path).read_bytes()
+    cg["candidate_bytes"]["manifest_digest"]=sha(cm_bytes); cg["candidate_bytes"]["byte_count"]=len(cm_bytes)
+    save(b,"plan.json",plan)
+    (b/"report.training.json").unlink()
+    pin["files"]=[e for e in pin["files"] if e["path"]!="report.training.json"]
+    save(b,"PINNED_SOURCE.json",pin)
+    m=load(b,"measurement_manifest.json"); m["cohorts_measured"]=[c for c in m["cohorts_measured"] if c!="training"]
+    m["artifact_access_log"]=[e for e in m["artifact_access_log"] if e.get("cohort_scope")!="training"]
+    save(b,"measurement_manifest.json",m)
+    refresh_plan_binding(b)
+    return rendered
+
+
+
+
+def make_all_rows_refused(b):
+    plan=load(b,"plan.json"); cg=plan["candidate_generation"]
+    rendered=[]
+    for cohort in plan["cohorts"].values():
+        for key in cohort["keys"]: rendered.append(f"{key['id']}/run{key['run']}")
+    cg["refused_rows"]=sorted(rendered)
+    pin=load(b,"PINNED_SOURCE.json")
+    ref_entry=next(e for e in pin["files"] if e.get("reference")==cg["refusals"]["reference"])
+    entries=[]
+    for keyobj in [k for cohort in plan["cohorts"].values() for k in cohort["keys"]]:
+        entries.append({"cohort_key":dict(keyobj),"fail_bytes_sha256":"1"*64,"byte_count":4,"rejection_record":"model declared FAIL — model-refusal rejection under the prompt escape hatch, not a parse failure"})
+    ref_obj=load(b,ref_entry["path"]); ref_obj["entries"]=entries; save(b,ref_entry["path"],ref_obj)
+    ref_bytes=(b/ref_entry["path"]).read_bytes(); cg["refusals"]["sha256"]=sha(ref_bytes); cg["refusals"]["byte_count"]=len(ref_bytes)
+    cm_path="artifacts/candidate_manifest.json"; cm=load(b,cm_path); cm["entries"]=[]; save(b,cm_path,cm)
+    cm_bytes=(b/cm_path).read_bytes(); cg["candidate_bytes"]["manifest_digest"]=sha(cm_bytes); cg["candidate_bytes"]["byte_count"]=len(cm_bytes)
+    save(b,"plan.json",plan)
+    for rp in b.glob("report.*.json"): rp.unlink()
+    pin["files"]=[e for e in pin["files"] if e["role"]!="report"]; save(b,"PINNED_SOURCE.json",pin)
+    m=load(b,"measurement_manifest.json"); m["cohorts_measured"]=[]; m["artifact_access_log"]=[]; save(b,"measurement_manifest.json",m)
+    refresh_plan_binding(b)
+
 
 def row_evidence_reference(b):
     pin=load(b,"PINNED_SOURCE.json")
@@ -312,7 +375,7 @@ def test_nonstring_access_and_measured_entries_fail_closed_without_crash(tmp_pat
 
 
 def test_nonstring_file_role_fails_closed_without_crash(tmp_path):
-    b=clone(tmp_path); pin=load(b,"PINNED_SOURCE.json"); pin["files"][0]["role"]=[]; save(b,"PINNED_SOURCE.json",pin); repin(b)
+    b=clone(tmp_path); pin=load(b,"PINNED_SOURCE.json"); target=next(e for e in pin["files"] if e["role"]=="report"); target["role"]=[]; save(b,"PINNED_SOURCE.json",pin); repin(b)
     r,c=run(b); assert c==1 and "role: unsupported" in problems(r)
 
 
@@ -336,8 +399,17 @@ def test_unknown_producer_revision_rejected_measurement(tmp_path):
     r,c=run(b); assert c==1 and "unexpected producer revision" in problems(r)
 
 
+def make_legacy_pre_refusal_shape(b):
+    plan=load(b,"plan.json"); plan["candidate_generation"].pop("refusals",None); plan["candidate_generation"].pop("refused_rows",None)
+    save(b,"plan.json",plan)
+    for rp in b.glob("report.*.json"):
+        rel=str(rp.relative_to(b)); report=load(b,rel); report["aggregation"].pop("generation_refused",None); save(b,rel,report)
+    refresh_plan_binding(b)
+
+
 def test_round2_producer_revision_accepted_by_compatibility_map(tmp_path):
-    b=clone(tmp_path); pin=load(b,"PINNED_SOURCE.json"); pin["producer_reference"]["merge_commit"]="24cca20316d29d4ddd239e5f5dd8521ac33a62d1"; save(b,"PINNED_SOURCE.json",pin)
+    b=clone(tmp_path); make_legacy_pre_refusal_shape(b)
+    pin=load(b,"PINNED_SOURCE.json"); pin["producer_reference"]["merge_commit"]="24cca20316d29d4ddd239e5f5dd8521ac33a62d1"; save(b,"PINNED_SOURCE.json",pin)
     r,c=run(b); assert c==0 and r["outcome"]=="verified", problems(r)
 
 
@@ -348,7 +420,102 @@ def test_revision_compatibility_entries_carry_schema_and_lane_profiles():
     assert "d038aa4bcf4476b2d7a2139d0f671b546cbe90c9" in rv.PRODUCER_REVISION_COMPATIBILITY
     assert "d1fd6e2627c97cf595b2ed295545fe0c242f7b73" in rv.PRODUCER_REVISION_COMPATIBILITY
     assert "b3584cb7f30d663e596020c39f1681090656db3f" in rv.PRODUCER_REVISION_COMPATIBILITY
+    assert rv.PRODUCER_REVISION_COMPATIBILITY["b3584cb7f30d663e596020c39f1681090656db3f"]["generation_refusal_accounting"] is True
+    assert rv.PRODUCER_REVISION_COMPATIBILITY["24cca20316d29d4ddd239e5f5dd8521ac33a62d1"]["generation_refusal_accounting"] is False
     for entry in rv.PRODUCER_REVISION_COMPATIBILITY.values():
         assert entry["bundle_schema"] == rv.BUNDLE_SCHEMA == rg.BUNDLE_SCHEMA
         assert entry["measurement_validation_profile"] == "iteration2-v2-measurement-recheck/v1"
         assert entry["generation_validation_profile"] == "iteration2-generation-evidence-recheck/v0"
+
+
+def test_refusal_aware_empty_refusals_positive_fixture_verified():
+    r,c=run(SRC); assert c==0 and r["outcome"]=="verified"
+
+
+def test_refusal_aware_nonempty_exact_accounting_positive(tmp_path):
+    b=clone(tmp_path); rendered=make_one_row_refused(b)
+    r,c=run(b); assert c==0 and r["outcome"]=="verified", problems(r)
+    assert rendered
+
+
+def test_refusals_artifact_digest_mismatch_fail_closed(tmp_path):
+    b=clone(tmp_path); plan=load(b,"plan.json"); plan["candidate_generation"]["refusals"]["sha256"]="0"*64; save(b,"plan.json",plan); refresh_plan_binding(b)
+    r,c=run(b); assert c==1 and "candidate_generation.refusals: sha256 mismatch" in problems(r)
+
+
+def test_refusals_artifact_missing_bytes_fail_closed(tmp_path):
+    b=clone(tmp_path); remove_file_entry(b,"artifacts/generation_refusals.json")
+    r,c=run(b); assert c==1 and "referenced artifact bytes absent" in problems(r)
+
+
+def test_measured_row_overlapping_generation_refused_fail_closed(tmp_path):
+    b=clone(tmp_path); rendered=make_one_row_refused(b)
+    # Re-admit the same row as measured/adopted after it was exactly refused.
+    plan=load(b,"plan.json"); cm_path="artifacts/candidate_manifest.json"; cm=load(b,cm_path)
+    original=load(SRC,cm_path); entry=next(e for e in original["entries"] if f"{e['cohort_key']['id']}/run{e['cohort_key']['run']}"==rendered)
+    cm["entries"].append(entry); save(b,cm_path,cm); data=(b/cm_path).read_bytes()
+    plan["candidate_generation"]["candidate_bytes"]["manifest_digest"]=sha(data); plan["candidate_generation"]["candidate_bytes"]["byte_count"]=len(data)
+    save(b,"plan.json",plan); refresh_plan_binding(b)
+    r,c=run(b); assert c==1 and "overlap generation-refused keys" in problems(r)
+
+
+def test_refused_row_unknown_to_plan_fail_closed(tmp_path):
+    b=clone(tmp_path); plan=load(b,"plan.json"); plan["candidate_generation"]["refused_rows"]=["ZZ99-D99/run1"]
+    ref_entry="artifacts/generation_refusals.json"; refs=load(b,ref_entry); refs["entries"]=[{"cohort_key":{"id":"ZZ99-D99","run":1},"fail_bytes_sha256":"1"*64,"byte_count":4,"rejection_record":"model declared FAIL — test refusal"}]
+    save(b,ref_entry,refs); data=(b/ref_entry).read_bytes(); plan["candidate_generation"]["refusals"]["sha256"]=sha(data); plan["candidate_generation"]["refusals"]["byte_count"]=len(data)
+    save(b,"plan.json",plan); refresh_plan_binding(b)
+    r,c=run(b); assert c==1 and "keys absent from frozen plan cohorts" in problems(r)
+
+
+def test_fabricated_generation_refused_statistic_fail_closed(tmp_path):
+    b=clone(tmp_path); rp="report.training.json"; report=load(b,rp); report["aggregation"]["generation_refused"]=["PY03-D05/run1"]; save(b,rp,report); repin(b)
+    r,c=run(b); assert c==1 and "does not exactly account cohort refused keys" in problems(r)
+
+
+def test_refusals_unknown_schema_key_fail_closed(tmp_path):
+    b=clone(tmp_path); rp="report.training.json"; report=load(b,rp); report["aggregation"]["invented_refusal_category"]=[]; save(b,rp,report); repin(b)
+    r,c=run(b); assert c==1 and "report.aggregation: shape mismatch" in problems(r)
+
+
+def test_refusal_aware_all_rows_refused_positive(tmp_path):
+    b=clone(tmp_path); make_all_rows_refused(b)
+    r,c=run(b); assert c==0 and r["outcome"]=="verified", problems(r)
+
+
+def test_refusal_aware_reports_absent_when_all_rows_refused_required(tmp_path):
+    b=clone(tmp_path); make_all_rows_refused(b)
+    # Reintroduce one stale report role: an all-refused cohort must not be measured.
+    shutil.copy(SRC/"report.training.json",b/"report.training.json")
+    pin=load(b,"PINNED_SOURCE.json"); pin["files"].append({"path":"report.training.json","role":"report","sha256":sha((b/"report.training.json").read_bytes())}); save(b,"PINNED_SOURCE.json",pin)
+    r,c=run(b); assert c==1 and "measured rows overlap generation-refused keys" in problems(r)
+
+
+def mutate_refusals_artifact(b,mutate):
+    plan=load(b,"plan.json"); path="artifacts/generation_refusals.json"; obj=load(b,path); mutate(obj); save(b,path,obj)
+    data=(b/path).read_bytes(); plan["candidate_generation"]["refusals"]["sha256"]=sha(data); plan["candidate_generation"]["refusals"]["byte_count"]=len(data)
+    save(b,"plan.json",plan); refresh_plan_binding(b)
+
+
+def test_refusals_rejection_record_prefix_fail_closed(tmp_path):
+    b=clone(tmp_path)
+    def mutate(obj): obj["entries"]=[{"cohort_key":{"id":"PY03-D05","run":1},"fail_bytes_sha256":"1"*64,"byte_count":4,"rejection_record":"parse failure — not a model refusal"}]
+    mutate_refusals_artifact(b,mutate)
+    plan=load(b,"plan.json"); plan["candidate_generation"]["refused_rows"]=["PY03-D05/run1"]; save(b,"plan.json",plan); refresh_plan_binding(b)
+    r,c=run(b); assert c==1 and "verbatim model-refusal rejection record" in problems(r)
+
+
+def test_refusals_duplicate_entry_fail_closed(tmp_path):
+    b=clone(tmp_path)
+    entry={"cohort_key":{"id":"PY03-D05","run":1},"fail_bytes_sha256":"1"*64,"byte_count":4,"rejection_record":"model declared FAIL — test refusal"}
+    def mutate(obj): obj["entries"]=[dict(entry),dict(entry)]
+    mutate_refusals_artifact(b,mutate)
+    plan=load(b,"plan.json"); plan["candidate_generation"]["refused_rows"]=["PY03-D05/run1"]; save(b,"plan.json",plan); refresh_plan_binding(b)
+    r,c=run(b); assert c==1 and "duplicate key PY03-D05/run1" in problems(r)
+
+
+def test_refusals_entries_plan_accounting_mismatch_fail_closed(tmp_path):
+    b=clone(tmp_path)
+    def mutate(obj): obj["entries"]=[]
+    mutate_refusals_artifact(b,mutate)
+    plan=load(b,"plan.json"); plan["candidate_generation"]["refused_rows"]=["PY03-D05/run1"]; save(b,"plan.json",plan); refresh_plan_binding(b)
+    r,c=run(b); assert c==1 and "coverage mismatch against plan refused_rows" in problems(r)
