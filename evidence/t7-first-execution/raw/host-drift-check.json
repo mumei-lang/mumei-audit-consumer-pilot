@@ -1,0 +1,10 @@
+{
+  "adopted_mm_match": true,
+  "adopted_mm_sha256": "806435c5f833671a09e8d876fd8f9f849cda5e9f9db68eee7770f90a0555c4a7",
+  "checked_at": "2026-12-05T11:58:21.234344+00:00",
+  "host_match": true,
+  "host_sha256": "b921ff76d70106be01eab237033769b2fdc1d9f1cd0a745225fc8d4eac016852",
+  "manifest_adopted_mm_sha256": "806435c5f833671a09e8d876fd8f9f849cda5e9f9db68eee7770f90a0555c4a7",
+  "manifest_host_sha256": "b921ff76d70106be01eab237033769b2fdc1d9f1cd0a745225fc8d4eac016852",
+  "schema": "mumei-audit-consumer-pilot.t7-host-drift-check/v0"
+}

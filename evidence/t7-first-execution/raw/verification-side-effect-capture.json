@@ -1,0 +1,22 @@
+{
+  "captured_at": "2026-12-05T11:59:19.127268+00:00",
+  "files": [
+    {
+      "byte_count": 409,
+      "path": "evidence/t7-first-execution/raw/verification-side-effects/.mumei/execution-log.jsonl",
+      "sha256": "7c87b48b3d1bccb012890d44e6042b78fe15ba32a382e688a6e51c7f216e8efe"
+    },
+    {
+      "byte_count": 301,
+      "path": "evidence/t7-first-execution/raw/verification-side-effects/mumei/payment/.mumei/cache/verification_cache.json",
+      "sha256": "d888db45903ec7e59777923a9466be5b5693bd3632b6dcedecb05f07fa57fa89"
+    },
+    {
+      "byte_count": 19,
+      "path": "evidence/t7-first-execution/raw/verification-side-effects/mumei/payment/.mumei_cache",
+      "sha256": "d639d8e7433b4f1121a55353ae260cc47397641a5fb6ef3bc1ebe0fb3972fc61"
+    }
+  ],
+  "note": "verification side-effect files copied byte-exactly after the run when discovered as untracked working-tree outputs; copies preserve produced bytes and are not reconstructions",
+  "schema": "mumei-audit-consumer-pilot.t7-side-effect-capture/v0"
+}

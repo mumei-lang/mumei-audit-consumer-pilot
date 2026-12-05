@@ -1,0 +1,12 @@
+{
+  "artifact": "mumei-demo/templates/payment-ledger-starter/migration-recommendation-gate.json",
+  "boundary": "reading-order evidence only; never correctness/adequacy/approval/semantic-equivalence evidence",
+  "byte_count": 3182,
+  "finished_at": "2026-12-05T11:56:36.288843+00:00",
+  "observed_gate_instance_id": "payment-ledger-gate-2026-12-05-round2",
+  "observed_tier": "T-alloc",
+  "ordering": "gate read before candidate disposition review in this scored execution",
+  "schema": "mumei-audit-consumer-pilot.t7-gate-reading-record/v0",
+  "sha256": "9ebd4b554a38b7aec6bfb40ddfd66c465b353cd97466891d202026e97086cf7e",
+  "started_at": "2026-12-05T11:56:36.288753+00:00"
+}

@@ -1,0 +1,12 @@
+{
+  "boundary": "friction evidence only; not a defect claim",
+  "friction": [
+    "B5 reviewer-time logging machinery absent; only manual timestamps could be captured",
+    "consumer repository did not carry migration-recommendation-gate.json at root; gate had to be read from the producer template checkout",
+    "workflow_dispatch for mumei-post-adoption.yml and mumei-audit.yml returned HTTP 403 resource-not-accessible, so CI retrigger could not be created from this session",
+    "payment-ledger adoption artifacts pre-existed in the consumer repository; this execution is a scored re-execution/review journey, not the first historical adoption",
+    "local reproduction of the composite audit action is documented as outside the ten-minute consumer path; no fresh candidate-list artifact was available locally"
+  ],
+  "recorded_at": "2026-12-05T11:58:21.234344+00:00",
+  "schema": "mumei-audit-consumer-pilot.t7-friction-log/v0"
+}

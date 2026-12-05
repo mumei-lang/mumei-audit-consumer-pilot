@@ -1,0 +1,18 @@
+{
+  "boundary": "fresh verification output for adopted .mm only; not host semantic equivalence or correctness evidence",
+  "command": [
+    "mumei",
+    "verify",
+    "mumei/payment/split_cents.mm",
+    "--json",
+    "--report-dir",
+    "evidence/t7-first-execution/raw/verify-report"
+  ],
+  "exit_code": 0,
+  "finished_at": "2026-12-05T11:57:33.647408+00:00",
+  "schema": "mumei-audit-consumer-pilot.t7-verification-run-record/v0",
+  "started_at": "2026-12-05T11:57:33.478932+00:00",
+  "status_field": "success",
+  "stderr_sha256": "9d7b228c0e77ab69a87b5317a67d1d5b5cc5606f89c04089c5a4aee35c4ed8cc",
+  "stdout_sha256": "efaaa5c8eb73a91c66b718fe267807a51d9f5bacaadb1ab4e9ba4a8b35a6ae6e"
+}

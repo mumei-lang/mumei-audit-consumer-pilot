@@ -1,0 +1,14 @@
+{
+  "boundary": "human judgment path record only; not correctness/adequacy/approval/semantic-equivalence evidence",
+  "candidate_dispositions": [
+    {
+      "candidate": "payment_ledger.split_cents",
+      "disposition": "adopt-with-edits",
+      "rationale": "blocked generated draft was not adopted unchanged; reviewer accepted only the edited repository-owned contract requiring non-negative amount, positive recipient count, and integer quotient/remainder bounds. host semantic equivalence is explicitly not claimed."
+    }
+  ],
+  "gate_reading_record": "evidence/t7-first-execution/raw/gate-reading-record.json",
+  "review_order": "gate reading record created before this disposition record",
+  "reviewed_at": "2026-12-05T11:58:21.234344+00:00",
+  "schema": "mumei-audit-consumer-pilot.t7-review-record/v0"
+}
