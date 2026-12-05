@@ -109,7 +109,7 @@
         "independent_human_partition_present": false,
         "independent_human_partition_required": false
       },
-      "artifact_freshness": true,
+      "artifact_freshness": false,
       "environment": {
         "mismatch_environment_only": false,
         "negative_control_available": true,

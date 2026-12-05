@@ -43,8 +43,10 @@
       "criterion": "C5",
       "result": {
         "boundary": "noise-gate process decision only; never correctness, adequacy, approval, productivity, detection, resolution, separation, semantic equivalence, or adoption success evidence",
-        "decision": "established",
-        "problems": [],
+        "decision": "not_established",
+        "problems": [
+          "artifact is not fresh for this execution"
+        ],
         "schema": "mumei-audit-consumer-pilot.adoption-noise-gate-result/v0"
       }
     },
