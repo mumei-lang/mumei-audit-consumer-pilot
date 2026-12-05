@@ -421,6 +421,7 @@ def test_revision_compatibility_entries_carry_schema_and_lane_profiles():
     assert "d1fd6e2627c97cf595b2ed295545fe0c242f7b73" in rv.PRODUCER_REVISION_COMPATIBILITY
     assert "b3584cb7f30d663e596020c39f1681090656db3f" in rv.PRODUCER_REVISION_COMPATIBILITY
     assert rv.PRODUCER_REVISION_COMPATIBILITY["b3584cb7f30d663e596020c39f1681090656db3f"]["generation_refusal_accounting"] is True
+    assert rv.PRODUCER_REVISION_COMPATIBILITY["53fa2d9d015d00f1fc0609c843c30b6fe6e48a97"]["generation_refusal_accounting"] is True
     assert rv.PRODUCER_REVISION_COMPATIBILITY["24cca20316d29d4ddd239e5f5dd8521ac33a62d1"]["generation_refusal_accounting"] is False
     for entry in rv.PRODUCER_REVISION_COMPATIBILITY.values():
         assert entry["bundle_schema"] == rv.BUNDLE_SCHEMA == rg.BUNDLE_SCHEMA
