@@ -1,0 +1,10 @@
+{
+ "boundary": "exact transcript replay evidence only \u2014 never correctness, adequacy, approval, verifier correctness, detection, resolution, separation, or semantic-equivalence evidence",
+ "mismatch_details": [],
+ "outcome": "verified",
+ "problems": [],
+ "rows": 34,
+ "schema": "mumei-audit-consumer-pilot.iteration2-exact-executor-replay/v1",
+ "verified": 34,
+ "z3_unpinned": []
+}

@@ -1,0 +1,187 @@
+{
+  "boundary": "digest-verified byte reconstruction inventory only \u2014 never correctness, adequacy, approval, verifier correctness, detection, resolution, separation, or semantic-equivalence evidence",
+  "files": [
+    {
+      "byte_count": 320588664,
+      "path": "executor/mumei",
+      "sha256": "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f"
+    },
+    {
+      "byte_count": 297,
+      "path": "ports/GO03-D06/buggy.mm",
+      "sha256": "b70b03501c6fde08ecf66b34a79977f8c15115400828948efb8ff6e6abebecc2"
+    },
+    {
+      "byte_count": 290,
+      "path": "ports/GO03-D06/fixed.mm",
+      "sha256": "6e6de5aeb137177a0b45192b0596aa0af6526a3faad7ac456252678fddd5989d"
+    },
+    {
+      "byte_count": 268,
+      "path": "ports/PY01-D10/buggy.mm",
+      "sha256": "383f6bf99d80328ce95dff163cdad1f51e53a00fd3be53ee88ab8eab1c262903"
+    },
+    {
+      "byte_count": 326,
+      "path": "ports/PY01-D10/fixed.mm",
+      "sha256": "1cc1c0797039b7a8fd5b39bfe7ffc483d7f52a822bd212b3c003f7e52ec6269f"
+    },
+    {
+      "byte_count": 236,
+      "path": "ports/PY03-D03/buggy.mm",
+      "sha256": "8f21cf8f1c238f8692a147c887cdc3f2257be5b869f6aa7a011ef3803eda7521"
+    },
+    {
+      "byte_count": 289,
+      "path": "ports/PY03-D03/fixed.mm",
+      "sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f"
+    },
+    {
+      "byte_count": 272,
+      "path": "ports/PY05-D01/buggy.mm",
+      "sha256": "3c15a7ed69e15842ea5d75fdc790f17ef0cf318d984f91325a44d36f26fd6843"
+    },
+    {
+      "byte_count": 268,
+      "path": "ports/PY05-D01/fixed.mm",
+      "sha256": "fae888cca702b43e602c28e59b309f7e33ae076bbbb2732a084874eb95ef62cc"
+    },
+    {
+      "byte_count": 729,
+      "path": "ports/PY06-D01/buggy.mm",
+      "sha256": "1eeae8ee8f9643bb72af239f48f4007b271156ccfe28f37157d3d9e34993bef9"
+    },
+    {
+      "byte_count": 771,
+      "path": "ports/PY06-D01/fixed.mm",
+      "sha256": "95805951f0a1768a82f4cb82cc86bd9cf21924cb13bcf78ce364f464b7fe50ab"
+    },
+    {
+      "byte_count": 584,
+      "path": "ports/PY07-D01/buggy.mm",
+      "sha256": "2d13e5237488be61a3d19d9ef6f8a6b01a8a670373614a1337ce0e9633a4f80f"
+    },
+    {
+      "byte_count": 691,
+      "path": "ports/PY07-D01/fixed.mm",
+      "sha256": "c0f90d56cd4e8d80849bb8ea5a74834b16690e060638fca1e62d89a52daf891b"
+    },
+    {
+      "byte_count": 782,
+      "path": "ports/PY08-D01/buggy.mm",
+      "sha256": "5761cdaa55128e307aeb1b79f303f3a2bab4b4025bf10569978d6ff0445b7440"
+    },
+    {
+      "byte_count": 870,
+      "path": "ports/PY08-D01/fixed.mm",
+      "sha256": "9fae19e07dbcadff31411c9128c8094b1b335de07f3c29361102305b1a7aec1f"
+    },
+    {
+      "byte_count": 267,
+      "path": "ports/RS01-D04/buggy.mm",
+      "sha256": "3819f503839cd05ebab51f65dea5ec451e1d9ae0ce3f6b9c353229de4dca3d13"
+    },
+    {
+      "byte_count": 330,
+      "path": "ports/RS01-D04/fixed.mm",
+      "sha256": "4d920823330910cd3e927ba9d5e9b4193b6d6d39d85be8770751c80de0b93ce1"
+    },
+    {
+      "byte_count": 220,
+      "path": "ports/RS03-D02/buggy.mm",
+      "sha256": "9f82259f0757e38ebf75db990e9d4739b5026b4e3ec71bd084f555b1e9266b3a"
+    },
+    {
+      "byte_count": 278,
+      "path": "ports/RS03-D02/fixed.mm",
+      "sha256": "9872ee65e80a1ac3d73ca6e1ed92bcaa6f1cdd3d6154e5314ef6bceca50d1efc"
+    },
+    {
+      "byte_count": 294,
+      "path": "ports/SOL01-D07/buggy.mm",
+      "sha256": "3d5069dabcad32e3b70947950625313c1b038f15ef85abde10da9174ed99c1c1"
+    },
+    {
+      "byte_count": 374,
+      "path": "ports/SOL01-D07/fixed.mm",
+      "sha256": "9c372fecaf1ba57992f036206da738731d300a95679faa173d3f932d426d8e6b"
+    },
+    {
+      "byte_count": 263,
+      "path": "ports/SOL03-D08/buggy.mm",
+      "sha256": "7f36933f090c70ba56f9c698cc7e615757c96ef16af94ae1c6876a59694c6e3a"
+    },
+    {
+      "byte_count": 326,
+      "path": "ports/SOL03-D08/fixed.mm",
+      "sha256": "bc25b7cb6f9c66995d4c1f8e36f6349d5db19c589445bb6ba043e3998f1ddba1"
+    },
+    {
+      "byte_count": 540,
+      "path": "ports/TS01-D07/buggy.mm",
+      "sha256": "bc52ce531372b19cf94ef52d5141908a4f3610b36613d9d359f8e586b0713667"
+    },
+    {
+      "byte_count": 539,
+      "path": "ports/TS01-D07/fixed.mm",
+      "sha256": "0218c2c6215a4d7b3d7cc4de41f14d50dfdb3aeff962c220de5c3be1efa44706"
+    },
+    {
+      "byte_count": 249,
+      "path": "ports/TS03-D04/buggy.mm",
+      "sha256": "379e6042b5b36a7c3168c7cd6cc23a5227f0ba63e60b971459456974eb49f1ed"
+    },
+    {
+      "byte_count": 310,
+      "path": "ports/TS03-D04/fixed.mm",
+      "sha256": "66caeb476be34963e2d0e4e23cb234c289a38f8fac952c85be9beb8e29c71636"
+    },
+    {
+      "byte_count": 533,
+      "path": "ports/TS03-D09/buggy.mm",
+      "sha256": "2eefe2f2642356ecc3aabd0c8c9591e1d4b9e91e1a0c95547be14ae433e0b99d"
+    },
+    {
+      "byte_count": 614,
+      "path": "ports/TS03-D09/fixed.mm",
+      "sha256": "6014d6e7744bd01e8375a34afd42babf1a296a660cb800582130d3661e4736bc"
+    },
+    {
+      "byte_count": 486,
+      "path": "ports/TS04-D01/buggy.mm",
+      "sha256": "83ace0a5e91d7292a2db9f11f9e9ac1511f5193b67b6e11f6b9a432da7bb50b5"
+    },
+    {
+      "byte_count": 567,
+      "path": "ports/TS04-D01/fixed.mm",
+      "sha256": "15536fa6d108b0ae7c7cd7d393e6ddce739acb321387bbe0fd9ee847d14afdfa"
+    },
+    {
+      "byte_count": 34331,
+      "path": "sidecar_manifest.json",
+      "sha256": "ff062f07b84ce8f2bc58f08e5193fbeb013a8ee312f3966b217a1f1bf04135d5"
+    },
+    {
+      "byte_count": 34519280,
+      "path": "z3-runtime/lib/libz3.so",
+      "sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4"
+    },
+    {
+      "byte_count": 34519280,
+      "path": "z3-runtime/lib/libz3.so.4",
+      "sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4"
+    }
+  ],
+  "reconstruction_class": "digest_verified_byte_reconstruction",
+  "result": {
+    "byte_count": 386,
+    "file": "exact-executor-replay-v1-result.json",
+    "sha256": "8c171c72f544d9685244eb96475c644271a18e961e72d33c6f4bb262ca2c69d6"
+  },
+  "schema": "mumei-audit-consumer-pilot.round4-exact-replay-reconstruction/v0",
+  "sources": {
+    "executor": "/home/ubuntu/attachments/36b70274-39b0-4747-9ed4-f10e5cdcaef3/mumei",
+    "ports": "mumei-demo producer checkout proofs paths, accepted only after sha256 equality with round-4 sidecar manifest pins",
+    "z3": "/opt/z3-4.14.1/lib/libz3.so dereferenced into libz3.so and libz3.so.4"
+  }
+}
