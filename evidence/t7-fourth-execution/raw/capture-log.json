@@ -1,0 +1,18 @@
+{
+  "actor_model": "automation-assisted agent execution; no independent human reviewer",
+  "artifact_order": [
+    "gate-reading-record.json",
+    "migration-candidate-list.json",
+    "review-record.json",
+    "verification-run-record.json",
+    "periodic-lane/run-metadata.json",
+    "suppression-governance.json",
+    "reviewer-time-events.jsonl",
+    "noise-gate-inputs.json",
+    "noise-gate-results.json"
+  ],
+  "boundary": "capture provenance evidence only",
+  "captured_at": "2026-12-05T14:59:00Z",
+  "schema": "mumei-audit-consumer-pilot.t7-capture-log/v0",
+  "secret_values_recorded": false
+}

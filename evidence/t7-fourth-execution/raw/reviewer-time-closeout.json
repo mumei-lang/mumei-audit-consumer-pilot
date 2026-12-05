@@ -1,0 +1,45 @@
+{
+  "boundary": "reviewer-time process evidence only \u2014 never correctness, adequacy, approval, productivity, defect absence, detection, resolution, separation, or semantic-equivalence evidence",
+  "event_count": 18,
+  "events_byte_count": 7346,
+  "events_sha256": "c4f55868e56c1f037502e2fd3a722457764272b4855c60663bf3d69c1160cb1b",
+  "friction_event_count": 2,
+  "schema": "mumei-audit-consumer-pilot.reviewer-time-closeout/v0",
+  "section_actor_elapsed_seconds": [
+    {
+      "actor_role": "agent_assistant",
+      "elapsed_seconds": 0.102,
+      "runbook_section": "candidate_disposition_review"
+    },
+    {
+      "actor_role": "agent_assistant",
+      "elapsed_seconds": 0.102,
+      "runbook_section": "candidate_list_reconciliation"
+    },
+    {
+      "actor_role": "agent_assistant",
+      "elapsed_seconds": 1.461,
+      "runbook_section": "closeout"
+    },
+    {
+      "actor_role": "agent_assistant",
+      "elapsed_seconds": 0.005,
+      "runbook_section": "gate_reading"
+    },
+    {
+      "actor_role": "agent_assistant",
+      "elapsed_seconds": 1.461,
+      "runbook_section": "governance_record_review"
+    },
+    {
+      "actor_role": "agent_assistant",
+      "elapsed_seconds": 1.429,
+      "runbook_section": "periodic_reverification_reference"
+    },
+    {
+      "actor_role": "agent_assistant",
+      "elapsed_seconds": 1.429,
+      "runbook_section": "post_adoption_verification"
+    }
+  ]
+}

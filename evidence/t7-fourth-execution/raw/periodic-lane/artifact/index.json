@@ -1,0 +1,12 @@
+{
+  "entries": [
+    {
+      "exit_code": 0,
+      "id": "payment_ledger.split_cents",
+      "mm": "mumei/payment/split_cents.mm",
+      "status": "success",
+      "stderr": "periodic-verification/payment_ledger_split_cents.stderr.log",
+      "stdout": "periodic-verification/payment_ledger_split_cents.stdout.json"
+    }
+  ]
+}

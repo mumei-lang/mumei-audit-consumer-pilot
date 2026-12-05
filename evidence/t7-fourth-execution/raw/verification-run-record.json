@@ -1,0 +1,20 @@
+{
+  "boundary": "fresh verification output evidence only \u2014 never host correctness, approval, defect absence, or semantic-equivalence evidence",
+  "executor": {
+    "byte_count": 320588664,
+    "sha256": "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f"
+  },
+  "exit_code": 0,
+  "input": {
+    "byte_count": 361,
+    "path": "mumei/payment/split_cents.mm",
+    "sha256": "806435c5f833671a09e8d876fd8f9f849cda5e9f9db68eee7770f90a0555c4a7"
+  },
+  "ran_at": "2026-12-05T14:57:00Z",
+  "schema": "mumei-audit-consumer-pilot.t7-verification-run-record/v0",
+  "status": "success",
+  "z3_runtime": {
+    "byte_count": 34519280,
+    "sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4"
+  }
+}

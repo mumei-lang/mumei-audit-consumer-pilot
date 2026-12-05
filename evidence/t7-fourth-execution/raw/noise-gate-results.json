@@ -1,0 +1,72 @@
+{
+  "boundary": "noise-gate process decisions only; not criterion establishment by themselves",
+  "results": [
+    {
+      "criterion": "C1",
+      "result": {
+        "boundary": "noise-gate process decision only; never correctness, adequacy, approval, productivity, detection, resolution, separation, semantic equivalence, or adoption success evidence",
+        "decision": "established",
+        "problems": [],
+        "schema": "mumei-audit-consumer-pilot.adoption-noise-gate-result/v0"
+      }
+    },
+    {
+      "criterion": "C2",
+      "result": {
+        "boundary": "noise-gate process decision only; never correctness, adequacy, approval, productivity, detection, resolution, separation, semantic equivalence, or adoption success evidence",
+        "decision": "not-measurable",
+        "problems": [
+          "independent human reviewer partition absent"
+        ],
+        "schema": "mumei-audit-consumer-pilot.adoption-noise-gate-result/v0"
+      }
+    },
+    {
+      "criterion": "C3",
+      "result": {
+        "boundary": "noise-gate process decision only; never correctness, adequacy, approval, productivity, detection, resolution, separation, semantic equivalence, or adoption success evidence",
+        "decision": "established",
+        "problems": [],
+        "schema": "mumei-audit-consumer-pilot.adoption-noise-gate-result/v0"
+      }
+    },
+    {
+      "criterion": "C4",
+      "result": {
+        "boundary": "noise-gate process decision only; never correctness, adequacy, approval, productivity, detection, resolution, separation, semantic equivalence, or adoption success evidence",
+        "decision": "established",
+        "problems": [],
+        "schema": "mumei-audit-consumer-pilot.adoption-noise-gate-result/v0"
+      }
+    },
+    {
+      "criterion": "C5",
+      "result": {
+        "boundary": "noise-gate process decision only; never correctness, adequacy, approval, productivity, detection, resolution, separation, semantic equivalence, or adoption success evidence",
+        "decision": "not_established",
+        "problems": [
+          "artifact is not fresh for this execution"
+        ],
+        "schema": "mumei-audit-consumer-pilot.adoption-noise-gate-result/v0"
+      }
+    },
+    {
+      "criterion": "C6",
+      "result": {
+        "boundary": "noise-gate process decision only; never correctness, adequacy, approval, productivity, detection, resolution, separation, semantic equivalence, or adoption success evidence",
+        "decision": "established",
+        "problems": [],
+        "schema": "mumei-audit-consumer-pilot.adoption-noise-gate-result/v0"
+      }
+    },
+    {
+      "criterion": "C7",
+      "result": {
+        "boundary": "noise-gate process decision only; never correctness, adequacy, approval, productivity, detection, resolution, separation, semantic equivalence, or adoption success evidence",
+        "decision": "established",
+        "problems": [],
+        "schema": "mumei-audit-consumer-pilot.adoption-noise-gate-result/v0"
+      }
+    }
+  ]
+}
