@@ -1,6 +1,7 @@
-import json
+import json,sys
 from pathlib import Path
-from scripts.check_iteration2_validator_regression import check
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+from check_iteration2_validator_regression import check
 
 def test_current_rounds_regression_verified():
  r=check(Path('.')); assert r['outcome']=='verified',r['problems']
