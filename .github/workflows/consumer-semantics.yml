@@ -119,6 +119,7 @@ jobs:
           tests/test_reviewer_time_log.py
           tests/test_semantic_trust_rollup.py
           tests/test_semantic_copy_tier.py
+          tests/test_semantic_copy_spec_alignment.py
           tests/test_spec_validation_rollup.py
           tests/test_suppression_governance.py
           tests/test_unified_recheck.py
