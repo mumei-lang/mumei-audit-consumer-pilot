@@ -1,0 +1,60 @@
+{
+  "boundary": "structural validation regression fixture only; no classification or semantic outcome values are fixture data",
+  "rounds": {
+    "round1": {
+      "persisted_verified": [
+        "measurement-replay-stage1-result.json",
+        "measurement-replay-stage3-result.json"
+      ],
+      "stage1_rows": 26,
+      "stage3_rows": 26
+    },
+    "round2": {
+      "persisted_verified": [
+        "generation-result.json",
+        "measurement-replay-stage1-result.json",
+        "measurement-replay-stage3-retroactive-result.json",
+        "measurement-result.json"
+      ],
+      "stage1_rows": 20,
+      "stage3_rows": 20
+    },
+    "round3": {
+      "persisted_verified": [
+        "generation-result.json",
+        "measurement-replay-stage0-result.json",
+        "measurement-replay-stage1-result.json",
+        "measurement-replay-stage3-result.json",
+        "measurement-replay-stage5-result.json",
+        "measurement-result.json",
+        "replay-sidecar-v2-result.json"
+      ],
+      "stage1_rows": 26,
+      "stage3_rows": 26
+    },
+    "round4": {
+      "persisted_verified": [
+        "exact-executor-replay-v1-result.json",
+        "measurement-replay-stage0-result.json",
+        "measurement-replay-stage1-result.json",
+        "measurement-replay-stage2-result.json",
+        "measurement-replay-stage3-result.json"
+      ],
+      "stage1_rows": 34,
+      "stage3_rows": 34
+    },
+    "round5": {
+      "persisted_verified": [
+        "exact-executor-replay-result.json",
+        "measurement-replay-stage0-result.json",
+        "measurement-replay-stage1-result.json",
+        "measurement-replay-stage2-result.json",
+        "measurement-replay-stage3-result.json",
+        "measurement-replay-stage5-result.json"
+      ],
+      "stage1_rows": 31,
+      "stage3_rows": 31
+    }
+  },
+  "schema": "mumei-audit-consumer-pilot.iteration2-validator-regression-fixture/v0"
+}
