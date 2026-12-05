@@ -1,0 +1,637 @@
+{
+  "boundary": "compatibility-reconstructed partial diagnostic evidence only \u2014 never original exact replay, correctness, adequacy, approval, detection, resolution, separation, or semantic-equivalence evidence",
+  "digest_mismatches": [],
+  "execution_performed": false,
+  "file_inventory": [
+    {
+      "byte_count": 297,
+      "path": "ports/GO03-D06/buggy.mm",
+      "sha256": "b70b03501c6fde08ecf66b34a79977f8c15115400828948efb8ff6e6abebecc2"
+    },
+    {
+      "byte_count": 290,
+      "path": "ports/GO03-D06/fixed.mm",
+      "sha256": "6e6de5aeb137177a0b45192b0596aa0af6526a3faad7ac456252678fddd5989d"
+    },
+    {
+      "byte_count": 268,
+      "path": "ports/PY01-D10/buggy.mm",
+      "sha256": "383f6bf99d80328ce95dff163cdad1f51e53a00fd3be53ee88ab8eab1c262903"
+    },
+    {
+      "byte_count": 326,
+      "path": "ports/PY01-D10/fixed.mm",
+      "sha256": "1cc1c0797039b7a8fd5b39bfe7ffc483d7f52a822bd212b3c003f7e52ec6269f"
+    },
+    {
+      "byte_count": 236,
+      "path": "ports/PY03-D03/buggy.mm",
+      "sha256": "8f21cf8f1c238f8692a147c887cdc3f2257be5b869f6aa7a011ef3803eda7521"
+    },
+    {
+      "byte_count": 289,
+      "path": "ports/PY03-D03/fixed.mm",
+      "sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f"
+    },
+    {
+      "byte_count": 267,
+      "path": "ports/RS01-D04/buggy.mm",
+      "sha256": "3819f503839cd05ebab51f65dea5ec451e1d9ae0ce3f6b9c353229de4dca3d13"
+    },
+    {
+      "byte_count": 330,
+      "path": "ports/RS01-D04/fixed.mm",
+      "sha256": "4d920823330910cd3e927ba9d5e9b4193b6d6d39d85be8770751c80de0b93ce1"
+    },
+    {
+      "byte_count": 220,
+      "path": "ports/RS03-D02/buggy.mm",
+      "sha256": "9f82259f0757e38ebf75db990e9d4739b5026b4e3ec71bd084f555b1e9266b3a"
+    },
+    {
+      "byte_count": 278,
+      "path": "ports/RS03-D02/fixed.mm",
+      "sha256": "9872ee65e80a1ac3d73ca6e1ed92bcaa6f1cdd3d6154e5314ef6bceca50d1efc"
+    },
+    {
+      "byte_count": 294,
+      "path": "ports/SOL01-D07/buggy.mm",
+      "sha256": "3d5069dabcad32e3b70947950625313c1b038f15ef85abde10da9174ed99c1c1"
+    },
+    {
+      "byte_count": 374,
+      "path": "ports/SOL01-D07/fixed.mm",
+      "sha256": "9c372fecaf1ba57992f036206da738731d300a95679faa173d3f932d426d8e6b"
+    },
+    {
+      "byte_count": 263,
+      "path": "ports/SOL03-D08/buggy.mm",
+      "sha256": "7f36933f090c70ba56f9c698cc7e615757c96ef16af94ae1c6876a59694c6e3a"
+    },
+    {
+      "byte_count": 326,
+      "path": "ports/SOL03-D08/fixed.mm",
+      "sha256": "bc25b7cb6f9c66995d4c1f8e36f6349d5db19c589445bb6ba043e3998f1ddba1"
+    },
+    {
+      "byte_count": 540,
+      "path": "ports/TS01-D07/buggy.mm",
+      "sha256": "bc52ce531372b19cf94ef52d5141908a4f3610b36613d9d359f8e586b0713667"
+    },
+    {
+      "byte_count": 539,
+      "path": "ports/TS01-D07/fixed.mm",
+      "sha256": "0218c2c6215a4d7b3d7cc4de41f14d50dfdb3aeff962c220de5c3be1efa44706"
+    },
+    {
+      "byte_count": 249,
+      "path": "ports/TS03-D04/buggy.mm",
+      "sha256": "379e6042b5b36a7c3168c7cd6cc23a5227f0ba63e60b971459456974eb49f1ed"
+    },
+    {
+      "byte_count": 310,
+      "path": "ports/TS03-D04/fixed.mm",
+      "sha256": "66caeb476be34963e2d0e4e23cb234c289a38f8fac952c85be9beb8e29c71636"
+    },
+    {
+      "byte_count": 533,
+      "path": "ports/TS03-D09/buggy.mm",
+      "sha256": "2eefe2f2642356ecc3aabd0c8c9591e1d4b9e91e1a0c95547be14ae433e0b99d"
+    },
+    {
+      "byte_count": 614,
+      "path": "ports/TS03-D09/fixed.mm",
+      "sha256": "6014d6e7744bd01e8375a34afd42babf1a296a660cb800582130d3661e4736bc"
+    }
+  ],
+  "missing_source_bytes": [],
+  "original_exact_replay": false,
+  "outcome": "compatibility_reconstructed",
+  "port_rows_digest_verified": 26,
+  "port_rows_total": 26,
+  "producer_checkout_used_for_port_bytes": "/home/ubuntu/repos/mumei-demo-round5-generation",
+  "reconstruction_class": "compatibility_reconstructed",
+  "rows": [
+    {
+      "port_path": "proofs/go/go-03-auth-gateway/GO03-D06",
+      "row": "GO03-D06/run1",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 297,
+          "digest_matches_historical_pin": true,
+          "path": "ports/GO03-D06/buggy.mm",
+          "sha256": "b70b03501c6fde08ecf66b34a79977f8c15115400828948efb8ff6e6abebecc2"
+        },
+        "fixed": {
+          "byte_count": 290,
+          "digest_matches_historical_pin": true,
+          "path": "ports/GO03-D06/fixed.mm",
+          "sha256": "6e6de5aeb137177a0b45192b0596aa0af6526a3faad7ac456252678fddd5989d"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/go/go-03-auth-gateway/GO03-D06",
+      "row": "GO03-D06/run2",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 297,
+          "digest_matches_historical_pin": true,
+          "path": "ports/GO03-D06/buggy.mm",
+          "sha256": "b70b03501c6fde08ecf66b34a79977f8c15115400828948efb8ff6e6abebecc2"
+        },
+        "fixed": {
+          "byte_count": 290,
+          "digest_matches_historical_pin": true,
+          "path": "ports/GO03-D06/fixed.mm",
+          "sha256": "6e6de5aeb137177a0b45192b0596aa0af6526a3faad7ac456252678fddd5989d"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/go/go-03-auth-gateway/GO03-D06",
+      "row": "GO03-D06/run3",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 297,
+          "digest_matches_historical_pin": true,
+          "path": "ports/GO03-D06/buggy.mm",
+          "sha256": "b70b03501c6fde08ecf66b34a79977f8c15115400828948efb8ff6e6abebecc2"
+        },
+        "fixed": {
+          "byte_count": 290,
+          "digest_matches_historical_pin": true,
+          "path": "ports/GO03-D06/fixed.mm",
+          "sha256": "6e6de5aeb137177a0b45192b0596aa0af6526a3faad7ac456252678fddd5989d"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/python/py-01-expense-tracker/PY01-D10",
+      "row": "PY01-D10/run1",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 268,
+          "digest_matches_historical_pin": true,
+          "path": "ports/PY01-D10/buggy.mm",
+          "sha256": "383f6bf99d80328ce95dff163cdad1f51e53a00fd3be53ee88ab8eab1c262903"
+        },
+        "fixed": {
+          "byte_count": 326,
+          "digest_matches_historical_pin": true,
+          "path": "ports/PY01-D10/fixed.mm",
+          "sha256": "1cc1c0797039b7a8fd5b39bfe7ffc483d7f52a822bd212b3c003f7e52ec6269f"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/python/py-01-expense-tracker/PY01-D10",
+      "row": "PY01-D10/run2",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 268,
+          "digest_matches_historical_pin": true,
+          "path": "ports/PY01-D10/buggy.mm",
+          "sha256": "383f6bf99d80328ce95dff163cdad1f51e53a00fd3be53ee88ab8eab1c262903"
+        },
+        "fixed": {
+          "byte_count": 326,
+          "digest_matches_historical_pin": true,
+          "path": "ports/PY01-D10/fixed.mm",
+          "sha256": "1cc1c0797039b7a8fd5b39bfe7ffc483d7f52a822bd212b3c003f7e52ec6269f"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/python/py-03-ledger-api/PY03-D03",
+      "row": "PY03-D03/run1",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 236,
+          "digest_matches_historical_pin": true,
+          "path": "ports/PY03-D03/buggy.mm",
+          "sha256": "8f21cf8f1c238f8692a147c887cdc3f2257be5b869f6aa7a011ef3803eda7521"
+        },
+        "fixed": {
+          "byte_count": 289,
+          "digest_matches_historical_pin": true,
+          "path": "ports/PY03-D03/fixed.mm",
+          "sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/python/py-03-ledger-api/PY03-D03",
+      "row": "PY03-D03/run2",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 236,
+          "digest_matches_historical_pin": true,
+          "path": "ports/PY03-D03/buggy.mm",
+          "sha256": "8f21cf8f1c238f8692a147c887cdc3f2257be5b869f6aa7a011ef3803eda7521"
+        },
+        "fixed": {
+          "byte_count": 289,
+          "digest_matches_historical_pin": true,
+          "path": "ports/PY03-D03/fixed.mm",
+          "sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/python/py-03-ledger-api/PY03-D03",
+      "row": "PY03-D03/run3",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 236,
+          "digest_matches_historical_pin": true,
+          "path": "ports/PY03-D03/buggy.mm",
+          "sha256": "8f21cf8f1c238f8692a147c887cdc3f2257be5b869f6aa7a011ef3803eda7521"
+        },
+        "fixed": {
+          "byte_count": 289,
+          "digest_matches_historical_pin": true,
+          "path": "ports/PY03-D03/fixed.mm",
+          "sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/rust/rs-01-bank-core/RS01-D04",
+      "row": "RS01-D04/run1",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 267,
+          "digest_matches_historical_pin": true,
+          "path": "ports/RS01-D04/buggy.mm",
+          "sha256": "3819f503839cd05ebab51f65dea5ec451e1d9ae0ce3f6b9c353229de4dca3d13"
+        },
+        "fixed": {
+          "byte_count": 330,
+          "digest_matches_historical_pin": true,
+          "path": "ports/RS01-D04/fixed.mm",
+          "sha256": "4d920823330910cd3e927ba9d5e9b4193b6d6d39d85be8770751c80de0b93ce1"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/rust/rs-01-bank-core/RS01-D04",
+      "row": "RS01-D04/run2",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 267,
+          "digest_matches_historical_pin": true,
+          "path": "ports/RS01-D04/buggy.mm",
+          "sha256": "3819f503839cd05ebab51f65dea5ec451e1d9ae0ce3f6b9c353229de4dca3d13"
+        },
+        "fixed": {
+          "byte_count": 330,
+          "digest_matches_historical_pin": true,
+          "path": "ports/RS01-D04/fixed.mm",
+          "sha256": "4d920823330910cd3e927ba9d5e9b4193b6d6d39d85be8770751c80de0b93ce1"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/rust/rs-01-bank-core/RS01-D04",
+      "row": "RS01-D04/run3",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 267,
+          "digest_matches_historical_pin": true,
+          "path": "ports/RS01-D04/buggy.mm",
+          "sha256": "3819f503839cd05ebab51f65dea5ec451e1d9ae0ce3f6b9c353229de4dca3d13"
+        },
+        "fixed": {
+          "byte_count": 330,
+          "digest_matches_historical_pin": true,
+          "path": "ports/RS01-D04/fixed.mm",
+          "sha256": "4d920823330910cd3e927ba9d5e9b4193b6d6d39d85be8770751c80de0b93ce1"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/rust/rs-03-matrix-tool/RS03-D02",
+      "row": "RS03-D02/run1",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 220,
+          "digest_matches_historical_pin": true,
+          "path": "ports/RS03-D02/buggy.mm",
+          "sha256": "9f82259f0757e38ebf75db990e9d4739b5026b4e3ec71bd084f555b1e9266b3a"
+        },
+        "fixed": {
+          "byte_count": 278,
+          "digest_matches_historical_pin": true,
+          "path": "ports/RS03-D02/fixed.mm",
+          "sha256": "9872ee65e80a1ac3d73ca6e1ed92bcaa6f1cdd3d6154e5314ef6bceca50d1efc"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/rust/rs-03-matrix-tool/RS03-D02",
+      "row": "RS03-D02/run2",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 220,
+          "digest_matches_historical_pin": true,
+          "path": "ports/RS03-D02/buggy.mm",
+          "sha256": "9f82259f0757e38ebf75db990e9d4739b5026b4e3ec71bd084f555b1e9266b3a"
+        },
+        "fixed": {
+          "byte_count": 278,
+          "digest_matches_historical_pin": true,
+          "path": "ports/RS03-D02/fixed.mm",
+          "sha256": "9872ee65e80a1ac3d73ca6e1ed92bcaa6f1cdd3d6154e5314ef6bceca50d1efc"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/rust/rs-03-matrix-tool/RS03-D02",
+      "row": "RS03-D02/run3",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 220,
+          "digest_matches_historical_pin": true,
+          "path": "ports/RS03-D02/buggy.mm",
+          "sha256": "9f82259f0757e38ebf75db990e9d4739b5026b4e3ec71bd084f555b1e9266b3a"
+        },
+        "fixed": {
+          "byte_count": 278,
+          "digest_matches_historical_pin": true,
+          "path": "ports/RS03-D02/fixed.mm",
+          "sha256": "9872ee65e80a1ac3d73ca6e1ed92bcaa6f1cdd3d6154e5314ef6bceca50d1efc"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/solidity/sol-01-token-vault/SOL01-D07",
+      "row": "SOL01-D07/run1",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 294,
+          "digest_matches_historical_pin": true,
+          "path": "ports/SOL01-D07/buggy.mm",
+          "sha256": "3d5069dabcad32e3b70947950625313c1b038f15ef85abde10da9174ed99c1c1"
+        },
+        "fixed": {
+          "byte_count": 374,
+          "digest_matches_historical_pin": true,
+          "path": "ports/SOL01-D07/fixed.mm",
+          "sha256": "9c372fecaf1ba57992f036206da738731d300a95679faa173d3f932d426d8e6b"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/solidity/sol-01-token-vault/SOL01-D07",
+      "row": "SOL01-D07/run2",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 294,
+          "digest_matches_historical_pin": true,
+          "path": "ports/SOL01-D07/buggy.mm",
+          "sha256": "3d5069dabcad32e3b70947950625313c1b038f15ef85abde10da9174ed99c1c1"
+        },
+        "fixed": {
+          "byte_count": 374,
+          "digest_matches_historical_pin": true,
+          "path": "ports/SOL01-D07/fixed.mm",
+          "sha256": "9c372fecaf1ba57992f036206da738731d300a95679faa173d3f932d426d8e6b"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/solidity/sol-01-token-vault/SOL01-D07",
+      "row": "SOL01-D07/run3",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 294,
+          "digest_matches_historical_pin": true,
+          "path": "ports/SOL01-D07/buggy.mm",
+          "sha256": "3d5069dabcad32e3b70947950625313c1b038f15ef85abde10da9174ed99c1c1"
+        },
+        "fixed": {
+          "byte_count": 374,
+          "digest_matches_historical_pin": true,
+          "path": "ports/SOL01-D07/fixed.mm",
+          "sha256": "9c372fecaf1ba57992f036206da738731d300a95679faa173d3f932d426d8e6b"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/solidity/sol-03-staking-rewards/SOL03-D08",
+      "row": "SOL03-D08/run2",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 263,
+          "digest_matches_historical_pin": true,
+          "path": "ports/SOL03-D08/buggy.mm",
+          "sha256": "7f36933f090c70ba56f9c698cc7e615757c96ef16af94ae1c6876a59694c6e3a"
+        },
+        "fixed": {
+          "byte_count": 326,
+          "digest_matches_historical_pin": true,
+          "path": "ports/SOL03-D08/fixed.mm",
+          "sha256": "bc25b7cb6f9c66995d4c1f8e36f6349d5db19c589445bb6ba043e3998f1ddba1"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/solidity/sol-03-staking-rewards/SOL03-D08",
+      "row": "SOL03-D08/run3",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 263,
+          "digest_matches_historical_pin": true,
+          "path": "ports/SOL03-D08/buggy.mm",
+          "sha256": "7f36933f090c70ba56f9c698cc7e615757c96ef16af94ae1c6876a59694c6e3a"
+        },
+        "fixed": {
+          "byte_count": 326,
+          "digest_matches_historical_pin": true,
+          "path": "ports/SOL03-D08/fixed.mm",
+          "sha256": "bc25b7cb6f9c66995d4c1f8e36f6349d5db19c589445bb6ba043e3998f1ddba1"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/typescript/ts-01-task-board/TS01-D07",
+      "row": "TS01-D07/run3",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 540,
+          "digest_matches_historical_pin": true,
+          "path": "ports/TS01-D07/buggy.mm",
+          "sha256": "bc52ce531372b19cf94ef52d5141908a4f3610b36613d9d359f8e586b0713667"
+        },
+        "fixed": {
+          "byte_count": 539,
+          "digest_matches_historical_pin": true,
+          "path": "ports/TS01-D07/fixed.mm",
+          "sha256": "0218c2c6215a4d7b3d7cc4de41f14d50dfdb3aeff962c220de5c3be1efa44706"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D04",
+      "row": "TS03-D04/run1",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 249,
+          "digest_matches_historical_pin": true,
+          "path": "ports/TS03-D04/buggy.mm",
+          "sha256": "379e6042b5b36a7c3168c7cd6cc23a5227f0ba63e60b971459456974eb49f1ed"
+        },
+        "fixed": {
+          "byte_count": 310,
+          "digest_matches_historical_pin": true,
+          "path": "ports/TS03-D04/fixed.mm",
+          "sha256": "66caeb476be34963e2d0e4e23cb234c289a38f8fac952c85be9beb8e29c71636"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D04",
+      "row": "TS03-D04/run2",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 249,
+          "digest_matches_historical_pin": true,
+          "path": "ports/TS03-D04/buggy.mm",
+          "sha256": "379e6042b5b36a7c3168c7cd6cc23a5227f0ba63e60b971459456974eb49f1ed"
+        },
+        "fixed": {
+          "byte_count": 310,
+          "digest_matches_historical_pin": true,
+          "path": "ports/TS03-D04/fixed.mm",
+          "sha256": "66caeb476be34963e2d0e4e23cb234c289a38f8fac952c85be9beb8e29c71636"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D04",
+      "row": "TS03-D04/run3",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 249,
+          "digest_matches_historical_pin": true,
+          "path": "ports/TS03-D04/buggy.mm",
+          "sha256": "379e6042b5b36a7c3168c7cd6cc23a5227f0ba63e60b971459456974eb49f1ed"
+        },
+        "fixed": {
+          "byte_count": 310,
+          "digest_matches_historical_pin": true,
+          "path": "ports/TS03-D04/fixed.mm",
+          "sha256": "66caeb476be34963e2d0e4e23cb234c289a38f8fac952c85be9beb8e29c71636"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D09",
+      "row": "TS03-D09/run1",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 533,
+          "digest_matches_historical_pin": true,
+          "path": "ports/TS03-D09/buggy.mm",
+          "sha256": "2eefe2f2642356ecc3aabd0c8c9591e1d4b9e91e1a0c95547be14ae433e0b99d"
+        },
+        "fixed": {
+          "byte_count": 614,
+          "digest_matches_historical_pin": true,
+          "path": "ports/TS03-D09/fixed.mm",
+          "sha256": "6014d6e7744bd01e8375a34afd42babf1a296a660cb800582130d3661e4736bc"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D09",
+      "row": "TS03-D09/run2",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 533,
+          "digest_matches_historical_pin": true,
+          "path": "ports/TS03-D09/buggy.mm",
+          "sha256": "2eefe2f2642356ecc3aabd0c8c9591e1d4b9e91e1a0c95547be14ae433e0b99d"
+        },
+        "fixed": {
+          "byte_count": 614,
+          "digest_matches_historical_pin": true,
+          "path": "ports/TS03-D09/fixed.mm",
+          "sha256": "6014d6e7744bd01e8375a34afd42babf1a296a660cb800582130d3661e4736bc"
+        }
+      }
+    },
+    {
+      "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D09",
+      "row": "TS03-D09/run3",
+      "status": "digest_verified",
+      "variants": {
+        "buggy": {
+          "byte_count": 533,
+          "digest_matches_historical_pin": true,
+          "path": "ports/TS03-D09/buggy.mm",
+          "sha256": "2eefe2f2642356ecc3aabd0c8c9591e1d4b9e91e1a0c95547be14ae433e0b99d"
+        },
+        "fixed": {
+          "byte_count": 614,
+          "digest_matches_historical_pin": true,
+          "path": "ports/TS03-D09/fixed.mm",
+          "sha256": "6014d6e7744bd01e8375a34afd42babf1a296a660cb800582130d3661e4736bc"
+        }
+      }
+    }
+  ],
+  "runtime_closure": {
+    "executor_bytes": {
+      "historical_pin": {
+        "commit_basis": "operator-declared build-time input \u2014 the binary was built from this exact commit; never post-hoc inferred",
+        "sha256": "53be2798fc491b291e51edeabeb9cc87382be0e88bb87ca5c4445a2fa9d61394",
+        "source_commit": "addc323d7ab5f6eecbd1754588945db96d2240c2",
+        "version": "mumei 0.7.3"
+      },
+      "reason": "round-1 pinned executor bytes unavailable",
+      "status": "not_included"
+    },
+    "invocation_contract": {
+      "reason": "no complete historical invocation/environment contract in round-1/2 bundle",
+      "status": "not_established"
+    },
+    "vacuity_witness_raw_values": {
+      "reason": "raw witness values absent from round-1/2 evidence; pass/fail outcomes cannot reconstruct them",
+      "status": "not_included"
+    },
+    "z3_runtime_bytes": {
+      "reason": "no historical z3 runtime byte/digest pin in round-1/2 bundle",
+      "status": "not_included"
+    }
+  },
+  "schema": "mumei-audit-consumer-pilot.iteration2-partial-diagnostic-sidecar/v0",
+  "source_round_bundle": "/home/ubuntu/repos/mumei-audit-consumer-pilot/evidence/iteration2-real-bundles/round1",
+  "unique_port_files": 20
+}
