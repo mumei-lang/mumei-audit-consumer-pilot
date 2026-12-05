@@ -22,7 +22,7 @@ def main():
  if code==0:
   print(json.dumps({'trigger':'workflow_dispatch','fallback_needed':False},sort_keys=True));return 0
  forbidden='403' in err or 'HTTP 403' in err or 'Resource not accessible' in err
- result={'trigger':'workflow_dispatch_failed','fallback_needed':forbidden,'fallback':'commit a nonce change to .mumei/periodic-freshness-trigger.json through the normal reviewed PR path, which triggers the push lane without bypassing permissions','stderr_excerpt':err[-300:]}
+ result={'trigger':'workflow_dispatch_failed','fallback_needed':forbidden,'permission_error_detected':forbidden,'fallback':'commit a nonce change to .mumei/periodic-freshness-trigger.json through the normal reviewed PR path, which triggers the push lane without bypassing permissions'}
  if forbidden and a.write_fallback_trigger:
   result['nonce_trigger']=write_nonce()
  print(json.dumps(result,sort_keys=True));return 1 if not forbidden else 0
