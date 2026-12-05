@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 """Fail-closed validator for weekly-lane observation evidence."""
 import argparse, hashlib, json
+from datetime import datetime
 from pathlib import Path
 
 CLASSES={"observed_success","observed_lane_failure","infrastructure_failure","not_established","not_applicable"}
-PRE_KEYS={"schema","observation_id","lanes","scoring_rubric_version","allowed_sources","fail_closed_conditions","observer_actor_type","independence_boundary","created_at"}
+PRE_KEYS={"schema","observation_id","lanes","scoring_rubric_version","allowed_sources","fail_closed_conditions","observer_actor_type","independence_boundary","created_at","target_repository","workflow_path","scheduled_window_start","scheduled_window_end"}
 SCORING_KEYS={"schema","observation_id","lane_results","scored_at","scoring_rubric_version"}
 LANE_KEYS={"lane","classification","evidence_references","rationale"}
 MANIFEST_KEYS={"schema","observation_id","captured_at","files"}
 FILE_KEYS={"path","sha256","byte_count"}
+ARTIFACT_INVENTORY_KEYS={"artifacts","note"}
+ARTIFACT_BASE_KEYS={"id","name","size_in_bytes","expired"}
+WORKFLOW_RUN_KEYS={"repository","run_id","workflow_id","run_number","run_attempt","name","path","head_sha","event","status","conclusion","created_at","updated_at","html_url"}
+REQUIRED_CAPTURE_FILES={"pre-registration.json","scoring.json","workflow-run.json","jobs.json","artifact-inventory.json","workflow.yml"}
 
 def load(p,problems,label):
     try: return json.loads(p.read_text())
-    except Exception as e: problems.append(f"{label}: unreadable json"); return None
+    except Exception: problems.append(f"{label}: unreadable json"); return None
 
 def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest(),p.stat().st_size
 
@@ -21,14 +26,27 @@ def exact(obj,keys,label,problems):
     if set(obj)!=keys: problems.append(f"{label}: exact keys violation"); return False
     return True
 
+def parse_time(value):
+    if not isinstance(value,str): return None
+    try:
+        parsed=datetime.fromisoformat(value.replace("Z","+00:00"))
+    except ValueError: return None
+    return parsed if parsed.tzinfo is not None else None
+
 def validate(root:Path):
     problems=[]; inventory={}
     pre=load(root/"pre-registration.json",problems,"pre-registration")
     scoring=load(root/"scoring.json",problems,"scoring")
     manifest=load(root/"capture-manifest.json",problems,"capture-manifest")
+    workflow_run=load(root/"workflow-run.json",problems,"workflow-run")
+    artifact_inventory=load(root/"artifact-inventory.json",problems,"artifact-inventory")
     if exact(pre,PRE_KEYS,"pre-registration",problems):
         if pre["schema"]!="mumei-audit-consumer-pilot.weekly-observation-pre-registration/v0": problems.append("pre-registration schema mismatch")
         if not isinstance(pre["lanes"],list) or not pre["lanes"]: problems.append("pre-registration lanes: non-empty list required")
+        if not isinstance(pre["target_repository"],str) or "/" not in pre["target_repository"]: problems.append("pre-registration target_repository malformed")
+        if not isinstance(pre["workflow_path"],str) or not pre["workflow_path"].startswith(".github/workflows/"): problems.append("pre-registration workflow_path malformed")
+        start=parse_time(pre["scheduled_window_start"]); end=parse_time(pre["scheduled_window_end"])
+        if start is None or end is None or end<=start: problems.append("pre-registration scheduled window malformed")
     if exact(scoring,SCORING_KEYS,"scoring",problems):
         if scoring["schema"]!="mumei-audit-consumer-pilot.weekly-observation-scoring/v0": problems.append("scoring schema mismatch")
         if not isinstance(scoring["lane_results"],list) or not scoring["lane_results"]: problems.append("lane_results: non-empty list required")
@@ -37,21 +55,56 @@ def validate(root:Path):
                 if exact(lane,LANE_KEYS,f"lane_results[{i}]",problems):
                     if lane["classification"] not in CLASSES: problems.append(f"lane_results[{i}]: unknown classification")
                     if not isinstance(lane["evidence_references"],list): problems.append(f"lane_results[{i}]: evidence_references list required")
+    if exact(workflow_run,WORKFLOW_RUN_KEYS,"workflow-run",problems):
+        if workflow_run["event"]!="schedule": problems.append("workflow-run event is not schedule")
+        if workflow_run["status"]!="completed": problems.append("workflow-run is not completed")
+        created=parse_time(workflow_run["created_at"])
+        if created is None: problems.append("workflow-run created_at malformed")
+        if isinstance(pre,dict):
+            if workflow_run.get("repository")!=pre.get("target_repository"): problems.append("workflow-run repository does not match pre-registration")
+            if workflow_run.get("path")!=pre.get("workflow_path"): problems.append("workflow-run workflow path does not match pre-registration")
+            start=parse_time(pre.get("scheduled_window_start")); end=parse_time(pre.get("scheduled_window_end"))
+            if created is not None and start is not None and end is not None and not (start<=created<end): problems.append("workflow-run created outside pre-registered schedule window")
+    if exact(artifact_inventory,ARTIFACT_INVENTORY_KEYS,"artifact-inventory",problems):
+        if not isinstance(artifact_inventory["artifacts"],list): problems.append("artifact-inventory artifacts: list required")
+        else:
+            base=root.resolve()
+            for i,a in enumerate(artifact_inventory["artifacts"]):
+                label=f"artifacts[{i}]"
+                if not isinstance(a,dict) or not ARTIFACT_BASE_KEYS.issubset(a.keys()): problems.append(f"{label}: artifact keys violation"); continue
+                extra=set(a)-ARTIFACT_BASE_KEYS
+                if a.get("expired"):
+                    if extra: problems.append(f"{label}: expired artifact has unexpected fields")
+                    continue
+                if "download_error" in extra:
+                    problems.append(f"{label}: non-expired artifact is not digest-pinned"); continue
+                if extra!={"path","sha256","byte_count"}: problems.append(f"{label}: non-expired artifact digest fields required"); continue
+                rel=a["path"]
+                if not isinstance(rel,str) or Path(rel).is_absolute() or ".." in Path(rel).parts: problems.append(f"{label}: unsafe artifact path"); continue
+                target=(root/rel).resolve()
+                try: target.relative_to(base)
+                except ValueError: problems.append(f"{label}: artifact path escapes root"); continue
+                if not target.is_file(): problems.append(f"{label}: artifact bytes missing"); continue
+                h,n=digest(target)
+                if h!=a["sha256"] or n!=a["byte_count"]: problems.append(f"{label}: artifact digest or byte count mismatch")
     if exact(manifest,MANIFEST_KEYS,"capture-manifest",problems):
         if manifest["schema"]!="mumei-audit-consumer-pilot.weekly-observation-capture/v0": problems.append("capture schema mismatch")
         if not isinstance(manifest["files"],list) or not manifest["files"]: problems.append("manifest files: non-empty list required")
         else:
-            names=[]
+            names=[]; base=root.resolve()
             for i,f in enumerate(manifest["files"]):
                 if exact(f,FILE_KEYS,f"files[{i}]",problems):
                     rel=f["path"]; names.append(rel)
+                    if not isinstance(rel,str) or Path(rel).is_absolute() or ".." in Path(rel).parts:
+                        problems.append(f"files[{i}]: missing or unsafe path"); continue
                     target=(root/rel).resolve()
-                    if target != target or ".." in Path(rel).parts or not target.is_file(): problems.append(f"files[{i}]: missing or unsafe path")
-                    else:
-                        h,n=digest(target)
-                        if h!=f["sha256"] or n!=f["byte_count"]: problems.append(f"files[{i}]: digest or byte count mismatch")
+                    try: target.relative_to(base)
+                    except ValueError: problems.append(f"files[{i}]: path escapes root"); continue
+                    if not target.is_file(): problems.append(f"files[{i}]: missing or unsafe path"); continue
+                    h,n=digest(target)
+                    if h!=f["sha256"] or n!=f["byte_count"]: problems.append(f"files[{i}]: digest or byte count mismatch")
             inventory["manifested_files"]=len(names)
-            for required in ["pre-registration.json","scoring.json"]:
+            for required in sorted(REQUIRED_CAPTURE_FILES):
                 if required not in names: problems.append(f"manifest missing {required}")
     if isinstance(pre,dict) and isinstance(scoring,dict) and pre.get("observation_id")!=scoring.get("observation_id"): problems.append("observation id mismatch")
     if isinstance(manifest,dict) and isinstance(scoring,dict) and manifest.get("observation_id")!=scoring.get("observation_id"): problems.append("manifest/scoring observation id mismatch")
