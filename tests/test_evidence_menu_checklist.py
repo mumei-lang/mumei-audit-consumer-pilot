@@ -68,3 +68,18 @@ def test_escape_subject(tmp_path):
     write(tmp_path, lambda x: x["subject"].update(bundle_path="../outside"))
     _result, code = validate(tmp_path)
     assert code == 1
+
+
+def test_round3_rehearsal_checklist_validates_and_references_existing_bundle_files():
+    root = Path(__file__).resolve().parents[1] / "evidence" / "adoption-rehearsals" / "iteration2-round3"
+    result, code = v.validate(root)
+    assert code == 0 and result["outcome"] == "verified"
+    doc = json.loads((root / "EVIDENCE_MENU_CHECKLIST.json").read_text())
+    assert {c["evidence_class"] for c in doc["checks"]} == v.CLASSES
+    statuses = {c["id"]: c["status"] for c in doc["checks"]}
+    assert statuses["stage2-vacuity-control-closure"] == "not_established"
+    assert statuses["stage4-broad-executor-rerun"] == "not_applicable"
+    for check in doc["checks"]:
+        reference = check["evidence_reference"]
+        if reference.startswith("bundle/"):
+            assert (root / reference).is_file(), reference

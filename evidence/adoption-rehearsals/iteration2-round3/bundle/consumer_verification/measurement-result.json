@@ -1,0 +1,81 @@
+{
+  "schema": "mumei-audit-consumer-pilot.iteration2-v2-evidence-recheck/v1",
+  "outcome": "verified",
+  "boundary": "independent consumer re-check of internal consistency, digest integrity, schema exactness, strict reference resolution, evidence-class consistency, and wholesale invalidation demotion only — never correctness, adequacy, approval, resolution, separation, detection, or semantic-equivalence evidence",
+  "consumer_verified": [
+    "multi-cohort bundle file/digest identity",
+    "plan/report exact schemas and frozen baseline/classification re-application",
+    "measurement manifest executor identity, full-cohort coverage agreement, and invalidation digest chain",
+    "strict access-reference resolution, per-cohort adopted/refused exact coverage, and artifact digest recomputation",
+    "bundle/report/plan evidence-class coherence and optional artifact marker consistency",
+    "candidate manifest/policy/artifact chain across all reports",
+    "iteration-1 baseline and witness artifact byte/verdict agreement"
+  ],
+  "consumer_verification_scope": [
+    "multi-cohort bundle file/digest identity",
+    "plan/report exact schemas and frozen baseline/classification re-application",
+    "measurement manifest executor identity, full-cohort coverage agreement, and invalidation digest chain",
+    "strict access-reference resolution, per-cohort adopted/refused exact coverage, and artifact digest recomputation",
+    "bundle/report/plan evidence-class coherence and optional artifact marker consistency",
+    "candidate manifest/policy/artifact chain across all reports",
+    "iteration-1 baseline and witness artifact byte/verdict agreement"
+  ],
+  "producer_declared_not_consumer_verified": [
+    "access log completeness and access-phase truth",
+    "actor identity and declared timestamps",
+    "executor binary existence/authenticity and policy-document authority",
+    "FAIL response byte content and refusal circumstances beyond pinned digest/byte-count/rejection-record shape",
+    "semantic appropriateness of candidate artifacts and measurement outcomes unless independently re-executed",
+    "held-out non-access and freeze-time process ordering beyond strict resolution of declared log entries",
+    "semantic adequacy, correctness, approval, resolution, separation, detection, and semantic equivalence"
+  ],
+  "wholesale_invalidation_demotion": false,
+  "checks": [
+    {
+      "check": "bundle_v1_shape_and_file_digests",
+      "ok": true,
+      "detail": "bundle v1 shape and file digests"
+    },
+    {
+      "check": "plan_v2_schema",
+      "ok": true,
+      "detail": "plan v2 schema"
+    },
+    {
+      "check": "report_collection_cohort_uniqueness",
+      "ok": true,
+      "detail": "report collection cohort uniqueness"
+    },
+    {
+      "check": "invalidation_record_shape_and_plan_binding",
+      "ok": true,
+      "detail": "invalidation record shape and plan binding"
+    },
+    {
+      "check": "invalidation_record_evidence_bytes",
+      "ok": true,
+      "detail": "invalidation record evidence bytes"
+    },
+    {
+      "check": "measurement_manifest_shape",
+      "ok": true,
+      "detail": "measurement manifest shape"
+    },
+    {
+      "check": "manifest_cross_binding_access_and_cohorts",
+      "ok": true,
+      "detail": "manifest cross binding access and cohorts"
+    },
+    {
+      "check": "all_report_rows_candidate_baseline_witness_bytes",
+      "ok": true,
+      "detail": "all report rows candidate baseline witness bytes"
+    },
+    {
+      "check": "bundle_declared_class_consistency",
+      "ok": true,
+      "detail": "bundle declared class consistency"
+    }
+  ],
+  "problems": []
+}
