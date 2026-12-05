@@ -81,6 +81,7 @@ jobs:
           tests/test_evidence_join.py
           tests/test_evidence_menu_checklist.py
           tests/test_executor_environment_control.py
+          tests/test_execution_certificate_native_join.py
           tests/test_executor_environment_control_summary.py
           tests/test_executor_negative_control.py
           tests/test_iteration2_bundle_acceptance.py
