@@ -76,6 +76,7 @@ jobs:
           tests/test_acceptance_vocabulary_mapping.py
           tests/test_adoption_noise_gate.py
           tests/test_ci_lane_coverage.py
+          tests/test_clean_journey_fixture.py
           tests/test_decision_evidence_validation.py
           tests/test_defer_decision_consumer_recheck.py
           tests/test_evidence_join.py

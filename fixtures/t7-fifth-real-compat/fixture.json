@@ -1,0 +1,31 @@
+{
+  "schema": "mumei-audit-consumer-pilot.clean-journey-fixture/v0",
+  "fixture_id": "t7-fifth-real-compat",
+  "fixture_family": "real-compat",
+  "source_execution": "t7-fifth",
+  "evidence_root": "evidence/t7-fifth-execution",
+  "artifact_index_path": "artifact-digest-index.json",
+  "cleanliness": "not_clean_real_execution",
+  "established_criteria": ["C1", "C3", "C4", "C5", "C6", "C7"],
+  "not_measurable_criteria": ["C2"],
+  "declared_deviations": [
+    "preexisting_adoption_state",
+    "workflow_dispatch_permission_failure",
+    "historical_suppression_rationale_unavailable",
+    "reviewer_time_logging_backfilled",
+    "periodic_trigger_ordering_deviation",
+    "preregistration_prose_timestamp_imprecise"
+  ],
+  "required_records": [
+    "raw/execution-start-record.json",
+    "raw/gate-reading-record.json",
+    "raw/noise-gate-inputs.json",
+    "raw/noise-gate-results.json",
+    "raw/friction-log.json",
+    "raw/reviewer-time-events.jsonl",
+    "raw/periodic-lane/run-metadata.json",
+    "raw/periodic-lane/freshness-validation.json",
+    "raw/suppression-governance-validation.stdout.json"
+  ],
+  "boundary": "canonical real-compat fixture for process validation only; not a clean synthetic journey and never correctness, adequacy, approval, adoption success, productivity, semantic equivalence, lane reliability, or outcome-quality evidence"
+}
