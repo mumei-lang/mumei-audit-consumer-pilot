@@ -73,6 +73,7 @@ jobs:
       - run: python3 scripts/check_ci_lane_coverage.py
       - run: >-
           python3 -m pytest
+          tests/test_acceptance_vocabulary_mapping.py
           tests/test_adoption_noise_gate.py
           tests/test_ci_lane_coverage.py
           tests/test_decision_evidence_validation.py
