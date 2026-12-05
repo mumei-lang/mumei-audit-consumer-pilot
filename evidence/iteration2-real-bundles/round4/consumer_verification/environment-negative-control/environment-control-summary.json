@@ -1,0 +1,2040 @@
+{
+  "altered_environment": {
+    "exact_match_rows": 5,
+    "z3_sha256": "110399eb5b056236772889505fce7a9e862a81653f941e20da2d213d2a02d8a5"
+  },
+  "altered_result": {
+    "problems": [
+      "GO03-D06/run1: divergence or input error",
+      "GO03-D06/run2: divergence or input error",
+      "GO03-D06/run3: divergence or input error",
+      "PY01-D10/run1: divergence or input error",
+      "PY01-D10/run2: divergence or input error",
+      "PY03-D03/run1: divergence or input error",
+      "PY03-D03/run2: divergence or input error",
+      "PY06-D01/run1: divergence or input error",
+      "PY06-D01/run2: divergence or input error",
+      "PY06-D01/run3: divergence or input error",
+      "PY07-D01/run1: divergence or input error",
+      "PY07-D01/run2: divergence or input error",
+      "PY07-D01/run3: divergence or input error",
+      "PY08-D01/run1: divergence or input error",
+      "PY08-D01/run3: divergence or input error",
+      "RS01-D04/run1: divergence or input error",
+      "RS03-D02/run3: divergence or input error",
+      "SOL01-D07/run2: divergence or input error",
+      "SOL01-D07/run3: divergence or input error",
+      "TS01-D07/run3: divergence or input error",
+      "TS03-D04/run1: divergence or input error",
+      "TS03-D04/run2: divergence or input error",
+      "TS03-D04/run3: divergence or input error",
+      "TS03-D09/run1: divergence or input error",
+      "TS03-D09/run2: divergence or input error",
+      "TS03-D09/run3: divergence or input error",
+      "TS04-D01/run1: divergence or input error",
+      "TS04-D01/run2: divergence or input error",
+      "TS04-D01/run3: divergence or input error"
+    ],
+    "rows": 34,
+    "verified": 5
+  },
+  "boundary": "executor environment sensitivity evidence only \u2014 live pinned/altered transcript comparison; never correctness, adequacy, approval, detection, resolution, separation, or semantic-equivalence evidence",
+  "details": {
+    "GO03-D06/run1": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "rotateHandler",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "rotateHandler",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "rotateHandler",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "GO03-D06/run2": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "rotateHandler",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "rotateHandler",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "rotateHandler",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "GO03-D06/run3": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "rotateHandler",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "rotateHandler",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "rotateHandler",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "PY01-D10/run1": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parse_amount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parse_amount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parse_amount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "PY01-D10/run2": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parse_amount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parse_amount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parse_amount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "PY03-D03/run1": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "close_account",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "close_account",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "close_account",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "PY03-D03/run2": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "close_account",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "close_account",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "close_account",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "PY05-D01/run1": {
+      "altered_exact_match": true,
+      "pinned_complete": true,
+      "problems": [],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "clamp_int",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "clamp_int",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "PY05-D01/run2": {
+      "altered_exact_match": true,
+      "pinned_complete": true,
+      "problems": [],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "clamp_int",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "clamp_int",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "PY05-D01/run3": {
+      "altered_exact_match": true,
+      "pinned_complete": true,
+      "problems": [],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "clamp_int",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "clamp_int",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "PY06-D01/run1": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "post_payment",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "post_payment",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "post_payment",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "PY06-D01/run2": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "post_payment",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "post_payment",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "post_payment",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "PY06-D01/run3": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "buggy: altered-environment transcript divergence",
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "post_payment",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "post_payment",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "PY07-D01/run1": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "apply_posting",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "apply_posting",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "apply_posting",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "PY07-D01/run2": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "apply_posting",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "apply_posting",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "apply_posting",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "PY07-D01/run3": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "apply_posting",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "apply_posting",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "apply_posting",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "PY08-D01/run1": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "payout_summary",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "payout_summary",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "payout_summary",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "PY08-D01/run2": {
+      "altered_exact_match": true,
+      "pinned_complete": true,
+      "problems": [],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "",
+                "code": "input_error",
+                "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 13:1"
+              }
+            ],
+            "failure_kind": "inconclusive",
+            "outcome": "inconclusive",
+            "status": "input_error"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "",
+                "code": "input_error",
+                "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 13:1"
+              }
+            ],
+            "failure_kind": "inconclusive",
+            "outcome": "inconclusive",
+            "status": "input_error"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "",
+                "code": "input_error",
+                "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 13:1"
+              }
+            ],
+            "failure_kind": "inconclusive",
+            "outcome": "inconclusive",
+            "status": "input_error"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "",
+                "code": "input_error",
+                "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 13:1"
+              }
+            ],
+            "failure_kind": "inconclusive",
+            "outcome": "inconclusive",
+            "status": "input_error"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "PY08-D01/run3": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "buggy: altered-environment transcript divergence",
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "payout_summary",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "payout_summary",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "RS01-D04/run1": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "split_payment",
+                "code": "failed",
+                "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (\u30bc\u30ed\u9664\u7b97: \u88ab\u9664\u6570 = 0, \u9664\u6570 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "split_payment",
+                "code": "failed",
+                "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (\u30bc\u30ed\u9664\u7b97: \u88ab\u9664\u6570 = 0, \u9664\u6570 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "split_payment",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "RS01-D04/run2": {
+      "altered_exact_match": true,
+      "pinned_complete": true,
+      "problems": [],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "split_payment",
+                "code": "failed",
+                "message": "Verification Error: unresolved name(s) in ensures: __mumei_unexpected_token \u2014 every name must be a parameter, `result`, a quantifier binder, or a match-arm binding"
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "split_payment",
+                "code": "failed",
+                "message": "Verification Error: unresolved name(s) in ensures: __mumei_unexpected_token \u2014 every name must be a parameter, `result`, a quantifier binder, or a match-arm binding"
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "split_payment",
+                "code": "failed",
+                "message": "Verification Error: unresolved name(s) in ensures: __mumei_unexpected_token \u2014 every name must be a parameter, `result`, a quantifier binder, or a match-arm binding"
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "split_payment",
+                "code": "failed",
+                "message": "Verification Error: unresolved name(s) in ensures: __mumei_unexpected_token \u2014 every name must be a parameter, `result`, a quantifier binder, or a match-arm binding"
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "RS03-D02/run3": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "mean",
+                "code": "failed",
+                "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (\u30bc\u30ed\u9664\u7b97: \u88ab\u9664\u6570 = 0, \u9664\u6570 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "mean",
+                "code": "failed",
+                "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (\u30bc\u30ed\u9664\u7b97: \u88ab\u9664\u6570 = 0, \u9664\u6570 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "mean",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "SOL01-D07/run2": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "_payFee",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "_payFee",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "_payFee",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "SOL01-D07/run3": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "_payFee",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "_payFee",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "_payFee",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "TS01-D07/run3": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parsePriority",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parsePriority",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parsePriority",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "TS03-D04/run1": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parseItem",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parseItem",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parseItem",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "TS03-D04/run2": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parseItem",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parseItem",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parseItem",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "TS03-D04/run3": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parseItem",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parseItem",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "parseItem",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "TS03-D09/run1": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "buggy: altered-environment transcript divergence",
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "applyDiscount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "applyDiscount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "TS03-D09/run2": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "buggy: altered-environment transcript divergence",
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "applyDiscount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "applyDiscount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "TS03-D09/run3": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "buggy: altered-environment transcript divergence",
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "applyDiscount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "applyDiscount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "TS04-D01/run1": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "buggy: altered-environment transcript divergence",
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "applyDiscount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "applyDiscount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "TS04-D01/run2": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "buggy: altered-environment transcript divergence",
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "applyDiscount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "applyDiscount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    },
+    "TS04-D01/run3": {
+      "altered_exact_match": false,
+      "pinned_complete": true,
+      "problems": [
+        "buggy: altered-environment transcript divergence",
+        "fixed: altered-environment transcript divergence"
+      ],
+      "variants": {
+        "buggy": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "applyDiscount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "altered": {
+            "budget_seconds": 120,
+            "diagnostics": [
+              {
+                "atom": "applyDiscount",
+                "code": "failed",
+                "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              }
+            ],
+            "outcome": "refuted",
+            "status": "failed"
+          },
+          "altered_z3_version": "4.8.12.0",
+          "pinned": {
+            "budget_seconds": 120,
+            "diagnostics": [],
+            "outcome": "proven",
+            "status": "success"
+          },
+          "pinned_z3_version": "4.14.1.0"
+        }
+      }
+    }
+  },
+  "divergent_rows": [
+    "GO03-D06/run1",
+    "GO03-D06/run2",
+    "GO03-D06/run3",
+    "PY01-D10/run1",
+    "PY01-D10/run2",
+    "PY03-D03/run1",
+    "PY03-D03/run2",
+    "PY06-D01/run1",
+    "PY06-D01/run2",
+    "PY06-D01/run3",
+    "PY07-D01/run1",
+    "PY07-D01/run2",
+    "PY07-D01/run3",
+    "PY08-D01/run1",
+    "PY08-D01/run3",
+    "RS01-D04/run1",
+    "RS03-D02/run3",
+    "SOL01-D07/run2",
+    "SOL01-D07/run3",
+    "TS01-D07/run3",
+    "TS03-D04/run1",
+    "TS03-D04/run2",
+    "TS03-D04/run3",
+    "TS03-D09/run1",
+    "TS03-D09/run2",
+    "TS03-D09/run3",
+    "TS04-D01/run1",
+    "TS04-D01/run2",
+    "TS04-D01/run3"
+  ],
+  "pinned_environment": {
+    "complete_rows": 34,
+    "z3_sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4"
+  },
+  "pinned_result": {
+    "problems": [],
+    "rows": 34,
+    "verified": 34
+  },
+  "rows": 34,
+  "schema": "mumei-audit-consumer-pilot.executor-environment-control-run/v0"
+}

@@ -1,0 +1,11 @@
+{
+  "altered_rows": 34,
+  "altered_verified": 5,
+  "boundary": "executor environment sensitivity evidence only \u2014 never correctness, adequacy, approval, detection, resolution, separation, or semantic-equivalence evidence",
+  "divergence_observed": true,
+  "outcome": "verified",
+  "pinned_rows": 34,
+  "pinned_verified": 34,
+  "problems": [],
+  "schema": "mumei-audit-consumer-pilot.executor-negative-control-validation/v0"
+}

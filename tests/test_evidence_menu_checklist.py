@@ -95,6 +95,7 @@ def test_round4_rehearsal_checklist_validates_and_marks_new_closure_honestly():
     assert statuses["stage2-vacuity-control-closure"] == "verified"
     assert statuses["sidecar-exact-transcript-replay"] == "not_established"
     assert statuses["stage5-composed-report-consistency"] == "not_established"
+    assert statuses["executor-environment-negative-control"] == "verified"
     for check in doc["checks"]:
         reference = check["evidence_reference"]
         if reference.startswith("bundle/") and reference != "bundle/consumer_verification/measurement-replay-stage5-result.json":
