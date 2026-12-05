@@ -4,6 +4,8 @@
     "compressed_file": "altered-z3-4.8.12-libz3.so.4.gz",
     "compressed_sha256": "e8b78b0e50f8b20963fed2f32f3d26a6d21b28adf1875ff1b91a8bb23fac53a2",
     "compression": "gzip; decompress before loader use",
+    "license_note": "Z3 upstream license notice copied from the Debian libz3-4 copyright file because the altered-z3 binary bytes are retained as evidence",
+    "license_notice_file": "z3-copyright.txt",
     "raw_byte_count": 15938816,
     "raw_sha256": "110399eb5b056236772889505fce7a9e862a81653f941e20da2d213d2a02d8a5",
     "source": "system libz3 bytes copied from /usr/lib/x86_64-linux-gnu/libz3.so.4; /usr/lib/x86_64-linux-gnu/libz3.so was a symlink to the same bytes",

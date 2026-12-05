@@ -77,6 +77,7 @@ def test_round4_environment_control_evidence_is_digest_consistent():
     summary = json.loads((root / "environment-control-summary.json").read_text())
     assert summary["pinned_result"]["verified"] == 34
     assert len(summary["divergent_rows"]) == 29
+    assert (root / manifest["altered_z3"]["license_notice_file"]).is_file()
 
 
 def test_executor_digest_preflight_fails_closed(tmp_path):
