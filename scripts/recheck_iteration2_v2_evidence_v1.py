@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+import iteration2_producer_compatibility as producer_compat
 import recheck_iteration2_v2_evidence as base
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,7 +16,8 @@ BUNDLE_SCHEMA = "mumei-audit-consumer-pilot.iteration2-v2-evidence-bundle/v1"
 RESULT_SCHEMA = "mumei-audit-consumer-pilot.iteration2-v2-evidence-recheck/v1"
 MANIFEST_SCHEMA = "mumei-demo.iteration2-measurement-manifest/v0"
 RECORD_SCHEMA = "mumei-demo.iteration2-invalidation-record/v0"
-PRODUCER_REFERENCE_COMMIT = "f390ef8edc34aa982ebf5492b61465005f4376f5"
+PRODUCER_REFERENCE_COMMIT = producer_compat.CURRENT_PRODUCER_REFERENCE_COMMIT
+PRODUCER_REVISION_COMPATIBILITY = producer_compat.PRODUCER_REVISION_COMPATIBILITY
 ACCESS_PHASES = {"pre_measurement", "measurement", "post_measurement"}
 COHORT_SCOPES = set(base.COHORT_NAMES) | {"all"}
 INVALIDATION_EFFECT = "entire_measurement"
@@ -122,7 +124,8 @@ def load_bundle(bundle):
     elif not isinstance(pin.get("boundary"),str) or not pin.get("boundary"):
         problems.append("bundle.boundary: required non-empty string")
     producer=pin.get("producer_reference")
-    if base.exact_keys(producer,{"repository","merge_commit","note"},"bundle.producer_reference",problems) and (producer.get("repository")!="mumei-lang/mumei-demo" or producer.get("merge_commit")!=PRODUCER_REFERENCE_COMMIT): problems.append("bundle.producer_reference: unexpected revision")
+    if base.exact_keys(producer,{"repository","merge_commit","note"},"bundle.producer_reference",problems):
+        producer_compat.validate_producer_reference(pin,producer,"measurement",problems,"bundle.producer_reference")
     roles={"plan":[],"report":[],"measurement_manifest":[],"invalidation_record":[]}; artifacts={}
     files=pin.get("files")
     if not isinstance(files,list) or not files: problems.append("bundle.files: non-empty array required"); files=[]

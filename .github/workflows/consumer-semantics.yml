@@ -34,6 +34,7 @@ on:
       - scripts/recheck_iteration2_v2_evidence.py
       - scripts/recheck_iteration2_v2_evidence_v1.py
       - scripts/recheck_iteration2_generation_evidence.py
+      - scripts/iteration2_producer_compatibility.py
       - evidence/iteration2-v2-synthetic/**
       - evidence/iteration2-v2-full-protocol-synthetic/**
       - evidence/iteration2-generation-synthetic/**

@@ -329,3 +329,23 @@ def test_invalid_plan_full_stops_before_invalidation_scan(tmp_path):
 def test_plan_digest_mismatched_record_does_not_count_as_valid_demotion(tmp_path):
     b=clone(tmp_path); obj,_digest=write_record(b); obj["evaluation_plan_digest"]="0"*64; save(b,"invalidation_record.json",obj); repin(b)
     r,c=run(b); assert c==1 and r["wholesale_invalidation_demotion"] is False and "record does not bind frozen plan digest" in problems(r)
+
+
+def test_unknown_producer_revision_rejected_measurement(tmp_path):
+    b=clone(tmp_path); pin=load(b,"PINNED_SOURCE.json"); pin["producer_reference"]["merge_commit"]="0"*40; save(b,"PINNED_SOURCE.json",pin)
+    r,c=run(b); assert c==1 and "unexpected producer revision" in problems(r)
+
+
+def test_round2_producer_revision_accepted_by_compatibility_map(tmp_path):
+    b=clone(tmp_path); pin=load(b,"PINNED_SOURCE.json"); pin["producer_reference"]["merge_commit"]="24cca20316d29d4ddd239e5f5dd8521ac33a62d1"; save(b,"PINNED_SOURCE.json",pin)
+    r,c=run(b); assert c==0 and r["outcome"]=="verified", problems(r)
+
+
+def test_revision_compatibility_entries_carry_schema_and_lane_profiles():
+    assert rv.PRODUCER_REVISION_COMPATIBILITY is rg.PRODUCER_REVISION_COMPATIBILITY
+    assert rv.PRODUCER_REFERENCE_COMMIT in rv.PRODUCER_REVISION_COMPATIBILITY
+    assert "24cca20316d29d4ddd239e5f5dd8521ac33a62d1" in rv.PRODUCER_REVISION_COMPATIBILITY
+    for entry in rv.PRODUCER_REVISION_COMPATIBILITY.values():
+        assert entry["bundle_schema"] == rv.BUNDLE_SCHEMA == rg.BUNDLE_SCHEMA
+        assert entry["measurement_validation_profile"] == "iteration2-v2-measurement-recheck/v1"
+        assert entry["generation_validation_profile"] == "iteration2-generation-evidence-recheck/v0"

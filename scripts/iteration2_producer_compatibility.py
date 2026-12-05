@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Explicit producer-revision compatibility registry for iteration-2 consumers.
+
+The registry is consumer-owned validation metadata. Adding a revision is a
+reviewed consumer compatibility decision, never evidence that the producer
+revision is correct.
+"""
+
+ROUND1_PRODUCER_REFERENCE_COMMIT = "f390ef8edc34aa982ebf5492b61465005f4376f5"
+ROUND2_PRODUCER_REFERENCE_COMMIT = "24cca20316d29d4ddd239e5f5dd8521ac33a62d1"
+CURRENT_PRODUCER_REFERENCE_COMMIT = ROUND1_PRODUCER_REFERENCE_COMMIT
+
+ITERATION2_V2_BUNDLE_SCHEMA = "mumei-audit-consumer-pilot.iteration2-v2-evidence-bundle/v1"
+MEASUREMENT_VALIDATION_PROFILE = "iteration2-v2-measurement-recheck/v1"
+GENERATION_VALIDATION_PROFILE = "iteration2-generation-evidence-recheck/v0"
+
+
+def _v1_entry():
+    return {
+        "bundle_schema": ITERATION2_V2_BUNDLE_SCHEMA,
+        "measurement_validation_profile": MEASUREMENT_VALIDATION_PROFILE,
+        "generation_validation_profile": GENERATION_VALIDATION_PROFILE,
+    }
+
+
+PRODUCER_REVISION_COMPATIBILITY = {
+    ROUND1_PRODUCER_REFERENCE_COMMIT: _v1_entry(),
+    ROUND2_PRODUCER_REFERENCE_COMMIT: _v1_entry(),
+}
+
+VALIDATION_PROFILES = {
+    "measurement": MEASUREMENT_VALIDATION_PROFILE,
+    "generation": GENERATION_VALIDATION_PROFILE,
+}
+
+
+def validate_producer_reference(pin, producer, lane, problems, label):
+    """Validate a pinned producer reference against the explicit allowlist."""
+    if producer.get("repository") != "mumei-lang/mumei-demo":
+        problems.append(f"{label}: unexpected producer repository")
+        return
+    commit = producer.get("merge_commit")
+    entry = PRODUCER_REVISION_COMPATIBILITY.get(commit) if isinstance(commit, str) else None
+    if entry is None:
+        problems.append(f"{label}: unexpected producer revision — no compatibility entry")
+        return
+    expected_schema = entry["bundle_schema"]
+    if pin.get("schema") != expected_schema:
+        problems.append(f"{label}: producer revision expects bundle schema {expected_schema}")
+    profile_key = f"{lane}_validation_profile"
+    if lane not in VALIDATION_PROFILES or entry.get(profile_key) != VALIDATION_PROFILES[lane]:
+        problems.append(f"{label}: producer revision requires unsupported {lane} validation profile")

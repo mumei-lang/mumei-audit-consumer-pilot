@@ -251,3 +251,8 @@ def test_non_artifact_bundled_input_still_requires_benchmark_purpose(tmp_path):
 def test_nonfinite_json_rejected(tmp_path):
  b=clone(tmp_path);(b/"generation_evidence.json").write_text('{"schema_version":"mumei-demo.iteration2-generation-evidence/v0","x":NaN}');repin(b)
  r,c=run(b);assert c==1 and "malformed strict JSON" in probs(r)
+
+
+def test_round2_producer_revision_accepted_by_compatibility_map(tmp_path):
+ b=clone(tmp_path);pin=load(b,"PINNED_SOURCE.json");pin["producer_reference"]["merge_commit"]="24cca20316d29d4ddd239e5f5dd8521ac33a62d1";save(b,"PINNED_SOURCE.json",pin)
+ r,c=run(b);assert c==0 and r["outcome"]=="verified",probs(r)

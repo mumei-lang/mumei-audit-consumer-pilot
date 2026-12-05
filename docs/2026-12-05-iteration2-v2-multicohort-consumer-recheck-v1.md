@@ -2,7 +2,7 @@
 
 `recheck_iteration2_v2_evidence_v1.py` is a clean-break consumer path for bundle schema `mumei-audit-consumer-pilot.iteration2-v2-evidence-bundle/v1`. The v0 single-cohort lane remains as historical regression evidence and is not used as a compatibility layer.
 
-The v1 pin supplies byte identity only. Roles are structural routing metadata: exactly one plan, zero to four report files, zero or one measurement manifest, zero or more invalidation records, and zero or more uniquely referenced artifact files. Report cohorts are never trusted from pin metadata; they are parsed from report bytes. Plan/report/manifest/record semantics are recomputed from bytes.
+The v1 pin supplies byte identity only. Producer references are validated through an explicit revision compatibility map rather than a single moving pin, so immutable historical bundles remain verifiable under their manufacturing revision while unknown revisions fail closed. Roles are structural routing metadata: exactly one plan, zero to four report files, zero or one measurement manifest, zero or more invalidation records, and zero or more uniquely referenced artifact files. Report cohorts are never trusted from pin metadata; they are parsed from report bytes. Plan/report/manifest/record semantics are recomputed from bytes.
 
 ## Inspection order
 
