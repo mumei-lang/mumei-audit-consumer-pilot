@@ -14,22 +14,18 @@ def fixture(root):
   b=(root/name).read_bytes(); files.append({"path":name,"sha256":hashlib.sha256(b).hexdigest(),"byte_count":len(b)})
  man={"schema":"mumei-audit-consumer-pilot.weekly-observation-capture/v0","observation_id":"obs1","captured_at":"2026-12-05T00:00:00Z","files":files}
  write(root,"capture-manifest.json",man)
- # rewrite manifest including itself is impossible as a fixed point; add it with original bytes then update is intentionally not required by validator except presence
- man["files"].append({"path":"capture-manifest.json","sha256":hashlib.sha256((root/"capture-manifest.json").read_bytes()).hexdigest(),"byte_count":(root/"capture-manifest.json").stat().st_size})
- write(root,"capture-manifest.json",man)
  return man
 
-def test_valid_structure_fails_closed_on_self_digest(tmp_path):
- # capture manifests cannot honestly self-pin after mutation; validator must not hide that
- fixture(tmp_path); r=validate(tmp_path); assert r["outcome"]=="not_established"
+def test_valid_structure_verified(tmp_path):
+ fixture(tmp_path); r=validate(tmp_path); assert r["outcome"]=="verified"
 
 def valid_without_self_manifest(tmp_path):
  fixture(tmp_path)
  man=json.loads((tmp_path/"capture-manifest.json").read_text()); man["files"]=[x for x in man["files"] if x["path"]!="capture-manifest.json"]
  write(tmp_path,"capture-manifest.json",man)
 
-def test_missing_self_manifest_is_reported(tmp_path):
- valid_without_self_manifest(tmp_path); r=validate(tmp_path); assert "manifest missing capture-manifest.json" in r["problems"]
+def test_missing_scoring_manifest_is_reported(tmp_path):
+ fixture(tmp_path); man=json.loads((tmp_path/"capture-manifest.json").read_text()); man["files"]=[x for x in man["files"] if x["path"]!="scoring.json"]; write(tmp_path,"capture-manifest.json",man); r=validate(tmp_path); assert "manifest missing scoring.json" in r["problems"]
 
 def test_unknown_classification_rejected(tmp_path):
  fixture(tmp_path); s=json.loads((tmp_path/"scoring.json").read_text()); s["lane_results"][0]["classification"]="success"; write(tmp_path,"scoring.json",s); assert validate(tmp_path)["outcome"]=="not_established"

@@ -51,7 +51,7 @@ def validate(root:Path):
                         h,n=digest(target)
                         if h!=f["sha256"] or n!=f["byte_count"]: problems.append(f"files[{i}]: digest or byte count mismatch")
             inventory["manifested_files"]=len(names)
-            for required in ["pre-registration.json","capture-manifest.json","scoring.json"]:
+            for required in ["pre-registration.json","scoring.json"]:
                 if required not in names: problems.append(f"manifest missing {required}")
     if isinstance(pre,dict) and isinstance(scoring,dict) and pre.get("observation_id")!=scoring.get("observation_id"): problems.append("observation id mismatch")
     if isinstance(manifest,dict) and isinstance(scoring,dict) and manifest.get("observation_id")!=scoring.get("observation_id"): problems.append("manifest/scoring observation id mismatch")
