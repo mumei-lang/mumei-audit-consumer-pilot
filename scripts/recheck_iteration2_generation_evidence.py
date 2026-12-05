@@ -9,6 +9,7 @@ import re
 import sys
 from pathlib import Path
 
+import iteration2_producer_compatibility as producer_compat
 import recheck_iteration2_v2_evidence as base
 
 BUNDLE_SCHEMA="mumei-audit-consumer-pilot.iteration2-v2-evidence-bundle/v1"
@@ -18,7 +19,8 @@ EVIDENCE_SCHEMA="mumei-demo.iteration2-generation-evidence/v0"
 CANDIDATE_MANIFEST_SCHEMA="mumei-demo.iteration2-candidate-manifest/v0"
 RUNNER_IDENTITY="generate_iteration2_candidates.py@v0"
 BOUNDARY="independent consumer re-check of generation evidence byte integrity, schema exactness, digest chains, frozen-plan binding, and forbidden-input declarations only — never LLM honesty, output quality, uniform-blind behavior, correctness, adequacy, approval, resolution, separation, detection, or semantic equivalence"
-PRODUCER_REFERENCE_COMMIT="f390ef8edc34aa982ebf5492b61465005f4376f5"
+PRODUCER_REFERENCE_COMMIT=producer_compat.CURRENT_PRODUCER_REFERENCE_COMMIT
+PRODUCER_REVISION_COMPATIBILITY=producer_compat.PRODUCER_REVISION_COMPATIBILITY
 POLICY_UNIFORM_BLIND_DECLARATION="uniform-blind generation: no iteration-1 outcome knowledge is used for any row, including visible/training rows; visibility partitioning is trivially satisfied"
 POLICY_COHORT_INDEPENDENCE_DECLARATION="candidates are generated per defect-row without consulting cohort assignment; assignment is a pure function of defect ids applied after generation completes"
 EVIDENCE_TRUST_BOUNDARY="workspace manifest completeness, access log completeness, and declared timestamps are producer declarations, not machine-verified; digest chains verify byte integrity only; optional timestamped-commitment references are opaque here — their authenticity is never verified in this lane and presence is never a verified claim"
@@ -186,7 +188,7 @@ def load_bundle(root):
     if pin.get("synthetic_fixture") is False and pin.get("boundary")!=base.REAL_SHAPED_BUNDLE_BOUNDARY: problems.append("pin.boundary: exact real-shaped boundary mismatch")
     producer=pin.get("producer_reference")
     if exact(producer,{"repository","merge_commit","note"},"pin.producer_reference",problems):
-        if producer.get("repository")!="mumei-lang/mumei-demo" or producer.get("merge_commit")!=PRODUCER_REFERENCE_COMMIT: problems.append("pin.producer_reference: unexpected producer revision")
+        producer_compat.validate_producer_reference(pin,producer,"generation",problems,"pin.producer_reference")
         if not isinstance(producer.get("note"),str) or not producer["note"]: problems.append("pin.producer_reference.note: required")
     files={}; refs={}; roles={"plan":[],"report":[]}
     for i,e in enumerate(pin.get("files") if isinstance(pin.get("files"),list) else []):

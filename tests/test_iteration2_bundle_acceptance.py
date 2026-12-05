@@ -65,3 +65,13 @@ def test_acceptance_test_registered_in_consumer_semantics_workflow():
     assert "tests/test_iteration2_bundle_acceptance.py" in workflow
     assert "evidence/iteration2-real-bundles/**" in workflow
     assert "scripts/recheck_iteration2_generation_evidence.py" in workflow
+    assert "scripts/iteration2_producer_compatibility.py" in workflow
+
+
+def test_round1_real_fixture_remains_verified_under_historical_revision():
+    bundle = REAL_ACCEPTANCE_ROOT / "round1"
+    assert (bundle / "PINNED_SOURCE.json").is_file()
+    measurement_result, measurement_code = measurement.recheck(bundle)
+    generation_result, generation_code = generation.recheck(bundle)
+    assert measurement_code == 0 and measurement_result["outcome"] == "verified", measurement_result["problems"]
+    assert generation_code == 0 and generation_result["outcome"] == "verified", generation_result["problems"]
