@@ -121,6 +121,9 @@ def test_round4_soname_trap_control_evidence_is_consistent():
     validation = json.loads((root / "negative-control-validation.stdout.json").read_text())
     trap = manifest["soname_trap"]
     assert validation["outcome"] == "verified"
+    strict_validation = json.loads((root / "environment-control-validation.stdout.json").read_text())
+    assert strict_validation["outcome"] == "verified" and strict_validation["altered_error_rows"] == [] and strict_validation["pinned_error_rows"] == []
+    assert strict_validation["parseable_rows"] == 34 and strict_validation["parseable_divergence_count"] == 29
     assert len(summary["divergent_rows"]) == 29
     assert trap["variant_transcripts_equal_to_explicit_altered_z3"] == 68
     assert trap["variant_transcript_total"] == 68

@@ -20,6 +20,10 @@
       "byte_count": 62209,
       "sha256": "7eca54dbbb43a711e881e6cbf5db654b86f1fcf6b0b903089327e9dbf0868754"
     },
+    "environment-control-validation.stdout.json": {
+      "byte_count": 1161,
+      "sha256": "319567453e1dcb4796497ba82733a371cf51d823d211ddffb1dc53507340a144"
+    },
     "executor-glibc-versions.txt": {
       "byte_count": 296,
       "sha256": "77c9747130584552b8307996a759415c4b40e1f70c0c17e4382aa42b69f8e460"
@@ -44,6 +48,7 @@
   "schema": "mumei-audit-consumer-pilot.soname-trap-control-evidence/v0",
   "soname_trap": {
     "divergent_rows": 29,
+    "environment_control_validation": "environment-control-validation.stdout.json",
     "exact_match_rows_under_unset_ld": 5,
     "negative_control_validation": "negative-control-validation.stdout.json",
     "pinned_rows_complete": 34,

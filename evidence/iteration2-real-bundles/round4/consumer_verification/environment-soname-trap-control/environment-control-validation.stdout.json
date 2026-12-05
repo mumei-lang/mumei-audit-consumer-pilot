@@ -1,0 +1,48 @@
+{
+  "altered_error_rows": [],
+  "boundary": "executor environment sensitivity evidence only \u2014 never correctness, adequacy, approval, detection, resolution, separation, or semantic-equivalence evidence",
+  "outcome": "verified",
+  "parseable_divergence_count": 29,
+  "parseable_divergent_rows": [
+    "GO03-D06/run1",
+    "GO03-D06/run2",
+    "GO03-D06/run3",
+    "PY01-D10/run1",
+    "PY01-D10/run2",
+    "PY03-D03/run1",
+    "PY03-D03/run2",
+    "PY06-D01/run1",
+    "PY06-D01/run2",
+    "PY06-D01/run3",
+    "PY07-D01/run1",
+    "PY07-D01/run2",
+    "PY07-D01/run3",
+    "PY08-D01/run1",
+    "PY08-D01/run3",
+    "RS01-D04/run1",
+    "RS03-D02/run3",
+    "SOL01-D07/run2",
+    "SOL01-D07/run3",
+    "TS01-D07/run3",
+    "TS03-D04/run1",
+    "TS03-D04/run2",
+    "TS03-D04/run3",
+    "TS03-D09/run1",
+    "TS03-D09/run2",
+    "TS03-D09/run3",
+    "TS04-D01/run1",
+    "TS04-D01/run2",
+    "TS04-D01/run3"
+  ],
+  "parseable_rows": 34,
+  "pinned_error_rows": [],
+  "problems": [],
+  "rows": 34,
+  "schema": "mumei-audit-consumer-pilot.executor-environment-control-validation/v0",
+  "z3_version_pairs": [
+    [
+      "4.14.1.0",
+      "4.8.12.0"
+    ]
+  ]
+}
