@@ -167,6 +167,10 @@
     {
       "mumei_demo_token": "CERTIFIED",
       "reason": "consumer-pilot validators do not establish certification"
+    },
+    {
+      "mumei_demo_token": "FAIL",
+      "reason": "scenario expectation failure has no direct consumer-pilot analogue because evidence insufficiency is not necessarily expectation failure"
     }
   ]
 }
