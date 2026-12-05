@@ -89,8 +89,8 @@
   "outcome": "diverged",
   "producer_reference": {
     "file": "scripts/measure_iteration2_semantic_copy.py",
-    "file_sha256": "manual-reference-transcription-not-byte-replay",
-    "merge_commit": "3b83eaff",
+    "file_sha256": "389df3a0fadb83df7cc4bb41bf97c679b3553f84020c29d97e59cb013dd6e12d",
+    "merge_commit": "3b83eaff06061174b83712df723a96226b67e932",
     "pull_request": "https://github.com/mumei-lang/mumei-demo/pull/696",
     "repository": "mumei-lang/mumei-demo"
   },

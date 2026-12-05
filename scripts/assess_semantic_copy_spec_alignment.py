@@ -10,7 +10,7 @@ import semantic_copy_tier as consumer
 
 SCHEMA='mumei-audit-consumer-pilot.semantic-copy-spec-alignment/v0'
 BOUNDARY='specification alignment diagnostic only — never copy intent, correctness, adequacy, approval, detection, resolution, separation, measurement outcome, or semantic-equivalence evidence'
-PRODUCER_REFERENCE={'repository':'mumei-lang/mumei-demo','pull_request':'https://github.com/mumei-lang/mumei-demo/pull/696','merge_commit':'3b83eaff','file':'scripts/measure_iteration2_semantic_copy.py','file_sha256':'manual-reference-transcription-not-byte-replay'}
+PRODUCER_REFERENCE={'repository':'mumei-lang/mumei-demo','pull_request':'https://github.com/mumei-lang/mumei-demo/pull/696','merge_commit':'3b83eaff06061174b83712df723a96226b67e932','file':'scripts/measure_iteration2_semantic_copy.py','file_sha256':'389df3a0fadb83df7cc4bb41bf97c679b3553f84020c29d97e59cb013dd6e12d'}
 # Expected producer outcomes are manually transcribed from mumei-demo #696's
 # decision-table documentation. They are not producer execution results.
 CASES=[
