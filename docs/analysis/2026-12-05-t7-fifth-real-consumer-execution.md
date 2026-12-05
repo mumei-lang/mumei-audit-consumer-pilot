@@ -40,6 +40,8 @@ The nonce is process-trigger evidence only. It is not measurement evidence and d
 - Workflow-dispatch permission failure and fallback latency are recorded as friction (`workflow_dispatch_permission_failure`).
 - Historical suppression rationale remains unavailable and is recorded as friction; no original rationale is reconstructed or invented.
 - Some reviewer-time section events were appended after the underlying step completed; this is recorded as `reviewer_time_logging_backfilled`. Elapsed times are capture times, so duration precision is limited. This limitation is process friction and does not invalidate the fact that friction/time capture occurred.
+- The finalized pre-registration prose says `Finalized at 2026-12-05T16:08:00Z`, but the actual finalization commit `b23e458` is timestamped `2026-12-05T16:07:37Z`, before `execution_started_at` `2026-12-05T16:07:50Z`. The prose timestamp is therefore imprecise; the commit object is the authoritative ordering evidence. No criteria, artifacts, or procedures changed after that commit.
+- The first periodic trigger attempt happened immediately after execution-start recording and before gate reading, earlier than the pre-registered "immediately after gate reading" ordering. This made the freshness trigger earlier rather than stale; it is recorded here as a procedural deviation rather than hidden.
 - Artifact digests and byte counts are indexed in `evidence/t7-fifth-execution/artifact-digest-index.json`.
 - `true` population/environment fields in noise-gate inputs encode the pre-registered match-or-not-applicable rule for this payment-ledger process journey; they do not assert iteration-2 cohort measurement properties.
 
