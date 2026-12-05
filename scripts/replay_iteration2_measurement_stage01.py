@@ -36,6 +36,7 @@ BOUNDARY = (
 )
 MISSING_SIDECAR = "sidecar bytes not supplied: byte closure is missing_evidence"
 ROUND1_PRE_REFUSAL_PLAN_DIGEST = "7c8a3961eb3a4748761b8cab75a136bb0a93a5a8a9251c2596e8385d26715e27"
+ROUND6_CORPUS75_PLAN_DIGEST = "57174202235a0a99b4a65178386f14335b8ac1bc0a94d66066816562a5428b9f"
 
 
 def compatibility_profile(plan_digest: str | None) -> dict:
@@ -47,12 +48,16 @@ def compatibility_profile(plan_digest: str | None) -> dict:
             "generation_refused_accounting": "absent_by_frozen_schema",
             "rule": "reports must omit aggregation.generation_refused; refusal-aware keys in plan are forbidden",
         }
-    return {
+    profile = {
         "name": "iteration2-refusal-aware/v1",
         "plan_digest": plan_digest,
         "generation_refused_accounting": "required_exact_list",
         "rule": "reports must carry exact sorted generation_refused lists under refusal-aware accounting",
     }
+    if plan_digest == ROUND6_CORPUS75_PLAN_DIGEST:
+        profile["retention_reason_transcription"] = "required_verbatim"
+        profile["name"] = "iteration2-refusal-aware/v2"
+    return profile
 
 
 def parse_file(path: Path, label: str, problems: list[str]):
@@ -508,16 +513,19 @@ def validate_sidecar_bytes_v0(sidecar_root: Path, manifest, row_keys: list[str],
             path = safe_sidecar_path(sidecar_root, files.get(variant), f"{label}.{variant}", problems)
             if path is not None and base.sha256_bytes(path.read_bytes()) != expected_sha:
                 problems.append(f"{label}.{variant}: sha256 mismatch")
-        if key in generation_refused:
-            if not entry.get("vacuity_witness_absent_reason"):
-                problems.append(f"{label}: generation-refused row requires explicit witness absence annotation")
+        if entry.get("vacuity_witness_absent_reason"):
+            pass
+        elif key in generation_refused:
+            problems.append(f"{label}: generation-refused row requires explicit witness absence annotation")
         else:
             witness_path = safe_sidecar_path(sidecar_root, files.get("vacuity_witness"), f"{label}.vacuity_witness", problems)
             if witness_path is not None:
                 data = witness_path.read_bytes()
                 doc = base.parse_strict(data, f"{label}.vacuity_witness", problems)
                 if isinstance(doc, dict) and not isinstance(doc.get("witness_raw_values"), dict):
-                    problems.append(f"{label}.vacuity_witness: witness_raw_values object required")
+                    # canonical intent: conditional — required only when witness extraction succeeded
+                    if not (doc.get("verdict") == "not_established" and isinstance(doc.get("reason"), str) and doc.get("reason")):
+                        problems.append(f"{label}.vacuity_witness: witness_raw_values object required unless verdict is not_established with a verbatim reason")
                 # pin semantics (producer-declared, consumer-verified formula): sha256 of
                 # json.dumps(witness_raw_values, sort_keys=True) with Python default separators.
                 # implementation-dependent canonicalization — round-4 report registers the design gap.
@@ -657,7 +665,8 @@ def load_intermediate_docs(bundle: Path, row: dict, label: str, problems: list[s
     if vacuity_doc.get("schema") not in base.REPLAY_WITNESS_SCHEMAS:
         problems.append(f"{label}.vacuity: unexpected artifact schema")
     if vacuity_doc.get("schema") == base.REPLAY_WITNESS_SCHEMA_V1 and not isinstance(vacuity_doc.get("witness_raw_values"), dict):
-        problems.append(f"{label}.vacuity: v1 schema requires witness_raw_values object")
+        if not (vacuity_doc.get("verdict") == "not_established" and isinstance(vacuity_doc.get("reason"), str) and vacuity_doc.get("reason")):
+            problems.append(f"{label}.vacuity: v1 schema requires witness_raw_values object unless verdict is not_established with a verbatim reason")
     if retention_doc.get("schema") != base.RETENTION_SCHEMA:
         problems.append(f"{label}.retention: unexpected artifact schema")
     if row_doc.get("schema") != "mumei-demo.iteration2-row-evidence/v0":

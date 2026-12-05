@@ -142,6 +142,7 @@ def replay_stage3(bundle: Path):
                     "artifact_digest": digests["retention"] if evaluated else None,
                     "witness_provenance_classification": retention.get("witness_provenance_classification"),
                     "not_evaluated_reason": None if evaluated else "retention artifact verdict outside the evaluated vocabulary",
+                    **({"artifact_reason": retention.get("reason")} if profile.get("retention_reason_transcription") == "required_verbatim" else {}),
                 },
                 "classification": None,
                 "evidence_artifacts": [

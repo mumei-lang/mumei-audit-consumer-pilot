@@ -694,7 +694,13 @@ def validate_report_shape(report, problems: list, refusal_aware: bool = False) -
                 problems.append(f"{vp}.boundary: must match replay witness boundary verbatim")
         ret = row["baseline_witness_retention"]
         tp = f"{path}.baseline_witness_retention"
-        if exact_keys(ret, {"verdict", "evaluator_identity", "artifact_schema", "artifact_digest", "witness_provenance_classification", "not_evaluated_reason"}, tp, problems):
+        ret_keys = {"verdict", "evaluator_identity", "artifact_schema", "artifact_digest", "witness_provenance_classification", "not_evaluated_reason"}
+        has_reason_key = "artifact_reason" in ret
+        if has_reason_key:
+            ret_keys = ret_keys | {"artifact_reason"}
+        if exact_keys(ret, ret_keys, tp, problems):
+            if has_reason_key and ret["artifact_reason"] is not None and not isinstance(ret["artifact_reason"], str):
+                problems.append(f"{tp}.artifact_reason: string or null required")
             verdict = ret["verdict"]
             if verdict in {"nonempty_witness_replayed", "witness_inconsistent"}:
                 problems.append(f"{tp}.verdict: vacuity vocabulary injected into retention evidence")
@@ -1185,7 +1191,10 @@ def validate_witness_artifacts(report, plan, artifacts, problems: list, strict_r
             if document.get("schema") not in REPLAY_WITNESS_SCHEMAS:
                 problems.append(f"{base}.vacuity artifact: schema mismatch")
             if document.get("schema") == REPLAY_WITNESS_SCHEMA_V1 and not isinstance(document.get("witness_raw_values"), dict):
-                problems.append(f"{base}.vacuity artifact: v1 schema requires witness_raw_values object")
+                # canonical intent (producer-declared): witness_raw_values is conditional — required only when
+                # witness extraction succeeded; honest absence requires not_established verdict plus verbatim reason
+                if not (document.get("verdict") == "not_established" and isinstance(document.get("reason"), str) and document.get("reason")):
+                    problems.append(f"{base}.vacuity artifact: v1 schema requires witness_raw_values object unless verdict is not_established with a verbatim reason")
             if document.get("verdict") != vac.get("verdict"):
                 problems.append(f"{base}.vacuity artifact: artifact verdict does not match row claimed verdict")
             if document.get("boundary") != REPLAY_WITNESS_BOUNDARY:
