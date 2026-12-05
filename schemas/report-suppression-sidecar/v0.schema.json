@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mumei-lang/mumei-audit-consumer-pilot/schemas/report-suppression-sidecar/v0.schema.json",
+  "title": "report-suppression-sidecar/v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "report_id", "report_sha256", "decision_ids", "counts", "boundary"],
+  "properties": {
+    "schema": {"const": "mumei-audit-consumer-pilot.report-suppression-sidecar/v0"},
+    "report_id": {"type": "string", "minLength": 1},
+    "report_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "decision_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["suppressed_with_provenance", "suppressed_missing_provenance", "unsuppressed"],
+      "properties": {
+        "suppressed_with_provenance": {"type": "integer", "minimum": 0},
+        "suppressed_missing_provenance": {"type": "integer", "minimum": 0},
+        "unsuppressed": {"type": "integer", "minimum": 0}
+      }
+    },
+    "boundary": {"type": "string", "minLength": 1}
+  }
+}
