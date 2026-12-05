@@ -87,6 +87,13 @@
     }
   ],
   "outcome": "diverged",
+  "producer_reference": {
+    "file": "scripts/measure_iteration2_semantic_copy.py",
+    "file_sha256": "manual-reference-transcription-not-byte-replay",
+    "merge_commit": "3b83eaff",
+    "pull_request": "https://github.com/mumei-lang/mumei-demo/pull/696",
+    "repository": "mumei-lang/mumei-demo"
+  },
   "requires_resolution_before_round6_measurement": true,
   "schema": "mumei-audit-consumer-pilot.semantic-copy-spec-alignment/v0"
 }

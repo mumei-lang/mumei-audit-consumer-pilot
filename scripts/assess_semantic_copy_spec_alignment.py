@@ -10,6 +10,7 @@ import semantic_copy_tier as consumer
 
 SCHEMA='mumei-audit-consumer-pilot.semantic-copy-spec-alignment/v0'
 BOUNDARY='specification alignment diagnostic only — never copy intent, correctness, adequacy, approval, detection, resolution, separation, measurement outcome, or semantic-equivalence evidence'
+PRODUCER_REFERENCE={'repository':'mumei-lang/mumei-demo','pull_request':'https://github.com/mumei-lang/mumei-demo/pull/696','merge_commit':'3b83eaff','file':'scripts/measure_iteration2_semantic_copy.py','file_sha256':'manual-reference-transcription-not-byte-replay'}
 # Expected producer outcomes are manually transcribed from mumei-demo #696's
 # decision-table documentation. They are not producer execution results.
 CASES=[
@@ -36,7 +37,7 @@ def assess():
   {'area':'input closure','detail':'consumer requires digest-pinned artifact references, exact schema, measured/prohibition flags, and fail-closed validation; producer measurement accepts inline strings and raises KeyError on missing keys'},
   {'area':'coverage semantics','detail':'consumer models direct-copy-prohibited unmeasured rows; producer machinery measures only supplied rows and has no prohibition/exclusion state'},
  ]
- return {'schema':SCHEMA,'outcome':'diverged' if divergences else 'aligned','divergences':divergences,'case_rows':rows,'requires_resolution_before_round6_measurement':True,'boundary':BOUNDARY}
+ return {'schema':SCHEMA,'producer_reference':PRODUCER_REFERENCE,'outcome':'diverged' if divergences else 'aligned','divergences':divergences,'case_rows':rows,'requires_resolution_before_round6_measurement':True,'boundary':BOUNDARY}
 
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--output',type=Path);a=ap.parse_args();r=assess();text=json.dumps(r,indent=2,sort_keys=True)+'\n'
