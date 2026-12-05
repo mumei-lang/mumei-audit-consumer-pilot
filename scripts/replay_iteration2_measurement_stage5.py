@@ -35,9 +35,27 @@ def parse_distribution(text):
 
 def replay_stage5(bundle:Path,report:Path):
     problems=[]; stage01.load_plan(bundle,problems); _reports,rows=stage01.load_reports(bundle,problems)
-    data=report.read_bytes(); doc=base.parse_strict((bundle/'consumer_verification'/'round3-measurement-report-source.json').read_bytes(),'report source pin',problems)
+    try:
+        data=report.read_bytes()
+    except OSError as e:
+        problems.append(f'round3 report copy unreadable: {e.__class__.__name__}')
+        data=b''
+    source_path=bundle/'consumer_verification'/'round3-measurement-report-source.json'
+    try:
+        source_bytes=source_path.read_bytes()
+    except OSError as e:
+        problems.append(f'report source pin unreadable: {e.__class__.__name__}')
+        source_bytes=b'{}'
+    doc=base.parse_strict(source_bytes,'report source pin',problems)
+    if not isinstance(doc,dict):
+        problems.append('report source pin: object required')
+        doc={}
     if base.sha256_bytes(data)!=doc.get('file_sha256') or len(data)!=doc.get('byte_count'): problems.append('round3 report copy digest/byte-count mismatch')
-    text=data.decode()
+    try:
+        text=data.decode()
+    except UnicodeDecodeError:
+        problems.append('round3 report copy is not valid UTF-8')
+        text=''
     try: dist=parse_distribution(text)
     except ValueError as e: problems.append(str(e)); dist={}
     by_cohort={c:[r for _n,_i,cc,r in rows if cc==c] for c in base.COHORT_NAMES}
@@ -45,7 +63,8 @@ def replay_stage5(bundle:Path,report:Path):
         if cohort not in dist: problems.append(f'distribution row missing: {cohort}'); continue
     for i,cohort in enumerate(base.COHORT_NAMES):
         rr=by_cohort[cohort]; counts=Counter(r.get('classification') for r in rr); got=dist.get(cohort,[])
-        if got and got[0][0]!=len(rr): problems.append(f'{cohort}: rows measured mismatch')
+        if not got: continue
+        if got[0][0]!=len(rr): problems.append(f'{cohort}: rows measured mismatch')
         for j,cls in enumerate(CLASSES,1):
             if got[j][0]!=counts.get(cls,0): problems.append(f'{cohort}: {cls} count mismatch')
             actual={stage01.row_key(r) for r in rr if r.get('classification')==cls}

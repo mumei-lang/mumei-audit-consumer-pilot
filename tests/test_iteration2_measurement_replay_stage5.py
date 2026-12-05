@@ -27,3 +27,11 @@ def test_retention_count_mutation(tmp_path):
 def test_report_copy_digest_mutation(tmp_path):
  b=cp(tmp_path);p=b/'consumer_verification/round3-measurement-report-source.json';d=json.loads(p.read_text());d['file_sha256']='0'*64;p.write_text(json.dumps(d));x,c=run(b);assert c==1 and any('digest/byte-count' in z for z in x['problems'])
 def test_registration():assert 'tests/test_iteration2_measurement_replay_stage5.py' in (ROOT/'.github/workflows/consumer-semantics.yml').read_text()
+def test_missing_report_copy_fails_closed(tmp_path):
+ b=cp(tmp_path);(b/'consumer_verification/round3-measurement-report.md').unlink();x,c=run(b,b/'consumer_verification/round3-measurement-report.md');assert c==1 and any('report copy unreadable' in z for z in x['problems'])
+def test_missing_source_pin_fails_closed(tmp_path):
+ b=cp(tmp_path);(b/'consumer_verification/round3-measurement-report-source.json').unlink();x,c=run(b,b/'consumer_verification/round3-measurement-report.md');assert c==1 and any('source pin unreadable' in z for z in x['problems'])
+def test_malformed_source_pin_shape_fails_closed(tmp_path):
+ b=cp(tmp_path);(b/'consumer_verification/round3-measurement-report-source.json').write_text('[]');x,c=run(b,b/'consumer_verification/round3-measurement-report.md');assert c==1 and any('object required' in z for z in x['problems'])
+def test_invalid_utf8_report_fails_closed(tmp_path):
+ b=cp(tmp_path);p=b/'consumer_verification/round3-measurement-report.md';p.write_bytes(b'\xff');x,c=run(b,p);assert c==1 and any('not valid UTF-8' in z for z in x['problems'])
