@@ -1,0 +1,17 @@
+# Round-2 consumer detection loop analysis
+
+Round-2 is the first iteration-2 round in which independent consumer re-checking exercised the negative path of the evidence chain and then completed a correction loop. The first real-shaped bundle failed closed in both consumer lanes. Independent byte re-checking isolated two producer-side evidence defects: `PINNED_SOURCE.producer_reference` named `mumei-lang/mumei-demo` while using a merge commit that did not belong to that repository, and three evaluated training rows carried `witness_provenance_classification: null`. The amended bundle corrected those defects, preserved the frozen plan digest, and then verified in both lanes with zero problems.
+
+This loop matters because the consumer lanes are not only acceptance filters for already-conforming bundles. Their evidentiary value depends on fail-closed behavior when byte identity, provenance classification, schema shape, or cross-artifact accounting is inconsistent. Round-2 demonstrated that behavior end to end:
+
+1. the consumer recomputed bundle bytes rather than trusting producer-reported outcomes;
+2. validation stopped at structural evidence defects rather than laundering them into a pass;
+3. the defects were specific enough for producer-side root-cause analysis and amendment;
+4. the superseding bundle was treated as new evidence and independently re-checked from its bytes;
+5. the final `verified` result means the amended artifact satisfies the consumer-visible schema, digest, coverage, and internal-consistency requirements — not that the defects never existed.
+
+Round-1 verified on its first consumer pass. That is positive evidence that the round-1 bundle was internally consistent under the consumer checks, but it is weaker evidence about the detection capability of the consumer lane: a passing test does not show what the lane would have rejected. Round-2 supplies that missing negative-path evidence because two real defects were actually rejected, corrected outside the consumer, and then revalidated. The difference is not that round-2 outcomes are more correct or that round-1 outcomes are less trustworthy. Both final `verified` results have the same consumer scope. The difference is evidentiary coverage of the checking process itself: round-1 exercised only the conforming path, while round-2 exercised detection, amendment, supersession, and re-acceptance.
+
+The loop also clarifies the trust boundary. Consumer verification did not prove actor identity, timestamp truth, access-log completeness, uniform-blind behavior, FAIL response content, semantic correctness, adequacy, approval, resolution, separation, detection, or semantic equivalence. It proved only that the amended bundle's persisted bytes satisfy the independently implemented structural and digest-binding checks. The correction loop strengthens confidence in evidence-chain integrity because defects cannot silently pass those checks; it does not expand the semantic meaning of `verified`.
+
+A durable lesson is that amendment must remain explicit. The superseded round-2 tarball, its failure mode, and the final amended tarball are distinct evidence states. Preserving that distinction prevents a clean final result from erasing the negative evidence that made the consumer lane valuable. Future rounds should therefore retain superseded-bundle failure records alongside final verification overlays, and should treat any amendment as a new evidence artifact requiring a fresh independent consumer pass.
