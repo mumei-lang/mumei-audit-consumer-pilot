@@ -83,3 +83,19 @@ def test_round3_rehearsal_checklist_validates_and_references_existing_bundle_fil
         reference = check["evidence_reference"]
         if reference.startswith("bundle/"):
             assert (root / reference).is_file(), reference
+
+
+def test_round4_rehearsal_checklist_validates_and_marks_new_closure_honestly():
+    root = Path(__file__).resolve().parents[1] / "evidence" / "adoption-rehearsals" / "iteration2-round4"
+    result, code = v.validate(root)
+    assert code == 0 and result["outcome"] == "verified"
+    doc = json.loads((root / "EVIDENCE_MENU_CHECKLIST.json").read_text())
+    assert {c["evidence_class"] for c in doc["checks"]} == v.CLASSES
+    statuses = {c["id"]: c["status"] for c in doc["checks"]}
+    assert statuses["stage2-vacuity-control-closure"] == "verified"
+    assert statuses["sidecar-exact-transcript-replay"] == "not_established"
+    assert statuses["stage5-composed-report-consistency"] == "not_established"
+    for check in doc["checks"]:
+        reference = check["evidence_reference"]
+        if reference.startswith("bundle/") and reference != "bundle/consumer_verification/measurement-replay-stage5-result.json":
+            assert (root / reference).is_file(), reference
