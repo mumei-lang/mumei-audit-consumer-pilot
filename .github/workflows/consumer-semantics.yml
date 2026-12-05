@@ -66,6 +66,61 @@ jobs:
           python-version: "3.12"
       - run: python3 -m pip install pytest
       - run: python3 scripts/check_ci_lane_coverage.py
-      - run: python3 -m pytest tests -q
+      - run: >-
+          python3 -m pytest
+          tests/test_adoption_noise_gate.py
+          tests/test_ci_lane_coverage.py
+          tests/test_decision_evidence_validation.py
+          tests/test_defer_decision_consumer_recheck.py
+          tests/test_evidence_join.py
+          tests/test_evidence_menu_checklist.py
+          tests/test_executor_environment_control.py
+          tests/test_executor_environment_control_summary.py
+          tests/test_executor_negative_control.py
+          tests/test_iteration2_bundle_acceptance.py
+          tests/test_iteration2_evaluation_independent.py
+          tests/test_iteration2_exact_executor_replay.py
+          tests/test_iteration2_generation_evidence.py
+          tests/test_iteration2_measurement_replay_stage01.py
+          tests/test_iteration2_measurement_replay_stage2.py
+          tests/test_iteration2_measurement_replay_stage3.py
+          tests/test_iteration2_measurement_replay_stage5.py
+          tests/test_iteration2_multi_row_replay.py
+          tests/test_iteration2_partial_diagnostic.py
+          tests/test_iteration2_replay_sidecar.py
+          tests/test_iteration2_transition_matrix.py
+          tests/test_iteration2_v2_consumer_recheck.py
+          tests/test_iteration2_v2_consumer_recheck_v1.py
+          tests/test_migration_candidate_list.py
+          tests/test_narrow_domain_recheck.py
+          tests/test_native_object_acceptance_recheck.py
+          tests/test_payment_decision_chain_recheck.py
+          tests/test_payment_l2_consumer_recheck.py
+          tests/test_payment_p1_consumer_recheck.py
+          tests/test_periodic_post_adoption_workflow.py
+          tests/test_recheck_decision_application.py
+          tests/test_recheck_decision_packets.py
+          tests/test_recheck_easter3_pack.py
+          tests/test_recheck_migration_readiness.py
+          tests/test_recheck_migration_trust_report.py
+          tests/test_recheck_multi_round_measurement.py
+          tests/test_recheck_pack_decision_edges.py
+          tests/test_recheck_payment_ledger_pack.py
+          tests/test_recheck_payment_readiness.py
+          tests/test_recheck_refinement_candidates.py
+          tests/test_recheck_replacement_measurement.py
+          tests/test_recheck_reqlinked_validation.py
+          tests/test_recheck_ymd2ord_pack.py
+          tests/test_refinement_candidates_boundary.py
+          tests/test_reformulate_recheck.py
+          tests/test_regeneration_provenance.py
+          tests/test_reviewer_time_log.py
+          tests/test_semantic_trust_rollup.py
+          tests/test_spec_validation_rollup.py
+          tests/test_suppression_governance.py
+          tests/test_unified_recheck.py
+          tests/test_weekly_lane_observation.py
+          tests/test_ymd2ord_r11_consumer_recheck.py
+          -q
       - run: python3 scripts/run_consumer_recheck.py --report unified-recheck-report.json
       - run: python3 scripts/build_semantic_trust_rollup.py --report semantic-trust-rollup.json
