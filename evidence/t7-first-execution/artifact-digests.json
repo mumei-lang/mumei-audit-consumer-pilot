@@ -1,0 +1,55 @@
+{
+  "artifacts": [
+    {
+      "byte_count": 937,
+      "path": "evidence/t7-first-execution/raw/friction-log.json",
+      "sha256": "672bd4a153fcab1200a7c853047765d321153297999f32506bca485ace07419e"
+    },
+    {
+      "byte_count": 676,
+      "path": "evidence/t7-first-execution/raw/gate-reading-record.json",
+      "sha256": "180eed7e955b3fd5bc417687b77ce6275198caf11cd6b949fe24ff0b5f1ce959"
+    },
+    {
+      "byte_count": 540,
+      "path": "evidence/t7-first-execution/raw/host-drift-check.json",
+      "sha256": "3bf50720b3db2091e1a516a9b35c113f2112037d9b23c7d6daa14a3dbc5e6e10"
+    },
+    {
+      "byte_count": 815,
+      "path": "evidence/t7-first-execution/raw/review-record.json",
+      "sha256": "5b344f7aeb94cc975458b5f7f8d44fef982113697814d100cf6a1f893b5bed1c"
+    },
+    {
+      "byte_count": 841,
+      "path": "evidence/t7-first-execution/raw/time-log.json",
+      "sha256": "59b5a3bc67d95c5d08dd9b2f7054ed8b2aab163fc418b5e2cbbfe96098e161df"
+    },
+    {
+      "byte_count": 689,
+      "path": "evidence/t7-first-execution/raw/verification-run-record.json",
+      "sha256": "33604fc30f631dbc44d90ae73d600cd019a402305e433812919a79498d77e5df"
+    },
+    {
+      "byte_count": 1798,
+      "path": "evidence/t7-first-execution/raw/verify-report/cross_spec.json",
+      "sha256": "ba8fc6b345c8f56c1cf8ff07b2ff3ed2f7861d73f4b88a60761b3aef018bd768"
+    },
+    {
+      "byte_count": 928,
+      "path": "evidence/t7-first-execution/raw/verify-report/report.json",
+      "sha256": "305658770e154ac2a665dbdbe014c501d1b50490e48cd5f0c7c6754a95848058"
+    },
+    {
+      "byte_count": 1026,
+      "path": "evidence/t7-first-execution/raw/verify.stderr.log",
+      "sha256": "9d7b228c0e77ab69a87b5317a67d1d5b5cc5606f89c04089c5a4aee35c4ed8cc"
+    },
+    {
+      "byte_count": 1265,
+      "path": "evidence/t7-first-execution/raw/verify.stdout.json",
+      "sha256": "efaaa5c8eb73a91c66b718fe267807a51d9f5bacaadb1ab4e9ba4a8b35a6ae6e"
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.t7-artifact-digest-index/v0"
+}

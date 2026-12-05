@@ -1,0 +1,25 @@
+{
+  "b5_logging_available": false,
+  "boundary": "manual coarse timestamps only; not B5 calibrated reviewer-time measurement",
+  "events": [
+    {
+      "artifact": "gate-reading-record.json",
+      "event": "gate reading",
+      "finished_at": "2026-12-05T11:56:36.288843+00:00",
+      "started_at": "2026-12-05T11:56:36.288753+00:00"
+    },
+    {
+      "artifact": "verification-run-record.json",
+      "event": "fresh adopted-mm verification",
+      "finished_at": "2026-12-05T11:57:33.647408+00:00",
+      "started_at": "2026-12-05T11:57:33.478932+00:00"
+    },
+    {
+      "artifact": "review-record.json",
+      "event": "disposition review record",
+      "finished_at": "2026-12-05T11:58:21.234344+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-05T11:58:21.234344+00:00",
+  "schema": "mumei-audit-consumer-pilot.t7-manual-time-log/v0"
+}
