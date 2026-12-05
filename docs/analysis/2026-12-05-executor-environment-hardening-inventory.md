@@ -1,7 +1,7 @@
 # Executor environment hardening inventory
 
 Date: 2026-12-05
-Status: minimal negative-control implementation, sensitivity matrix, and migration-journey hardening inventory
+Status: negative-control implementation completed with live altered-z3 evidence, sensitivity matrix, and migration-journey hardening inventory
 
 ## Boundary
 
@@ -11,7 +11,7 @@ This is environment/process evidence only. It never claims correctness, adequacy
 
 `validate_executor_negative_control.py` implements the narrow control remaining from the stage-4 evaluation: a pinned-environment replay result and an altered-environment replay result are compared fail-closed. The control is `verified` only when the pinned baseline is complete and the altered environment observably diverges. Exact agreement under the altered environment is a control failure; absent bytes remain missing evidence.
 
-Current status: machinery is implemented and synthetic positive/negative tests pass, but sidecar executor bytes are external and no altered-Z3 execution result is yet persisted in this repository. Therefore real round-4 closure sensitivity remains `not_established`, not failed and not passed.
+Current status: machinery is implemented and live round-4 evidence is persisted under `evidence/iteration2-real-bundles/round4/consumer_verification/environment-negative-control/`. The pinned environment used z3 `4.14.1.0` and produced parseable outputs for 34/34 rows. The altered environment used system z3 `4.8.12.0` bytes whose raw sha256 is `110399eb5b056236772889505fce7a9e862a81653f941e20da2d213d2a02d8a5`; gzip-compressed bytes are stored beside the results. The live pinned-vs-altered comparison diverged in 29/34 rows and 37/68 variant transcript comparisons. `negative-control-validation.stdout.json` is `verified` with zero problems. This establishes environment sensitivity only; it does not resolve the separate exact-transcript replay mismatches and never claims correctness or defect detection.
 
 ## Minimal environment sensitivity matrix
 
@@ -19,7 +19,7 @@ Current status: machinery is implemented and synthetic positive/negative tests p
 |---|---|---|
 | pinned executor plus pinned libz3 runtime | stage replay artifacts exist; exact transcript replay recorded 32/34 rows with PY08-D01/run2 and RS01-D04/run2 mismatches | exact transcript agreement only |
 | z3 version pinning | exact replay result records `z3_unpinned: []` | absence of unpinned z3 observations in that run only |
-| altered/wrong z3 runtime | no persisted execution bytes | missing evidence; negative-control lane now exists but has not established closure sensitivity |
+| altered/wrong z3 runtime | system z3 4.8.12.0 live execution diverged in 29/34 rows and 37/68 variant transcript comparisons | environment sensitivity established; not a correctness or defect-detection claim |
 
 ## Migration golden-path hardening inventory
 
@@ -32,4 +32,4 @@ Priority-ordered friction from T7 first/second executions:
 5. **P2 — periodic evidence retrieval**: workflow evidence exists, but artifact download/provenance capture remains manual. Add a small collector script or runbook step.
 6. **P3 — candidate identity convention**: migration output uses `split_cents` while review records use `payment_ledger.split_cents`; the builder currently needs an explicit prefix. Prefer producer-visible stable candidate IDs in future machinery.
 
-No implementation beyond the negative-control validator is included here.
+This inventory does not implement the migration-journey hardening items; the implementation added here is limited to the executor environment-control runner and its persisted evidence.

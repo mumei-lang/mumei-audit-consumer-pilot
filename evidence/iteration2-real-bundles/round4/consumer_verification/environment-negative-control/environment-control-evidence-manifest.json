@@ -1,0 +1,68 @@
+{
+  "altered_z3": {
+    "compressed_byte_count": 7305122,
+    "compressed_file": "altered-z3-4.8.12-libz3.so.4.gz",
+    "compressed_sha256": "e8b78b0e50f8b20963fed2f32f3d26a6d21b28adf1875ff1b91a8bb23fac53a2",
+    "compression": "gzip; decompress before loader use",
+    "license_note": "Z3 upstream license notice copied from the Debian libz3-4 copyright file because the altered-z3 binary bytes are retained as evidence",
+    "license_notice_file": "z3-copyright.txt",
+    "raw_byte_count": 15938816,
+    "raw_sha256": "110399eb5b056236772889505fce7a9e862a81653f941e20da2d213d2a02d8a5",
+    "source": "system libz3 bytes copied from /usr/lib/x86_64-linux-gnu/libz3.so.4; /usr/lib/x86_64-linux-gnu/libz3.so was a symlink to the same bytes",
+    "version_observed": "4.8.12.0"
+  },
+  "boundary": "executor environment sensitivity evidence only \u2014 live pinned/altered transcript comparison; never correctness, adequacy, approval, detection, resolution, separation, or semantic-equivalence evidence",
+  "executor": {
+    "byte_count": 320588664,
+    "note": "external exact executor bytes used for run; digest matches round-4 sidecar v1 manifest",
+    "sha256": "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f"
+  },
+  "pinned_z3": {
+    "byte_count": 34519280,
+    "sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4",
+    "source": "round-3 complete replay sidecar runtime bytes, byte-identical to round-4 sidecar v1 pinned digest",
+    "version_observed": "4.14.1.0"
+  },
+  "results": {
+    "altered-live-result.json": {
+      "byte_count": 1448,
+      "sha256": "1228c662af42c7f2fdfad939c7fb2299e0fefa1b560f21b410ff34de92e20cbe"
+    },
+    "environment-control-summary.json": {
+      "byte_count": 62095,
+      "sha256": "5ae02d92f127d4d4f769017cc9eefa7f562c4ae6a705462412762ec5d6a8da3c"
+    },
+    "negative-control-validation.stdout.json": {
+      "byte_count": 430,
+      "sha256": "b1178ee668da39d5691d53e4e73f808c7daeecb5c219617e5d61b1cd2fcb0a99"
+    },
+    "pinned-live-result.json": {
+      "byte_count": 53,
+      "sha256": "10d5dd65290e88e7447ed84cba09ef31e5d5579cc45e7ccfb98f5120caa414e4"
+    }
+  },
+  "run_shape": {
+    "comparison": "live pinned-vs-altered normalized verifier transcript comparison; no producer code import/execution",
+    "environments": [
+      "pinned",
+      "altered"
+    ],
+    "input_closure": "executor bytes, pinned z3 bytes, port bytes, candidate bytes, and rendered input digests checked against round-4 sidecar/report evidence before execution",
+    "invocation_contract": {
+      "argv": [
+        "<executor>",
+        "verify",
+        "--json",
+        "case.mm"
+      ],
+      "cwd": "clean temporary directory containing only case.mm",
+      "loader_environment": "LD_LIBRARY_PATH=<pinned-or-altered-z3-directory>; PATH=/usr/bin:/bin",
+      "timeout_seconds": 120
+    },
+    "parallel_workers": 4,
+    "port_byte_source": "producer worktree port files whose sha256 matched the round-4 sidecar manifest before use; no producer code was imported or executed",
+    "rows": 34,
+    "variants_per_row": 2
+  },
+  "schema": "mumei-audit-consumer-pilot.executor-environment-control-evidence/v0"
+}
