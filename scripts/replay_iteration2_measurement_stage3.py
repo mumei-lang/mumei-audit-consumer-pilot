@@ -38,6 +38,13 @@ def artifact_bytes(bundle, reference, label, problems):
     return path.read_bytes() if path is not None else None
 
 
+def apply_compatibility_report_fields(report, plan_digest):
+    lane = base.ROUND7_LANE_PLAN_DIGESTS.get(plan_digest)
+    if lane is not None:
+        report["lane"] = lane
+    return report
+
+
 def access_entry(reference, digest, scope):
     return {"access_phase": "measurement", "artifact_reference": reference, "artifact_sha256": digest, "cohort_scope": scope, "script_identity": SCRIPT_IDENTITY}
 
@@ -64,7 +71,8 @@ def replay_stage3(bundle: Path):
         log_entries.append(access_entry(cand_manifest_ref, base.sha256_bytes(cand_manifest_bytes), "all"))
     first_cohort = (plan.get("cohorts") or {}).get("training") or {}
     binding = first_cohort.get("baseline_labels_binding") or {}
-    baseline_bytes = artifact_bytes(bundle, binding.get("artifact_reference"), "baseline labels binding", problems)
+    baseline_path = stage01.baseline_artifact_path(bundle, binding.get("artifact_reference"), binding.get("sha256"), plan_digest, "baseline labels binding", problems)
+    baseline_bytes = baseline_path.read_bytes() if baseline_path is not None else None
     if baseline_bytes:
         log_entries.append(access_entry(binding["artifact_reference"], base.sha256_bytes(baseline_bytes), "all"))
     policy = generation.get("policy_document") or {}
@@ -168,7 +176,7 @@ def replay_stage3(bundle: Path):
         }
         if profile.get("generation_refused_accounting") == "required_exact_list":
             report["aggregation"]["generation_refused"] = sorted(refused & {base.cohort_key(x) for x in cohort_doc.get("keys") or []})
-        reconstructed_reports[cohort] = report
+        reconstructed_reports[cohort] = apply_compatibility_report_fields(report, plan_digest)
 
     report_byte_mismatches = []
     report_semantic_mismatches = []

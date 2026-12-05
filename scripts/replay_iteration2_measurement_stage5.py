@@ -33,30 +33,66 @@ def parse_distribution(text):
         rows[cells[0]]=parsed
     return rows
 
+def lane_section(text, lane):
+    if lane is None:
+        return text
+    marker=f"### {lane} lane"
+    start=text.find(marker)
+    if start < 0:
+        return None
+    next_h3=text.find("\n### ", start + len(marker))
+    next_h2=text.find("\n## ", start + len(marker))
+    stops=[x for x in (next_h3,next_h2) if x >= 0]
+    end=min(stops) if stops else len(text)
+    return text[start:end]
+
+
+def lane_witness_match(text, lane):
+    return re.search(r'-\s*'+re.escape(lane)+r' lane:\s*retained (\d+) / excluded (\d+).*?/\s*unknown (\d+)',text,re.DOTALL)
+
+
+def report_source_pin_path(bundle):
+    candidates=sorted((bundle/'consumer_verification').glob('*-measurement-report-source.json')) if (bundle/'consumer_verification').is_dir() else []
+    if len(candidates)==1:
+        return candidates[0]
+    if len(candidates)>1:
+        return None
+    return bundle/'consumer_verification'/'round3-measurement-report-source.json'
+
+
 def replay_stage5(bundle:Path,report:Path):
-    problems=[]; stage01.load_plan(bundle,problems); _reports,rows=stage01.load_reports(bundle,problems)
+    problems=[]; plan,plan_digest=stage01.load_plan(bundle,problems); _reports,rows=stage01.load_reports(bundle,problems)
+    lane=base.ROUND7_LANE_PLAN_DIGESTS.get(plan_digest)
     try:
         data=report.read_bytes()
     except OSError as e:
-        problems.append(f'round3 report copy unreadable: {e.__class__.__name__}')
+        problems.append(f'measurement report copy unreadable: {e.__class__.__name__}')
         data=b''
-    source_path=bundle/'consumer_verification'/'round3-measurement-report-source.json'
-    try:
-        source_bytes=source_path.read_bytes()
-    except OSError as e:
-        problems.append(f'report source pin unreadable: {e.__class__.__name__}')
+    source_path=report_source_pin_path(bundle)
+    if source_path is None:
+        problems.append('report source pin ambiguous: multiple measurement-report source pins')
         source_bytes=b'{}'
+    else:
+        try:
+            source_bytes=source_path.read_bytes()
+        except OSError as e:
+            problems.append(f'report source pin unreadable: {e.__class__.__name__}')
+            source_bytes=b'{}'
     doc=base.parse_strict(source_bytes,'report source pin',problems)
     if not isinstance(doc,dict):
         problems.append('report source pin: object required')
         doc={}
-    if base.sha256_bytes(data)!=doc.get('file_sha256') or len(data)!=doc.get('byte_count'): problems.append('round3 report copy digest/byte-count mismatch')
+    if base.sha256_bytes(data)!=doc.get('file_sha256') or len(data)!=doc.get('byte_count'): problems.append('measurement report copy digest/byte-count mismatch')
     try:
         text=data.decode()
     except UnicodeDecodeError:
-        problems.append('round3 report copy is not valid UTF-8')
+        problems.append('measurement report copy is not valid UTF-8')
         text=''
-    try: dist=parse_distribution(text)
+    scoped_text=lane_section(text,lane)
+    if scoped_text is None:
+        problems.append(f'report lane section missing: {lane}')
+        scoped_text=''
+    try: dist=parse_distribution(scoped_text)
     except ValueError as e: problems.append(str(e)); dist={}
     by_cohort={c:[r for _n,_i,cc,r in rows if cc==c] for c in base.COHORT_NAMES}
     for cohort in list(base.COHORT_NAMES)+['total']:
@@ -83,7 +119,7 @@ def replay_stage5(bundle:Path,report:Path):
         total=dist['total']
         for idx in range(7):
             if total[idx][0]!=sum(dist[c][idx][0] for c in base.COHORT_NAMES if c in dist): problems.append(f'total column {idx} does not recompute')
-    m=re.search(r'Refused rows:\s*(.*?)\s+— all verbatim-FAIL',text,re.DOTALL)
+    m=re.search(r'Refused rows:\s*(.*?)\s+— all verbatim-FAIL',scoped_text,re.DOTALL)
     stated=set()
     if m:
         for a,runs in re.findall(r'\b([A-Z]{2,3}\d{2}-D\d{2})\s+run([0-9]+(?:/[0-9]+)*)',m.group(1)):
@@ -96,7 +132,10 @@ def replay_stage5(bundle:Path,report:Path):
             rp=bundle/f'report.{c}.json'
             if rp.is_file(): actual_refused.update((json.loads(rp.read_text()).get('aggregation') or {}).get('generation_refused') or [])
     if stated!=actual_refused: problems.append('refused row prose identifiers mismatch')
-    wm=re.search(r'retained (\d+) / excluded (\d+).*? unknown (\d+)',text,re.DOTALL)
+    if lane is None:
+        wm=re.search(r'retained (\d+) / excluded (\d+).*? unknown (\d+)',text,re.DOTALL)
+    else:
+        wm=lane_witness_match(text,lane)
     if wm:
         counts=Counter((r.get('baseline_witness_retention') or {}).get('verdict') for _n,_i,_c,r in rows)
         if (int(wm.group(1)),int(wm.group(2)),int(wm.group(3)))!=(counts['retained'],counts['excluded'],counts['unknown']): problems.append('witness retention prose counts mismatch')

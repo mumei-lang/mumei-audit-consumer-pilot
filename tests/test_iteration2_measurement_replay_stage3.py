@@ -146,3 +146,63 @@ def test_stage3_test_registered_in_consumer_semantics_workflow():
     workflow = (ROOT / ".github" / "workflows" / "consumer-semantics.yml").read_text()
     assert "tests/test_iteration2_measurement_replay_stage3.py" in workflow
     assert "scripts/replay_iteration2_measurement_stage3.py" in workflow
+
+
+def test_round7_content_addressed_baseline_resolution(tmp_path):
+    import recheck_iteration2_v2_evidence as base
+    import replay_iteration2_measurement_stage01 as stage01
+
+    data = b'{"rows":[]}'
+    digest = base.sha256_bytes(data)
+    (tmp_path / 'iteration1.json').write_bytes(data)
+    plan_digest = next(iter(base.ROUND7_LANE_PLAN_DIGESTS))
+    reference = base.ROUND7_BASELINE_BINDING_REFERENCE_PREFIX + digest
+    problems = []
+    path = stage01.baseline_artifact_path(tmp_path, reference, digest, plan_digest, 'baseline', problems)
+    assert path == tmp_path / 'iteration1.json' and problems == []
+
+
+def test_round7_baseline_resolution_rejects_digest_suffix_mismatch(tmp_path):
+    import recheck_iteration2_v2_evidence as base
+    import replay_iteration2_measurement_stage01 as stage01
+
+    (tmp_path / 'iteration1.json').write_bytes(b'{}')
+    plan_digest = next(iter(base.ROUND7_LANE_PLAN_DIGESTS))
+    reference = base.ROUND7_BASELINE_BINDING_REFERENCE_PREFIX + ('0' * 64)
+    problems = []
+    path = stage01.baseline_artifact_path(tmp_path, reference, '1' * 64, plan_digest, 'baseline', problems)
+    assert path is None and any('artifact:// reference required' in p for p in problems)
+
+
+def test_round7_report_lane_compat_field_is_injected():
+    import recheck_iteration2_v2_evidence as base
+
+    protection_digest = next(d for d, lane in base.ROUND7_LANE_PLAN_DIGESTS.items() if lane == 'protection')
+    report = {'schema_version': stage3.REPORT_SCHEMA}
+    out = stage3.apply_compatibility_report_fields(dict(report), protection_digest)
+    assert out['lane'] == 'protection'
+
+
+def test_non_round7_report_lane_compat_field_is_not_injected():
+    report = {'schema_version': stage3.REPORT_SCHEMA}
+    out = stage3.apply_compatibility_report_fields(dict(report), '0' * 64)
+    assert 'lane' not in out
+
+
+def test_round7_stage3_compatibility_profile_inherits_retention_reason_transcription():
+    import recheck_iteration2_v2_evidence as base
+    import replay_iteration2_measurement_stage01 as stage01
+
+    for digest, lane in base.ROUND7_LANE_PLAN_DIGESTS.items():
+        profile = stage01.compatibility_profile(digest)
+        assert profile['retention_reason_transcription'] == 'required_verbatim'
+        assert profile['lane'] == lane
+        assert profile['name'] == 'iteration2-refusal-aware/v3-round7-lane'
+
+
+def test_round6_compatibility_profile_remains_v2_without_lane():
+    import replay_iteration2_measurement_stage01 as stage01
+
+    profile = stage01.compatibility_profile(stage01.ROUND6_CORPUS75_PLAN_DIGEST)
+    assert profile['name'] == 'iteration2-refusal-aware/v2'
+    assert 'lane' not in profile

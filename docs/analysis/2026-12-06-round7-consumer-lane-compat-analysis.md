@@ -40,3 +40,17 @@ Round-7 lane-aware parsing is enabled only for the two exact pinned plan digests
 ## Remaining boundary
 
 This change does not execute round-7 consumer verification and does not validate lane-contrast endpoint correctness. Full verification still requires the complete lane bundles and replay sidecars.
+
+## Stage-3 and stage-5 follow-up — 2026-12-06
+
+Stage-3 had three independent structural gaps, all addressed under the same exact-digest compatibility profile:
+
+1. baseline bytes resolution did not recognize the exact content-addressed round-7 binding form;
+2. reconstructed reports omitted the additive top-level `lane` field;
+3. the round-7 profile did not yet inherit round-6's required verbatim `artifact_reason` transcription, and the reconstructed measurement-manifest access log missed the content-addressed baseline entry because of gap 1.
+
+The expected access-log cardinality remains structural: three global entries plus four entries per measured row. The inspected round-7 manifests carry 119 entries for protection (3 + 4×29) and 243 for naturalistic (3 + 4×60), consistent with that reconstruction shape.
+
+Stage-5 inspection found a related composed-report shape change rather than a row-schema change: the round-7 report is a unified two-lane document with `### protection lane` and `### naturalistic lane` sections plus lane-specific witness-retention bullets. Stage-5 therefore scopes distribution/refusal parsing to the exact lane section when the bundle plan digest is one of the two pinned round-7 digests, while legacy single-lane reports keep the prior whole-document parsing path. A single generic `*-measurement-report-source.json` pin is accepted only when unambiguous.
+
+These adaptations remain structural replay compatibility only. They do not validate outcome correctness, lane reliability, semantic equivalence, copy intent, adequacy, approval, or outcome quality.
