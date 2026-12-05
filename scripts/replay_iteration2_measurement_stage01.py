@@ -14,6 +14,7 @@ import stat
 import sys
 from pathlib import Path
 
+import instrumentation_events
 import recheck_iteration2_generation_evidence as generation
 import recheck_iteration2_v2_evidence as base
 import recheck_iteration2_v2_evidence_v1 as measurement
@@ -858,14 +859,20 @@ def main() -> int:
     s0.add_argument("--bundle", type=Path, required=True)
     s0.add_argument("--sidecar-root", type=Path)
     s0.add_argument("--output", type=Path)
+    s0.add_argument("--events", type=Path)
     s1 = sub.add_parser("stage1")
     s1.add_argument("--bundle", type=Path, required=True)
     s1.add_argument("--output", type=Path)
+    s1.add_argument("--events", type=Path)
     args = parser.parse_args()
+    if getattr(args, "events", None) is not None:
+        instrumentation_events.append_event(args.events, instrumentation_events.event("consumer re-check", "started", row_key=f"{args.command}:measurement-replay"))
     if args.command == "stage0":
         result, code = validate_stage0(args.bundle, args.sidecar_root)
     else:
         result, code = replay_stage1(args.bundle)
+    if getattr(args, "events", None) is not None:
+        instrumentation_events.append_event(args.events, instrumentation_events.event("consumer re-check", result.get("outcome", "failed"), row_key=f"{args.command}:measurement-replay", friction=["duration precision limited to event capture times"]))
     emit(result, args.output)
     return code
 
