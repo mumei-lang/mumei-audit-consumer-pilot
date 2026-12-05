@@ -1,0 +1,22 @@
+{
+ "schema": "mumei-audit-consumer-pilot.iteration2-consumer-verification-digests/v0",
+ "round": "round7",
+ "lanes": {
+  "protection": {
+   "bundle_tarball_sha256": "9f37411bc25100e1fd5f6e3c862799e57dda8576c2532b1ee87129846f787ad1",
+   "replay_sidecar_sha256": "9075fb0e08b539d36f8dcac489dc43fd3aea54f98503fd127b9aa42ae495b4e4",
+   "frozen_plan_digest": "9607b3150b03a51f6f06fa3ab3a626416bd1f4a7fe7c8fae27be250a9f4a4de3",
+   "exact_replay": "29/29 verified"
+  },
+  "naturalistic": {
+   "bundle_tarball_sha256": "78be51336f1c6e2e1623aab80ca5d9347d9045138df8ffab6e4688749f2e0fa2",
+   "replay_sidecar_sha256": "34e82b540796a5a5dc596ae107ffcb8556b47c402654f364262dd6af1dd2a12a",
+   "frozen_plan_digest": "0aab739a8e56f20e65fb3f0c0bbc36a2f1f8d6449ea633126d9fd21ec7db7965",
+   "exact_replay": "60/60 verified"
+  }
+ },
+ "producer_machinery_revision": "8506340747822414d769f673e276b5d3449a12dc",
+ "producer_report_permanence_commit": "3fdcb33b",
+ "report_sha256": "6f931147a26b83a9298ae35392079dc36e54a1c59391351a4cc03353ba1f95ce",
+ "notes": "all layers verified both lanes: stage0/1/2/3/stage5/exact-executor-replay; protection confirmatory honest zero-cohort (all-refused); lane-aware schema evolution adapted via compat profile v3-round7-lane"
+}
