@@ -1,0 +1,8 @@
+{
+  "boundary": "fresh verification output evidence only \u2014 never host correctness, approval, defect absence, or semantic-equivalence evidence",
+  "command": "mumei verify mumei/payment/split_cents.mm --json",
+  "exit_code": 0,
+  "ran_at": "2026-12-05T13:05:00Z",
+  "schema": "mumei-audit-consumer-pilot.t7-verification-run-record/v0",
+  "status": "success"
+}

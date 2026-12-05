@@ -1,0 +1,8 @@
+{
+  "boundary": "candidate-list/count-consistency evidence only \u2014 never correctness, adequacy, approval, detection, resolution, separation, or semantic-equivalence evidence",
+  "candidate_count": 1,
+  "disposition_count": 1,
+  "outcome": "verified",
+  "problems": [],
+  "schema": "mumei-audit-consumer-pilot.migration-candidate-list-validation/v0"
+}
