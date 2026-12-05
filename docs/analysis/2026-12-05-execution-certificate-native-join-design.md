@@ -54,7 +54,7 @@ Do not infer joins retrospectively. Introduce a versioned additive bridge artifa
   "certificate": {
     "certificate_sha256": "...",
     "certificate_hash_field": "optional producer-declared value",
-    "atom_content_hashes": {"split_cents": "..."},
+    "atom_content_hashes": {"<atom-name>": "..."},
     "source_file_sha256": "required if strong source join is claimed",
     "z3_version": "..."
   },
