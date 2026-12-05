@@ -93,3 +93,29 @@ def test_round2_real_fixture_verified_and_consumer_overlay_recorded():
         result = json.loads((overlay / name).read_text())
         assert result["outcome"] == "verified"
         assert result["problems"] == []
+
+def test_round3_real_fixture_verified_and_consumer_overlay_recorded():
+    bundle = REAL_ACCEPTANCE_ROOT / "round3"
+    assert (bundle / "PINNED_SOURCE.json").is_file()
+    measurement_result, measurement_code = measurement.recheck(bundle)
+    generation_result, generation_code = generation.recheck(bundle)
+    assert measurement_code == 0 and measurement_result["outcome"] == "verified", measurement_result["problems"]
+    assert generation_code == 0 and generation_result["outcome"] == "verified", generation_result["problems"]
+
+    overlay = bundle / "consumer_verification"
+    digests = json.loads((overlay / "digests.json").read_text())
+    assert digests["source_tarball_sha256"] == "212db584965114cff0029ba05fc4f08bf6430c40b0b066cbf617756735d47d74"
+    assert digests["frozen_plan_digest"] == "cde75fde123067cc4db73fa6c15a10f6665ea90eba8c981235656d1d87677cc8"
+    assert digests["initial_consumer_verification"]["problems"] == []
+    assert digests["replay_sidecar_v2"]["rows_replayed"] == 26
+    assert digests["replay_sidecar_v2"]["rows_failed"] == 0
+    for name in ("measurement-result.json", "generation-result.json"):
+        result = json.loads((overlay / name).read_text())
+        assert result["outcome"] == "verified"
+        assert result["problems"] == []
+    replay_manifest = json.loads((overlay / "replay-sidecar-v2-manifest.json").read_text())
+    replay_result = json.loads((overlay / "replay-sidecar-v2-result.json").read_text())
+    assert replay_manifest["binding"]["target_bundle_tarball_sha256"] == digests["source_tarball_sha256"]
+    assert replay_result["outcome"] == "verified"
+    assert replay_result["rows_failed"] == 0
+    assert all("outcome" not in row for row in replay_result["rows"])
