@@ -58,6 +58,10 @@ def compatibility_profile(plan_digest: str | None) -> dict:
     if plan_digest == ROUND6_CORPUS75_PLAN_DIGEST:
         profile["retention_reason_transcription"] = "required_verbatim"
         profile["name"] = "iteration2-refusal-aware/v2"
+    if plan_digest in base.ROUND7_LANE_PLAN_DIGESTS:
+        profile["retention_reason_transcription"] = "required_verbatim"
+        profile["lane"] = base.ROUND7_LANE_PLAN_DIGESTS[plan_digest]
+        profile["name"] = "iteration2-refusal-aware/v3-round7-lane"
     return profile
 
 
@@ -101,6 +105,17 @@ def validate_file_pin(root: Path, obj, label: str, problems: list[str], byte_cou
         problems.append(f"{label}: sha256 mismatch")
     if isinstance(count, int) and not isinstance(count, bool) and len(data) != count:
         problems.append(f"{label}: byte count mismatch")
+
+
+def baseline_artifact_path(bundle: Path, reference, expected_sha256, plan_digest: str | None, label: str, problems: list[str]) -> Path | None:
+    round7_lane = base.ROUND7_LANE_PLAN_DIGESTS.get(plan_digest) if plan_digest else None
+    if round7_lane is not None and isinstance(reference, str) and reference == base.ROUND7_BASELINE_BINDING_REFERENCE_PREFIX + str(expected_sha256):
+        path = bundle / "iteration1.json"
+        if not path.is_file():
+            problems.append(f"{label}: round-7 content-addressed iteration1 bytes absent")
+            return None
+        return path
+    return artifact_path(bundle, reference, label, problems)
 
 
 def artifact_path(bundle: Path, reference, label: str, problems: list[str]) -> Path | None:
@@ -182,17 +197,8 @@ def validate_bundle_inventory(bundle: Path):
             if binding.get("artifact_reference"):
                 binding_refs.add((binding["artifact_reference"], binding.get("sha256")))
         inventory["baseline_binding_references"] = len(binding_refs)
-        round7_lane = base.ROUND7_LANE_PLAN_DIGESTS.get(plan_digest) if plan_digest else None
         for reference, expected in sorted(binding_refs):
-            path = None
-            if round7_lane is not None and isinstance(reference, str) and reference == base.ROUND7_BASELINE_BINDING_REFERENCE_PREFIX + str(expected):
-                candidate_path = bundle / "iteration1.json"
-                if not candidate_path.is_file():
-                    problems.append("baseline binding: round-7 content-addressed iteration1 bytes absent")
-                else:
-                    path = candidate_path
-            else:
-                path = artifact_path(bundle, reference, "baseline binding", problems)
+            path = baseline_artifact_path(bundle, reference, expected, plan_digest, "baseline binding", problems)
             if path is not None and base.sha256_bytes(path.read_bytes()) != expected:
                 problems.append("baseline binding: artifact sha256 mismatch")
 

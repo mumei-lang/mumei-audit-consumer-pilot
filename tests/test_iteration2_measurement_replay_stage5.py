@@ -35,3 +35,28 @@ def test_malformed_source_pin_shape_fails_closed(tmp_path):
  b=cp(tmp_path);(b/'consumer_verification/round3-measurement-report-source.json').write_text('[]');x,c=run(b,b/'consumer_verification/round3-measurement-report.md');assert c==1 and any('object required' in z for z in x['problems'])
 def test_invalid_utf8_report_fails_closed(tmp_path):
  b=cp(tmp_path);p=b/'consumer_verification/round3-measurement-report.md';p.write_bytes(b'\xff');x,c=run(b,p);assert c==1 and any('not valid UTF-8' in z for z in x['problems'])
+
+def test_round7_lane_section_selection():
+ text='''### protection lane\nRefused rows: PY05-D01 run2/4 — all verbatim-FAIL\n\n| cohort | rows measured | correct_behavior_retained | false_acceptance_resolution | not_resolved | not_established | regression | generation_refused |\n| training | 1 | 0 | 1 | 0 | 0 | 0 | 2 |\n\n### naturalistic lane\nRefused rows: PY05-D01 run3/5 — all verbatim-FAIL\n\n| cohort | rows measured | correct_behavior_retained | false_acceptance_resolution | not_resolved | not_established | regression | generation_refused |\n| training | 2 | 0 | 2 | 0 | 0 | 0 | 3 |\n\n## Witness retention\n'''
+ protection=s.lane_section(text,'protection')
+ naturalistic=s.lane_section(text,'naturalistic')
+ assert 'PY05-D01 run2/4' in protection and 'PY05-D01 run3/5' not in protection
+ assert 'PY05-D01 run3/5' in naturalistic and 'PY05-D01 run2/4' not in naturalistic
+
+def test_round7_missing_lane_section_fail_closed():
+ assert s.lane_section('### naturalistic lane\nx','protection') is None
+
+def test_round7_lane_retention_prose_regex_shape():
+ import re
+ text='''## Witness retention\n\n- protection lane: retained 24 / excluded 5 (TS03-D09 run1/2/3/4/5 — witness\n  outside the retention window) /
+  unknown 0\n- naturalistic lane: retained 55 / excluded 5 (same) / unknown 1\n'''
+ wm=re.search(r'-\s*'+re.escape('protection')+r' lane:\s*retained (\d+) / excluded (\d+).*?/\s*unknown (\d+)',text,re.DOTALL)
+ assert wm and wm.groups()==('24','5','0')
+
+def test_report_source_pin_single_generic_fallback(tmp_path):
+ cv=tmp_path/'consumer_verification';cv.mkdir();pin=cv/'round7-measurement-report-source.json';pin.write_text('{}')
+ assert s.report_source_pin_path(tmp_path)==pin
+
+def test_report_source_pin_ambiguous_fails_closed(tmp_path):
+ cv=tmp_path/'consumer_verification';cv.mkdir();(cv/'round3-measurement-report-source.json').write_text('{}');(cv/'round7-measurement-report-source.json').write_text('{}')
+ assert s.report_source_pin_path(tmp_path) is None
