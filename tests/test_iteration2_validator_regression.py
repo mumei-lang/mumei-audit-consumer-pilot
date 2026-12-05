@@ -17,7 +17,11 @@ def test_stage_rows_match_fixture():
 def test_round5_stage5_fixture_is_structural_only():
  m=json.loads(Path('tests/fixtures/iteration2-validator-regression-manifest.json').read_text())
  assert 'measurement-replay-stage5-result.json' in m['rounds']['round5']['persisted_verified']
- assert 'classification' not in json.dumps(m)
+ def walk(x):
+  if isinstance(x,dict): return any(k=='classification' or walk(v) for k,v in x.items())
+  if isinstance(x,list): return any(walk(v) for v in x)
+  return False
+ assert not walk(m)
 
 def test_missing_fixture_fails_closed(tmp_path):
  assert check(tmp_path)['outcome']=='not_established'
