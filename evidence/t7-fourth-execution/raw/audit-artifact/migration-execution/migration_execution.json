@@ -1,0 +1,161 @@
+{
+  "artifact_paths": {
+    "generated_artifacts": "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/.mumei-audit/migration_execution.migration-execution",
+    "migration_execution": "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/.mumei-audit/migration_execution.json"
+  },
+  "audit": {
+    "finding_counts": {
+      "code": 1,
+      "confirmed": 0,
+      "errors": 0,
+      "model_limitations": 0,
+      "spec": 1
+    },
+    "migration_candidate_count": 1,
+    "success": false,
+    "verification_status": "refuted"
+  },
+  "candidates": [
+    {
+      "contract_erosion": {
+        "atom_count": 0,
+        "atoms": [],
+        "checked": false,
+        "eroded_atom_count": 0,
+        "reason": "contract text is unchanged",
+        "source": "migration_execution_core_recheck",
+        "status": "skipped_no_change",
+        "summary": null
+      },
+      "contract_provenance": {
+        "content_changed": false,
+        "contract_clauses_changed": false,
+        "ensures_delta": {
+          "added": [],
+          "removed": []
+        },
+        "final_ensures": [
+          "true"
+        ],
+        "final_requires": [
+          "recipient_count != 0"
+        ],
+        "final_sha256": "f629193518a82edd013327de81e5b36bdacbe889aac1f06764c8527a77778f33",
+        "original_ensures": [
+          "true"
+        ],
+        "original_requires": [
+          "recipient_count != 0"
+        ],
+        "original_skeleton_sha256": "f629193518a82edd013327de81e5b36bdacbe889aac1f06764c8527a77778f33",
+        "requires_delta": {
+          "added": [],
+          "removed": []
+        }
+      },
+      "evidence_blockers": [
+        "heal completed with errors"
+      ],
+      "execution_state": "blocked",
+      "extracted_contract": {
+        "ensures": [
+          "true"
+        ],
+        "generated_contract_sha256": "f629193518a82edd013327de81e5b36bdacbe889aac1f06764c8527a77778f33",
+        "requires": [
+          "recipient_count != 0"
+        ],
+        "string_literals_present": false,
+        "string_literals_redacted": false,
+        "trusted_atom_declarations": [],
+        "weak_true_contract": false
+      },
+      "function_name": "split_cents",
+      "generated_mm": {
+        "healed_source_path": null,
+        "origin": "generated_skeleton",
+        "path": "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/.mumei-audit/migration_execution.migration-execution/split_cents-f629193518a8.mm",
+        "sha256": "f629193518a82edd013327de81e5b36bdacbe889aac1f06764c8527a77778f33"
+      },
+      "heal": {
+        "attempted": true,
+        "errors": [
+          "split_cents-469f8bae5eec.mm: LLM_API_KEY (or OPENAI_API_KEY) is not set. Please check your .env file or environment variables."
+        ],
+        "healed_file": null
+      },
+      "operational_errors": [],
+      "review_required": true,
+      "selection": {
+        "reason": "Python function `split_cents` can divide by `recipient_count` without a non-zero contract (Z3 counterexample: recipient_count=0); spec precondition assumed, not enforced, by `split_cents`",
+        "selected": true
+      },
+      "source_provenance": {
+        "audit_priority": "high",
+        "language": "python",
+        "migration_hint_index": 0,
+        "path": "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/src/payment_ledger.py",
+        "sha256": "b921ff76d70106be01eab237033769b2fdc1d9f1cd0a745225fc8d4eac016852"
+      },
+      "unbound_audit_diagnostics": {
+        "binding": {
+          "generated_mm_sha256": null,
+          "reason": "entries come from host-code audit lanes, not execution of the generated/healed .mm artifact",
+          "status": "not_bound_to_generated_mm"
+        },
+        "entries": [],
+        "reason": "audit did not produce native-replay or body-port diagnostics for this function",
+        "semantics": "diagnostic evidence only; not semantic-equivalence proof",
+        "status": "not_available"
+      },
+      "verification": {
+        "attempted": true,
+        "contract_proved": true,
+        "diagnostics": [
+          "success",
+          "Verified safe."
+        ],
+        "operational_error": null,
+        "proof_certificate": {
+          "path": "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/.mumei-audit/migration_execution.migration-execution/split_cents-f629193518a8.proof.json",
+          "sha256": "1aa7f7eaa62332ece16469b8714a311b4ca8ce7e23db4fb8db536605b722748f",
+          "written": true
+        },
+        "sarif": {
+          "path": "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/.mumei-audit/migration_execution.migration-execution/split_cents-f629193518a8/report.sarif",
+          "sha256": "d8c525da11f85acb4c356a85f7e977ddc5fca20097511e53d267ea1fb16166f6",
+          "written": true
+        },
+        "status": "success",
+        "success": true
+      }
+    }
+  ],
+  "evidence_boundary": [
+    "A verified generated .mm skeleton proves only the skeleton contract as written; it is not proof that host-language code implements the same behavior.",
+    "Behavioral replay, native execution, and body-port entries are diagnostic evidence only and are not semantic-equivalence proof or formal verdicts.",
+    "Weak true/true contracts and trusted atom declarations remain blockers for human review even when verification succeeds.",
+    "Credential-like comparison/assignment literals, known token formats, and environment secret values are redacted in recorded contract clauses and block generated .mm artifact copying; non-secret string literals remain diagnostic contract content."
+  ],
+  "generated_at": "2026-12-05T12:58:49Z",
+  "operational_errors": [],
+  "schema": "mumei.migration-execution/v1",
+  "selection": {
+    "basis": "all audit migration_hints candidates",
+    "missing_requested_functions": [],
+    "requested_functions": []
+  },
+  "source": {
+    "kind": "directory",
+    "language": "python",
+    "path": "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/src",
+    "sha256": null
+  },
+  "summary": {
+    "blocked": 1,
+    "candidate_count": 1,
+    "operational_error": 0,
+    "ready_for_human_review": 0,
+    "review_required": true
+  }
+}
