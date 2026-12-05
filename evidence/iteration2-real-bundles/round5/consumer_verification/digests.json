@@ -1,0 +1,30 @@
+{
+ "schema": "mumei-audit-consumer-pilot.iteration2-round-digests/v0",
+ "round": 5,
+ "bundle_final": {
+  "sha256": "0f51d8c82420ca88719840dc2acd5036df96f1d4519aebd16335c5d99b72695b",
+  "bytes": 89395,
+  "attachment": "https://app.devin.ai/attachments/469d712d-c57a-4997-8622-9179d8eacf4c/iteration2-round5-bundle.tar.gz",
+  "consumer_download_digest_match": true
+ },
+ "sidecar_v1_final": {
+  "sha256": "ea3cc8bfc4f83fadc319bc9606919e360b2ac4fcf1646030cdb7de845e817310",
+  "bytes": 104074717,
+  "attachment": "https://app.devin.ai/attachments/c5c2623c-57a0-4eff-826b-3cabf8fc3e17/it2-replay-sidecar.tar.gz",
+  "consumer_download_digest_match": true
+ },
+ "superseded_never_rewrite": {
+  "bundle_sha256": "b7e2100d5a687d26e8fc9e5fc57752036846e965bcb2eacc94aea59607e77e65",
+  "sidecar_sha256": "10bc1fe215fd1f414c9c2934d4f054553ac6783ac228f4fcd8b91c15af346eda",
+  "reason": "measurement invocation error (witness-root path doubling) \u2014 detected by consumer fail-closed validation (witness_provenance_classification null on all 31 rows); containment verified: executor outcomes byte-identical, scope limited to witness retention lane"
+ },
+ "producer_revision": "8570fec35bd4184ccf60b590fce7def3406a83fc",
+ "plan_digest": "b16bae6f3ec2a7eb0293c7a1a9a12c725ceece45cbd2fdf1965019bc71517a80",
+ "consumer_verification_summary": {
+  "stage0": "verified problems 0",
+  "stage1": "verified problems 0",
+  "stage2": "verified problems 0 (incl. retention recomputation post-repair)",
+  "stage3": "verified problems 0",
+  "exact_executor_replay": "30/31 byte-exact; PY08-D01/run2 both transcripts input_error/unsupported consistent \u2014 consumer harness normalization mapping artifact (same class as round-4 documented); z3 pinned closure confirmed"
+ }
+}
