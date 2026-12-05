@@ -8,6 +8,7 @@ import replay_iteration2_measurement_stage3 as stage3
 
 ROOT = Path(__file__).resolve().parents[1]
 ROUND3 = ROOT / "evidence" / "iteration2-real-bundles" / "round3"
+ROUND1 = ROOT / "evidence" / "iteration2-real-bundles" / "round1"
 
 
 def copy_round3(tmp_path):
@@ -40,6 +41,21 @@ def test_persisted_stage3_result_is_verified_and_bounded():
     assert result["outcome"] == "verified" and result["problems"] == []
     assert "producer-declared metadata" in result["actor_timestamp_policy"]
     assert "correctness" in result["boundary"]
+
+
+def test_round1_stage3_uses_prerefusal_profile_and_verifies():
+    result, code = stage3.replay_stage3(ROUND1)
+    assert code == 0 and result["outcome"] == "verified"
+    assert result["compatibility_profile"]["name"] == "iteration2-pre-refusal/v0"
+    assert result["rows_reconstructed"] == 26
+    assert result["report_byte_exact_matches"] == 4
+    assert result["problems"] == []
+
+
+def test_refusal_aware_round3_profile_is_preserved():
+    result, code = stage3.replay_stage3(ROUND3)
+    assert code == 0
+    assert result["compatibility_profile"]["name"] == "iteration2-refusal-aware/v1"
 
 
 def test_classification_mutation_breaks_row_reconstruction(tmp_path):

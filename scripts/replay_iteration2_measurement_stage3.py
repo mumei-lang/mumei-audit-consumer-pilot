@@ -48,6 +48,7 @@ def replay_stage3(bundle: Path):
     stage01.load_reports(bundle, problems)
     if not isinstance(plan, dict):
         return {"schema": SCHEMA, "outcome": "not_established", "boundary": BOUNDARY, "problems": problems}, 1
+    profile = stage01.compatibility_profile(plan_digest)
     table = ((plan.get("classification") or {}).get("decision_table"))
     base.validate_decision_table(table, problems)
     generation = plan.get("candidate_generation") or {}
@@ -160,10 +161,12 @@ def replay_stage3(bundle: Path):
             "schema_version": REPORT_SCHEMA, "evaluation_plan_digest": plan_digest, "cohort": cohort, "rows": rows_out,
             "aggregation": {
                 "rows_measured": len(rows_out), "distinct_defects": len({r["cohort_key"]["id"] for r in rows_out}),
-                "cohort": cohort, "generation_refused": sorted(refused & {base.cohort_key(x) for x in cohort_doc.get("keys") or []}),
+                "cohort": cohort,
             },
             "synthetic": False,
         }
+        if profile.get("generation_refused_accounting") == "required_exact_list":
+            report["aggregation"]["generation_refused"] = sorted(refused & {base.cohort_key(x) for x in cohort_doc.get("keys") or []})
         reconstructed_reports[cohort] = report
 
     report_byte_mismatches = []
@@ -209,6 +212,7 @@ def replay_stage3(bundle: Path):
         "outcome": "verified" if not problems else "not_established",
         "boundary": BOUNDARY,
         "evaluation_plan_digest": plan_digest,
+        "compatibility_profile": profile,
         "rows_reconstructed": reconstructed_rows,
         "reports_reconstructed": len(reconstructed_reports),
         "report_byte_exact_matches": len(reconstructed_reports) - len(report_byte_mismatches),
