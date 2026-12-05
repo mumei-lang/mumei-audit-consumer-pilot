@@ -347,6 +347,7 @@ def test_revision_compatibility_entries_carry_schema_and_lane_profiles():
     assert "24cca20316d29d4ddd239e5f5dd8521ac33a62d1" in rv.PRODUCER_REVISION_COMPATIBILITY
     assert "d038aa4bcf4476b2d7a2139d0f671b546cbe90c9" in rv.PRODUCER_REVISION_COMPATIBILITY
     assert "d1fd6e2627c97cf595b2ed295545fe0c242f7b73" in rv.PRODUCER_REVISION_COMPATIBILITY
+    assert "b3584cb7f30d663e596020c39f1681090656db3f" in rv.PRODUCER_REVISION_COMPATIBILITY
     for entry in rv.PRODUCER_REVISION_COMPATIBILITY.values():
         assert entry["bundle_schema"] == rv.BUNDLE_SCHEMA == rg.BUNDLE_SCHEMA
         assert entry["measurement_validation_profile"] == "iteration2-v2-measurement-recheck/v1"
