@@ -12,9 +12,18 @@ TOKEN=re.compile(r'[A-Za-z_][A-Za-z0-9_]*|\d+|==|!=|<=|>=|&&|\|\||[^\sA-Za-z0-9_
 IDENT=re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
 
 def sha(p): b=p.read_bytes(); return hashlib.sha256(b).hexdigest(),len(b)
+def strict_json(data):
+    def pairs(xs):
+        out={}
+        for k,v in xs:
+            if k in out: raise ValueError('duplicate key '+k)
+            out[k]=v
+        return out
+    return json.loads(data,object_pairs_hook=pairs,parse_constant=lambda x: (_ for _ in ()).throw(ValueError('non-finite '+x)))
 def normalize_text(text):
-    # Consumer-owned v0 syntactic normalization: strip trailing whitespace, remove all whitespace characters. This is not parsing or semantics.
-    return ''.join(text.split())
+    # Consumer-owned v0 syntactic normalization: canonicalize the token stream so
+    # whitespace layout is ignored without merging distinct adjacent identifiers.
+    return ' '.join(TOKEN.findall(text))
 
 def shape_signature(text):
     tokens=TOKEN.findall(normalize_text(text))
@@ -41,8 +50,13 @@ def exact(obj,keys,label,problems):
 
 def read_pin(root,spec,label,problems):
     if not exact(spec,ART_KEYS,label,problems): return None
-    rel=spec['path']; p=(root/rel).resolve()
-    if '..' in Path(rel).parts or not p.is_file(): problems.append(f'{label}: missing or unsafe path'); return None
+    rel=spec['path']
+    if not isinstance(rel,str) or not rel or Path(rel).is_absolute() or '..' in Path(rel).parts:
+        problems.append(f'{label}: missing or unsafe path'); return None
+    p=(root/rel).resolve(); base=root.resolve()
+    try: p.relative_to(base)
+    except ValueError: problems.append(f'{label}: path escapes root'); return None
+    if not p.is_file(): problems.append(f'{label}: missing or unsafe path'); return None
     h,n=sha(p)
     if h!=spec['sha256'] or n!=spec['byte_count']: problems.append(f'{label}: digest or byte count mismatch'); return None
     return p.read_bytes()
@@ -65,6 +79,7 @@ def validate(doc,root=Path('.')):
                 bb=read_pin(root,row['baseline'],label+'.baseline',problems)
                 eb=None
                 if row['exemplar'] is not None: eb=read_pin(root,row['exemplar'],label+'.exemplar',problems)
+                if not isinstance(row['direct_copy_prohibited'],bool) or not isinstance(row['measured'],bool): problems.append(f'{label}: boolean flags required'); continue
                 if row['direct_copy_prohibited'] is True:
                     if row['measured'] is not False or row['producer_tier'] is not None: problems.append(f'{label}: prohibited row must be unmeasured and tierless')
                     rows_out.append({'row_id':rid,'computed_tier':None,'tier_match':None,'excluded_reason':'direct_copy_prohibited'})
@@ -79,5 +94,5 @@ def validate(doc,root=Path('.')):
     return {'schema':RESULT_SCHEMA,'outcome':'verified' if not problems else 'not_established','problems':problems,'rows':rows_out,'boundary':'syntactic copy-tier transcription only; never copy intent, correctness, adequacy, approval, detection, resolution, separation, or semantic equivalence'}
 
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument('input',type=Path); a=ap.parse_args(); r=validate(json.loads(a.input.read_text()),a.input.parent); print(json.dumps(r,sort_keys=True)); return 0 if r['outcome']=='verified' else 1
+    ap=argparse.ArgumentParser(); ap.add_argument('input',type=Path); a=ap.parse_args(); r=validate(strict_json(a.input.read_text()),a.input.parent); print(json.dumps(r,sort_keys=True)); return 0 if r['outcome']=='verified' else 1
 if __name__=='__main__': sys.exit(main())
