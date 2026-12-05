@@ -69,7 +69,15 @@ def replay_stage5(bundle:Path,report:Path):
             if got[j][0]!=counts.get(cls,0): problems.append(f'{cohort}: {cls} count mismatch')
             actual={stage01.row_key(r) for r in rr if r.get('classification')==cls}
             if got[j][1] and got[j][1]!=actual: problems.append(f'{cohort}: {cls} row identifiers mismatch')
-        refused=sorted((json.loads((bundle/f'report.{cohort}.json').read_text()).get('aggregation') or {}).get('generation_refused') or [])
+        rp=bundle/f'report.{cohort}.json'
+        if rp.is_file():
+            refused=sorted((json.loads(rp.read_text()).get('aggregation') or {}).get('generation_refused') or [])
+        else:
+            plan=(stage01.load_plan(bundle,problems) or (None,None))[0] or {}
+            keys={(k.get('id'),k.get('run')) for k in ((plan.get('cohorts') or {}).get(cohort) or {}).get('keys') or []}
+            allref=set((plan.get('candidate_generation') or {}).get('refused_rows') or [])
+            refused=sorted(r for r in allref if tuple(r.split('/run')[0:1]+[int(r.split('/run')[1])]) in keys) if keys else sorted(allref) if cohort else []
+            refused=sorted(r for r in allref if (r.split('/run')[0],int(r.split('/run')[1])) in keys)
         if got[6][0]!=len(refused): problems.append(f'{cohort}: generation_refused count mismatch')
     if 'total' in dist:
         total=dist['total']
@@ -78,10 +86,15 @@ def replay_stage5(bundle:Path,report:Path):
     m=re.search(r'Refused rows:\s*(.*?)\s+— all verbatim-FAIL',text,re.DOTALL)
     stated=set()
     if m:
-        for a,runs in re.findall(r'\b([A-Z]{2,3}\d{2}-D\d{2}) run([0-9]+(?:/[0-9]+)*)',m.group(1)):
+        for a,runs in re.findall(r'\b([A-Z]{2,3}\d{2}-D\d{2})\s+run([0-9]+(?:/[0-9]+)*)',m.group(1)):
             for n in runs.split('/'): stated.add(f'{a}/run{n}')
     actual_refused=set()
-    for c in base.COHORT_NAMES: actual_refused.update((json.loads((bundle/f'report.{c}.json').read_text()).get('aggregation') or {}).get('generation_refused') or [])
+    plan2=(stage01.load_plan(bundle,problems) or (None,None))[0] or {}
+    actual_refused=set((plan2.get('candidate_generation') or {}).get('refused_rows') or [])
+    if not actual_refused:
+        for c in base.COHORT_NAMES:
+            rp=bundle/f'report.{c}.json'
+            if rp.is_file(): actual_refused.update((json.loads(rp.read_text()).get('aggregation') or {}).get('generation_refused') or [])
     if stated!=actual_refused: problems.append('refused row prose identifiers mismatch')
     wm=re.search(r'retained (\d+) / excluded (\d+).*? unknown (\d+)',text,re.DOTALL)
     if wm:

@@ -1,0 +1,7 @@
+{
+ "schema": "mumei-audit-consumer-pilot.iteration2-report-source-pin/v0",
+ "file": "docs/analysis/2026-12-06-iteration2-round6-measurement-report.md",
+ "file_sha256": "afb6d294044e67012987a5c0bf7c49f495668ccd15416375f8fe5ebccd7648f2",
+ "byte_count": 10953,
+ "note": "consumer-owned pin of the producer report copy used for stage5 composed-report replay; legacy filename round3 is the hardcoded contract path"
+}
