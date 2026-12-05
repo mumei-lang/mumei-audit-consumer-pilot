@@ -1,0 +1,91 @@
+name: Mumei post-adoption periodic verify
+
+# T4 cadence layer: scheduled fresh re-verification of adopted .mm inputs.
+# This is provenance/drift evidence only — never host semantic-equivalence,
+# correctness, approval, or defect-absence evidence.
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/mumei-post-adoption-periodic.yml
+      - .mumei/migration-adoption.json
+      - mumei/**
+      - src/payment_ledger.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  periodic-verify-adopted-mm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Mumei toolchain
+        run: |
+          curl -fsSL https://mumei-lang.github.io/mumei/install.sh | bash -s -- --version v0.7.3
+          test -x "$HOME/.mumei/bin/mumei"
+      - name: Freshly verify adopted .mm inputs and retain output bytes
+        run: |
+          mkdir -p periodic-verification
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          manifest = json.loads(Path('.mumei/migration-adoption.json').read_text())
+          entries = manifest.get('entries') or []
+          failures = []
+          index = []
+          for entry in entries:
+              adopted = entry.get('adopted') or {}
+              mm = adopted.get('mm')
+              if not mm:
+                  failures.append(f"{entry.get('id')}: missing adopted mm path")
+                  continue
+              safe = entry.get('id', 'unknown').replace('/', '_').replace('.', '_')
+              out = Path('periodic-verification') / f'{safe}.stdout.json'
+              err = Path('periodic-verification') / f'{safe}.stderr.log'
+              proc = subprocess.run(
+                  [str(Path.home() / '.mumei/bin/mumei'), 'verify', mm, '--json'],
+                  capture_output=True,
+              )
+              out.write_bytes(proc.stdout)
+              err.write_bytes(proc.stderr)
+              status = None
+              try:
+                  status = json.loads(proc.stdout).get('status')
+              except (json.JSONDecodeError, UnicodeDecodeError):
+                  pass
+              index.append({'id': entry.get('id'), 'mm': mm, 'exit_code': proc.returncode, 'status': status, 'stdout': str(out), 'stderr': str(err)})
+              if proc.returncode != 0 or status != 'success':
+                  failures.append(f"{entry.get('id')}: fresh verify exit={proc.returncode} status={status}")
+          Path('periodic-verification/index.json').write_text(json.dumps({'entries': index}, indent=2, sort_keys=True) + '\n')
+          if failures:
+              raise SystemExit('\n'.join(failures))
+          PY
+      - name: Check host source drift manifest
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path('.mumei/migration-adoption.json').read_text())
+          for entry in manifest.get('entries') or []:
+              host = entry.get('host') or {}
+              host_path = Path(host.get('path') or '')
+              if hashlib.sha256(host_path.read_bytes()).hexdigest() != host.get('sha256_at_adoption'):
+                  raise SystemExit(f"host source drift detected for {entry.get('id')}")
+          PY
+      - name: Upload periodic verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mumei-post-adoption-periodic-verification
+          path: periodic-verification
+          retention-days: 90
