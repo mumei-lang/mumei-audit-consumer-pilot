@@ -1,0 +1,31 @@
+{
+  "actor_timestamp_policy": "compared as producer-declared metadata only; excluded from deterministic replay truth",
+  "boundary": "stage3 deterministic composed-artifact replay only — row/report/access-log reconstruction, ordering, aggregation, digest binding, and exact compact-JSON byte reproduction from pinned inputs; actor/timestamp/executor provenance remain declarations; never correctness, adequacy, approval, verifier correctness, detection, resolution, separation, or semantic-equivalence evidence",
+  "compatibility_profile": {
+    "generation_refused_accounting": "required_exact_list",
+    "name": "iteration2-refusal-aware/v1",
+    "plan_digest": "b16bae6f3ec2a7eb0293c7a1a9a12c725ceece45cbd2fdf1965019bc71517a80",
+    "rule": "reports must carry exact sorted generation_refused lists under refusal-aware accounting"
+  },
+  "consumer_verification_scope": [
+    "row object reconstruction from frozen labels, digest-pinned intermediates, transcripts, and decision table",
+    "cohort report ordering/aggregation and compact-JSON byte reproduction",
+    "measurement manifest deterministic fields and artifact access-log ordering/digest reconstruction"
+  ],
+  "evaluation_plan_digest": "b16bae6f3ec2a7eb0293c7a1a9a12c725ceece45cbd2fdf1965019bc71517a80",
+  "manifest_access_log_entries_reconstructed": 127,
+  "manifest_access_log_exact_match": true,
+  "manifest_deterministic_fields_exact_match": true,
+  "outcome": "verified",
+  "problems": [],
+  "producer_declared_not_consumer_verified": [
+    "actor identity and declared timestamp",
+    "executor build provenance/binary safety",
+    "correctness/adequacy/approval/detection/resolution/separation/semantic equivalence"
+  ],
+  "report_byte_exact_matches": 4,
+  "report_semantic_mismatches": 0,
+  "reports_reconstructed": 4,
+  "rows_reconstructed": 31,
+  "schema": "mumei-audit-consumer-pilot.iteration2-measurement-replay-stage3/v0"
+}

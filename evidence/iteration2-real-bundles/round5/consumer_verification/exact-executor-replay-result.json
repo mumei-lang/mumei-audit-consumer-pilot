@@ -1,0 +1,9 @@
+{
+ "rows": 31,
+ "verified": 30,
+ "problems": [
+  "PY08-D01/run2/buggy: transcript mismatch",
+  "PY08-D01/run2/fixed: transcript mismatch"
+ ],
+ "z3_unpinned": []
+}
