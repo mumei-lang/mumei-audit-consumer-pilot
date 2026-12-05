@@ -4,19 +4,115 @@
   "title": "instrumentation-event/v0",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "event_id", "span", "occurred_at", "captured_at", "capture_quality", "row_key", "batch_id", "artifact_references", "outcome", "friction", "boundary"],
+  "required": [
+    "schema",
+    "event_id",
+    "span",
+    "occurred_at",
+    "captured_at",
+    "capture_quality",
+    "row_key",
+    "batch_id",
+    "artifact_references",
+    "outcome",
+    "friction",
+    "boundary"
+  ],
   "properties": {
-    "schema": {"const": "mumei-audit-consumer-pilot.instrumentation-event/v0"},
-    "event_id": {"type": "string", "minLength": 1},
-    "span": {"enum": ["freeze/pre-registration", "generation/batching intake", "model invocation", "candidate persistence", "verification/measurement", "vacuity/retention/sidecar packaging", "report composition", "consumer re-check", "supersession/correction"]},
-    "occurred_at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
-    "captured_at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
-    "capture_quality": {"enum": ["direct_capture", "backfilled", "imprecise", "missing_evidence"]},
-    "row_key": {"type": ["string", "null"]},
-    "batch_id": {"type": ["string", "null"]},
-    "artifact_references": {"type": "array"},
-    "outcome": {"enum": ["started", "completed", "verified", "not_established", "failed", "missing_evidence"]},
-    "friction": {"type": "array", "items": {"type": "string", "minLength": 1}},
-    "boundary": {"type": "string", "minLength": 1}
+    "schema": {
+      "const": "mumei-audit-consumer-pilot.instrumentation-event/v0"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "span": {
+      "enum": [
+        "freeze/pre-registration",
+        "generation/batching intake",
+        "model invocation",
+        "candidate persistence",
+        "verification/measurement",
+        "vacuity/retention/sidecar packaging",
+        "report composition",
+        "consumer re-check",
+        "supersession/correction"
+      ]
+    },
+    "occurred_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "captured_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "capture_quality": {
+      "enum": [
+        "direct_capture",
+        "backfilled",
+        "imprecise",
+        "missing_evidence"
+      ]
+    },
+    "row_key": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "batch_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "artifact_references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "byte_count"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "outcome": {
+      "enum": [
+        "started",
+        "completed",
+        "verified",
+        "not_established",
+        "failed",
+        "missing_evidence"
+      ]
+    },
+    "friction": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "boundary": {
+      "type": "string",
+      "minLength": 1
+    }
   }
 }
