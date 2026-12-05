@@ -1,0 +1,20 @@
+{
+  "consumer_verification_scope": [
+    "strict checklist schema exactness",
+    "subject bundle digest binding",
+    "evidence class/status vocabulary enforcement",
+    "duplicate checklist entry rejection"
+  ],
+  "consumer_verified": [
+    "strict checklist schema exactness",
+    "subject bundle digest binding",
+    "evidence class/status vocabulary enforcement",
+    "duplicate checklist entry rejection"
+  ],
+  "outcome": "verified",
+  "problems": [],
+  "producer_declared_not_consumer_verified": [
+    "semantic correctness, approval, resolution, separation, detection, semantic equivalence, actor truth, timestamp truth, access-log completeness, and uniform-blind truth"
+  ],
+  "schema": "mumei-audit-consumer-pilot.evidence-menu-checklist-validation/v0"
+}

@@ -1,0 +1,102 @@
+{
+  "boundary": "consumer evidence-menu validation covers checklist structure and digest binding only — never correctness, adequacy, approval, resolution, separation, detection, semantic equivalence, actor truth, timestamp truth, access-log completeness, or uniform-blind truth",
+  "checks": [
+    {
+      "evidence_class": "internal_consistency",
+      "evidence_reference": "bundle/consumer_verification/measurement-result.json",
+      "id": "bundle-internal-consistency",
+      "notes": "measurement lane verified with problems zero; generation lane cross-check is bundle/consumer_verification/generation-result.json",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "digest_integrity",
+      "evidence_reference": "bundle/consumer_verification/digests.json",
+      "id": "bundle-digest-integrity",
+      "notes": "final round-3 tarball sha256, frozen plan digest, revisions, and 175 pinned file count recorded; consumer_verification overlay is explicitly outside producer byte set",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "schema_exactness",
+      "evidence_reference": "bundle/consumer_verification/generation-result.json",
+      "id": "bundle-schema-exactness",
+      "notes": "measurement and generation validators apply strict JSON/exact-key schema validation",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "internal_consistency",
+      "evidence_reference": "bundle/consumer_verification/measurement-replay-stage0-result.json",
+      "id": "stage0-input-closure-inventory",
+      "notes": "round-3 bundle plus sidecar-v2 input closure inventory verified",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "artifact_byte_verdict_agreement",
+      "evidence_reference": "bundle/consumer_verification/measurement-replay-stage1-result.json",
+      "id": "stage1-decision-table-reapplication",
+      "notes": "26/26 round-3 rows matched consumer decision-table reapplication; classification values redacted",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "denominator_accounting",
+      "evidence_reference": "bundle/consumer_verification/measurement-replay-stage1-result.json",
+      "id": "stage1-denominator-accounting",
+      "notes": "refusal-aware adopted/refused coverage recomputed exactly; six generation-refused rows excluded from measured denominators",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "artifact_byte_verdict_agreement",
+      "evidence_reference": "bundle/consumer_verification/measurement-replay-stage2-result.json",
+      "id": "stage2-deterministic-row-fields",
+      "notes": "narrow deterministic components verified: row-field transcription, baseline witness retention recomputation, substitution invariant, and rendered digest recomputation",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "artifact_byte_verdict_agreement",
+      "evidence_reference": "bundle/consumer_verification/measurement-replay-stage2-result.json",
+      "id": "stage2-vacuity-control-closure",
+      "notes": "overall stage-2 remains not_established because raw vacuity-control witness closure is absent; this is missing evidence, not defect evidence",
+      "status": "not_established"
+    },
+    {
+      "evidence_class": "artifact_byte_verdict_agreement",
+      "evidence_reference": "bundle/consumer_verification/measurement-replay-stage3-result.json",
+      "id": "stage3-deterministic-artifact-replay",
+      "notes": "26 rows reconstructed, four reports byte-exact, deterministic manifest fields exact, 107-entry access log exact",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "exact_replay",
+      "evidence_reference": "bundle/consumer_verification/replay-sidecar-v2-result.json",
+      "id": "stage4-broad-executor-rerun",
+      "notes": "broad duplicate stage-4 executor rerun is not adopted because exact transcript replay already freshly executes rendered inputs; only the vacuity-control closure remnant remains separately not_established",
+      "status": "not_applicable"
+    },
+    {
+      "evidence_class": "internal_consistency",
+      "evidence_reference": "bundle/consumer_verification/measurement-replay-stage5-result.json",
+      "id": "stage5-composed-report-consistency",
+      "notes": "composed markdown distribution/refusal/retention statements recomputed from pinned rows with problems zero",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "exact_replay",
+      "evidence_reference": "bundle/consumer_verification/replay-sidecar-v2-result.json",
+      "id": "sidecar-exact-transcript-replay",
+      "notes": "26/26 rows replayed under pinned executor/libz3 runtime closure; narrow exact-replay transcript agreement only, never correctness or semantic-equivalence evidence",
+      "status": "verified"
+    },
+    {
+      "evidence_class": "supersession_handling",
+      "evidence_reference": "bundle/consumer_verification/replay-sidecar-v2-result.json",
+      "id": "superseded-artifact-chain",
+      "notes": "sidecar v2 explicitly records supersession of the truncated v1 sidecar; final bundle provenance records the corrected packaging chain",
+      "status": "verified"
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.evidence-menu-checklist/v0",
+  "subject": {
+    "bundle_path": "bundle",
+    "bundle_pin_sha256": "259107bbb881dc5d35edfc109d2adb0128c5e015cf63cc715b95cb55369c5b63",
+    "plan_digest": "cde75fde123067cc4db73fa6c15a10f6665ea90eba8c981235656d1d87677cc8"
+  }
+}
