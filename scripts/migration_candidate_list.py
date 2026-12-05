@@ -9,6 +9,7 @@ from pathlib import Path
 SCHEMA='mumei-audit-consumer-pilot.migration-candidate-list/v0'
 RESULT_SCHEMA='mumei-audit-consumer-pilot.migration-candidate-list-validation/v0'
 STATES={'blocked','ready_for_human_review','operational_error'}
+MIGRATION_SCHEMAS={'mumei-agent.migration-execution/v0','mumei.migration-execution/v1'}
 DISPOSITIONS={'reject','defer','adopt-with-edits','adopt-unchanged'}
 BOUNDARY='candidate-list/count-consistency evidence only — never correctness, adequacy, approval, detection, resolution, separation, or semantic-equivalence evidence'
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -24,7 +25,7 @@ def strict(path):
 def build(migration_json,out,id_prefix=''):
  src=migration_json.read_bytes(); doc=json.loads(src)
  probs=[]
- if doc.get('schema')!='mumei-agent.migration-execution/v0':probs.append('migration execution schema mismatch')
+ if doc.get('schema') not in MIGRATION_SCHEMAS:probs.append('migration execution schema mismatch')
  entries=[]
  for c in doc.get('candidates') or []:
   fn=c.get('function_name')
