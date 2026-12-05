@@ -1,0 +1,67 @@
+{
+  "boundary": "stage2 row-field replay only — deterministic candidate/port substitution, rendered digest, control-spec digest, evidence-artifact transcription, and baseline-witness retention recomputation; vacuity witness replay is missing_evidence when raw control witness values are absent; never correctness, adequacy, approval, verifier correctness, detection, resolution, separation, or semantic-equivalence evidence",
+  "component_outcomes": {
+    "baseline_witness_retention_recomputation": "missing_evidence",
+    "row_field_transcription": "verified",
+    "substitution_and_rendered_digest_recomputation": "verified",
+    "vacuity_control_witness_replay": "verified"
+  },
+  "consumer_verification_scope": [
+    "candidate artifact exact shape/digest transcription",
+    "ordered evidence-artifact reference/digest transcription",
+    "consumer-owned bounded integer/boolean baseline-witness retention recomputation",
+    "consumer-owned contract substitution, substitution invariance, and rendered digest recomputation",
+    "vacuity control-spec digest recomputation; raw control witness replay explicitly missing_evidence in round-3 closure"
+  ],
+  "counts_redacted_by_component": {
+    "retention_mismatch_rows": 0,
+    "substitution_mismatch_rows": 0,
+    "transcription_mismatch_rows": 0
+  },
+  "evaluation_plan_digest": "59b39d3ccf9137d47cb850fdf704e5063fabb097afb64dc158b0677ea2f694ef",
+  "outcome": "not_established",
+  "problems": [
+    "report.auxiliary.json.rows[0]: baseline witness closure absent",
+    "report.auxiliary.json.rows[1]: baseline witness closure absent",
+    "report.auxiliary.json.rows[2]: baseline witness closure absent",
+    "report.auxiliary.json.rows[3]: baseline witness closure absent",
+    "report.auxiliary.json.rows[4]: baseline witness closure absent",
+    "report.auxiliary.json.rows[5]: baseline witness closure absent",
+    "report.auxiliary.json.rows[6]: baseline witness closure absent",
+    "report.confirmatory.json.rows[0]: baseline witness closure absent",
+    "report.confirmatory.json.rows[1]: baseline witness closure absent",
+    "report.confirmatory.json.rows[2]: baseline witness closure absent",
+    "report.confirmatory.json.rows[3]: baseline witness closure absent",
+    "report.confirmatory.json.rows[4]: baseline witness closure absent",
+    "report.held_out.json.rows[0]: baseline witness closure absent",
+    "report.held_out.json.rows[1]: baseline witness closure absent",
+    "report.held_out.json.rows[2]: baseline witness closure absent",
+    "report.held_out.json.rows[3]: baseline witness closure absent",
+    "report.training.json.rows[0]: baseline witness closure absent",
+    "report.training.json.rows[1]: baseline witness closure absent",
+    "report.training.json.rows[2]: baseline witness closure absent",
+    "report.training.json.rows[3]: baseline witness closure absent",
+    "report.training.json.rows[4]: baseline witness closure absent",
+    "report.training.json.rows[5]: baseline witness closure absent",
+    "report.training.json.rows[6]: baseline witness closure absent",
+    "report.training.json.rows[7]: baseline witness closure absent",
+    "report.training.json.rows[8]: baseline witness closure absent",
+    "report.training.json.rows[9]: baseline witness closure absent",
+    "report.training.json.rows[10]: baseline witness closure absent",
+    "report.training.json.rows[11]: baseline witness closure absent",
+    "report.training.json.rows[12]: baseline witness closure absent",
+    "report.training.json.rows[13]: baseline witness closure absent",
+    "report.training.json.rows[14]: baseline witness closure absent",
+    "report.training.json.rows[15]: baseline witness closure absent",
+    "report.training.json.rows[16]: baseline witness closure absent",
+    "report.training.json.rows[17]: baseline witness closure absent"
+  ],
+  "producer_declared_not_consumer_verified": [
+    "raw vacuity control witness values and extraction completeness",
+    "executor output correctness",
+    "correctness/adequacy/approval/detection/resolution/separation/semantic equivalence"
+  ],
+  "rows_processed": 34,
+  "schema": "mumei-audit-consumer-pilot.iteration2-measurement-replay-stage2/v0",
+  "vacuity_rows_missing_control_witness_closure": 0
+}
