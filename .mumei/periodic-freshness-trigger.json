@@ -1,0 +1,1 @@
+{"nonce":"initial","purpose":"transparent push-trigger fallback when workflow_dispatch is forbidden; never measurement or correctness evidence","schema":"mumei-audit-consumer-pilot.periodic-freshness-trigger/v0"}

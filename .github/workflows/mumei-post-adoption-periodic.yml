@@ -12,6 +12,7 @@ on:
     paths:
       - .github/workflows/mumei-post-adoption-periodic.yml
       - .mumei/migration-adoption.json
+      - .mumei/periodic-freshness-trigger.json
       - mumei/**
       - src/payment_ledger.py
   workflow_dispatch:
