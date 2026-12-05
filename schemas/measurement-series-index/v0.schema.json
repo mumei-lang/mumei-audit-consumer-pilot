@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mumei-lang/mumei-audit-consumer-pilot/schemas/measurement-series-index/v0.schema.json",
+  "title": "measurement-series-index/v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "index_version", "rounds", "boundary"],
+  "properties": {
+    "schema": {"const": "mumei-audit-consumer-pilot.measurement-series-index/v0"},
+    "index_version": {"const": "v0"},
+    "rounds": {"type": "array", "minItems": 1},
+    "boundary": {"type": "string", "minLength": 1}
+  }
+}
