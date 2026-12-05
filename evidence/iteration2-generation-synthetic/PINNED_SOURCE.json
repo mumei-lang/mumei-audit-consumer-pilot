@@ -219,7 +219,7 @@
     }
   ],
   "producer_reference": {
-    "merge_commit": "f390ef8edc34aa982ebf5492b61465005f4376f5",
+    "merge_commit": "d038aa4bcf4476b2d7a2139d0f671b546cbe90c9",
     "note": "synthetic generation evidence consumer fixture \u2014 never real candidates, measurement outcomes, or bundle evidence",
     "repository": "mumei-lang/mumei-demo"
   },
