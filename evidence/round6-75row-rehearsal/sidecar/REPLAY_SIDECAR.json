@@ -1,0 +1,1184 @@
+{
+  "executor": {
+    "binary_version": "synthetic",
+    "byte_count": 25,
+    "path": "executor/mumei",
+    "sha256": "3346fc601393cbb3b2861c259ff550b8ed29dfad8df69fe0eddefd571f5065b8",
+    "source_commit": "0000000000000000000000000000000000000000"
+  },
+  "invocation": {
+    "command": [
+      "verify",
+      "--json",
+      "case.mm"
+    ],
+    "input_filename": "case.mm",
+    "stdout_format": "mumei-verify-json-v0",
+    "timeout_seconds": 120,
+    "working_directory": "consumer-created-empty-temporary-directory"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "environment": "clean-allowlist",
+    "filesystem_writes": "temporary-output-root-only",
+    "network": "disabled",
+    "os": "linux"
+  },
+  "ports": [
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN01-D01/run1/buggy.mm",
+        "sha256": "59f7e1391906c4de8b1c9bee3abbe2f83fa17c6956c1f0171d79463e3747b909"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN01-D01/run1/fixed.mm",
+        "sha256": "242702b3277b4e25e6e57ba7e1fa114ebffb365d940ad7034b22a2bb73638870"
+      },
+      "id": "SYN01-D01",
+      "run": 1
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN01-D01/run2/buggy.mm",
+        "sha256": "f06456b8518c89d51ddb51bb884f9a4750e051f29ac7c00ede25575728e9714f"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN01-D01/run2/fixed.mm",
+        "sha256": "4b18468e0b0eb44791c4c43298908b29b544a4af9ed6708b87e82c083f155fcc"
+      },
+      "id": "SYN01-D01",
+      "run": 2
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN01-D01/run3/buggy.mm",
+        "sha256": "92c7191f1139d13c62789823f94c9ee1f8a8b39388c7af28c10b676958457431"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN01-D01/run3/fixed.mm",
+        "sha256": "cf3e14a16a75aaa3b45806ecc64e0ff9fab9ebeb9f7eebd195cecbe03344abe9"
+      },
+      "id": "SYN01-D01",
+      "run": 3
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN01-D01/run4/buggy.mm",
+        "sha256": "22d2575e96373183ac932d735f2d4bbfa9ceb38ff1c68a95a9ba131a94cccbde"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN01-D01/run4/fixed.mm",
+        "sha256": "46b26fe64f30af547cbf6508db4266aeaad9fc9055875bdff9437d873c1a5f13"
+      },
+      "id": "SYN01-D01",
+      "run": 4
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN01-D01/run5/buggy.mm",
+        "sha256": "43744492f2ec7a90bf7b975040a01429c2fcbf5a2fa4d9745b6d005e25cb91d9"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN01-D01/run5/fixed.mm",
+        "sha256": "f0245aafb2fd4c8b718c81f3f2166c26536e0c9b74adb62fca4e366e5dca0509"
+      },
+      "id": "SYN01-D01",
+      "run": 5
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN02-D01/run1/buggy.mm",
+        "sha256": "9d1f07310f1961328766373364e216c54bb3463d4725c1692a0bf78d0d9d3f2a"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN02-D01/run1/fixed.mm",
+        "sha256": "c47dd41620e5e47b479cda186e5c424f689b47fe954a15584b6aea650234ac25"
+      },
+      "id": "SYN02-D01",
+      "run": 1
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN02-D01/run2/buggy.mm",
+        "sha256": "21cd285f365c1b08bf49ea60bad5658539a1b71c00dca678da51de6916cfa620"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN02-D01/run2/fixed.mm",
+        "sha256": "007fb1bf6b3d672b825933ba672af62390040ddbe7181a40ae7fadc93441bf74"
+      },
+      "id": "SYN02-D01",
+      "run": 2
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN02-D01/run3/buggy.mm",
+        "sha256": "40893a412a26419959d8eee7359b3a44b9fe5fb3cbb312fe6e6210ca83da66b2"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN02-D01/run3/fixed.mm",
+        "sha256": "92ccf6d211e1b1111eddf5962f44ead2811ce6e3e5055b91537fb347ae0a0b52"
+      },
+      "id": "SYN02-D01",
+      "run": 3
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN02-D01/run4/buggy.mm",
+        "sha256": "7c678cffa2ffbf3b059c75548ffd70c3f42dcac6707d3bf33211efa3d9881540"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN02-D01/run4/fixed.mm",
+        "sha256": "02b8b5730f4567ce1701848db302024a0f0edb9a9f01d16c0993075033fb264b"
+      },
+      "id": "SYN02-D01",
+      "run": 4
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN02-D01/run5/buggy.mm",
+        "sha256": "9bb8a58e293e131f9db100d09efe77c3d26ea95524fd46d809a278435477f844"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN02-D01/run5/fixed.mm",
+        "sha256": "d32d5fe0d3992f0c8e0f94f8baffea9e149d69113924e15597e75ca3568874cc"
+      },
+      "id": "SYN02-D01",
+      "run": 5
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN03-D01/run1/buggy.mm",
+        "sha256": "3210eb025f7d426e8a4dc69112beb399ec819496a86490e023a2c4b7268650dc"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN03-D01/run1/fixed.mm",
+        "sha256": "c9053e17873823163acdc35ff5c12b4188d06887d322d45b0c0d99f29d495167"
+      },
+      "id": "SYN03-D01",
+      "run": 1
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN03-D01/run2/buggy.mm",
+        "sha256": "38afb21fa7f06d3d4bf7e68b895136a84e38abe1874ca3bf7d0acd99eb3080ad"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN03-D01/run2/fixed.mm",
+        "sha256": "72273834ce3b548df2cf3d4640772cd718ad180b48dacadb28663d6fda54d5c3"
+      },
+      "id": "SYN03-D01",
+      "run": 2
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN03-D01/run3/buggy.mm",
+        "sha256": "af9f4eb2af2528da7d21ccd6357b44571d2ba80d3c1615d95a0eeab95677c6e7"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN03-D01/run3/fixed.mm",
+        "sha256": "c262ff4cd276d0cd0ea6c77149fb56830672cd2bdeea5497a28b96bfd2286d64"
+      },
+      "id": "SYN03-D01",
+      "run": 3
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN03-D01/run4/buggy.mm",
+        "sha256": "a0fbe57463d979360992fc01a020dff07a8e5d40c0e2aa805586602d6006c19c"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN03-D01/run4/fixed.mm",
+        "sha256": "509ff903724042a527237b100c9222f81df2057c10a67fd9f1ba59bcec95b6ab"
+      },
+      "id": "SYN03-D01",
+      "run": 4
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN03-D01/run5/buggy.mm",
+        "sha256": "6772aeb765e17d7cd40345b14fd4047b63580ba51655cf9743473af8506eec1a"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN03-D01/run5/fixed.mm",
+        "sha256": "6584e7b77c950ddb18f5e64a4147c1002117ec5911756a1d111c2d76d51e2a12"
+      },
+      "id": "SYN03-D01",
+      "run": 5
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN04-D01/run1/buggy.mm",
+        "sha256": "fcfd1a7b16b9826d59858e21432a080c861ae54fb73f6f26369966b4dd6df65d"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN04-D01/run1/fixed.mm",
+        "sha256": "bd69fbdbe65845855f1df2823c5da66d9355c227c96d7ad4efcd751d48641892"
+      },
+      "id": "SYN04-D01",
+      "run": 1
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN04-D01/run2/buggy.mm",
+        "sha256": "5df349c5ae54487ba510ed4ffcbbbf7870cd73c486f548bb3f13fd10053947f1"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN04-D01/run2/fixed.mm",
+        "sha256": "18f29cdfc0850513e5e2fdec3e4c35f62766da87dd89fe524103d4b2f7ddf569"
+      },
+      "id": "SYN04-D01",
+      "run": 2
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN04-D01/run3/buggy.mm",
+        "sha256": "c728ea60d45ed6037670934e19b2c68f5f105c5fb80ceb3f97e742c0720394f7"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN04-D01/run3/fixed.mm",
+        "sha256": "1aa89303b5cb895e138e3ea3bb0761c4a075641cf7d0636efcacc2d40a9840a6"
+      },
+      "id": "SYN04-D01",
+      "run": 3
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN04-D01/run4/buggy.mm",
+        "sha256": "40d8ef623ef5b7c5e6be2044dab88651d291c8d4c2f217d4634a04cde93d4007"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN04-D01/run4/fixed.mm",
+        "sha256": "fbf3b1abf4e940f658ea8084918565ceec7fdbfa9ea526cd0e939fd9759847ef"
+      },
+      "id": "SYN04-D01",
+      "run": 4
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN04-D01/run5/buggy.mm",
+        "sha256": "694c7f2113f1db80a71e33f4e6a578da3135524634e725bdcb9439c5696c13a9"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN04-D01/run5/fixed.mm",
+        "sha256": "f95dfd7a07b27cd3c9123b19f78a2ef4041c03782663400a7f6461f80e94d041"
+      },
+      "id": "SYN04-D01",
+      "run": 5
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN05-D01/run1/buggy.mm",
+        "sha256": "93efdfa9a830e0f21892de5594103070602f7d1c257a263810ce524351121f87"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN05-D01/run1/fixed.mm",
+        "sha256": "71f2c962710ff6bd01076cedea822775c2b2f2d1c4c59d7b3c0e7edb8a73a40a"
+      },
+      "id": "SYN05-D01",
+      "run": 1
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN05-D01/run2/buggy.mm",
+        "sha256": "2a52dab830e8c74ead351e68428cd2c5f0bd0e7a2357467c0aabd8f3b350bd4a"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN05-D01/run2/fixed.mm",
+        "sha256": "e52b0d3dafbec300e6578aa71bc02a7887a204fa2823044cfa5976212e2003f7"
+      },
+      "id": "SYN05-D01",
+      "run": 2
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN05-D01/run3/buggy.mm",
+        "sha256": "a4fd442e4b819f58cb19d5ccd9eb55faf4f3203265108b3289490aa6fe050ccb"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN05-D01/run3/fixed.mm",
+        "sha256": "c08c04c37a5ca372e65b703bdddea2d03ee3988e8418bd1ddd60f032f1240334"
+      },
+      "id": "SYN05-D01",
+      "run": 3
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN05-D01/run4/buggy.mm",
+        "sha256": "9868d8bcc2afdd8c752986893a5ae9a0b974a1bbd807d7503ccb059abc27e83e"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN05-D01/run4/fixed.mm",
+        "sha256": "d4ada9daaa6ec1e6be51b5e2ad5e1631c1903e567a954e3b21f927989a7c4b0c"
+      },
+      "id": "SYN05-D01",
+      "run": 4
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN05-D01/run5/buggy.mm",
+        "sha256": "a93afb528244323a62c182bba38d97587136b2b080f833acb90df1a554cb4df4"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN05-D01/run5/fixed.mm",
+        "sha256": "7e63a5d1ed7c34b74d89671cb9960d627fc012b4207f82cb26dee9626f8745b4"
+      },
+      "id": "SYN05-D01",
+      "run": 5
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN06-D01/run1/buggy.mm",
+        "sha256": "53f674d3d571dc3abe92a5b5602786de6c16033bdaebef7e083e31cd89bd42aa"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN06-D01/run1/fixed.mm",
+        "sha256": "1dcde5d7abca1c132f62a7b24d62861a76e52150815439d87ace81c467c90749"
+      },
+      "id": "SYN06-D01",
+      "run": 1
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN06-D01/run2/buggy.mm",
+        "sha256": "d7342a1a126fec8093d2891179110242a09d592a04d79a8bcdb6b958a2a8c997"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN06-D01/run2/fixed.mm",
+        "sha256": "5dafc9b8379d87c3edd6a2638d0f2fc0e460074fdb310b5e69b3a2e64291eac2"
+      },
+      "id": "SYN06-D01",
+      "run": 2
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN06-D01/run3/buggy.mm",
+        "sha256": "53e4141b2e2c0c0fbecaaf6f7ebdcfa19add0a26b58df57559b31c35d025843a"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN06-D01/run3/fixed.mm",
+        "sha256": "b35fdb414aa7d3468d0295f6c70078536b163e3d6f236e7627226acbe8ad159e"
+      },
+      "id": "SYN06-D01",
+      "run": 3
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN06-D01/run4/buggy.mm",
+        "sha256": "1dcc2e18a765b55b9ed69da10ef867aee5b8600415b202d33f1507b7cc291c10"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN06-D01/run4/fixed.mm",
+        "sha256": "c826efb3545667912b4a5d634d3d19cb7949211556c4ffdb67db69c2c921e149"
+      },
+      "id": "SYN06-D01",
+      "run": 4
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN06-D01/run5/buggy.mm",
+        "sha256": "d773e73a6ed780e70ffbac98e04349ecbdce7a65522caee3013bd8bb5ab42875"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN06-D01/run5/fixed.mm",
+        "sha256": "f16aa7f9c21f471cf4c8514ea1e4bf682c59ec1e994042b6104ce2a6991c4fc8"
+      },
+      "id": "SYN06-D01",
+      "run": 5
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN07-D01/run1/buggy.mm",
+        "sha256": "9d16b29ccf04ec1203e00acf8d700fef1c906f0979bf310cd07a2066994afa14"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN07-D01/run1/fixed.mm",
+        "sha256": "98939022acd087d02e3cd5eeaf52081a3f1d2750c482529b6d637b21b9eaef5e"
+      },
+      "id": "SYN07-D01",
+      "run": 1
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN07-D01/run2/buggy.mm",
+        "sha256": "5261a0a15f19c0902413fc04ea6733050bd68b3508c983fda76fff1f653ff45a"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN07-D01/run2/fixed.mm",
+        "sha256": "cbee1f1a031274ac31f2a7d07dc570fcb9737262b88baf03227c424bdb91e345"
+      },
+      "id": "SYN07-D01",
+      "run": 2
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN07-D01/run3/buggy.mm",
+        "sha256": "100ae677e8244c62e48b784385841404310d499a24672101c1e83377e0f0b481"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN07-D01/run3/fixed.mm",
+        "sha256": "65fe72d8cffb4920ac55afb37bfeadff3fa7e4e085407546a8a7ce7c24ded61e"
+      },
+      "id": "SYN07-D01",
+      "run": 3
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN07-D01/run4/buggy.mm",
+        "sha256": "b18060eba9e3ac6dd0e4145f510db7477478febd2d90deaeaf2a574b65bcc26f"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN07-D01/run4/fixed.mm",
+        "sha256": "4772350315c8660e5862dade6a2fd98ce3420c485cd9776f91d9b0cd482afc3a"
+      },
+      "id": "SYN07-D01",
+      "run": 4
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN07-D01/run5/buggy.mm",
+        "sha256": "35898c011337547f6dc01a5a1437a99996f419f08efb74b7fe10d4f9001314e1"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN07-D01/run5/fixed.mm",
+        "sha256": "46767ad41ae883a88479660d3221d2e0ceead2fcbd9b393364a3a0f81ffb0655"
+      },
+      "id": "SYN07-D01",
+      "run": 5
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN08-D01/run1/buggy.mm",
+        "sha256": "5439cf077586c5be2b30f3137fce89b68197bce0708a19b4d4ab675ce6d5e21a"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN08-D01/run1/fixed.mm",
+        "sha256": "14ae719000c4c09d3f7746f5b59e12247e9c0bd6c8b4f14f0968d1178da4da9d"
+      },
+      "id": "SYN08-D01",
+      "run": 1
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN08-D01/run2/buggy.mm",
+        "sha256": "c41b1cc90b895124f57f5b07641d52e770fe30198d36633916c6c2ebb6e8f554"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN08-D01/run2/fixed.mm",
+        "sha256": "c712f96b99fcdd2fd83504bd1bb8945a8e12459b5e88a3ccb54d0707b2b9b592"
+      },
+      "id": "SYN08-D01",
+      "run": 2
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN08-D01/run3/buggy.mm",
+        "sha256": "cc6e590cd9ede1395e257605d6d38ea8f5b2b1486029ff8233519d312b358612"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN08-D01/run3/fixed.mm",
+        "sha256": "4120401964a3f193a43950d72878b9959563fbcf751d18e482ed9f6a635cab7d"
+      },
+      "id": "SYN08-D01",
+      "run": 3
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN08-D01/run4/buggy.mm",
+        "sha256": "155675c996289b941e97c80f11a55b48c16126cb216d735adff9000e12e3cadd"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN08-D01/run4/fixed.mm",
+        "sha256": "80dfe76d2deb15420dee4f8604b42626c378ccfaf9610330c343bfc2c092707c"
+      },
+      "id": "SYN08-D01",
+      "run": 4
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN08-D01/run5/buggy.mm",
+        "sha256": "e46efd696067c389da5ecc670c3e93e0cf917d636216148327f1dcfffc33361d"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN08-D01/run5/fixed.mm",
+        "sha256": "0c72660e2408c1098085ee8fa640f0b44a1e3655158a5751ab36535fa3a1930a"
+      },
+      "id": "SYN08-D01",
+      "run": 5
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN09-D01/run1/buggy.mm",
+        "sha256": "bbb9e9de742779b9b1d82162fc7767d4541e7c18a0bb3ec1d3f5d091152c9507"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN09-D01/run1/fixed.mm",
+        "sha256": "5759a75e48bdc0d70ea9ebcbce26e090e033d28040ad4a65e47321f9d663e40c"
+      },
+      "id": "SYN09-D01",
+      "run": 1
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN09-D01/run2/buggy.mm",
+        "sha256": "4fa3b6c91d741bf181657f9d9662bfccafcedb6d2779ef388abd7573d753e7fc"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN09-D01/run2/fixed.mm",
+        "sha256": "c974451b6e5660fde24659935f03d60ad3491ba9e1d697ab6f9fa725955bb72c"
+      },
+      "id": "SYN09-D01",
+      "run": 2
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN09-D01/run3/buggy.mm",
+        "sha256": "234381b32f3c15a9f753a5d9edabe29047dfab370d0037d4ceb5b859063292a9"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN09-D01/run3/fixed.mm",
+        "sha256": "103822462506b6c13a439c7227804b69390cd0377342f167024f82d0debb909b"
+      },
+      "id": "SYN09-D01",
+      "run": 3
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN09-D01/run4/buggy.mm",
+        "sha256": "6d4a96fb7a82364c0ed876006be0c0e1e0f3651cd7abb80e1be7a7adc5c79c4f"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN09-D01/run4/fixed.mm",
+        "sha256": "0cf413d20033b150bd0a351d4faf8053290877b225c87d051f9e7b911fea92a4"
+      },
+      "id": "SYN09-D01",
+      "run": 4
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN09-D01/run5/buggy.mm",
+        "sha256": "ea5b7089e4b9c8b502cce979cf4810f6dbd26b1ac7d550e3d803fbabf904aa5f"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN09-D01/run5/fixed.mm",
+        "sha256": "b19de1aab881ac3ea9647ff8a883ae8c691f505d6542876e91759da7b31f160f"
+      },
+      "id": "SYN09-D01",
+      "run": 5
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN10-D01/run1/buggy.mm",
+        "sha256": "7954dd2c160bc4b920df2cce9c172ed553409eb036743f5b53395484ad5b2b67"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN10-D01/run1/fixed.mm",
+        "sha256": "cffe61a3f3d6720b3614885a6ce2d08dbf77d51df92bce8c9c8df0fdfd4156eb"
+      },
+      "id": "SYN10-D01",
+      "run": 1
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN10-D01/run2/buggy.mm",
+        "sha256": "0dc834abb3bee0e8adfbb67a80649a9e93dde0dc85fbd288e9cdbd821d526e03"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN10-D01/run2/fixed.mm",
+        "sha256": "716e2b855e4c27f29240b4a7e6486d59642c6c2a40e1f1d3605c48e35aa125de"
+      },
+      "id": "SYN10-D01",
+      "run": 2
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN10-D01/run3/buggy.mm",
+        "sha256": "8523a8c53c4e9b61f60232cac5108d4983dbf80ac66d97adb3b04bc9d381d1a8"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN10-D01/run3/fixed.mm",
+        "sha256": "8a57e9beb841d6e91dd82f3c8537e84a9620d24df093a9a6c0ca24fb8af6b9cd"
+      },
+      "id": "SYN10-D01",
+      "run": 3
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN10-D01/run4/buggy.mm",
+        "sha256": "706703088c9bf58a6d620e202a23b4e166e22301946ffadd72b7258906b3edc0"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN10-D01/run4/fixed.mm",
+        "sha256": "b9ce7db2e573083d34bbcccedc8de0bb0dd2b2f70e25997825c2b62435d31781"
+      },
+      "id": "SYN10-D01",
+      "run": 4
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN10-D01/run5/buggy.mm",
+        "sha256": "e7a7405e5df186de2b4e9f6cb92eb54d96dae58bfd66dc17444171ae4eb34506"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN10-D01/run5/fixed.mm",
+        "sha256": "33f3568b4cc2519e61773420de044ddbf705b468d1e333cffe0349f1be1be90b"
+      },
+      "id": "SYN10-D01",
+      "run": 5
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN11-D01/run1/buggy.mm",
+        "sha256": "a3ae03af603fa6497117b3da842d64daf2753e0001bdddf7c840c62d3c97695f"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN11-D01/run1/fixed.mm",
+        "sha256": "e603e83eb1d17074cc885485981cc7ffdfd461f1c349407bde5d416313cdffd7"
+      },
+      "id": "SYN11-D01",
+      "run": 1
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN11-D01/run2/buggy.mm",
+        "sha256": "d6d72cd4fce48de0279d3d9a7ba8949b2200723a844543fdea0827c0574be5f1"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN11-D01/run2/fixed.mm",
+        "sha256": "3e6a8b435cb70dc7734429b1ad22c4fc6c68165f7ee470d68350f22192d5b6e5"
+      },
+      "id": "SYN11-D01",
+      "run": 2
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN11-D01/run3/buggy.mm",
+        "sha256": "ab3ea66d8597ed1695069f86d69193e4a79f2342c086154f13a90fa7a87cd878"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN11-D01/run3/fixed.mm",
+        "sha256": "01d9e956fb4dbdb8ba592f08651b5f7d354e8d537ccb2f9d8d6839b2e700b5e4"
+      },
+      "id": "SYN11-D01",
+      "run": 3
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN11-D01/run4/buggy.mm",
+        "sha256": "c8f8598bad88b8d5643fa3330b86b0a0e1be3914598b0d263b71b8b030542a0c"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN11-D01/run4/fixed.mm",
+        "sha256": "86b424870fefa1972a265fb23c196087b6c61caaf444969a0f5d6fa46ede70e8"
+      },
+      "id": "SYN11-D01",
+      "run": 4
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN11-D01/run5/buggy.mm",
+        "sha256": "6b05a9dbc68241e43a5ddfbac200eb14c5e7f41bb044149f1ca888967ad2d5b5"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN11-D01/run5/fixed.mm",
+        "sha256": "b46a7a2bec4e44a377333c7bc02ee78085c9ec430932fad44902421d56230e88"
+      },
+      "id": "SYN11-D01",
+      "run": 5
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN12-D01/run1/buggy.mm",
+        "sha256": "c9c5fa2a896e1800297ac4155b9cdc3f49889f619cb1873975e3351ccfcc77b0"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN12-D01/run1/fixed.mm",
+        "sha256": "2069cf68de42789eda17635924c99bcd9b0f65125469520d095a7ff48ac16e18"
+      },
+      "id": "SYN12-D01",
+      "run": 1
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN12-D01/run2/buggy.mm",
+        "sha256": "de7aee765c9c1ac44975bc019784f8cf91d1db7f239d22d69ed4b62b744ea743"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN12-D01/run2/fixed.mm",
+        "sha256": "13087ec6bc5ab1b2735d69f51d04a925ef5e14a49b832fc492722017a212688e"
+      },
+      "id": "SYN12-D01",
+      "run": 2
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN12-D01/run3/buggy.mm",
+        "sha256": "6b2b5601179779bfa3f6c160f02119afb3d07b174c211fc75f0906f3ed089521"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN12-D01/run3/fixed.mm",
+        "sha256": "f276653e40ccd7b1bfa5d46332f6586d6b3dc55f10b28acfe6194c0a65b87741"
+      },
+      "id": "SYN12-D01",
+      "run": 3
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN12-D01/run4/buggy.mm",
+        "sha256": "d304e6281c3882bd3f0ff2e8c4b010780666b498453d91494a727d15073bffb6"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN12-D01/run4/fixed.mm",
+        "sha256": "71fe2c5bc3b57bf1cfa3d7ca72fc6950a2ebc04b02ead4ad3d48dd539310e685"
+      },
+      "id": "SYN12-D01",
+      "run": 4
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN12-D01/run5/buggy.mm",
+        "sha256": "9a95a20aadb7002f3c39fd69810479e73b27b8ab8a45464428c9e7051c7e9661"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN12-D01/run5/fixed.mm",
+        "sha256": "f636d51eeb99d2e811ea23e718c9c98d2fd013ae390fd949394774e2e2a960b8"
+      },
+      "id": "SYN12-D01",
+      "run": 5
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN13-D01/run1/buggy.mm",
+        "sha256": "a3283ff5e9735424d5684c0b5098527476d2be97c91790161339e273a4fda72c"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN13-D01/run1/fixed.mm",
+        "sha256": "630bf0651d12217b86c82240db7e48e321e57c817c54dd5f0a61575487463d4e"
+      },
+      "id": "SYN13-D01",
+      "run": 1
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN13-D01/run2/buggy.mm",
+        "sha256": "7d0b23212003fc476bede771820119194c531ddbeed64e1e12eb227ca8a8133f"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN13-D01/run2/fixed.mm",
+        "sha256": "2305ae161fbc58be557d6522eeeec422c3e9cafb7d261c282529d0b5a72adb30"
+      },
+      "id": "SYN13-D01",
+      "run": 2
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN13-D01/run3/buggy.mm",
+        "sha256": "97e62195b4f06acce776e9f416cfcc2137851d9bd61a01fb8f8539160d210ab9"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN13-D01/run3/fixed.mm",
+        "sha256": "e2074f1e1a52cd0124b0ab64742dddb0df777cc192cadb0e83c47c463922a9a2"
+      },
+      "id": "SYN13-D01",
+      "run": 3
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN13-D01/run4/buggy.mm",
+        "sha256": "9f6a605341c167cccd390a534430e48c0a12e6a937a7cfce4564b5ee125759b5"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN13-D01/run4/fixed.mm",
+        "sha256": "9964272a973535603c66717e83592e50ced81642a3c129ccd5ce834f990d63b8"
+      },
+      "id": "SYN13-D01",
+      "run": 4
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN13-D01/run5/buggy.mm",
+        "sha256": "eaae20062613ecdd6dc0f89d4c9187791a25396e48551f7f11e630c49c343c38"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN13-D01/run5/fixed.mm",
+        "sha256": "b70f05dac3e29bf61654792c7b5e49a49692f55ec062ddf1068ffedb4b8e10b9"
+      },
+      "id": "SYN13-D01",
+      "run": 5
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN14-D01/run1/buggy.mm",
+        "sha256": "8bf774bea0d9f2dad70486ad849623a9ceb213d779c839e666d2c2ffc547e3e5"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN14-D01/run1/fixed.mm",
+        "sha256": "20231338e1d24c27cee661f95c9378a4fa31eeeb1910be30f4b0e9d276bff812"
+      },
+      "id": "SYN14-D01",
+      "run": 1
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN14-D01/run2/buggy.mm",
+        "sha256": "f8a652b13846410ecc39489fecfbcb72c24f360500d872b556dcf36ed917a6d9"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN14-D01/run2/fixed.mm",
+        "sha256": "271eccdecc8bb880774a762920ab0265f7108e609968feb350cd8e50a0ca2119"
+      },
+      "id": "SYN14-D01",
+      "run": 2
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN14-D01/run3/buggy.mm",
+        "sha256": "ce7883db9d4d9baff0a49c192d29dd743d064822605fcd42b8ab60f8292f433a"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN14-D01/run3/fixed.mm",
+        "sha256": "999e07fe24307db1ac44e051f6c46cacc49b310ad34c03525b0c2de48e953678"
+      },
+      "id": "SYN14-D01",
+      "run": 3
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN14-D01/run4/buggy.mm",
+        "sha256": "ad8aa2d5aa9eec90202996f539fa45489f9b23944e90ed30d4a266eb5159ad03"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN14-D01/run4/fixed.mm",
+        "sha256": "0725e04f11aae5cbbbf0d4f628164b2ead6e272861f3a992f9594c308fbb890a"
+      },
+      "id": "SYN14-D01",
+      "run": 4
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN14-D01/run5/buggy.mm",
+        "sha256": "6a547cfcbfcb2fb5e6c807cfdc89f2da187ab1850e1d074b0582d8b6f820f5c0"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN14-D01/run5/fixed.mm",
+        "sha256": "972ebbcc73b4d4257e545536a15386d7ac9e26923df12aa51b8c32e5c3a8613e"
+      },
+      "id": "SYN14-D01",
+      "run": 5
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN15-D01/run1/buggy.mm",
+        "sha256": "c7024d195941cde761cd565b93665006a13831cce1e1ef5571a6d8b3e96aa1a4"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN15-D01/run1/fixed.mm",
+        "sha256": "9498bdf9d82e46e7bcbf7292efdf2618a48bc317330289bc30bed447f3559e85"
+      },
+      "id": "SYN15-D01",
+      "run": 1
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN15-D01/run2/buggy.mm",
+        "sha256": "48381a8a4e0ea1fef6ad3fa6de357f90d4d9a9b85b27439f8bdd7ccd046dc861"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN15-D01/run2/fixed.mm",
+        "sha256": "f10fc6723bfc8bd8c77b548fe858265881db48292adec789c21a4eaba6409a73"
+      },
+      "id": "SYN15-D01",
+      "run": 2
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN15-D01/run3/buggy.mm",
+        "sha256": "0fe9db8bd2538b9067f3e2c78b93aef09c7db363c650f6c11fa1b8b57b4b415f"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN15-D01/run3/fixed.mm",
+        "sha256": "6be1be2e811abbf24db274aaa7ad49023bbe612d928ff9117d76a6f8613711dd"
+      },
+      "id": "SYN15-D01",
+      "run": 3
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN15-D01/run4/buggy.mm",
+        "sha256": "3b8fc0dc232a6416d9fb897c12a6555d87cf2fa0c23386097c824e26a77d5001"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN15-D01/run4/fixed.mm",
+        "sha256": "c0a08849ce000c7ade50b31282b716be5a103eb84f63bd6b084e5f79b6b93c34"
+      },
+      "id": "SYN15-D01",
+      "run": 4
+    },
+    {
+      "buggy": {
+        "byte_count": 51,
+        "path": "ports/SYN15-D01/run5/buggy.mm",
+        "sha256": "5c8bfcb0178addb01a3cd55db77bf8f01ab6ef8b7cecfba8d2b2a5d45c7cb99a"
+      },
+      "fixed": {
+        "byte_count": 57,
+        "path": "ports/SYN15-D01/run5/fixed.mm",
+        "sha256": "aaf3bbc829ebf9a9b309c78fcd70a67014342bcbe671932293fb5f9388d1c9ed"
+      },
+      "id": "SYN15-D01",
+      "run": 5
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.iteration2-replay-sidecar/v0",
+  "target_bundle": {
+    "path": "synthetic-round6-75row-bundle.tar.gz",
+    "plan_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+    "producer_revision": "0000000000000000000000000000000000000000"
+  },
+  "witnesses": {
+    "entries": [
+      {
+        "byte_count": 17,
+        "defect_id": "SYN01-D01",
+        "path": "witnesses/SYN01-D01.json",
+        "sha256": "de7288ad045cddc0bdd41df93fa18c0153d4e10a6ded70fdad09d77ca15a0682"
+      },
+      {
+        "byte_count": 17,
+        "defect_id": "SYN02-D01",
+        "path": "witnesses/SYN02-D01.json",
+        "sha256": "de7288ad045cddc0bdd41df93fa18c0153d4e10a6ded70fdad09d77ca15a0682"
+      },
+      {
+        "byte_count": 17,
+        "defect_id": "SYN03-D01",
+        "path": "witnesses/SYN03-D01.json",
+        "sha256": "de7288ad045cddc0bdd41df93fa18c0153d4e10a6ded70fdad09d77ca15a0682"
+      },
+      {
+        "byte_count": 17,
+        "defect_id": "SYN04-D01",
+        "path": "witnesses/SYN04-D01.json",
+        "sha256": "de7288ad045cddc0bdd41df93fa18c0153d4e10a6ded70fdad09d77ca15a0682"
+      },
+      {
+        "byte_count": 17,
+        "defect_id": "SYN05-D01",
+        "path": "witnesses/SYN05-D01.json",
+        "sha256": "de7288ad045cddc0bdd41df93fa18c0153d4e10a6ded70fdad09d77ca15a0682"
+      },
+      {
+        "byte_count": 17,
+        "defect_id": "SYN06-D01",
+        "path": "witnesses/SYN06-D01.json",
+        "sha256": "de7288ad045cddc0bdd41df93fa18c0153d4e10a6ded70fdad09d77ca15a0682"
+      },
+      {
+        "byte_count": 17,
+        "defect_id": "SYN07-D01",
+        "path": "witnesses/SYN07-D01.json",
+        "sha256": "de7288ad045cddc0bdd41df93fa18c0153d4e10a6ded70fdad09d77ca15a0682"
+      },
+      {
+        "byte_count": 17,
+        "defect_id": "SYN08-D01",
+        "path": "witnesses/SYN08-D01.json",
+        "sha256": "de7288ad045cddc0bdd41df93fa18c0153d4e10a6ded70fdad09d77ca15a0682"
+      },
+      {
+        "byte_count": 17,
+        "defect_id": "SYN09-D01",
+        "path": "witnesses/SYN09-D01.json",
+        "sha256": "de7288ad045cddc0bdd41df93fa18c0153d4e10a6ded70fdad09d77ca15a0682"
+      },
+      {
+        "byte_count": 17,
+        "defect_id": "SYN10-D01",
+        "path": "witnesses/SYN10-D01.json",
+        "sha256": "de7288ad045cddc0bdd41df93fa18c0153d4e10a6ded70fdad09d77ca15a0682"
+      },
+      {
+        "byte_count": 17,
+        "defect_id": "SYN11-D01",
+        "path": "witnesses/SYN11-D01.json",
+        "sha256": "de7288ad045cddc0bdd41df93fa18c0153d4e10a6ded70fdad09d77ca15a0682"
+      },
+      {
+        "byte_count": 17,
+        "defect_id": "SYN12-D01",
+        "path": "witnesses/SYN12-D01.json",
+        "sha256": "de7288ad045cddc0bdd41df93fa18c0153d4e10a6ded70fdad09d77ca15a0682"
+      },
+      {
+        "byte_count": 17,
+        "defect_id": "SYN13-D01",
+        "path": "witnesses/SYN13-D01.json",
+        "sha256": "de7288ad045cddc0bdd41df93fa18c0153d4e10a6ded70fdad09d77ca15a0682"
+      },
+      {
+        "byte_count": 17,
+        "defect_id": "SYN14-D01",
+        "path": "witnesses/SYN14-D01.json",
+        "sha256": "de7288ad045cddc0bdd41df93fa18c0153d4e10a6ded70fdad09d77ca15a0682"
+      },
+      {
+        "byte_count": 17,
+        "defect_id": "SYN15-D01",
+        "path": "witnesses/SYN15-D01.json",
+        "sha256": "de7288ad045cddc0bdd41df93fa18c0153d4e10a6ded70fdad09d77ca15a0682"
+      }
+    ],
+    "manifest": {
+      "byte_count": 3,
+      "path": "witnesses/manifest.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    }
+  }
+}
