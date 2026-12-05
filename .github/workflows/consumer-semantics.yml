@@ -84,6 +84,7 @@ jobs:
           tests/test_iteration2_generation_evidence.py
           tests/test_iteration2_bundle_acceptance.py
           tests/test_iteration2_replay_sidecar.py
+          tests/test_evidence_menu_checklist.py
           tests/test_ymd2ord_r11_consumer_recheck.py
           tests/test_payment_p1_consumer_recheck.py
           tests/test_payment_l2_consumer_recheck.py
