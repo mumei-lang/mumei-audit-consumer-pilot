@@ -20,7 +20,7 @@ import replay_iteration2_measurement_stage01 as stage01
 SCHEMA = "mumei-audit-consumer-pilot.iteration2-measurement-replay-stage2/v0"
 CANDIDATE_SCHEMA = "mumei-demo.iteration2-candidate/v1"
 CANDIDATE_KEYS = {"schema_version", "atom", "params", "types", "struct_defs", "requires", "ensures", "provenance", "policy_id"}
-VACUITY_SCHEMA = base.REPLAY_WITNESS_SCHEMA
+VACUITY_SCHEMAS = base.REPLAY_WITNESS_SCHEMAS
 RETENTION_SCHEMA = base.RETENTION_SCHEMA
 ROW_EVIDENCE_SCHEMA = "mumei-demo.iteration2-row-evidence/v0"
 INTEGER_TYPES = {"i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "isize", "usize"}
@@ -286,6 +286,9 @@ def replay_stage2(bundle: Path, sidecar_root: Path | None):
     retention_mismatches = []
     substitution_mismatches = []
     transcription_mismatches = []
+    vacuity_mismatches = []
+    vacuity_verified_rows = []
+    vacuity_unknown_rows = []
     _plan, plan_digest = stage01.load_plan(bundle, problems)
     _reports, rows = stage01.load_reports(bundle, problems)
     sidecar_manifest = None
@@ -335,7 +338,7 @@ def replay_stage2(bundle: Path, sidecar_root: Path | None):
                 transcription_mismatches.append(key)
 
             control_sha = base.sha256_bytes(build_control_spec(candidate).encode())
-            if vacuity.get("schema") != VACUITY_SCHEMA or vacuity.get("atom") != candidate["atom"] or vacuity.get("plan_digest") != plan_digest:
+            if vacuity.get("schema") not in VACUITY_SCHEMAS or vacuity.get("atom") != candidate["atom"] or vacuity.get("plan_digest") != plan_digest:
                 problems.append(f"{label}: vacuity identity binding mismatch")
                 transcription_mismatches.append(key)
             if vacuity.get("control_spec_sha256") != control_sha:
@@ -344,7 +347,61 @@ def replay_stage2(bundle: Path, sidecar_root: Path | None):
             extraction = vacuity.get("extraction") or {}
             if "witness" in extraction:
                 problems.append(f"{label}: vacuity extraction unexpectedly embeds witness values")
-            missing_vacuity_rows.append(key)
+
+            # round-4 v0 sidecar: control witness raw values are packaged precisely so the
+            # consumer can independently recompute replay consistency (mumei-demo#671 commitment).
+            control_values = None
+            if isinstance(sidecar_manifest, dict) and set(sidecar_manifest) == stage01.SIDECAR_V0_TOP_KEYS:
+                port_entry = (sidecar_manifest.get("ports") or {}).get(key)
+                if isinstance(port_entry, dict) and isinstance(port_entry.get("vacuity_control_witness_raw_values"), dict):
+                    control_values = port_entry["vacuity_control_witness_raw_values"]
+                    pin = port_entry.get("vacuity_control_witness_sha256")
+                    recomputed = base.sha256_bytes(json.dumps(control_values, sort_keys=True).encode())
+                    if pin != recomputed:
+                        problems.append(f"{label}: control witness pin does not recompute from raw values")
+                        control_values = None
+                    elif control_values != vacuity.get("witness_raw_values"):
+                        problems.append(f"{label}: sidecar control witness values diverge from bundle vacuity artifact")
+                        control_values = None
+            if control_values is None:
+                missing_vacuity_rows.append(key)
+            else:
+                typed_values = {}
+                conversion_failed = False
+                for wname, wraw in control_values.items():
+                    if isinstance(wraw, bool):
+                        typed_values[wname] = wraw
+                    elif isinstance(wraw, int):
+                        typed_values[wname] = wraw
+                    elif isinstance(wraw, str):
+                        try:
+                            typed_values[wname] = int(wraw)
+                        except ValueError:
+                            if wraw in ("true", "false"):
+                                typed_values[wname] = wraw == "true"
+                            else:
+                                conversion_failed = True
+                    else:
+                        conversion_failed = True
+                params = [pp["name"] for pp in candidate["params"]]
+                types = {pp["name"]: pp["type"] for pp in candidate["params"]}
+                if conversion_failed:
+                    problems.append(f"{label}: control witness value conversion failed")
+                    vacuity_mismatches.append(key)
+                else:
+                    verdict, reason = retention_verdict(candidate["requires"], params, types, typed_values)
+                    replay_decl = vacuity.get("replay") or {}
+                    if verdict == "unknown":
+                        # consumer bounded-fragment limitation is honest unknown, never a mismatch
+                        vacuity_unknown_rows.append(key)
+                    else:
+                        nonempty = verdict == "retained"
+                        consistent = nonempty == (vacuity.get("verdict") == "nonempty_witness_replayed")
+                        if not consistent or replay_decl.get("consistent") is not True:
+                            problems.append(f"{label}: independently recomputed control witness replay inconsistent")
+                            vacuity_mismatches.append(key)
+                        else:
+                            vacuity_verified_rows.append(key)
 
             witness_values = None
             provenance = None
@@ -413,7 +470,11 @@ def replay_stage2(bundle: Path, sidecar_root: Path | None):
         "row_field_transcription": "verified" if not transcription_mismatches else "not_established",
         "baseline_witness_retention_recomputation": "verified" if not retention_mismatches else "not_established",
         "substitution_and_rendered_digest_recomputation": "verified" if not substitution_mismatches else "not_established",
-        "vacuity_control_witness_replay": "missing_evidence" if missing_vacuity_rows else "verified",
+                "vacuity_control_witness_replay": (
+            "missing_evidence" if missing_vacuity_rows and not vacuity_verified_rows
+            else "not_established" if vacuity_mismatches or missing_vacuity_rows
+            else "verified"
+        ),
     }
     fatal = [p for p in problems if not p.startswith("sidecar manifest")]
     result = {

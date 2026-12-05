@@ -25,6 +25,11 @@ PLAN_SCHEMA = "mumei-demo.iteration2-evaluation-plan/v2"
 REPORT_SCHEMA = "mumei-demo.iteration2-measurement-report/v1"
 CLASSIFICATION_SCHEMA = "mumei-demo.iteration2-classification/v2"
 REPLAY_WITNESS_SCHEMA = "mumei-demo.replay-witness-evaluation/v0"
+# Pre-registered round-4 packaging evolution (mumei-demo#671 commitment): witness raw values
+# are bundled so consumers can independently recompute replay consistency. v1 acceptance is
+# conditional on the raw-values payload being present — never a loosening of v0 strictness.
+REPLAY_WITNESS_SCHEMA_V1 = "mumei-demo.replay-witness-evaluation/v1"
+REPLAY_WITNESS_SCHEMAS = (REPLAY_WITNESS_SCHEMA, REPLAY_WITNESS_SCHEMA_V1)
 RETENTION_SCHEMA = "mumei-demo.baseline-witness-retention-evaluation/v0"
 ITERATION1_SCHEMA = "mumei-demo.replacement-implementation-recheck/v0"
 CANDIDATE_MANIFEST_SCHEMA = "mumei-demo.iteration2-candidate-manifest/v0"
@@ -683,7 +688,7 @@ def validate_report_shape(report, problems: list, refusal_aware: bool = False) -
                 problems.append(f"{vp}.artifact_digest: schema-valid bytes-absent vacuity verdict — consumer strict byte verification treats this as not verified")
             elif not valid_sha256(vac["artifact_digest"]):
                 problems.append(f"{vp}.artifact_digest: malformed")
-            if not bytes_absent_control_failure and vac["artifact_schema"] != REPLAY_WITNESS_SCHEMA:
+            if not bytes_absent_control_failure and vac["artifact_schema"] not in REPLAY_WITNESS_SCHEMAS:
                 problems.append(f"{vp}.artifact_schema: must exactly equal replay witness artifact schema")
             if not bytes_absent_control_failure and vac["boundary"] != REPLAY_WITNESS_BOUNDARY:
                 problems.append(f"{vp}.boundary: must match replay witness boundary verbatim")
@@ -1177,8 +1182,10 @@ def validate_witness_artifacts(report, plan, artifacts, problems: list, strict_r
         else:
             document = artifact_json(item, f"{base}.vacuity artifact", problems)
         if isinstance(document, dict):
-            if document.get("schema") != REPLAY_WITNESS_SCHEMA:
+            if document.get("schema") not in REPLAY_WITNESS_SCHEMAS:
                 problems.append(f"{base}.vacuity artifact: schema mismatch")
+            if document.get("schema") == REPLAY_WITNESS_SCHEMA_V1 and not isinstance(document.get("witness_raw_values"), dict):
+                problems.append(f"{base}.vacuity artifact: v1 schema requires witness_raw_values object")
             if document.get("verdict") != vac.get("verdict"):
                 problems.append(f"{base}.vacuity artifact: artifact verdict does not match row claimed verdict")
             if document.get("boundary") != REPLAY_WITNESS_BOUNDARY:
