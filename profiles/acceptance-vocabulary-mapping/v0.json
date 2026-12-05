@@ -1,0 +1,172 @@
+{
+  "schema": "mumei-audit-consumer-pilot.acceptance-vocabulary-mapping/v0",
+  "profile_version": "v0",
+  "created_at": "2026-12-05T17:20:00Z",
+  "source_design": "docs/analysis/2026-12-05-acceptance-vocabulary-unification-inventory.md",
+  "boundary": "operational comparison aid only; mapped statuses are not semantically equivalent and never evidence of correctness, adequacy, approval, semantic equivalence, defect absence, operational success, productivity, or outcome quality",
+  "consumer_tokens": [
+    "verified",
+    "not_established",
+    "not-established",
+    "established",
+    "not-measurable",
+    "not_measurable",
+    "missing_evidence",
+    "completed",
+    "invalid",
+    "partial",
+    "complete",
+    "incomplete",
+    "aligned",
+    "diverged",
+    "success",
+    "failed"
+  ],
+  "mumei_demo_tokens": [
+    "PASS",
+    "REJECTED",
+    "CERTIFIED",
+    "SKIPPED",
+    "FAIL"
+  ],
+  "mapping_entries": [
+    {
+      "consumer_token": "verified",
+      "mumei_demo_token": "PASS",
+      "mapping_safety": "conditional",
+      "comparison_dimension": "same structural or scenario check only",
+      "semantic_equivalence": false,
+      "notes": "Structural validation pass is not scenario success unless the exact compared check is the same."
+    },
+    {
+      "consumer_token": "not_established",
+      "mumei_demo_token": null,
+      "mapping_safety": "not_safe_as_is",
+      "comparison_dimension": "evidence sufficiency",
+      "semantic_equivalence": false,
+      "notes": "Evidence insufficiency is not necessarily a scenario expectation failure."
+    },
+    {
+      "consumer_token": "not-established",
+      "mumei_demo_token": null,
+      "mapping_safety": "not_safe_as_is",
+      "comparison_dimension": "evidence sufficiency",
+      "semantic_equivalence": false,
+      "notes": "Hyphenated human-facing spelling remains verbatim; no automatic rewrite."
+    },
+    {
+      "consumer_token": "established",
+      "mumei_demo_token": "PASS",
+      "mapping_safety": "conditional",
+      "comparison_dimension": "process criterion satisfaction only",
+      "semantic_equivalence": false,
+      "notes": "Process criterion establishment is not a scenario pass claim."
+    },
+    {
+      "consumer_token": "not-measurable",
+      "mumei_demo_token": "SKIPPED",
+      "mapping_safety": "partial",
+      "comparison_dimension": "measurement exclusion",
+      "semantic_equivalence": false,
+      "notes": "Structural absence of a measurement partition is not identical to a skip decision."
+    },
+    {
+      "consumer_token": "not_measurable",
+      "mumei_demo_token": "SKIPPED",
+      "mapping_safety": "partial",
+      "comparison_dimension": "measurement exclusion",
+      "semantic_equivalence": false,
+      "notes": "Legacy spelling variant remains verbatim; no automatic rewrite."
+    },
+    {
+      "consumer_token": "missing_evidence",
+      "mumei_demo_token": null,
+      "mapping_safety": "not_safe_as_is",
+      "comparison_dimension": "artifact presence",
+      "semantic_equivalence": false,
+      "notes": "Whether absence is SKIPPED or FAIL depends on a scenario-specific mandatory-evidence rule."
+    },
+    {
+      "consumer_token": "completed",
+      "mumei_demo_token": null,
+      "mapping_safety": "no_direct_mapping",
+      "comparison_dimension": "process completion",
+      "semantic_equivalence": false,
+      "notes": "Completion is not acceptance."
+    },
+    {
+      "consumer_token": "invalid",
+      "mumei_demo_token": null,
+      "mapping_safety": "no_direct_mapping",
+      "comparison_dimension": "input validity",
+      "semantic_equivalence": false,
+      "notes": "Malformed input is local validation failure, not a scenario outcome."
+    },
+    {
+      "consumer_token": "partial",
+      "mumei_demo_token": null,
+      "mapping_safety": "no_direct_mapping",
+      "comparison_dimension": "closure completeness",
+      "semantic_equivalence": false,
+      "notes": "Partial reconstruction must not be promoted to complete replay or scenario pass."
+    },
+    {
+      "consumer_token": "complete",
+      "mumei_demo_token": null,
+      "mapping_safety": "no_direct_mapping",
+      "comparison_dimension": "closure completeness",
+      "semantic_equivalence": false,
+      "notes": "Coverage closure is not correctness."
+    },
+    {
+      "consumer_token": "incomplete",
+      "mumei_demo_token": null,
+      "mapping_safety": "no_direct_mapping",
+      "comparison_dimension": "closure completeness",
+      "semantic_equivalence": false,
+      "notes": "Coverage incompleteness is not a scenario failure by itself."
+    },
+    {
+      "consumer_token": "aligned",
+      "mumei_demo_token": null,
+      "mapping_safety": "no_direct_mapping",
+      "comparison_dimension": "specification compatibility",
+      "semantic_equivalence": false,
+      "notes": "Compatibility alignment is not semantic equivalence."
+    },
+    {
+      "consumer_token": "diverged",
+      "mumei_demo_token": null,
+      "mapping_safety": "no_direct_mapping",
+      "comparison_dimension": "specification compatibility",
+      "semantic_equivalence": false,
+      "notes": "Compatibility divergence is not a defect verdict by itself."
+    },
+    {
+      "consumer_token": "success",
+      "mumei_demo_token": null,
+      "mapping_safety": "no_direct_mapping",
+      "comparison_dimension": "producer or tool payload status",
+      "semantic_equivalence": false,
+      "notes": "Producer/tool output remains evidence payload and is not consumer acceptance."
+    },
+    {
+      "consumer_token": "failed",
+      "mumei_demo_token": null,
+      "mapping_safety": "no_direct_mapping",
+      "comparison_dimension": "producer or tool payload status",
+      "semantic_equivalence": false,
+      "notes": "Producer/tool output remains evidence payload and is not consumer rejection."
+    }
+  ],
+  "unmapped_mumei_demo_tokens": [
+    {
+      "mumei_demo_token": "REJECTED",
+      "reason": "expected-failure-as-pass semantics have no consumer-pilot analogue"
+    },
+    {
+      "mumei_demo_token": "CERTIFIED",
+      "reason": "consumer-pilot validators do not establish certification"
+    }
+  ]
+}
