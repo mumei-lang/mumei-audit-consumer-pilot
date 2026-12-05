@@ -1,0 +1,15 @@
+{
+  "schema": "mumei-audit-consumer-pilot.suppression-governance/v0",
+  "entries": [
+    {
+      "fingerprint": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "decision": "suppress",
+      "decided_by": "human reviewer identity or governance role",
+      "decided_at": "ISO-8601 timestamp",
+      "rationale": "why this exact finding is accepted as suppressed",
+      "reversal_procedure": "how and when this suppression must be revisited or reversed",
+      "evidence_reference": "path or URL to the review record"
+    }
+  ],
+  "boundary": "suppression governance evidence only — never correctness, adequacy, approval, defect absence, detection, resolution, separation, or semantic-equivalence evidence"
+}
