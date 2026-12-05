@@ -17,7 +17,7 @@ def strict(path,problems):
  except Exception:problems.append("index unreadable strict json");return None
 def sha(v):return isinstance(v,str) and len(v)==64 and all(c in "0123456789abcdef" for c in v)
 def validate(path:Path):
- problems=[]; inv={"rounds":0,"established_fields":0,"not_established_fields":0}
+ problems=[]; inv={"rounds":0,"established_fields":0,"partial_fields":0,"not_established_fields":0}
  doc=strict(path,problems)
  if not isinstance(doc,dict):return out(False,problems,inv)
  if set(doc)!=TOP:problems.append("index exact keys violation")
@@ -36,7 +36,7 @@ def validate(path:Path):
    for field in ("defect_population","cohort_composition","guidance_versions","machinery_revisions","corpus"):
     v=r[field]
     if not isinstance(v,dict) or v.get("state") not in {"established","partial","not_established"}:problems.append(f"{lab}.{field}: explicit state required");continue
-    inv["established_fields" if v["state"]=="established" else "not_established_fields"]+=1
+    inv[v["state"]+"_fields"]+=1
     if v["state"]=="established" and not any(k.endswith("sha256") or k in {"row_count","row_count_per_lane","training","confirmatory","held_out","auxiliary","mumei_demo_commit","case_count","generation_count"} for k in v):problems.append(f"{lab}.{field}: established state lacks machine-checkable content")
    for k,v in r["guidance_versions"].items():
     if k.endswith("sha256") and not sha(v):problems.append(f"{lab}.guidance_versions.{k}: malformed sha256")
