@@ -37,9 +37,9 @@ def shape_signature(text):
     return tuple(out)
 
 def tier(candidate:bytes,baseline:bytes,exemplar:bytes|None=None):
+    if candidate==baseline: return 'baseline-copy-byte-identical'
     try: ct=candidate.decode(); bt=baseline.decode(); et=exemplar.decode() if exemplar is not None else None
     except UnicodeDecodeError: return 'other'
-    if candidate==baseline: return 'baseline-copy-byte-identical'
     if normalize_text(ct)==normalize_text(bt): return 'baseline-copy-normalized'
     if et is not None and shape_signature(ct)==shape_signature(et): return 'exemplar-copy-shaped'
     return 'other'

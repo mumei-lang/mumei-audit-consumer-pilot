@@ -77,3 +77,9 @@ def test_non_boolean_flags_rejected(tmp_path):
     r=row(tmp_path,'r',b'x',b'x'); r['direct_copy_prohibited']='false'
     assert validate(doc([r]),tmp_path)['outcome']=='not_established'
 
+def test_non_utf8_byte_identical_positive():
+    assert tier(b'\xff\x00',b'\xff\x00',None)=='baseline-copy-byte-identical'
+
+def test_non_utf8_nonidentical_other():
+    assert tier(b'\xff\x00',b'\xff\x01',None)=='other'
+
