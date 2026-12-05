@@ -1,6 +1,0 @@
-{
-  "schema": "mumei-audit-consumer-pilot.suppression-provenance-schema/v0",
-  "journal_schema": "mumei-audit-consumer-pilot.suppression-decision-journal/v0",
-  "sidecar_schema": "mumei-audit-consumer-pilot.report-suppression-sidecar/v0",
-  "boundary": "provenance identity and governance chronology only; never correctness, adequacy, approval, justification, defect presence/absence, detection, resolution, semantic equivalence, or outcome-quality evidence"
-}

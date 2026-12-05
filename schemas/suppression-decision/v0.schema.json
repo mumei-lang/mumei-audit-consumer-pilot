@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mumei-lang/mumei-audit-consumer-pilot/schemas/suppression-decision/v0.schema.json",
+  "title": "suppression-decision-journal/v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "decisions", "boundary"],
+  "properties": {
+    "schema": {"const": "mumei-audit-consumer-pilot.suppression-decision-journal/v0"},
+    "decisions": {"type": "array"},
+    "boundary": {"type": "string", "minLength": 1}
+  }
+}
