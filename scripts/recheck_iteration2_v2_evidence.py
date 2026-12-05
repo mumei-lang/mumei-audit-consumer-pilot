@@ -16,11 +16,18 @@ import re
 import sys
 from pathlib import Path
 
+import iteration2_producer_compatibility as producer_compat
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_BUNDLE = ROOT / "evidence" / "iteration2-v2-synthetic"
 
 RESULT_SCHEMA = "mumei-audit-consumer-pilot.iteration2-v2-evidence-recheck/v0"
 BUNDLE_SCHEMA = "mumei-audit-consumer-pilot.iteration2-v2-evidence-bundle/v0"
+SUPPORTED_BUNDLE_SCHEMAS = {BUNDLE_SCHEMA, producer_compat.ITERATION2_V2_BUNDLE_SCHEMA}
+ROUND7_LANE_PLAN_DIGEST_PREFIXES = {
+    "9607b315": "protection",
+    "0aab739a": "naturalistic",
+}
 PLAN_SCHEMA = "mumei-demo.iteration2-evaluation-plan/v2"
 REPORT_SCHEMA = "mumei-demo.iteration2-measurement-report/v1"
 CLASSIFICATION_SCHEMA = "mumei-demo.iteration2-classification/v2"
@@ -437,7 +444,15 @@ def validate_plan(plan, problems: list, refusal_aware: bool = False) -> None:
     expected = set(PLAN_TOP_LEVEL_KEYS)
     if "plan_digest" in plan:
         expected.add("plan_digest")
+    digest_before_shape = plan_digest(plan)
+    lane_aware_round7 = any(digest_before_shape.startswith(prefix) for prefix in ROUND7_LANE_PLAN_DIGEST_PREFIXES)
+    if lane_aware_round7:
+        expected.add("lane")
     exact_keys(plan, expected, "plan", problems)
+    if lane_aware_round7 and plan.get("lane") != next(lane for prefix, lane in ROUND7_LANE_PLAN_DIGEST_PREFIXES.items() if digest_before_shape.startswith(prefix)):
+        problems.append("plan.lane: does not match the pinned round-7 lane-compat digest")
+    elif "lane" in plan and not lane_aware_round7:
+        problems.append("plan.lane: lane key accepted only for pinned round-7 compatibility digests")
     if plan.get("schema_version") != PLAN_SCHEMA:
         problems.append("plan.schema_version: unknown schema")
     validate_visible_rows(plan.get("declared_iteration1_visible_rows"), problems)
@@ -847,7 +862,7 @@ def load_bundle(bundle: Path):
     if not pin_path.exists():
         return None, {}, {}, ["bundle: PINNED_SOURCE.json absent"]
     pin = parse_strict(pin_path.read_bytes(), "PINNED_SOURCE.json", problems)
-    if not isinstance(pin, dict) or pin.get("schema") != BUNDLE_SCHEMA:
+    if not isinstance(pin, dict) or pin.get("schema") not in SUPPORTED_BUNDLE_SCHEMAS:
         problems.append("bundle: schema missing or unsupported")
         return pin, {}, {}, problems
     exact_keys(pin, {"schema", "synthetic_fixture", "boundary", "producer_reference", "files"}, "bundle", problems)
@@ -859,7 +874,7 @@ def load_bundle(bundle: Path):
         problems.append("bundle.boundary: exact synthetic/real-shaped non-promotion boundary mismatch")
     producer = pin.get("producer_reference")
     if exact_keys(producer, {"repository", "merge_commit", "note"}, "bundle.producer_reference", problems) and (
-        producer.get("repository") != "mumei-lang/mumei-demo" or producer.get("merge_commit") != PRODUCER_REFERENCE_COMMIT
+        producer.get("repository") != "mumei-lang/mumei-demo" or producer.get("merge_commit") not in ({PRODUCER_REFERENCE_COMMIT} | set(producer_compat.PRODUCER_REVISION_COMPATIBILITY))
     ):
         problems.append("bundle.producer_reference: unexpected producer schema reference revision")
     files = pin.get("files")
