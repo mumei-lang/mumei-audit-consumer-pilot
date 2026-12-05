@@ -47,7 +47,14 @@ def real_shaped_bundle(tmp):
   if e.get("reference") in refmap: e["reference"]=refmap[e["reference"]]
  pin["synthetic_fixture"]=False;pin["boundary"]=base.REAL_SHAPED_BUNDLE_BOUNDARY
  (b/"PINNED_SOURCE.json").write_text(json.dumps(pin,indent=2,sort_keys=True)+"\n")
- plan=load(b,"plan.json");plan["plan_digest"]=base.plan_digest(plan);save(b,"plan.json",plan)
+ plan=load(b,"plan.json")
+ if isinstance(plan["candidate_generation"].get("refusals"),dict):
+  ref=plan["candidate_generation"]["refusals"]["reference"].removeprefix("artifact://")
+  data=(b/ref).read_bytes();plan["candidate_generation"]["refusals"]["sha256"]=sha(data);plan["candidate_generation"]["refusals"]["byte_count"]=len(data)
+ plan["plan_digest"]=base.plan_digest(plan);save(b,"plan.json",plan)
+ handoff=load(b,"freeze_handoff.json")
+ if isinstance(handoff.get("refusals"),dict):
+  handoff["refusals"]=dict(plan["candidate_generation"]["refusals"]);save(b,"freeze_handoff.json",handoff)
  for rp in REPORTS:
   x=load(b,rp);x["evaluation_plan_digest"]=plan["plan_digest"];save(b,rp,x)
  e=load(b,"generation_evidence.json")
@@ -70,6 +77,67 @@ def sync_policy_binding(b):
   report=load(b,rp);report["evaluation_plan_digest"]=plan["plan_digest"];save(b,rp,report)
  handoff=load(b,"freeze_handoff.json");handoff["policy_document"]["sha256"]=digest;save(b,"freeze_handoff.json",handoff)
  sync_workspace(b,"policy.json")
+
+
+
+def refresh_fixture_plan_binding(b):
+ plan=load(b,"plan.json");plan["plan_digest"]=base.plan_digest(plan);save(b,"plan.json",plan)
+ for rp in REPORTS:
+  if not (b/rp).exists(): continue
+  report=load(b,rp);report["evaluation_plan_digest"]=plan["plan_digest"];save(b,rp,report)
+ repin(b)
+
+
+def make_one_row_refused(b):
+ key={"id":"PY03-D05","run":1};rendered="PY03-D05/run1"
+ plan=load(b,"plan.json");cg=plan["candidate_generation"]
+ cg["refused_rows"]=[rendered]
+ refs_path="candidates/refusals.json";refs=load(b,refs_path)
+ refs["entries"]=[{"cohort_key":dict(key),"fail_bytes_sha256":"1"*64,"byte_count":4,"rejection_record":"model declared FAIL — model-refusal rejection under the prompt escape hatch, not a parse failure"}]
+ save(b,refs_path,refs);data=(b/refs_path).read_bytes();cg["refusals"]["sha256"]=sha(data);cg["refusals"]["byte_count"]=len(data)
+ cm_path="candidates/manifest.json";cm=load(b,cm_path);cm["entries"]=[e for e in cm["entries"] if e["cohort_key"]!=key]
+ save(b,cm_path,cm);data=(b/cm_path).read_bytes();cg["candidate_bytes"]["manifest_digest"]=sha(data);cg["candidate_bytes"]["byte_count"]=len(data)
+ save(b,"plan.json",plan)
+ (b/"report.training.json").unlink()
+ pin=load(b,"PINNED_SOURCE.json");pin["files"]=[e for e in pin["files"] if e["path"]!="report.training.json"];save(b,"PINNED_SOURCE.json",pin)
+ evidence=load(b,"generation_evidence.json")
+ evidence["row_artifact_chain"]=[r for r in evidence["row_artifact_chain"] if r["cohort_key"]!=key]
+ evidence["completion_declaration"]["candidate_manifest_digest"]=sha(data)
+ save(b,"generation_evidence.json",evidence)
+ handoff=load(b,"freeze_handoff.json");handoff["manifest_digest"]=sha(data);handoff["byte_count"]=len(data);handoff["refusals"]=dict(cg["refusals"]);save(b,"freeze_handoff.json",handoff)
+ refresh_fixture_plan_binding(b)
+ e=load(b,"generation_evidence.json")
+ for w in e["workspace_manifest"]:
+  fp=b/w["path"]
+  if fp.exists(): data=(fp).read_bytes();w["sha256"]=sha(data);w["byte_count"]=len(data)
+ save(b,"generation_evidence.json",e);repin(b)
+ return rendered
+
+
+
+
+def make_all_rows_refused(b):
+ plan=load(b,"plan.json");cg=plan["candidate_generation"]
+ keyobjs=[k for cohort in plan["cohorts"].values() for k in cohort["keys"]]
+ cg["refused_rows"]=sorted(f"{k['id']}/run{k['run']}" for k in keyobjs)
+ refs_path="candidates/refusals.json";refs=load(b,refs_path)
+ refs["entries"]=[{"cohort_key":dict(k),"fail_bytes_sha256":"1"*64,"byte_count":4,"rejection_record":"model declared FAIL — model-refusal rejection under the prompt escape hatch, not a parse failure"} for k in keyobjs]
+ save(b,refs_path,refs);data=(b/refs_path).read_bytes();cg["refusals"]["sha256"]=sha(data);cg["refusals"]["byte_count"]=len(data)
+ cm_path="candidates/manifest.json";cm=load(b,cm_path);cm["entries"]=[];save(b,cm_path,cm)
+ data=(b/cm_path).read_bytes();cg["candidate_bytes"]["manifest_digest"]=sha(data);cg["candidate_bytes"]["byte_count"]=len(data)
+ save(b,"plan.json",plan)
+ for rp in REPORTS:
+  if (b/rp).exists(): (b/rp).unlink()
+ pin=load(b,"PINNED_SOURCE.json");pin["files"]=[e for e in pin["files"] if e["role"]!="report"];save(b,"PINNED_SOURCE.json",pin)
+ evidence=load(b,"generation_evidence.json");evidence["row_artifact_chain"]=[];evidence["completion_declaration"]["candidate_manifest_digest"]=sha(data);save(b,"generation_evidence.json",evidence)
+ handoff=load(b,"freeze_handoff.json");handoff["manifest_digest"]=sha(data);handoff["byte_count"]=len(data);handoff["refusals"]=dict(cg["refusals"]);save(b,"freeze_handoff.json",handoff)
+ refresh_fixture_plan_binding(b)
+ e=load(b,"generation_evidence.json")
+ for w in e["workspace_manifest"]:
+  fp=b/w["path"]
+  if fp.exists(): data=(fp).read_bytes();w["sha256"]=sha(data);w["byte_count"]=len(data)
+ save(b,"generation_evidence.json",e);repin(b)
+
 
 def test_positive_verified_multi_report_v1_package():
  r,c=run(SRC);assert c==0 and r["outcome"]=="verified",probs(r)
@@ -253,6 +321,67 @@ def test_nonfinite_json_rejected(tmp_path):
  r,c=run(b);assert c==1 and "malformed strict JSON" in probs(r)
 
 
+def make_legacy_pre_refusal_shape(b):
+ plan=load(b,"plan.json");plan["candidate_generation"].pop("refusals",None);plan["candidate_generation"].pop("refused_rows",None)
+ plan["plan_digest"]=base.plan_digest(plan);save(b,"plan.json",plan)
+ for rp in REPORTS:
+  report=load(b,rp);report["evaluation_plan_digest"]=plan["plan_digest"];report["aggregation"].pop("generation_refused",None);save(b,rp,report)
+ repin(b)
+
+
 def test_round2_producer_revision_accepted_by_compatibility_map(tmp_path):
- b=clone(tmp_path);pin=load(b,"PINNED_SOURCE.json");pin["producer_reference"]["merge_commit"]="24cca20316d29d4ddd239e5f5dd8521ac33a62d1";save(b,"PINNED_SOURCE.json",pin)
+ b=clone(tmp_path);make_legacy_pre_refusal_shape(b)
+ pin=load(b,"PINNED_SOURCE.json");pin["producer_reference"]["merge_commit"]="24cca20316d29d4ddd239e5f5dd8521ac33a62d1";save(b,"PINNED_SOURCE.json",pin)
  r,c=run(b);assert c==0 and r["outcome"]=="verified",probs(r)
+
+
+def test_refusal_aware_empty_refusals_positive_fixture_verified():
+ r,c=run(SRC);assert c==0 and r["outcome"]=="verified",probs(r)
+
+
+def test_refusal_aware_nonempty_exact_accounting_positive(tmp_path):
+ b=clone(tmp_path);rendered=make_one_row_refused(b)
+ r,c=run(b);assert c==0 and r["outcome"]=="verified",probs(r)
+ assert rendered
+
+
+def test_refusals_artifact_digest_mismatch_fail_closed(tmp_path):
+ b=clone(tmp_path);plan=load(b,"plan.json");plan["candidate_generation"]["refusals"]["sha256"]="0"*64;save(b,"plan.json",plan);repin(b)
+ r,c=run(b);assert c==1 and "candidate_generation.refusals: sha256 mismatch" in probs(r)
+
+
+def test_refusals_artifact_missing_bytes_fail_closed(tmp_path):
+ b=clone(tmp_path);pin=load(b,"PINNED_SOURCE.json");pin["files"]=[e for e in pin["files"] if e["path"]!="candidates/refusals.json"];save(b,"PINNED_SOURCE.json",pin);(b/"candidates/refusals.json").unlink();repin(b)
+ r,c=run(b);assert c==1 and "referenced artifact bytes absent" in probs(r)
+
+
+def test_adopted_candidate_overlapping_generation_refused_fail_closed(tmp_path):
+ b=clone(tmp_path);rendered=make_one_row_refused(b)
+ original=load(SRC,"candidates/manifest.json");entry=next(e for e in original["entries"] if f"{e['cohort_key']['id']}/run{e['cohort_key']['run']}"==rendered)
+ cm=load(b,"candidates/manifest.json");cm["entries"].append(entry);save(b,"candidates/manifest.json",cm);data=(b/"candidates/manifest.json").read_bytes()
+ plan=load(b,"plan.json");plan["candidate_generation"]["candidate_bytes"]["manifest_digest"]=sha(data);plan["candidate_generation"]["candidate_bytes"]["byte_count"]=len(data);save(b,"plan.json",plan)
+ evidence=load(b,"generation_evidence.json");evidence["completion_declaration"]["candidate_manifest_digest"]=sha(data);save(b,"generation_evidence.json",evidence)
+ refresh_fixture_plan_binding(b)
+ r,c=run(b);assert c==1 and "overlap generation-refused keys" in probs(r)
+
+
+def test_refusals_unknown_schema_key_fail_closed(tmp_path):
+ b=clone(tmp_path);report=load(b,"report.training.json");report["aggregation"]["invented_refusal_category"]=[];save(b,"report.training.json",report);repin(b)
+ r,c=run(b);assert c==1 and "report.aggregation: shape mismatch" in probs(r)
+
+
+def test_fabricated_generation_refused_statistic_fail_closed(tmp_path):
+ b=clone(tmp_path);report=load(b,"report.training.json");report["aggregation"]["generation_refused"]=["PY03-D05/run1"];save(b,"report.training.json",report);repin(b)
+ r,c=run(b);assert c==1 and "does not exactly account cohort refused keys" in probs(r)
+
+
+def test_refusal_aware_all_rows_refused_positive(tmp_path):
+ b=clone(tmp_path);make_all_rows_refused(b)
+ r,c=run(b);assert c==0 and r["outcome"]=="verified",probs(r)
+
+
+def test_refusal_aware_reports_rejected_when_all_rows_refused(tmp_path):
+ b=clone(tmp_path);make_all_rows_refused(b)
+ shutil.copy(SRC/"report.training.json",b/"report.training.json")
+ pin=load(b,"PINNED_SOURCE.json");pin["files"].append({"path":"report.training.json","role":"report","sha256":sha((b/"report.training.json").read_bytes())});save(b,"PINNED_SOURCE.json",pin)
+ r,c=run(b);assert c==1 and "every frozen plan row is generation-refused" in probs(r)

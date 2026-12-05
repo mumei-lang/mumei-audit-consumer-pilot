@@ -1,5 +1,5 @@
 {
-  "boundary": "explicit synthetic consumer fixture for independent re-check machinery only \u2014 never real iteration-2 candidate cohort, baseline, measurement, resolution, correctness, adequacy, approval, separation, detection, or semantic-equivalence evidence",
+  "boundary": "explicit synthetic consumer fixture for independent re-check machinery only — never real iteration-2 candidate cohort, baseline, measurement, resolution, correctness, adequacy, approval, separation, detection, or semantic-equivalence evidence",
   "files": [
     {
       "path": "artifacts/baseline_iteration1.json",
@@ -65,25 +65,25 @@
       "path": "artifacts/vacuity_PY03-D05_run1.json",
       "reference": "synthetic://vacuity/PY03-D05-run1",
       "role": "artifact",
-      "sha256": "1ca2b081aadaf368a402834b00d2cfdea844273ac1a3fa39fa7b71b71eeb7696"
+      "sha256": "e30d3fb6544d532cf36b7407f42cb99bd0fb50fc0dfd0c17c8a013da75fa9953"
     },
     {
       "path": "artifacts/vacuity_PY04-D10_run1.json",
       "reference": "synthetic://vacuity/PY04-D10-run1",
       "role": "artifact",
-      "sha256": "9b76b91ca07a2f44d210e5eaea32553ee8d85e4001a99fe113f95264aa10b371"
+      "sha256": "a931895ff417ea4a9529b1c33b84db3af213be799c1c19dac31f4b0afcbf070b"
     },
     {
       "path": "artifacts/vacuity_SOL03-D02_run1.json",
       "reference": "synthetic://vacuity/SOL03-D02-run1",
       "role": "artifact",
-      "sha256": "f2dac0861cb78347763f04008fae5ed529ee97a2bd781b86a0ea71b1614b35aa"
+      "sha256": "72d2cda0c78a367c04edfd792789d2f8cb402fc6c528e1ad68b925a5719fd928"
     },
     {
       "path": "artifacts/vacuity_TS03-D09_run1.json",
       "reference": "synthetic://vacuity/TS03-D09-run1",
       "role": "artifact",
-      "sha256": "d12b6654b9f73aed59cd28a33fb18997eb947901ffd46c2837321e657ec02fec"
+      "sha256": "8fdc05132f15c3842c73a22ebbed9cb001316ae6e2337ab57942899f2a1980a3"
     },
     {
       "path": "benchmark_input.json",
@@ -122,10 +122,16 @@
       "sha256": "c64518c43e17102aeb0b7df6166b2042070a7b031abd1fd890f908e48cca95d0"
     },
     {
+      "path": "candidates/refusals.json",
+      "reference": "artifact://candidates/refusals.json",
+      "role": "artifact",
+      "sha256": "c4edca6e9431e783b6df7611753aa8733f8a1b0b480d214f7f2cbca68f1ab351"
+    },
+    {
       "path": "freeze_handoff.json",
       "reference": "artifact://freeze_handoff.json",
       "role": "artifact",
-      "sha256": "fdd949e8e9c035e99c6d0bd1f70d459ad989f3d55343b468529d03ca63b8181a"
+      "sha256": "24a9ffe8d6f6d3a15dc1197a52636a82a6ebc2b7634898ca64e19cd97ea92969"
     },
     {
       "path": "generation/drafts/PY03-D05/run1.json",
@@ -179,17 +185,17 @@
       "path": "generation_evidence.json",
       "reference": "artifact://generation_evidence.json",
       "role": "artifact",
-      "sha256": "309564088911986fb31b4a4e45f1a8bf60ecf2b0434caf791aa3a5d3beed80bf"
+      "sha256": "f16775a4567112de8c05c72785a8809c03b2128c39970a381ac5c48f4fb30342"
     },
     {
       "path": "measurement_manifest.json",
       "role": "measurement_manifest",
-      "sha256": "8f49db27983b4b8f6ffca88eed470278c043fe293e63d330c8214f6491247afa"
+      "sha256": "2500725ea33353149894d3c3f89c86be8ffde98ec711c58c9ab26460851a7182"
     },
     {
       "path": "plan.json",
       "role": "plan",
-      "sha256": "a7ff6f3688a43792156f9cae180ecc836abe68849b628c949607456938af3fd8"
+      "sha256": "6445625c1583f7f74f2cda5902d7652d6f9cb04219ea5895ca8564c5a0a63027"
     },
     {
       "path": "policy.json",
@@ -200,27 +206,27 @@
     {
       "path": "report.auxiliary.json",
       "role": "report",
-      "sha256": "1e489374db0a5d46becd5f4ffbb0f825eb1803d234712f8eb4b00bf63cb4cee7"
+      "sha256": "a4008013369aa73ed240aa74943b9442a393ba75dad94740f7d7c0133f076074"
     },
     {
       "path": "report.confirmatory.json",
       "role": "report",
-      "sha256": "e354a5fb50c04f8fed0e02760eb9c76af494ea16249cf3df1cc9eb27b4185b0f"
+      "sha256": "cc6d380d54c4e656f56fbffac2b2e094382b33cdb5580abeb75a3af2d5f411bf"
     },
     {
       "path": "report.held_out.json",
       "role": "report",
-      "sha256": "69b2b6162cb54fc2adc46712d68b5c155dbf6eca8459b7c22a147d40f633e6a7"
+      "sha256": "00c60bb4ddc6b8038283b8f385f275b3390e0147f5ca69f23cfd5fe9881ef949"
     },
     {
       "path": "report.training.json",
       "role": "report",
-      "sha256": "4366a80c295c59503f7ddf7ca1a2d4163ec09e8af40caf0ed52af3fba2df3096"
+      "sha256": "6c70e0a71f1a82786485358762b17404f68bca1719f7efe59c09ed9b18df5f86"
     }
   ],
   "producer_reference": {
     "merge_commit": "b3584cb7f30d663e596020c39f1681090656db3f",
-    "note": "synthetic generation evidence consumer fixture \u2014 never real candidates, measurement outcomes, or bundle evidence",
+    "note": "synthetic generation evidence consumer fixture — never real candidates, measurement outcomes, or bundle evidence",
     "repository": "mumei-lang/mumei-demo"
   },
   "schema": "mumei-audit-consumer-pilot.iteration2-v2-evidence-bundle/v1",

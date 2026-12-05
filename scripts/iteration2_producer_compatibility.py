@@ -18,11 +18,12 @@ MEASUREMENT_VALIDATION_PROFILE = "iteration2-v2-measurement-recheck/v1"
 GENERATION_VALIDATION_PROFILE = "iteration2-generation-evidence-recheck/v0"
 
 
-def _v1_entry():
+def _v1_entry(refusal_accounting=False):
     return {
         "bundle_schema": ITERATION2_V2_BUNDLE_SCHEMA,
         "measurement_validation_profile": MEASUREMENT_VALIDATION_PROFILE,
         "generation_validation_profile": GENERATION_VALIDATION_PROFILE,
+        "generation_refusal_accounting": refusal_accounting,
     }
 
 
@@ -31,7 +32,7 @@ PRODUCER_REVISION_COMPATIBILITY = {
     ROUND2_INTERMEDIATE_PRODUCER_REFERENCE_COMMIT: _v1_entry(),
     ROUND2_CORPUS29_PRODUCER_REFERENCE_COMMIT: _v1_entry(),
     ROUND2_FAIL_DISTINCTION_PRODUCER_REFERENCE_COMMIT: _v1_entry(),
-    ROUND2_REFUSAL_AWARE_PRODUCER_REFERENCE_COMMIT: _v1_entry(),
+    ROUND2_REFUSAL_AWARE_PRODUCER_REFERENCE_COMMIT: _v1_entry(refusal_accounting=True),
 }
 
 VALIDATION_PROFILES = {
