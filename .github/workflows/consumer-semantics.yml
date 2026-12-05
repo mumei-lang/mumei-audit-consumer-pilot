@@ -37,6 +37,8 @@ on:
       - evidence/iteration2-v2-full-protocol-synthetic/**
       - scripts/recheck_migration_trust_report.py
       - scripts/recheck_defer_decision_application.py
+      - scripts/recheck_payment_decision_chain.py
+      - evidence/payment-decision-chain/**
       - scripts/recheck_manifest.json
       - evidence/**/PINNED_SOURCE.json
       - tests/**
@@ -79,6 +81,7 @@ jobs:
           tests/test_payment_p1_consumer_recheck.py
           tests/test_payment_l2_consumer_recheck.py
           tests/test_defer_decision_consumer_recheck.py
+          tests/test_payment_decision_chain_recheck.py
           tests/test_unified_recheck.py
           tests/test_semantic_trust_rollup.py
           -q

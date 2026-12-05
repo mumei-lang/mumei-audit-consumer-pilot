@@ -316,6 +316,22 @@
      "verified"
     ]
    }
+  },
+  {
+   "argv": [],
+   "evidence_root": "evidence/payment-decision-chain",
+   "lane_id": "payment-decision-chain",
+   "pin_file": "evidence/payment-decision-chain/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.payment-decision-chain-pin/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.payment-decision-chain-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_payment_decision_chain.py",
+   "success": {
+    "field": "outcome",
+    "values": [
+     "verified"
+    ]
+   }
   }
  ],
  "schema": "mumei-audit-consumer-pilot.recheck-manifest/v0"

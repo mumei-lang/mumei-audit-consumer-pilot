@@ -89,10 +89,10 @@ class TestRealManifestEndToEnd:
         assert report["overall"] == "verified", report["registration_problems"] + [
             p for lane in report["lanes"] for p in lane["problems"]
         ]
-        # required lanes become 17 with the iteration-2 generation evidence lane: the native-object-acceptance lane (#108) is registered
+        # required lanes become 18 with the payment decision-chain lane: the native-object-acceptance lane (#108) is registered
         # required=false because its replay depends on the pinned mumei binary, absent in CI
         # by design — honest not_established there, never upgraded (documented in the manifest)
-        assert report["coverage"]["required_verified"] == report["coverage"]["required_total"] == 17
+        assert report["coverage"]["required_verified"] == report["coverage"]["required_total"] == 18
 
     def test_real_manifest_has_no_duplicate_lanes(self):
         manifest = json.loads(REAL_MANIFEST.read_text())

@@ -1,0 +1,171 @@
+{
+  "boundary": "independent consumer re-check of producer-published decision application bytes only \u2014 retrieval-recorded events are not external truth; never approval, correctness, adequacy, resolution, or semantic-equivalence evidence",
+  "files": [
+    {
+      "path": "current_agent_traceability.json",
+      "role": "current_lane_bytes",
+      "sha256": "ee37f607dca46a3b59077a2c85e2c81dbba431f49348b8928865ababf0401cb8"
+    },
+    {
+      "path": "current_evidence_pack.json",
+      "role": "current_lane_bytes",
+      "sha256": "8821f6a4d3d2e4775653d16a4604d61719b0b68b2cfa9d9560cadd879e742a13"
+    },
+    {
+      "path": "current_open_packet_L3.json",
+      "role": "current_lane_bytes",
+      "sha256": "20ab15eeb2b73a7214bb0241109f97f6d2b6384aee25d4fc2e22c986443ec0ad"
+    },
+    {
+      "path": "current_open_packet_L5.json",
+      "role": "current_lane_bytes",
+      "sha256": "976a2190d7caaade5ffb3a6f423ff676f37c5c316374bd3898e224c4d3500eff"
+    },
+    {
+      "path": "current_open_packet_P6.json",
+      "role": "current_lane_bytes",
+      "sha256": "a5c269bf56dcb7400f9ae1bac81dcc62a0c87afc554691b1df235cb5261c932d"
+    },
+    {
+      "path": "current_payment_ledger.mm",
+      "role": "current_lane_bytes",
+      "sha256": "88742dd64cc3211ed3a5204b853b4c806265aa8272421da031127de5b20f3951"
+    },
+    {
+      "path": "current_readiness_report.json",
+      "role": "current_lane_bytes",
+      "sha256": "bd8a9c2dbe6c8bbfae7561f57c8d88c1b485ab15bb0007e4d695ddadedd269d3"
+    },
+    {
+      "path": "current_requirements.json",
+      "role": "current_lane_bytes",
+      "sha256": "fd9b145d7099558f40f929c5731c680b49b272138e1289481c059ff1198458c9"
+    },
+    {
+      "path": "current_spec_validation_reqlinked.json",
+      "role": "current_lane_bytes",
+      "sha256": "51d4d8e701ba4248a6d54473b682142ac8524f520062d6e5535bcd8dc4b4be8c"
+    },
+    {
+      "path": "l2_application.json",
+      "role": "producer_evidence",
+      "sha256": "53a7e1e567017c384c8c6edae4338c54599d5f9d62f07f7f1097a8313add373e"
+    },
+    {
+      "path": "l2_event.json",
+      "role": "producer_evidence",
+      "sha256": "4d5f43ae81920d3200d318be07fefa284e19df941ce01a35b8d0c40bd8b325a0"
+    },
+    {
+      "path": "l2_packet_consumed.json",
+      "role": "producer_evidence",
+      "sha256": "f7fe8a33e057ce35c0c33abd00a4a5f8bc0e9b745ad1da329bd4a458fd35bd72"
+    },
+    {
+      "path": "l2_requirements_after.json",
+      "role": "producer_evidence",
+      "sha256": "41f559a429f5569dc38a5cc36bb3862d6e660211ddb97a1cacf41e62ff6a0e9e"
+    },
+    {
+      "path": "l6_application.json",
+      "role": "producer_evidence",
+      "sha256": "9c245c745987bf4c5616e9b2ec47603faa04d35ec756d8cc8bf5dcd888b7d2e5"
+    },
+    {
+      "path": "l6_event.json",
+      "role": "producer_evidence",
+      "sha256": "c48ebfbda0ae14edfc8dabee9b3e5ab05f6f734621df88c58f4c0a986263d82b"
+    },
+    {
+      "path": "l6_packet_consumed.json",
+      "role": "producer_evidence",
+      "sha256": "71e3dce4a007038d7fd0d345be397a650e9c4f49e70a05d8e6edb332e1ba0773"
+    },
+    {
+      "path": "l6_packet_consumed.md",
+      "role": "producer_evidence",
+      "sha256": "00f4b0ce3011aae395dbabfdebabfc991df4c8c7ea7448b7be67d0055e240ec7"
+    },
+    {
+      "path": "l6_requirements_after.json",
+      "role": "producer_evidence",
+      "sha256": "fd9b145d7099558f40f929c5731c680b49b272138e1289481c059ff1198458c9"
+    },
+    {
+      "path": "p1_application.json",
+      "role": "producer_evidence",
+      "sha256": "d649e5981f9887a2cc1b7c327cc4a7bbc3424f3bc1dcc77273aba3b26254f7e8"
+    },
+    {
+      "path": "p1_event.json",
+      "role": "producer_evidence",
+      "sha256": "131b3e56da608af4a88feed1a2b4c33dede8208bfc02b63f4019c61bc46127d7"
+    },
+    {
+      "path": "p1_packet_consumed.json",
+      "role": "producer_evidence",
+      "sha256": "5a6678358e52ad15f899def413617f6b982499543e29c90bad9ef0ff9b18db55"
+    },
+    {
+      "path": "p1_requirements_after.json",
+      "role": "producer_evidence",
+      "sha256": "ae862974c5659c41bdcf107247cd2a68b178b7be7a2978e277862a3dfd447e8a"
+    },
+    {
+      "path": "p6_application.json",
+      "role": "producer_evidence",
+      "sha256": "571385aaf8381433d4d9f3af26f8bb66864aad1744e7c2ffb7de042d91979e42"
+    },
+    {
+      "path": "p6_event.json",
+      "role": "producer_evidence",
+      "sha256": "174f70b077947363534e6d9573ffceea1a7e7c391fe5842f389fbf35a9e7beea"
+    },
+    {
+      "path": "p6_requirements_after.json",
+      "role": "producer_evidence",
+      "sha256": "41f559a429f5569dc38a5cc36bb3862d6e660211ddb97a1cacf41e62ff6a0e9e"
+    },
+    {
+      "path": "p7_application.json",
+      "role": "producer_evidence",
+      "sha256": "082eccbb1f9679ccc2434f27d5fda8d450e279be2989a3e6e8379c61a8606887"
+    },
+    {
+      "path": "p7_event.json",
+      "role": "producer_evidence",
+      "sha256": "76520472ef3e45485ebe8e9d5f97e4da6d41b6da413a200e992bcabf81648042"
+    },
+    {
+      "path": "p7_packet_consumed.json",
+      "role": "producer_evidence",
+      "sha256": "220bf26df8f884359d0147698fb04de1025295d7842400a64b8903d352ade3f3"
+    },
+    {
+      "path": "p7_packet_consumed.md",
+      "role": "producer_evidence",
+      "sha256": "d89dcbe315033c0a9668f32b9b9f1d5ef969776b8bd90a5c7b40a98e1920a0f9"
+    },
+    {
+      "path": "p7_requirements_after.json",
+      "role": "producer_evidence",
+      "sha256": "a8263e8496e00893b8727ec3616ed8542888a897ef8b914a30cd15f62e5edb2e"
+    },
+    {
+      "path": "policy_authorized_decision_actors.json",
+      "role": "current_lane_bytes",
+      "sha256": "e04a373adf3a9b9fb69ac092cc2f7d48af2c03af731879587c30f37d8fddc74e"
+    },
+    {
+      "path": "producer_tree_payment.txt",
+      "role": "producer_tree_listing",
+      "sha256": "e091fa7ddd5a7d3fce8c78d260d62feb8e4f53cc5449220cb886ce9fc04c4b2e"
+    }
+  ],
+  "producer_reference": {
+    "merge_commit": "7781de971a8e4d0649dfb556cf6bbff0496ecd1e",
+    "note": "producer evidence bytes copied without executing producer code",
+    "repository": "mumei-lang/mumei-demo"
+  },
+  "schema": "mumei-audit-consumer-pilot.payment-decision-chain-pin/v0"
+}
