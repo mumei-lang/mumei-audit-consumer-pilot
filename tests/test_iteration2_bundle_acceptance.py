@@ -75,3 +75,21 @@ def test_round1_real_fixture_remains_verified_under_historical_revision():
     generation_result, generation_code = generation.recheck(bundle)
     assert measurement_code == 0 and measurement_result["outcome"] == "verified", measurement_result["problems"]
     assert generation_code == 0 and generation_result["outcome"] == "verified", generation_result["problems"]
+
+def test_round2_real_fixture_verified_and_consumer_overlay_recorded():
+    bundle = REAL_ACCEPTANCE_ROOT / "round2"
+    assert (bundle / "PINNED_SOURCE.json").is_file()
+    measurement_result, measurement_code = measurement.recheck(bundle)
+    generation_result, generation_code = generation.recheck(bundle)
+    assert measurement_code == 0 and measurement_result["outcome"] == "verified", measurement_result["problems"]
+    assert generation_code == 0 and generation_result["outcome"] == "verified", generation_result["problems"]
+
+    overlay = bundle / "consumer_verification"
+    digests = json.loads((overlay / "digests.json").read_text())
+    assert digests["source_tarball_sha256"] == "8b6ed8b3a4cd802327defe7c8125ce0f458bfb2d64d6df5242a4e997ef34eb93"
+    assert digests["frozen_plan_digest"] == "839d8be18f5caab01055bf6a332aff16de7c85616d0107a87a626c95dad963e9"
+    assert digests["initial_consumer_verification"]["problems"] == []
+    for name in ("measurement-result.json", "generation-result.json"):
+        result = json.loads((overlay / name).read_text())
+        assert result["outcome"] == "verified"
+        assert result["problems"] == []
