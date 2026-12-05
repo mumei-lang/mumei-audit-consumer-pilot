@@ -5,6 +5,7 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+
 SCHEMA='mumei-audit-consumer-pilot.evidence-menu-checklist/v0'
 RESULT_SCHEMA='mumei-audit-consumer-pilot.evidence-menu-checklist-validation/v0'
 CLASSES={'internal_consistency','digest_integrity','schema_exactness','artifact_byte_verdict_agreement','denominator_accounting','supersession_handling','exact_replay'}
