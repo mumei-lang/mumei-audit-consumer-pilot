@@ -1,0 +1,187 @@
+{
+  "inputs": [
+    {
+      "actor_partition": {
+        "independent_human_partition_present": false,
+        "independent_human_partition_required": false
+      },
+      "artifact_freshness": true,
+      "environment": {
+        "mismatch_environment_only": false,
+        "negative_control_available": true,
+        "pinned_inputs_closed": true,
+        "pinned_runtime_closed": true
+      },
+      "hard_failures": [],
+      "normalization": {
+        "audited": true,
+        "residual_classes": []
+      },
+      "population": {
+        "cohort_preserving": true,
+        "lineage_joined": true,
+        "refusal_accounting_version_match": true,
+        "witness_schema_version_match": true
+      },
+      "schema": "mumei-audit-consumer-pilot.adoption-noise-gate-input/v0",
+      "subject_id": "T7-fifth-C1"
+    },
+    {
+      "actor_partition": {
+        "independent_human_partition_present": false,
+        "independent_human_partition_required": true
+      },
+      "artifact_freshness": true,
+      "environment": {
+        "mismatch_environment_only": false,
+        "negative_control_available": true,
+        "pinned_inputs_closed": true,
+        "pinned_runtime_closed": true
+      },
+      "hard_failures": [],
+      "normalization": {
+        "audited": true,
+        "residual_classes": []
+      },
+      "population": {
+        "cohort_preserving": true,
+        "lineage_joined": true,
+        "refusal_accounting_version_match": true,
+        "witness_schema_version_match": true
+      },
+      "schema": "mumei-audit-consumer-pilot.adoption-noise-gate-input/v0",
+      "subject_id": "T7-fifth-C2"
+    },
+    {
+      "actor_partition": {
+        "independent_human_partition_present": false,
+        "independent_human_partition_required": false
+      },
+      "artifact_freshness": true,
+      "environment": {
+        "mismatch_environment_only": false,
+        "negative_control_available": true,
+        "pinned_inputs_closed": true,
+        "pinned_runtime_closed": true
+      },
+      "hard_failures": [],
+      "normalization": {
+        "audited": true,
+        "residual_classes": []
+      },
+      "population": {
+        "cohort_preserving": true,
+        "lineage_joined": true,
+        "refusal_accounting_version_match": true,
+        "witness_schema_version_match": true
+      },
+      "schema": "mumei-audit-consumer-pilot.adoption-noise-gate-input/v0",
+      "subject_id": "T7-fifth-C3"
+    },
+    {
+      "actor_partition": {
+        "independent_human_partition_present": false,
+        "independent_human_partition_required": false
+      },
+      "artifact_freshness": true,
+      "environment": {
+        "mismatch_environment_only": false,
+        "negative_control_available": true,
+        "pinned_inputs_closed": true,
+        "pinned_runtime_closed": true
+      },
+      "hard_failures": [],
+      "normalization": {
+        "audited": true,
+        "residual_classes": []
+      },
+      "population": {
+        "cohort_preserving": true,
+        "lineage_joined": true,
+        "refusal_accounting_version_match": true,
+        "witness_schema_version_match": true
+      },
+      "schema": "mumei-audit-consumer-pilot.adoption-noise-gate-input/v0",
+      "subject_id": "T7-fifth-C4"
+    },
+    {
+      "actor_partition": {
+        "independent_human_partition_present": false,
+        "independent_human_partition_required": false
+      },
+      "artifact_freshness": true,
+      "environment": {
+        "mismatch_environment_only": false,
+        "negative_control_available": true,
+        "pinned_inputs_closed": true,
+        "pinned_runtime_closed": true
+      },
+      "hard_failures": [],
+      "normalization": {
+        "audited": true,
+        "residual_classes": []
+      },
+      "population": {
+        "cohort_preserving": true,
+        "lineage_joined": true,
+        "refusal_accounting_version_match": true,
+        "witness_schema_version_match": true
+      },
+      "schema": "mumei-audit-consumer-pilot.adoption-noise-gate-input/v0",
+      "subject_id": "T7-fifth-C5"
+    },
+    {
+      "actor_partition": {
+        "independent_human_partition_present": false,
+        "independent_human_partition_required": false
+      },
+      "artifact_freshness": true,
+      "environment": {
+        "mismatch_environment_only": false,
+        "negative_control_available": true,
+        "pinned_inputs_closed": true,
+        "pinned_runtime_closed": true
+      },
+      "hard_failures": [],
+      "normalization": {
+        "audited": true,
+        "residual_classes": []
+      },
+      "population": {
+        "cohort_preserving": true,
+        "lineage_joined": true,
+        "refusal_accounting_version_match": true,
+        "witness_schema_version_match": true
+      },
+      "schema": "mumei-audit-consumer-pilot.adoption-noise-gate-input/v0",
+      "subject_id": "T7-fifth-C6"
+    },
+    {
+      "actor_partition": {
+        "independent_human_partition_present": false,
+        "independent_human_partition_required": false
+      },
+      "artifact_freshness": true,
+      "environment": {
+        "mismatch_environment_only": false,
+        "negative_control_available": true,
+        "pinned_inputs_closed": true,
+        "pinned_runtime_closed": true
+      },
+      "hard_failures": [],
+      "normalization": {
+        "audited": true,
+        "residual_classes": []
+      },
+      "population": {
+        "cohort_preserving": true,
+        "lineage_joined": true,
+        "refusal_accounting_version_match": true,
+        "witness_schema_version_match": true
+      },
+      "schema": "mumei-audit-consumer-pilot.adoption-noise-gate-input/v0",
+      "subject_id": "T7-fifth-C7"
+    }
+  ],
+  "note": "true population/environment fields encode match-or-not-applicable for payment-ledger process evidence as fixed in pre-registration; automation actor partition is explicit"
+}

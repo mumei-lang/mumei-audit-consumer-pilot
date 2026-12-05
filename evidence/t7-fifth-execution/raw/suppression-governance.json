@@ -1,0 +1,24 @@
+{
+  "boundary": "suppression governance evidence only \u2014 never correctness, adequacy, approval, defect absence, detection, resolution, separation, or semantic-equivalence evidence",
+  "entries": [
+    {
+      "decided_at": "2026-12-05T16:16:00Z",
+      "decided_by": "Devin acting as automation-assisted consumer reviewer in T7 fifth execution",
+      "decision": "suppress",
+      "evidence_reference": "evidence/t7-fifth-execution/raw/gate-reading-record.json",
+      "fingerprint": "14af895896ff9da02688a9337b68f4732ea35a7abd47a93ff91223e716099b9e",
+      "rationale": "temporary consumer-pilot baseline suppression reviewed during fifth execution; original historical rationale is not reconstructed or invented",
+      "reversal_procedure": "reverse suppression and re-run the audit lane whenever the fixture, finding fingerprint, baseline policy, or reviewer governance decision changes"
+    },
+    {
+      "decided_at": "2026-12-05T16:16:00Z",
+      "decided_by": "Devin acting as automation-assisted consumer reviewer in T7 fifth execution",
+      "decision": "suppress",
+      "evidence_reference": "evidence/t7-fifth-execution/raw/gate-reading-record.json",
+      "fingerprint": "9d5474d383a466942e485284f7ed9a34337f6677520eb7d05b64ea0e9bc1078b",
+      "rationale": "temporary consumer-pilot baseline suppression reviewed during fifth execution; original historical rationale is not reconstructed or invented",
+      "reversal_procedure": "reverse suppression and re-run the audit lane whenever the fixture, finding fingerprint, baseline policy, or reviewer governance decision changes"
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.suppression-governance/v0"
+}

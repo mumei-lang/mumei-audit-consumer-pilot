@@ -1,0 +1,26 @@
+{
+  "boundary": "friction process evidence only \u2014 never productivity or correctness evidence",
+  "entries": [
+    {
+      "effect": "adoption freshness weakened; recorded rather than hidden",
+      "runbook_section": "candidate_disposition_review",
+      "tag": "preexisting_adoption_state"
+    },
+    {
+      "effect": "workflow_dispatch was forbidden; transparent nonce PR fallback added review/merge latency",
+      "runbook_section": "periodic_freshness",
+      "tag": "workflow_dispatch_permission_failure"
+    },
+    {
+      "effect": "governance remains measurable but original rationale not reconstructed",
+      "runbook_section": "governance_record_review",
+      "tag": "historical_suppression_rationale_unavailable"
+    },
+    {
+      "effect": "some reviewer-time section events were appended after the underlying step completed; elapsed times are capture times, so duration precision is limited",
+      "runbook_section": "closeout",
+      "tag": "reviewer_time_logging_backfilled"
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.t7-friction-log/v0"
+}

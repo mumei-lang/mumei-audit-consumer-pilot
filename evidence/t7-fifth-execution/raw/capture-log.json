@@ -1,0 +1,12 @@
+{
+  "actor_model": "automation-assisted agent execution",
+  "actor_role_provenance": "Devin automation; no independent human reviewer partition",
+  "boundary": "capture process evidence only",
+  "captured_at": "2026-12-05T16:17:00Z",
+  "notes": [
+    "raw artifacts captured or generated during execution",
+    "workflow-dispatch permission failure handled through reviewed nonce PR fallback",
+    "no outcome-quality, correctness, approval, or semantic-equivalence claim"
+  ],
+  "schema": "mumei-audit-consumer-pilot.t7-capture-log/v0"
+}

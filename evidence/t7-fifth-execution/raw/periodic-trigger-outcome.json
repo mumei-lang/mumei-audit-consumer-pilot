@@ -1,0 +1,14 @@
+{
+  "boundary": "trigger process evidence only",
+  "fallback_merged": true,
+  "fallback_pr": "https://github.com/mumei-lang/mumei-audit-consumer-pilot/pull/224",
+  "fallback_used": true,
+  "fresh_run_id": 47540724443,
+  "initial_trigger": {
+    "fallback": "commit a nonce change to .mumei/periodic-freshness-trigger.json through the normal reviewed PR path, which triggers the push lane without bypassing permissions",
+    "fallback_needed": true,
+    "permission_error_detected": true,
+    "trigger": "workflow_dispatch_failed"
+  },
+  "schema": "mumei-audit-consumer-pilot.t7-periodic-trigger-outcome/v0"
+}
