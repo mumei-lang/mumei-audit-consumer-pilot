@@ -1,0 +1,7 @@
+{
+  "boundary": "execution-start process evidence only",
+  "execution_started_at": "2026-12-05T16:07:50Z",
+  "pre_registration_commit": "b23e458",
+  "recorded_before_consumer_journey_evidence": true,
+  "schema": "mumei-audit-consumer-pilot.t7-execution-start/v0"
+}

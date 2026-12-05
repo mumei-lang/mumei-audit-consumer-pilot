@@ -1,0 +1,40 @@
+{
+  "artifact_digests": [
+    {
+      "byte_count": 328,
+      "path": "index.json",
+      "sha256": "0177382c1f5921533fcde77354fac5e675af0264db4a4c27c5be7df3013af41e"
+    },
+    {
+      "byte_count": 1026,
+      "path": "payment_ledger_split_cents.stderr.log",
+      "sha256": "f389e5bb0579dd4dc0cc872afdc049dafec45935c9995cf22f1dc3e9165bfc19"
+    },
+    {
+      "byte_count": 1265,
+      "path": "payment_ledger_split_cents.stdout.json",
+      "sha256": "efaaa5c8eb73a91c66b718fe267807a51d9f5bacaadb1ab4e9ba4a8b35a6ae6e"
+    }
+  ],
+  "boundary": "periodic freshness process evidence only \u2014 never correctness, adequacy, approval, detection, resolution, separation, defect absence, or semantic-equivalence evidence",
+  "run_metadata": {
+    "captured_at": "2026-12-05T16:15:00Z",
+    "conclusion": "success",
+    "createdAt": "2026-12-05T16:13:17Z",
+    "databaseId": 47540724443,
+    "event": "push",
+    "status": "completed",
+    "trigger_provenance": "nonce fallback PR #224 merge; workflow_dispatch initially forbidden",
+    "updatedAt": "2026-12-05T16:13:36Z",
+    "url": "https://github.com/mumei-lang/mumei-audit-consumer-pilot/actions/runs/47540724443",
+    "workflow_path": ".github/workflows/mumei-post-adoption-periodic.yml"
+  },
+  "schema": "mumei-audit-consumer-pilot.periodic-freshness-capture/v0",
+  "validation": {
+    "boundary": "periodic freshness process evidence only \u2014 never correctness, adequacy, approval, detection, resolution, separation, defect absence, or semantic-equivalence evidence",
+    "freshness": "execution-start-or-later",
+    "outcome": "verified",
+    "problems": [],
+    "schema": "mumei-audit-consumer-pilot.periodic-freshness-validation/v0"
+  }
+}

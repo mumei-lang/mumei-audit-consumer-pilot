@@ -1,0 +1,46 @@
+{
+  "boundary": "reviewer-time process evidence only \u2014 never correctness, adequacy, approval, productivity, defect absence, detection, resolution, separation, or semantic-equivalence evidence",
+  "closeout": {
+    "boundary": "reviewer-time process evidence only \u2014 never correctness, adequacy, approval, productivity, defect absence, detection, resolution, separation, or semantic-equivalence evidence",
+    "event_count": 23,
+    "events_byte_count": 10246,
+    "events_sha256": "ba3f3a539c610c8809a6b95ff5be0be3ec31bd83174c04b20d6266809275760d",
+    "friction_event_count": 4,
+    "schema": "mumei-audit-consumer-pilot.reviewer-time-closeout/v0",
+    "section_actor_elapsed_seconds": [
+      {
+        "actor_role": "automation",
+        "elapsed_seconds": 222.171,
+        "runbook_section": "candidate_disposition_review"
+      },
+      {
+        "actor_role": "automation",
+        "elapsed_seconds": 485.33,
+        "runbook_section": "closeout"
+      },
+      {
+        "actor_role": "automation",
+        "elapsed_seconds": 179.982,
+        "runbook_section": "gate_reading"
+      },
+      {
+        "actor_role": "automation",
+        "elapsed_seconds": 451.417,
+        "runbook_section": "governance_record_review"
+      },
+      {
+        "actor_role": "automation",
+        "elapsed_seconds": 450.677,
+        "runbook_section": "periodic_freshness"
+      },
+      {
+        "actor_role": "automation",
+        "elapsed_seconds": 351.911,
+        "runbook_section": "post_adoption_verification"
+      }
+    ]
+  },
+  "outcome": "verified",
+  "problems": [],
+  "schema": "mumei-audit-consumer-pilot.reviewer-time-validation/v0"
+}

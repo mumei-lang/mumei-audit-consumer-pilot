@@ -1,0 +1,12 @@
+{
+  "captured_at": "2026-12-05T16:15:00Z",
+  "conclusion": "success",
+  "createdAt": "2026-12-05T16:13:17Z",
+  "databaseId": 47540724443,
+  "event": "push",
+  "status": "completed",
+  "trigger_provenance": "nonce fallback PR #224 merge; workflow_dispatch initially forbidden",
+  "updatedAt": "2026-12-05T16:13:36Z",
+  "url": "https://github.com/mumei-lang/mumei-audit-consumer-pilot/actions/runs/47540724443",
+  "workflow_path": ".github/workflows/mumei-post-adoption-periodic.yml"
+}
