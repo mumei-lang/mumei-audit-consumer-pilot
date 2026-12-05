@@ -1,0 +1,417 @@
+{
+  "success": false,
+  "source_dir": "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/src",
+  "language": "python",
+  "file_results": [
+    {
+      "success": false,
+      "source_file": "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/src/payment_ledger.py",
+      "language": "python",
+      "spec_extracted": true,
+      "verification_status": "refuted",
+      "spec_health_issues": [],
+      "verification_violations": [
+        "Python function `split_cents` can divide by `recipient_count` without a non-zero contract (Z3 counterexample: recipient_count=0)"
+      ],
+      "counterexample_values": [
+        {
+          "function_name": "split_cents",
+          "counterexample": {
+            "recipient_count": 0
+          }
+        }
+      ],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `split_cents`"
+      ],
+      "migration_hints": [
+        {
+          "function_name": "split_cents",
+          "priority": "high",
+          "reason": "Python function `split_cents` can divide by `recipient_count` without a non-zero contract (Z3 counterexample: recipient_count=0); spec precondition assumed, not enforced, by `split_cents`",
+          "skeleton": "atom split_cents(amount_cents: i64, recipient_count: i64) -> i64 {\n    requires: recipient_count != 0;\n    ensures: true;\n    body: {\n        0\n    }\n}",
+          "next_step": "Save this skeleton as a .mm atom, then run uv run python -m agent generate --spec-file <extracted_spec.json>"
+        }
+      ],
+      "healed_files": [],
+      "heal_errors": [
+        "split_cents-469f8bae5eec.mm: LLM_API_KEY (or OPENAI_API_KEY) is not set. Please check your .env file or environment variables."
+      ],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "heal で .mm スケルトンを自動修正",
+          "command": "mumei-agent heal <mm_file>"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: opening_accounts.requires, opening_accounts.ensures, transfer_cents.requires, fee_cents.requires, fee_cents.ensures, split_cents.ensures, post_payment.requires, post_payment.ensures, payout_summary.requires, payout_summary.ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "opening_accounts.requires",
+            "opening_accounts.ensures",
+            "transfer_cents.requires",
+            "fee_cents.requires",
+            "fee_cents.ensures",
+            "split_cents.ensures",
+            "post_payment.requires",
+            "post_payment.ensures",
+            "payout_summary.requires",
+            "payout_summary.ensures"
+          ],
+          "subject_count": 10
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 1,
+        "confirmed": 0,
+        "spec": 1,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "z3",
+          "message": "Python function `split_cents` can divide by `recipient_count` without a non-zero contract (Z3 counterexample: recipient_count=0)",
+          "source_file": "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/src/payment_ledger.py",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "9d5474d383a466942e485284f7ed9a34337f6677520eb7d05b64ea0e9bc1078b",
+          "baseline": "suppressed"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "message": "spec precondition assumed, not enforced, by `split_cents`",
+          "source_file": "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/src/payment_ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "14af895896ff9da02688a9337b68f4732ea35a7abd47a93ff91223e716099b9e",
+          "baseline": "suppressed"
+        }
+      ],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [
+          "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/src/payment_ledger.py"
+        ],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 1,
+          "verified": 0,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "opening_accounts": "unverifiable",
+        "transfer_cents": "unverifiable",
+        "fee_cents": "unverifiable",
+        "split_cents": "refuted",
+        "post_payment": "unverifiable",
+        "payout_summary": "unverifiable"
+      },
+      "spec_provenance": {
+        "opening_accounts": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "transfer_cents": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == updated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "fee_cents": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "split_cents": {
+          "requires": [
+            {
+              "clause": "recipient_count != 0",
+              "source": "docstring",
+              "quote": "Return each recipient's integer share of amount_cents; the recipient_count divisor must be nonzero.",
+              "line": 31
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "post_payment": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "payout_summary": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 2,
+        "actionable": 2,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 1,
+          "spec_review": 1
+        }
+      },
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit found issues: /home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/src/payment_ledger.py\nlanguage: python\nspec_extracted: True\nverification_status: refuted\nspec_health_issues: []\nverification_violations: ['Python function `split_cents` can divide by `recipient_count` without a non-zero contract (Z3 counterexample: recipient_count=0)']\ncounterexample_values: [{'function_name': 'split_cents', 'counterexample': {'recipient_count': 0}}]\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `split_cents`']\nfinding_counts: code=1, confirmed=0, spec=1, model_limitations=0, errors=0\nmigration_hints:\n  - function_name: split_cents\n    priority: high\n    skeleton:\n      atom split_cents(amount_cents: i64, recipient_count: i64) -> i64 {\n          requires: recipient_count != 0;\n          ensures: true;\nhealed_files: []\nheal_errors: ['split_cents-469f8bae5eec.mm: LLM_API_KEY (or OPENAI_API_KEY) is not set. Please check your .env file or environment variables.']\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: heal で .mm スケルトンを自動修正\n    command: mumei-agent heal <mm_file>\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: opening_accounts.requires, opening_accounts.ensures, transfer_cents.requires, fee_cents.requires, fee_cents.ensures, split_cents.ensures, post_payment.requires, post_payment.ensures, payout_summary.requires, payout_summary.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false
+    }
+  ],
+  "summary": "Audit directory: /home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/src\n  payment_ledger.py: 1 violation, 1 gap\nSummary: 1 file, 1 file with issues, 1 file with spec diagnostics\nfinding_counts: code=1, confirmed=0, spec=1, model_limitations=0, errors=0\ntriage: refuted=1, verified=0, unverifiable=0\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: heal で .mm スケルトンを自動修正\n    command: mumei-agent heal <mm_file>\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 10件 / 1ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: high\n    action: migration execution evidence を確認: ready 0, blocked 1, operational errors 0; report: /home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/.mumei-audit/migration_execution.json\n    command: ",
+  "total_files": 1,
+  "files_with_issues": 1,
+  "files_with_spec_diagnostics": 1,
+  "verification_status": "refuted",
+  "spec_health_issues": [],
+  "verification_violations": [
+    "payment_ledger.py: Python function `split_cents` can divide by `recipient_count` without a non-zero contract (Z3 counterexample: recipient_count=0)"
+  ],
+  "cross_validation_gaps": [
+    "payment_ledger.py: spec precondition assumed, not enforced, by `split_cents`"
+  ],
+  "migration_hints": [
+    {
+      "function_name": "split_cents",
+      "priority": "high",
+      "reason": "Python function `split_cents` can divide by `recipient_count` without a non-zero contract (Z3 counterexample: recipient_count=0); spec precondition assumed, not enforced, by `split_cents`",
+      "skeleton": "atom split_cents(amount_cents: i64, recipient_count: i64) -> i64 {\n    requires: recipient_count != 0;\n    ensures: true;\n    body: {\n        0\n    }\n}",
+      "next_step": "Save this skeleton as a .mm atom, then run uv run python -m agent generate --spec-file <extracted_spec.json>"
+    }
+  ],
+  "healed_files": [],
+  "heal_errors": [
+    "payment_ledger.py: split_cents-469f8bae5eec.mm: LLM_API_KEY (or OPENAI_API_KEY) is not set. Please check your .env file or environment variables."
+  ],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "high",
+      "action": "migrate-suggest で .mm スケルトンを生成",
+      "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+    },
+    {
+      "priority": "high",
+      "action": "validate-spec-to-code で制約の対応を確認",
+      "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "heal で .mm スケルトンを自動修正",
+      "command": "mumei-agent heal <mm_file>"
+    },
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 10件 / 1ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "high",
+      "action": "migration execution evidence を確認: ready 0, blocked 1, operational errors 0; report: /home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/.mumei-audit/migration_execution.json",
+      "command": "",
+      "migration_execution_report": "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/.mumei-audit/migration_execution.json"
+    }
+  ],
+  "finding_counts": {
+    "code": 1,
+    "confirmed": 0,
+    "spec": 1,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "z3",
+      "message": "Python function `split_cents` can divide by `recipient_count` without a non-zero contract (Z3 counterexample: recipient_count=0)",
+      "source_file": "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/src/payment_ledger.py",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "9d5474d383a466942e485284f7ed9a34337f6677520eb7d05b64ea0e9bc1078b",
+      "baseline": "suppressed"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "message": "spec precondition assumed, not enforced, by `split_cents`",
+      "source_file": "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/src/payment_ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "14af895896ff9da02688a9337b68f4732ea35a7abd47a93ff91223e716099b9e",
+      "baseline": "suppressed"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [
+      "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/src/payment_ledger.py"
+    ],
+    "verified": [],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": []
+    },
+    "counts": {
+      "refuted": 1,
+      "verified": 0,
+      "unverifiable": 0,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 0
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 2,
+    "actionable": 2,
+    "non_actionable": 0,
+    "by_bucket": {
+      "code_review": 1,
+      "spec_review": 1
+    }
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "payment_ledger.py": {
+      "opening_accounts": "unverifiable",
+      "transfer_cents": "unverifiable",
+      "fee_cents": "unverifiable",
+      "split_cents": "refuted",
+      "post_payment": "unverifiable",
+      "payout_summary": "unverifiable"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": []
+}

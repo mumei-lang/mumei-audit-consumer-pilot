@@ -1,0 +1,15 @@
+{
+  "schema": "mumei.execution-chain-collection/v1",
+  "chains": [
+    {
+      "label": "root",
+      "entries": 3
+    },
+    {
+      "label": "evidence__t7-first-execution__raw__verification-side-effects",
+      "entries": 1
+    }
+  ],
+  "total_entries": 4,
+  "note": "each label is an independent chain rooted at its own verify working directory"
+}
