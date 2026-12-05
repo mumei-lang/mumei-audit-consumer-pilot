@@ -17,3 +17,18 @@ def test_alpha_target_divergence_is_explicit():
 
 def test_common_negative_cases_remain_aligned():
  rows={x['name']:x for x in a.assess()['case_rows']};assert rows['numeric literal difference']['consumer_actual']=='other';assert rows['keyword difference']['consumer_actual']=='other'
+
+
+def test_canonical_alignment_reports_aligned():
+ import assess_semantic_copy_canonical_alignment as c
+ r=c.assess(); assert r['outcome']=='aligned' and r['problems']==[]
+
+def test_canonical_alignment_checks_all_resolution_areas():
+ import assess_semantic_copy_canonical_alignment as c
+ checks=c.assess()['checks']
+ assert all(checks.values())
+ assert len(checks)==7
+
+def test_canonical_alignment_preserves_boundary():
+ import assess_semantic_copy_canonical_alignment as c
+ r=c.assess(); assert 'never copy intent' in r['boundary'] and 'measurement outcome' in r['boundary']
