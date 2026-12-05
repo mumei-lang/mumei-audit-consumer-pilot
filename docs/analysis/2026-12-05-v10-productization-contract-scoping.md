@@ -23,7 +23,7 @@ This document inventories consumer-view contract elements needed before a v1.0 p
 | semantic-copy consumer validation | canonical compatibility profile implemented | partial | round-7 lane-aware real-artifact validation still pending |
 | suppression provenance | scoping document merged | gap | schemas, decision journal, report sidecars, fixtures, and migration policy absent |
 | B5 instrumentation | scoping document merged | gap | event envelope/schema, validators, and pipeline integration absent |
-| clean journey fixtures | phase 1 implementation in progress/merge pending at writing | partial | synthetic clean/deviation fixture matrix and longitudinal fixture series not yet complete |
+| clean journey fixtures | phase 1 implementation merged as an independent workstream | partial | synthetic clean/deviation fixture matrix and longitudinal fixture series not yet complete |
 
 ## Contract meaning
 
