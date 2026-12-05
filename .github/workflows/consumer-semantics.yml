@@ -34,6 +34,8 @@ on:
       - scripts/recheck_iteration2_v2_evidence.py
       - scripts/recheck_iteration2_v2_evidence_v1.py
       - scripts/recheck_iteration2_generation_evidence.py
+      - scripts/assess_semantic_copy_canonical_alignment.py
+      - evidence/semantic-copy-canonical-profile-alignment.json
       - scripts/iteration2_producer_compatibility.py
       - scripts/replay_iteration2_measurement_stage01.py
       - scripts/replay_iteration2_measurement_stage2.py

@@ -1,0 +1,89 @@
+{
+  "boundary": "specification compatibility assessment only \u2014 never copy intent, correctness, adequacy, approval, detection, resolution, separation, measurement outcome, or semantic-equivalence evidence",
+  "canonical_spec_reference": {
+    "file": "docs/iteration2/semantic_copy_canonical_spec.md",
+    "file_sha256": "41b46ba2d7067d49f21aea3890844f545e8502948e4542e9a121be430caa5c17",
+    "repository": "mumei-lang/mumei-demo",
+    "revision": "42a9a74cd9c41bd5d4ec69953c6a1b656a5ac5bb"
+  },
+  "case_rows": [
+    {
+      "baseline": "x >= 0",
+      "candidate": "x >= 0",
+      "consumer_actual": "byte-identical",
+      "expected": "byte-identical",
+      "matches_canonical_spec": true,
+      "name": "byte identical"
+    },
+    {
+      "baseline": "x>=0",
+      "candidate": "x  >=  0",
+      "consumer_actual": "whitespace-normalized",
+      "expected": "whitespace-normalized",
+      "matches_canonical_spec": true,
+      "name": "whitespace around operator"
+    },
+    {
+      "baseline": "ab",
+      "candidate": "a b",
+      "consumer_actual": "whitespace-normalized",
+      "expected": "whitespace-normalized",
+      "matches_canonical_spec": true,
+      "name": "whitespace removal merges adjacent identifiers"
+    },
+    {
+      "baseline": "a <= b and a >= 0",
+      "candidate": "x <= y and x >= 0",
+      "consumer_actual": "alpha-renamed-semantic-copy",
+      "expected": "alpha-renamed-semantic-copy",
+      "matches_canonical_spec": true,
+      "name": "alpha renamed baseline copy"
+    },
+    {
+      "baseline": "x >= 0",
+      "candidate": "x >= 1",
+      "consumer_actual": "other",
+      "expected": "other",
+      "matches_canonical_spec": true,
+      "name": "numeric literal difference"
+    },
+    {
+      "baseline": "x >= 0 and x <= y",
+      "candidate": "x >= 0 or x <= y",
+      "consumer_actual": "other",
+      "expected": "other",
+      "matches_canonical_spec": true,
+      "name": "keyword difference"
+    },
+    {
+      "baseline": "a <= b",
+      "candidate": "x <= x",
+      "consumer_actual": "other",
+      "expected": "other",
+      "matches_canonical_spec": true,
+      "name": "inconsistent renaming"
+    },
+    {
+      "baseline": "value.count >= count",
+      "candidate": "result.total >= total",
+      "consumer_actual": "alpha-renamed-semantic-copy",
+      "expected": "alpha-renamed-semantic-copy",
+      "matches_canonical_spec": true,
+      "name": "member access independent identifiers"
+    }
+  ],
+  "checks": {
+    "alpha_candidate_baseline_not_exemplar": true,
+    "candidate_exemplar_m5_separate": true,
+    "coverage_state_total_with_prohibition_exclusion": true,
+    "input_closure_candidate_baseline_only": true,
+    "keyword_closed_set_exact": true,
+    "tier_vocabulary_exact_closed_set": true,
+    "whitespace_removal_not_folding": true
+  },
+  "historical_divergence_resolution": "supersedes the pre-resolution diagnostic without rewriting it; candidate-baseline 3-tier measurement is canonical, and candidate-exemplar M5 remains a separate measurement",
+  "outcome": "aligned",
+  "problems": [],
+  "profile": "producer-canonical-semantic-copy/v0",
+  "schema": "mumei-audit-consumer-pilot.semantic-copy-canonical-alignment/v0"
+}
