@@ -24,7 +24,11 @@ POLICY_COHORT_INDEPENDENCE_DECLARATION="candidates are generated per defect-row 
 EVIDENCE_TRUST_BOUNDARY="workspace manifest completeness, access log completeness, and declared timestamps are producer declarations, not machine-verified; digest chains verify byte integrity only; optional timestamped-commitment references are opaque here — their authenticity is never verified in this lane and presence is never a verified claim"
 REQUIRED_FORBIDDEN=["iteration-1 outcome fields for any row","iteration-2 evaluation plan or cohort assignments","decision table contents or classification feedback","any prior measurement artifacts"]
 REQUIRED_ALLOW=["original benchmark defect metadata","baseline contract text","reference port signatures","defect-agnostic strengthening principles"]
-SECRET=re.compile(r"(?i)(token|secret|password|api[-_]?key|credential|bearer|authorization)")
+SECRET_KEY=re.compile(r"(?i)(token|secret|password|api[-_]?key|credential|bearer|authorization)")
+TOKEN_STRUCTURE=re.compile(r'(?i)["\']?token["\']?\s*[:=]\s*["\']?[^\s"\'}]+')
+API_KEY_SHAPE=re.compile(r"(sk-(?:(?:live|test|proj)-[A-Za-z0-9_-]{12,}|[A-Za-z0-9]{20,})|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{20,}|AKIA[0-9A-Z]{16})")
+SECRET_VALUE=re.compile(r"(?i)(secret|password|api[-_]?key|credential|bearer|authorization)")
+def secret_text(value): return bool(SECRET_VALUE.search(value) or TOKEN_STRUCTURE.search(value) or API_KEY_SHAPE.search(value))
 
 def sha(b): return hashlib.sha256(b).hexdigest()
 def issha(x): return isinstance(x,str) and len(x)==64 and all(c in "0123456789abcdef" for c in x)
@@ -49,12 +53,12 @@ def parse(data,label,problems):
 def scan(obj,path,problems,floats=True):
     if isinstance(obj,dict):
         for k,v in obj.items():
-            if isinstance(k,str) and SECRET.search(k): problems.append(f"{path}: secret-looking key prohibited")
+            if isinstance(k,str) and SECRET_KEY.search(k): problems.append(f"{path}: secret-looking key prohibited")
             scan(v,f"{path}.{k}",problems,floats)
     elif isinstance(obj,list):
         for i,v in enumerate(obj): scan(v,f"{path}[{i}]",problems,floats)
     elif isinstance(obj,float) and floats: problems.append(f"{path}: floats prohibited")
-    elif isinstance(obj,str) and len(obj)>20 and SECRET.search(obj): problems.append(f"{path}: secret-looking string value prohibited")
+    elif isinstance(obj,str) and len(obj)>20 and secret_text(obj): problems.append(f"{path}: secret-looking string value prohibited")
 
 def keyname(k): return f"{k.get('id')}/run{k.get('run')}" if isinstance(k,dict) else ""
 def valid_key(k): return isinstance(k,dict) and set(k)=={"id","run"} and isinstance(k.get("id"),str) and isinstance(k.get("run"),int) and not isinstance(k.get("run"),bool)
@@ -216,7 +220,7 @@ def artifact_json(item,label,problems):
 
 def recheck(bundle:Path|None=None):
     root=bundle or Path(__file__).resolve().parents[1]/"evidence"/"iteration2-generation-synthetic"
-    pin,files,refs,roles,problems=load_bundle(root); checks=[]
+    pin,files,refs,roles,problems=load_bundle(root); checks=[]; external_benchmark_unbundled=False
     def check(name,before): checks.append({"check":name,"ok":len(problems)==before,"detail":name.replace('_',' ')})
     before=len(problems)
     plan=artifact_json((roles.get("plan") or [None])[0],"frozen plan",problems)
@@ -304,7 +308,8 @@ def recheck(bundle:Path|None=None):
             if isinstance(reference,str) and not reference.startswith("artifact://"):
                 item=files.get(reference)
                 if "original benchmark defect metadata" not in purpose: problems.append(f"evidence.access_log[{i}]: non-artifact input reference is only accepted for declared original benchmark metadata external pins")
-                elif item is not None and sha(item["bytes"])!=e.get("artifact_sha256"): problems.append(f"evidence.access_log[{i}]: bundled external input sha256 mismatch")
+                elif item is None: external_benchmark_unbundled=True
+                elif sha(item["bytes"])!=e.get("artifact_sha256"): problems.append(f"evidence.access_log[{i}]: bundled external input sha256 mismatch")
                 continue
             if item is None: problems.append(f"evidence.access_log[{i}]: artifact input reference unresolved")
             elif sha(item["bytes"])!=e.get("artifact_sha256"): problems.append(f"evidence.access_log[{i}]: sha256 mismatch")
@@ -342,7 +347,7 @@ def recheck(bundle:Path|None=None):
                         validate_contract_fields(obj,f"draft.{key}",problems)
                         draft_objects[key]=obj
                     scan(obj,f"{field}.{key}",problems)
-            elif SECRET.search(item2["bytes"].decode("utf-8","ignore")): problems.append(f"row_artifact_chain.{key}: {field} contains secret-looking text")
+            elif secret_text(item2["bytes"].decode("utf-8","ignore")): problems.append(f"row_artifact_chain.{key}: {field} contains secret-looking text")
         if item and item["bytes"].lstrip().startswith(b"{"):
             obj=parse(item["bytes"],f"candidate {key}",problems)
             if obj is not None:
@@ -377,7 +382,10 @@ def recheck(bundle:Path|None=None):
 
     scope=["generation policy schema/verbatim declaration exactness","generation evidence schema and trust-boundary exactness","frozen plan candidate/policy digest binding","workspace digest and byte-count recomputation for bundled bytes","row prompt/draft/candidate digest chain and candidate manifest/v2-report pin agreement","candidate type, provenance, canonicalization, and draft-contract preservation independent re-check","forbidden-input access declaration scan"]
     outcome="verified" if not problems else "not_established"
-    result={"schema":RESULT_SCHEMA,"outcome":outcome,"boundary":BOUNDARY,"consumer_verified":scope if outcome=="verified" else [],"consumer_verification_scope":scope,"integration":"consumes the same mumei-audit-consumer-pilot.iteration2-v2-evidence-bundle/v1 package emitted by the bundle packager; plan and report roles are read from that bundle, while generation workspace bytes resolve at bundle-root-relative paths and artifact:// references resolve as location addresses","producer_declared_not_consumer_verified":["LLM output quality, honesty, and correctness","actual uniform-blind behavior during generation","workspace manifest completeness","access log completeness and declared purposes","actor identity and declared timestamps","timestamped commitment authenticity","benchmark input bytes not supplied as bundle artifacts","semantic adequacy, correctness, approval, resolution, separation, detection, and semantic equivalence"],"checks":checks,"problems":problems}
+    producer_declared=["LLM output quality, honesty, and correctness","actual uniform-blind behavior during generation","workspace manifest completeness","access log completeness and declared purposes","actor identity and declared timestamps","timestamped commitment authenticity"]
+    if external_benchmark_unbundled: producer_declared.append("benchmark input bytes referenced only by external pin and not bundled as artifact bytes")
+    producer_declared.append("semantic adequacy, correctness, approval, resolution, separation, detection, and semantic equivalence")
+    result={"schema":RESULT_SCHEMA,"outcome":outcome,"boundary":BOUNDARY,"consumer_verified":scope if outcome=="verified" else [],"consumer_verification_scope":scope,"integration":"consumes the same mumei-audit-consumer-pilot.iteration2-v2-evidence-bundle/v1 package emitted by the bundle packager; plan and report roles are read from that bundle, while generation workspace bytes resolve at bundle-root-relative paths and artifact:// references resolve as location addresses","producer_declared_not_consumer_verified":producer_declared,"checks":checks,"problems":problems}
     return result,0 if outcome=="verified" else 1
 
 def main():
