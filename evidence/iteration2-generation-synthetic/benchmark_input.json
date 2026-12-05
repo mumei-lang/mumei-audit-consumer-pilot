@@ -1,1 +1,1 @@
-{"cases":[{"id":"PY03-D05","run":1},{"id":"TS03-D09","run":1}],"schema":"synthetic-benchmark-input"}
+{"cases":[{"id":"PY03-D05","metadata":"synthetic defect metadata only","run":1},{"id":"PY04-D10","metadata":"synthetic defect metadata only","run":1},{"id":"SOL03-D02","metadata":"synthetic defect metadata only","run":1},{"id":"TS03-D09","metadata":"synthetic defect metadata only","run":1}]}

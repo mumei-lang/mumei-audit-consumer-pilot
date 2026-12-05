@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent consumer re-check of iteration-2 generation evidence bytes."""
+"""Independent consumer re-check of iteration-2 generation evidence in a v1 bundle."""
 from __future__ import annotations
 
 import argparse
@@ -9,14 +9,16 @@ import re
 import sys
 from pathlib import Path
 
-PIN_SCHEMA="mumei-audit-consumer-pilot.iteration2-generation-evidence-bundle/v0"
+import recheck_iteration2_v2_evidence as base
+
+BUNDLE_SCHEMA="mumei-audit-consumer-pilot.iteration2-v2-evidence-bundle/v1"
 RESULT_SCHEMA="mumei-audit-consumer-pilot.iteration2-generation-evidence-recheck/v0"
 POLICY_SCHEMA="mumei-demo.iteration2-generation-policy/v0"
 EVIDENCE_SCHEMA="mumei-demo.iteration2-generation-evidence/v0"
 CANDIDATE_MANIFEST_SCHEMA="mumei-demo.iteration2-candidate-manifest/v0"
-BOUNDARY="independent consumer re-check of generation evidence byte integrity, schema exactness, digest chains, and forbidden-input declarations only — never LLM honesty, output quality, uniform-blind behavior, correctness, adequacy, approval, resolution, separation, detection, or semantic equivalence"
+RUNNER_IDENTITY="generate_iteration2_candidates.py@v0"
+BOUNDARY="independent consumer re-check of generation evidence byte integrity, schema exactness, digest chains, frozen-plan binding, and forbidden-input declarations only — never LLM honesty, output quality, uniform-blind behavior, correctness, adequacy, approval, resolution, separation, detection, or semantic equivalence"
 PRODUCER_REFERENCE_COMMIT="ef4dd96644692cde210a04eefb0259e8e6a8511b"
-POLICY_LLM_BOUNDARY="live LLM output is untrusted draft bytes: model identity, prompt digests, and decode parameters pin what was declared, never the quality, honesty, or correctness of the output"
 POLICY_UNIFORM_BLIND_DECLARATION="uniform-blind generation: no iteration-1 outcome knowledge is used for any row, including visible/training rows; visibility partitioning is trivially satisfied"
 POLICY_COHORT_INDEPENDENCE_DECLARATION="candidates are generated per defect-row without consulting cohort assignment; assignment is a pure function of defect ids applied after generation completes"
 EVIDENCE_TRUST_BOUNDARY="workspace manifest completeness, access log completeness, and declared timestamps are producer declarations, not machine-verified; digest chains verify byte integrity only; optional timestamped-commitment references are opaque here — their authenticity is never verified in this lane and presence is never a verified claim"
@@ -37,9 +39,13 @@ def unique_object(pairs):
         obj[key]=value
     return obj
 
+def reject_constant(value):
+    raise ValueError(f"non-finite JSON constant {value}")
+
 def parse(data,label,problems):
-    try: return json.loads(data,object_pairs_hook=unique_object)
+    try: return json.loads(data,object_pairs_hook=unique_object,parse_constant=reject_constant)
     except ValueError as e: problems.append(f"{label}: malformed strict JSON — {type(e).__name__}"); return None
+
 def scan(obj,path,problems,floats=True):
     if isinstance(obj,dict):
         for k,v in obj.items():
@@ -49,6 +55,7 @@ def scan(obj,path,problems,floats=True):
         for i,v in enumerate(obj): scan(v,f"{path}[{i}]",problems,floats)
     elif isinstance(obj,float) and floats: problems.append(f"{path}: floats prohibited")
     elif isinstance(obj,str) and len(obj)>20 and SECRET.search(obj): problems.append(f"{path}: secret-looking string value prohibited")
+
 def keyname(k): return f"{k.get('id')}/run{k.get('run')}" if isinstance(k,dict) else ""
 def valid_key(k): return isinstance(k,dict) and set(k)=={"id","run"} and isinstance(k.get("id"),str) and isinstance(k.get("run"),int) and not isinstance(k.get("run"),bool)
 
@@ -69,15 +76,15 @@ def validate_policy(p,problems):
         if not isinstance(llm["decode_parameters"],dict) or not llm["decode_parameters"] or not all(isinstance(k,str) and isinstance(v,(str,int,bool)) and not isinstance(v,float) for k,v in llm["decode_parameters"].items()): problems.append("policy.llm_identity.decode_parameters: canonical scalar object required")
     rule=p["output_artifact_rule"]
     if exact(rule,{"artifact_format","digest_algorithm","per_row_artifacts"},"policy.output_artifact_rule",problems):
-        if rule["artifact_format"]!="mumei-demo.iteration2-candidate/v1": problems.append("policy.output_artifact_rule.artifact_format: mismatch")
+        if rule["artifact_format"]!="mumei-demo.iteration2-candidate/v1": problems.append("policy.output_artifact_rule.artifact_format: must pin iteration2-candidate/v1")
         if rule["digest_algorithm"]!="sha256": problems.append("policy.output_artifact_rule.digest_algorithm: must be sha256")
         if rule["per_row_artifacts"] is not True: problems.append("policy.output_artifact_rule.per_row_artifacts: must be true")
-    if p["candidate_artifact_format"]!="mumei-demo.iteration2-candidate/v1": problems.append("policy.candidate_artifact_format: mismatch")
-    if p["llm_output_boundary"]!=POLICY_LLM_BOUNDARY: problems.append("policy.llm_output_boundary: verbatim mismatch")
+    if p["candidate_artifact_format"]!="mumei-demo.iteration2-candidate/v1": problems.append("policy.candidate_artifact_format: must exactly pin iteration2-candidate/v1")
+    if p["llm_output_boundary"]!="live LLM output is untrusted draft bytes: model identity, prompt digests, and decode parameters pin what was declared, never the quality, honesty, or correctness of the output": problems.append("policy.llm_output_boundary: verbatim mismatch")
     scan(p,"policy",problems)
 
 def validate_evidence(e,problems):
-    keys={"schema_version","policy_document","workspace_manifest","access_log","completion_declaration","trust_boundary","timestamped_commitment","row_artifact_chain"}
+    keys={"schema_version","policy_document","workspace_manifest","access_log","row_artifact_chain","completion_declaration","trust_boundary","timestamped_commitment"}
     if not exact(e,keys,"evidence",problems): return
     if e["schema_version"]!=EVIDENCE_SCHEMA: problems.append("evidence.schema_version: unknown schema")
     if exact(e["policy_document"],{"reference","sha256"},"evidence.policy_document",problems):
@@ -131,18 +138,33 @@ def validate_evidence(e,problems):
             elif "verified" in c["note"].lower() and ("authentic" in c["note"].lower() or "proves" in c["note"].lower() or "verified timestamp" in c["note"].lower()): problems.append("evidence.timestamped_commitment.note: verified-authenticity claim prohibited")
     scan(e,"evidence",problems)
 
-def validate_candidate(obj,path,problems):
+def validate_contract_fields(obj,path,problems):
+    if not isinstance(obj,dict): problems.append(f"{path}: object required"); return
+    if not isinstance(obj.get("atom"),str) or not obj.get("atom"): problems.append(f"{path}.atom: required")
+    params=obj.get("params")
+    if not isinstance(params,list) or not params or not all(isinstance(x,dict) and set(x)=={"name","type"} and isinstance(x["name"],str) and x["name"] and isinstance(x["type"],str) and x["type"] for x in params): problems.append(f"{path}.params: malformed")
+    types=obj.get("types")
+    if not isinstance(types,dict) or not all(isinstance(k,str) and isinstance(v,str) and v for k,v in types.items()): problems.append(f"{path}.types: malformed")
+    elif isinstance(params,list):
+        declared={x.get("name"):x.get("type") for x in params if isinstance(x,dict) and isinstance(x.get("name"),str)}
+        if set(types)!=set(declared): problems.append(f"{path}.types: keys must exactly equal params names")
+        else:
+            for name,ptype in declared.items():
+                if types.get(name)!=ptype: problems.append(f"{path}.types.{name}: must match params type verbatim")
+    if not isinstance(obj.get("struct_defs"),list) or not all(isinstance(x,str) and x for x in obj.get("struct_defs",[])): problems.append(f"{path}.struct_defs: malformed")
+    for f in ("requires","ensures"):
+        if not isinstance(obj.get(f),str) or not obj.get(f): problems.append(f"{path}.{f}: required")
+
+def validate_candidate(obj,path,problems,plan_class=None):
     keys={"schema_version","atom","params","types","struct_defs","requires","ensures","provenance","policy_id"}
     if not exact(obj,keys,path,problems): return
     if obj["schema_version"]!="mumei-demo.iteration2-candidate/v1": problems.append(f"{path}.schema_version: mismatch")
-    if not isinstance(obj["atom"],str) or not obj["atom"]: problems.append(f"{path}.atom: required")
-    if not isinstance(obj["params"],list) or not all(isinstance(x,dict) and set(x)=={"name","type"} and isinstance(x["name"],str) and x["name"] and isinstance(x["type"],str) and x["type"] for x in obj["params"]): problems.append(f"{path}.params: malformed")
-    if not isinstance(obj["types"],dict): problems.append(f"{path}.types: object required")
-    elif isinstance(obj["params"],list) and set(obj["types"])!={x.get("name") for x in obj["params"] if isinstance(x,dict)}: problems.append(f"{path}.types: keys must exactly equal params names")
-    if not isinstance(obj["struct_defs"],list) or not all(isinstance(x,str) and x for x in obj["struct_defs"]): problems.append(f"{path}.struct_defs: malformed")
-    for f in ("requires","ensures"):
-        if not isinstance(obj[f],str) or not obj[f]: problems.append(f"{path}.{f}: required")
-    if not isinstance(obj["provenance"],dict) or not obj["provenance"]: problems.append(f"{path}.provenance: object required")
+    validate_contract_fields(obj,path,problems)
+    prov=obj["provenance"]
+    if exact(prov,{"class","rendered_by"},f"{path}.provenance",problems):
+        if prov["class"] not in {"synthetic","producer_declared"}: problems.append(f"{path}.provenance.class: outside enum")
+        if prov["rendered_by"]!=RUNNER_IDENTITY: problems.append(f"{path}.provenance.rendered_by: mechanical runner identity mismatch")
+        if plan_class is not None and prov["class"]!=plan_class: problems.append(f"{path}.provenance.class: does not match frozen plan provenance class")
     if not isinstance(obj["policy_id"],str) or not obj["policy_id"]: problems.append(f"{path}.policy_id: required")
 
 def forbidden_access(entry):
@@ -150,73 +172,123 @@ def forbidden_access(entry):
     return ("iteration-1" in s and "outcome" in s) or ("iteration-2" in s and ("outcome" in s or "report" in s or "evaluation plan" in s)) or ("cohort" in s and "assignment" in s) or "decision table" in s or "measurement" in s
 
 def load_bundle(root):
-    problems=[]
-    pin_path=root/"PINNED_SOURCE.json"
-    if not pin_path.exists():
-        problems.append("PINNED_SOURCE.json: bytes absent")
-        return {}, {}, {}, problems
+    problems=[]; pin_path=root/"PINNED_SOURCE.json"
+    if not pin_path.exists(): return {}, {}, {}, {}, problems+["PINNED_SOURCE.json: bytes absent"]
     pin=parse(pin_path.read_bytes(),"PINNED_SOURCE.json",problems) or {}
-    if pin.get("schema")!=PIN_SCHEMA: problems.append("pin.schema: mismatch")
+    if pin.get("schema")!=BUNDLE_SCHEMA: problems.append("pin.schema: generation lane consumes iteration2 v1 bundles only")
+    exact(pin,{"schema","synthetic_fixture","boundary","producer_reference","files"},"pin",problems)
     if not isinstance(pin.get("synthetic_fixture"),bool): problems.append("pin.synthetic_fixture: boolean required")
-    if pin.get("boundary")!=BOUNDARY: problems.append("pin.boundary: mismatch")
-    files={}; refs={}
-    for i,e in enumerate(pin.get("files") or []):
-        if not exact(e,{"path","sha256","role","reference"},f"pin.files[{i}]",problems): continue
-        if not isinstance(e["path"],str) or not e["path"] or e["path"].startswith("/") or "\\" in e["path"] or ".." in e["path"].split("/"):
-            problems.append("pin.files: invalid bundle-relative path")
-            continue
-        p=root/e["path"]
-        if e["role"] not in {"generation_policy","generation_evidence","candidate_manifest","measurement_report","workspace","artifact"}: problems.append(f"{e['path']}: unsupported role")
-        if e["path"] in files: problems.append(f"{e['path']}: duplicate bundle path")
-        if not p.exists(): problems.append(f"{e['path']}: bytes absent"); continue
-        data=p.read_bytes()
-        if sha(data)!=e["sha256"]: problems.append(f"{e['path']}: pinned sha256 mismatch")
-        files[e["path"]]={"bytes":data,"role":e["role"],"path":e["path"]}
-        if e["role"]=="artifact":
-            if not isinstance(e["reference"],str) or not e["reference"].startswith("artifact://"): problems.append(f"{e['path']}: artifact reference must be artifact://")
-            elif e["reference"] in refs: problems.append(f"{e['path']}: duplicate artifact reference")
-            else: refs[e["reference"]]={"bytes":data,"path":e["path"]}
-        elif e["reference"] is not None: problems.append(f"{e['path']}: non-artifact reference prohibited")
-    return pin,files,refs,problems
+    if pin.get("synthetic_fixture") is True and pin.get("boundary")!=base.BUNDLE_BOUNDARY: problems.append("pin.boundary: exact synthetic boundary mismatch")
+    if pin.get("synthetic_fixture") is False and pin.get("boundary")!=base.REAL_SHAPED_BUNDLE_BOUNDARY: problems.append("pin.boundary: exact real-shaped boundary mismatch")
+    producer=pin.get("producer_reference")
+    if exact(producer,{"repository","merge_commit","note"},"pin.producer_reference",problems):
+        if producer.get("repository")!="mumei-lang/mumei-demo" or producer.get("merge_commit")!=PRODUCER_REFERENCE_COMMIT: problems.append("pin.producer_reference: unexpected producer revision")
+        if not isinstance(producer.get("note"),str) or not producer["note"]: problems.append("pin.producer_reference.note: required")
+    files={}; refs={}; roles={"plan":[],"report":[]}
+    for i,e in enumerate(pin.get("files") if isinstance(pin.get("files"),list) else []):
+        path=f"pin.files[{i}]"
+        if not isinstance(e,dict): problems.append(f"{path}: object required"); continue
+        role=e.get("role"); want={"path","sha256","role"}|({"reference"} if role=="artifact" else set())
+        if set(e)!=want: problems.append(f"{path}: exact keys violation"); continue
+        if role not in {"plan","report","measurement_manifest","invalidation_record","artifact"}: problems.append(f"{path}.role: unsupported"); continue
+        rel=e.get("path")
+        if not isinstance(rel,str) or not rel or rel.startswith("/") or "\\" in rel or ".." in rel.split("/"): problems.append(f"{path}.path: unsafe"); continue
+        full=root/rel
+        if not full.exists(): problems.append(f"{path}: bytes absent"); continue
+        data=full.read_bytes()
+        if sha(data)!=e.get("sha256"): problems.append(f"{path}: pinned sha256 mismatch")
+        item={"bytes":data,"path":rel,"role":role}
+        if rel in files: problems.append(f"{path}.path: duplicate bundle path")
+        else: files[rel]=item
+        if role=="artifact":
+            ref=e.get("reference")
+            if not isinstance(ref,str) or not ref: problems.append(f"{path}.reference: required")
+            elif ref in refs: problems.append(f"{path}.reference: duplicate artifact reference")
+            else: refs[ref]=item
+        elif role in roles: roles[role].append(item)
+    if len(roles["plan"])!=1: problems.append("bundle: exactly one frozen plan required")
+    if not roles["report"]: problems.append("bundle: at least one v2 measurement report required for candidate-pin projection")
+    if len(roles["report"])>4: problems.append("bundle: at most four v2 measurement reports allowed")
+    return pin,files,refs,roles,problems
+
+def artifact_json(item,label,problems):
+    return parse(item["bytes"],label,problems) if item else None
 
 def recheck(bundle:Path|None=None):
     root=bundle or Path(__file__).resolve().parents[1]/"evidence"/"iteration2-generation-synthetic"
-    pin,files,refs,problems=load_bundle(root); checks=[]
+    pin,files,refs,roles,problems=load_bundle(root); checks=[]
     def check(name,before): checks.append({"check":name,"ok":len(problems)==before,"detail":name.replace('_',' ')})
     before=len(problems)
-    byrole={}
-    for path,x in files.items(): byrole.setdefault(x["role"],[]).append(x)
-    for role in ("generation_policy","generation_evidence","candidate_manifest","measurement_report"):
-        if len(byrole.get(role,[]))!=1: problems.append(f"bundle: exactly one {role} required")
-    policy=parse(byrole["generation_policy"][0]["bytes"],"generation policy",problems) if len(byrole.get("generation_policy",[]))==1 else None
-    evidence=parse(byrole["generation_evidence"][0]["bytes"],"generation evidence",problems) if len(byrole.get("generation_evidence",[]))==1 else None
-    manifest=parse(byrole["candidate_manifest"][0]["bytes"],"candidate manifest",problems) if len(byrole.get("candidate_manifest",[]))==1 else None
-    report=parse(byrole["measurement_report"][0]["bytes"],"measurement report",problems) if len(byrole.get("measurement_report",[]))==1 else None
-    if isinstance(policy,dict): validate_policy(policy,problems)
-    if isinstance(evidence,dict): validate_evidence(evidence,problems)
-    check("policy_and_evidence_shape",before)
+    plan=artifact_json((roles.get("plan") or [None])[0],"frozen plan",problems)
+    if isinstance(plan,dict): base.validate_plan(plan,problems)
+    else: problems.append("frozen plan: invalid object")
+    reports={}
+    for item in roles.get("report",[]):
+        doc=artifact_json(item,item["path"],problems)
+        if isinstance(doc,dict):
+            before_report=len(problems); base.validate_report_shape(doc,problems)
+            cohort=doc.get("cohort")
+            if cohort in reports: problems.append(f"{item['path']}: duplicate report cohort")
+            elif len(problems)==before_report: reports[cohort]=(item,doc)
+    if isinstance(plan,dict):
+        plan_digest=base.plan_digest(plan)
+        for cohort,(_item,doc) in reports.items():
+            if doc.get("evaluation_plan_digest")!=plan_digest: problems.append(f"measurement report {cohort}: does not bind frozen plan digest")
+    check("v1_bundle_plan_and_v2_report_shape",before)
 
     before=len(problems)
-    if isinstance(evidence,dict) and isinstance(policy,dict):
+    generation=plan.get("candidate_generation") if isinstance(plan,dict) else {}
+    cpin=(generation or {}).get("candidate_bytes") or {}
+    manifest_item=refs.get(cpin.get("manifest_reference"))
+    if manifest_item is None: problems.append("frozen plan candidate manifest reference unresolved")
+    else:
+        if sha(manifest_item["bytes"])!=cpin.get("manifest_digest"): problems.append("frozen plan candidate manifest digest mismatch")
+        if len(manifest_item["bytes"])!=cpin.get("byte_count"): problems.append("frozen plan candidate manifest byte_count mismatch")
+    manifest=artifact_json(manifest_item,"candidate manifest",problems) if manifest_item else None
+    if isinstance(manifest,dict) and (set(manifest)!={"schema_version","entries"} or manifest.get("schema_version")!=CANDIDATE_MANIFEST_SCHEMA or not isinstance(manifest.get("entries"),list)): problems.append("candidate manifest: schema shape mismatch")
+    policy_ref=((generation or {}).get("policy_document") or {}).get("reference")
+    policy_item=refs.get(policy_ref)
+    if policy_item is None: problems.append("frozen plan policy document reference unresolved")
+    elif sha(policy_item["bytes"])!=((generation or {}).get("policy_document") or {}).get("sha256"): problems.append("frozen plan policy document digest mismatch")
+    policy=artifact_json(policy_item,"generation policy",problems) if policy_item else None
+    if isinstance(policy,dict): validate_policy(policy,problems)
+    if isinstance(policy,dict) and isinstance(generation,dict) and policy.get("policy_id")!=generation.get("policy_id"): problems.append("frozen plan policy_id does not match policy document")
+    check("frozen_plan_candidate_policy_binding",before)
+
+    before=len(problems)
+    evidence_item=refs.get("artifact://generation_evidence.json") or files.get("generation_evidence.json")
+    if evidence_item is None: problems.append("generation evidence artifact unresolved")
+    evidence=artifact_json(evidence_item,"generation evidence",problems) if evidence_item else None
+    if isinstance(evidence,dict): validate_evidence(evidence,problems)
+    if isinstance(evidence,dict) and policy_item is not None:
         pref=evidence.get("policy_document",{}); item=files.get(pref.get("reference"))
         if item is None: problems.append("evidence.policy_document: unresolved workspace bytes")
         elif sha(item["bytes"])!=pref.get("sha256"): problems.append("evidence.policy_document: sha256 does not recompute")
-    if isinstance(manifest,dict):
-        if set(manifest)!={"schema_version","entries"} or manifest.get("schema_version")!=CANDIDATE_MANIFEST_SCHEMA or not isinstance(manifest.get("entries"),list): problems.append("candidate manifest: schema shape mismatch")
-        else:
-            seen=set()
-            for i,e in enumerate(manifest["entries"]):
-                path=f"candidate_manifest.entries[{i}]"
-                if exact(e,{"cohort_key","artifact_reference","sha256","byte_count"},path,problems):
-                    if not valid_key(e["cohort_key"]): problems.append(f"{path}.cohort_key: malformed")
-                    elif keyname(e["cohort_key"]) in seen: problems.append(f"{path}.cohort_key: duplicate")
-                    seen.add(keyname(e["cohort_key"]))
-                    if not isinstance(e["artifact_reference"],str) or not e["artifact_reference"].startswith("artifact://"): problems.append(f"{path}.artifact_reference: artifact:// required")
-                    if not issha(e["sha256"]): problems.append(f"{path}.sha256: malformed")
-                    if not isinstance(e["byte_count"],int) or isinstance(e["byte_count"],bool): problems.append(f"{path}.byte_count: integer required")
-    if isinstance(evidence,dict) and isinstance(manifest,dict) and isinstance(evidence.get("completion_declaration"),dict):
-        cm=byrole.get("candidate_manifest",[None])[0]
-        if cm and sha(cm["bytes"])!=evidence["completion_declaration"].get("candidate_manifest_digest"): problems.append("evidence.completion_declaration: candidate manifest digest mismatch")
+        elif sha(item["bytes"])!=sha(policy_item["bytes"]): problems.append("evidence.policy_document: bytes differ from frozen plan policy pin")
+    check("generation_evidence_shape_and_policy_chain",before)
+
+    before=len(problems)
+    entries=manifest.get("entries") if isinstance(manifest,dict) and isinstance(manifest.get("entries"),list) else []
+    mentries={}; plan_keys=set()
+    if isinstance(plan,dict):
+        for cohort in (plan.get("cohorts") or {}).values():
+            for key in (cohort or {}).get("keys") or []:
+                if valid_key(key): plan_keys.add(keyname(key))
+    for i,e in enumerate(entries):
+        path=f"candidate_manifest.entries[{i}]"
+        if exact(e,{"cohort_key","artifact_reference","sha256","byte_count"},path,problems):
+            if not valid_key(e["cohort_key"]): problems.append(f"{path}.cohort_key: malformed")
+            elif keyname(e["cohort_key"]) in mentries: problems.append(f"{path}.cohort_key: duplicate")
+            else: mentries[keyname(e["cohort_key"])]=e
+            if not isinstance(e["artifact_reference"],str) or not e["artifact_reference"].startswith("artifact://"): problems.append(f"{path}.artifact_reference: artifact:// required")
+            if not issha(e["sha256"]): problems.append(f"{path}.sha256: malformed")
+            if not isinstance(e["byte_count"],int) or isinstance(e["byte_count"],bool) or e["byte_count"]<1: problems.append(f"{path}.byte_count: positive integer required")
+    if mentries and set(mentries)!=plan_keys: problems.append(f"candidate manifest: cohort coverage does not exactly match frozen plan; missing={sorted(plan_keys-set(mentries))} extra={sorted(set(mentries)-plan_keys)}")
+    if isinstance(evidence,dict) and isinstance(evidence.get("completion_declaration"),dict) and manifest_item is not None and sha(manifest_item["bytes"])!=evidence["completion_declaration"].get("candidate_manifest_digest"): problems.append("evidence.completion_declaration: candidate manifest digest mismatch")
+    check("candidate_manifest_shape_and_frozen_coverage",before)
+
+    before=len(problems)
+    if isinstance(evidence,dict):
         for i,w in enumerate(evidence.get("workspace_manifest") or []):
             if not isinstance(w,dict): continue
             item=files.get(w.get("path"))
@@ -227,81 +299,85 @@ def recheck(bundle:Path|None=None):
         for i,e in enumerate(evidence.get("access_log") or []):
             if not isinstance(e,dict): continue
             if forbidden_access(e): problems.append(f"evidence.access_log[{i}]: forbidden input access")
-            reference=e.get("artifact_reference")
-            purpose=e.get("declared_purpose") if isinstance(e.get("declared_purpose"),str) else ""
+            reference=e.get("artifact_reference"); purpose=e.get("declared_purpose") if isinstance(e.get("declared_purpose"),str) else ""
             item=refs.get(reference) if isinstance(reference,str) else None
             if isinstance(reference,str) and not reference.startswith("artifact://"):
                 item=files.get(reference)
-                if item is not None:
-                    if sha(item["bytes"])!=e.get("artifact_sha256"): problems.append(f"evidence.access_log[{i}]: bundled external input sha256 mismatch")
-                elif "original benchmark defect metadata" not in purpose: problems.append(f"evidence.access_log[{i}]: non-artifact input reference is only accepted for declared original benchmark metadata external pins")
+                if "original benchmark defect metadata" not in purpose: problems.append(f"evidence.access_log[{i}]: non-artifact input reference is only accepted for declared original benchmark metadata external pins")
+                elif item is not None and sha(item["bytes"])!=e.get("artifact_sha256"): problems.append(f"evidence.access_log[{i}]: bundled external input sha256 mismatch")
                 continue
             if item is None: problems.append(f"evidence.access_log[{i}]: artifact input reference unresolved")
             elif sha(item["bytes"])!=e.get("artifact_sha256"): problems.append(f"evidence.access_log[{i}]: sha256 mismatch")
     check("workspace_and_access_digest_chain",before)
 
     before=len(problems)
-    if isinstance(evidence,dict) and isinstance(manifest,dict) and isinstance(report,dict):
-        entries=manifest.get("entries") if isinstance(manifest.get("entries"),list) else []
-        mentries={keyname(e.get("cohort_key")):e for e in entries if isinstance(e,dict) and valid_key(e.get("cohort_key"))}
-        rows=report.get("rows") if isinstance(report.get("rows"),list) else []
-        seen_report_keys=set()
-        for i,r in enumerate(rows):
-            if not isinstance(r,dict) or not valid_key(r.get("cohort_key")):
-                problems.append(f"measurement_report.rows[{i}]: valid cohort_key required")
-                continue
-            rendered=keyname(r["cohort_key"])
-            if rendered in seen_report_keys: problems.append(f"measurement_report.rows[{i}]: duplicate cohort_key")
-            seen_report_keys.add(rendered)
-            ca=r.get("candidate_artifact")
-            if exact(ca,{"reference","sha256"},f"measurement_report.rows[{i}].candidate_artifact",problems):
-                if not isinstance(ca["reference"],str) or not ca["reference"].startswith("artifact://"): problems.append(f"measurement_report.rows[{i}].candidate_artifact.reference: artifact:// required")
-                if not issha(ca["sha256"]): problems.append(f"measurement_report.rows[{i}].candidate_artifact.sha256: malformed")
-        rrows={keyname(r.get("cohort_key")):r for r in rows if isinstance(r,dict) and valid_key(r.get("cohort_key"))}
-        chain=evidence.get("row_artifact_chain") if isinstance(evidence.get("row_artifact_chain"),list) else []
-        crows={keyname(c.get("cohort_key")):c for c in chain if isinstance(c,dict) and valid_key(c.get("cohort_key"))}
-        if set(crows)!=set(mentries) or set(crows)!=set(rrows): problems.append("row_artifact_chain: cohort key coverage does not exactly match candidate manifest and report rows")
-        for key,c in sorted(crows.items()):
-            me=mentries.get(key); row=rrows.get(key); cref=c.get("candidate_reference"); item=refs.get(cref)
-            if not isinstance(cref,str) or not cref.startswith("artifact://"): problems.append(f"row_artifact_chain.{key}: candidate_reference must be artifact://")
-            elif item is None: problems.append(f"row_artifact_chain.{key}: candidate reference unresolved")
-            elif sha(item["bytes"])!=c.get("candidate_sha256"): problems.append(f"row_artifact_chain.{key}: candidate sha256 does not recompute")
-            if me and (me.get("artifact_reference")!=cref or me.get("sha256")!=c.get("candidate_sha256") or item and len(item["bytes"])!=me.get("byte_count")): problems.append(f"row_artifact_chain.{key}: candidate manifest pin mismatch")
-            ca=(row or {}).get("candidate_artifact") if isinstance((row or {}).get("candidate_artifact"),dict) else {}
-            if ca.get("reference")!=cref or ca.get("sha256")!=c.get("candidate_sha256"): problems.append(f"row_artifact_chain.{key}: report candidate pin mismatch")
-            for field in ("prompt","draft"):
-                ref=c.get(field+"_reference"); item2=files.get(ref)
-                if item2 is None: problems.append(f"row_artifact_chain.{key}: {field} workspace bytes unresolved")
-                elif sha(item2["bytes"])!=c.get(field+"_sha256"): problems.append(f"row_artifact_chain.{key}: {field} sha256 mismatch")
-                elif item2["bytes"].lstrip().startswith((b"{",b"[")):
-                    obj=parse(item2["bytes"],f"{field} {key}",problems)
-                    if obj is not None:
-                        if field=="draft": validate_candidate(obj,f"{field}.{key}",problems)
-                        scan(obj,f"{field}.{key}",problems)
-                elif SECRET.search(item2["bytes"].decode("utf-8","ignore")): problems.append(f"row_artifact_chain.{key}: {field} contains secret-looking text")
-            if item and item["bytes"].lstrip().startswith(b"{"):
-                obj=parse(item["bytes"],f"candidate {key}",problems)
+    report_rows={}
+    for cohort,(_item,report) in reports.items():
+        for i,row in enumerate(report.get("rows") or []):
+            rendered=keyname(row.get("cohort_key")) if isinstance(row,dict) else ""
+            if rendered:
+                if rendered in report_rows: problems.append(f"measurement reports: duplicate cohort key {rendered}")
+                report_rows[rendered]=row
+    chain=evidence.get("row_artifact_chain") if isinstance(evidence,dict) and isinstance(evidence.get("row_artifact_chain"),list) else []
+    crows={keyname(c.get("cohort_key")):c for c in chain if isinstance(c,dict) and valid_key(c.get("cohort_key"))}
+    if set(crows)!=set(mentries) or set(crows)!=set(report_rows): problems.append(f"row_artifact_chain: cohort key coverage does not exactly match candidate manifest and v2 report rows; manifest_only={sorted(set(mentries)-set(crows))} chain_only={sorted(set(crows)-set(mentries))} report_projection_missing={sorted(set(crows)-set(report_rows))}")
+    plan_class=((generation or {}).get("provenance") or {}).get("class")
+    draft_objects={}; candidate_objects={}
+    for key,c in sorted(crows.items()):
+        me=mentries.get(key); row=report_rows.get(key); cref=c.get("candidate_reference"); item=refs.get(cref)
+        if not isinstance(cref,str) or not cref.startswith("artifact://"): problems.append(f"row_artifact_chain.{key}: candidate_reference must be artifact://")
+        elif item is None: problems.append(f"row_artifact_chain.{key}: candidate reference unresolved")
+        elif sha(item["bytes"])!=c.get("candidate_sha256"): problems.append(f"row_artifact_chain.{key}: candidate sha256 does not recompute")
+        if me and (me.get("artifact_reference")!=cref or me.get("sha256")!=c.get("candidate_sha256") or item and len(item["bytes"])!=me.get("byte_count")): problems.append(f"row_artifact_chain.{key}: candidate manifest pin mismatch")
+        ca=(row or {}).get("candidate_artifact") if isinstance((row or {}).get("candidate_artifact"),dict) else {}
+        if ca.get("reference")!=cref or ca.get("sha256")!=c.get("candidate_sha256"): problems.append(f"row_artifact_chain.{key}: v2 report candidate pin mismatch")
+        for field in ("prompt","draft"):
+            ref=c.get(field+"_reference"); item2=files.get(ref)
+            if item2 is None: problems.append(f"row_artifact_chain.{key}: {field} workspace bytes unresolved")
+            elif sha(item2["bytes"])!=c.get(field+"_sha256"): problems.append(f"row_artifact_chain.{key}: {field} sha256 mismatch")
+            elif item2["bytes"].lstrip().startswith((b"{",b"[")):
+                obj=parse(item2["bytes"],f"{field} {key}",problems)
                 if obj is not None:
-                    validate_candidate(obj,f"candidate.{key}",problems)
-                    if isinstance(policy,dict) and obj.get("policy_id")!=policy.get("policy_id"): problems.append(f"candidate.{key}: policy_id does not match generation policy")
-                    scan(obj,f"candidate.{key}",problems)
-    check("row_chain_candidate_manifest_report_alignment",before)
+                    if field=="draft":
+                        validate_contract_fields(obj,f"draft.{key}",problems)
+                        draft_objects[key]=obj
+                    scan(obj,f"{field}.{key}",problems)
+            elif SECRET.search(item2["bytes"].decode("utf-8","ignore")): problems.append(f"row_artifact_chain.{key}: {field} contains secret-looking text")
+        if item and item["bytes"].lstrip().startswith(b"{"):
+            obj=parse(item["bytes"],f"candidate {key}",problems)
+            if obj is not None:
+                validate_candidate(obj,f"candidate.{key}",problems,plan_class)
+                candidate_objects[key]=obj
+                canonical=json.dumps(obj,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
+                if canonical!=item["bytes"]: problems.append(f"candidate.{key}: bytes are not canonical sorted compact JSON")
+                if isinstance(policy,dict) and obj.get("policy_id")!=policy.get("policy_id"): problems.append(f"candidate.{key}: policy_id does not match generation policy")
+                scan(obj,f"candidate.{key}",problems)
+    for key,draft in draft_objects.items():
+        candidate=candidate_objects.get(key)
+        if isinstance(candidate,dict):
+            for field in ("atom","params","types","struct_defs","requires","ensures"):
+                if draft.get(field)!=candidate.get(field): problems.append(f"candidate.{key}: {field} does not exactly preserve the validated draft contract field")
+    check("row_chain_manifest_report_and_candidate_integrity",before)
 
     before=len(problems)
     synthetic=pin.get("synthetic_fixture")
-    if isinstance(report,dict):
-        if synthetic is True and report.get("synthetic") is not True: problems.append("measurement_report: synthetic bundle requires synthetic=true report marker")
-        if synthetic is False and report.get("synthetic") is not False: problems.append("measurement_report: real-shaped bundle requires synthetic=false report marker")
+    for cohort,(_item,report) in reports.items():
+        if synthetic is True and report.get("synthetic") is not True: problems.append(f"measurement report {cohort}: synthetic bundle requires synthetic=true report marker")
+        if synthetic is False and report.get("synthetic") is not False: problems.append(f"measurement report {cohort}: real-shaped bundle requires synthetic=false report marker")
+    if synthetic is False and plan_class!="producer_declared": problems.append("real-shaped bundle: candidate provenance must be producer_declared")
     for path,x in files.items():
         if x["bytes"].lstrip().startswith(b"{"):
             obj=parse(x["bytes"],path,problems)
             if isinstance(obj,dict) and synthetic is True and "synthetic" in obj and obj.get("synthetic") is not True: problems.append(f"{path}: optional synthetic marker must be true")
             if isinstance(obj,dict) and synthetic is False and "synthetic" in obj: problems.append(f"{path}: real-shaped bundle contains synthetic marker")
+    if synthetic is False:
+        for ref in refs:
+            if ref.startswith("synthetic://"): problems.append(f"artifact {ref}: real-shaped bundle rejects synthetic:// references")
     check("declared_evidence_class_consistency",before)
 
-    scope=["generation policy schema/verbatim declaration exactness","generation evidence schema and trust-boundary exactness","workspace digest and byte-count recomputation for bundled bytes","row prompt/draft/candidate digest chain and candidate manifest/report pin agreement","forbidden-input access declaration scan"]
+    scope=["generation policy schema/verbatim declaration exactness","generation evidence schema and trust-boundary exactness","frozen plan candidate/policy digest binding","workspace digest and byte-count recomputation for bundled bytes","row prompt/draft/candidate digest chain and candidate manifest/v2-report pin agreement","candidate type, provenance, canonicalization, and draft-contract preservation independent re-check","forbidden-input access declaration scan"]
     outcome="verified" if not problems else "not_established"
-    result={"schema":RESULT_SCHEMA,"outcome":outcome,"boundary":BOUNDARY,"consumer_verified":scope if outcome=="verified" else [],"consumer_verification_scope":scope,"producer_declared_not_consumer_verified":["LLM output quality, honesty, and correctness","actual uniform-blind behavior during generation","workspace manifest completeness","access log completeness and declared purposes","actor identity and declared timestamps","timestamped commitment authenticity","benchmark input bytes not supplied as bundle artifacts","semantic adequacy, correctness, approval, resolution, separation, detection, and semantic equivalence"],"checks":checks,"problems":problems}
+    result={"schema":RESULT_SCHEMA,"outcome":outcome,"boundary":BOUNDARY,"consumer_verified":scope if outcome=="verified" else [],"consumer_verification_scope":scope,"integration":"consumes the same mumei-audit-consumer-pilot.iteration2-v2-evidence-bundle/v1 package emitted by the bundle packager; plan and report roles are read from that bundle, while generation workspace bytes resolve at bundle-root-relative paths and artifact:// references resolve as location addresses","producer_declared_not_consumer_verified":["LLM output quality, honesty, and correctness","actual uniform-blind behavior during generation","workspace manifest completeness","access log completeness and declared purposes","actor identity and declared timestamps","timestamped commitment authenticity","benchmark input bytes not supplied as bundle artifacts","semantic adequacy, correctness, approval, resolution, separation, detection, and semantic equivalence"],"checks":checks,"problems":problems}
     return result,0 if outcome=="verified" else 1
 
 def main():
