@@ -2,6 +2,11 @@
   "boundary": "independent consumer re-check of producer-published decision application bytes only \u2014 retrieval-recorded events are not external truth; never approval, correctness, adequacy, resolution, or semantic-equivalence evidence",
   "files": [
     {
+      "path": "current_README.md",
+      "role": "current_lane_bytes",
+      "sha256": "1f542c9e451b35c8403c33dbcf4ca7cb5ecc503822f9d4287173debbd4369aee"
+    },
+    {
       "path": "current_agent_traceability.json",
       "role": "current_lane_bytes",
       "sha256": "ee37f607dca46a3b59077a2c85e2c81dbba431f49348b8928865ababf0401cb8"
@@ -40,6 +45,11 @@
       "path": "current_requirements.json",
       "role": "current_lane_bytes",
       "sha256": "fd9b145d7099558f40f929c5731c680b49b272138e1289481c059ff1198458c9"
+    },
+    {
+      "path": "current_scenario.json",
+      "role": "current_lane_bytes",
+      "sha256": "3aedbcfa13f371e7c32b86badb3106b46591fdbc56c4f60ca9c9b4b87171eded"
     },
     {
       "path": "current_spec_validation_reqlinked.json",

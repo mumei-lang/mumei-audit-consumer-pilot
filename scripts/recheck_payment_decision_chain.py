@@ -217,6 +217,40 @@ def recheck(bundle: Path | None = None):
     p6_ok = p6_ok and isinstance(p6_packet, dict) and p6_packet.get("schema") == PACKET_SCHEMA and p6_packet.get("lane") == LANE and p6_packet.get("requirement_id") == "P6" and p6_packet.get("state") == "pending_human_decision"
     check("p6_defer_zero_change_retained_open", p6_ok, "P6 defer enumerates zero changes, preserves L2 after bytes, and a pending P6 packet remains open in current lane bytes")
 
+    ref_target = {
+        "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json": "current_spec_validation_reqlinked.json",
+        "scenarios/real_migration_payment_ledger/requirements.json": "current_requirements.json",
+        "scenarios/real_migration_payment_ledger/agent_traceability.json": "current_agent_traceability.json",
+        "scenarios/real_migration_payment_ledger/README.md": "current_README.md",
+        "scenarios/real_migration_payment_ledger/scenario.json": "current_scenario.json",
+    }
+    expected_ref_labels = {"validation_evidence", "requirement_artifact", "traceability_artifact", "source_scenario_documentation", "scenario_definition"}
+    open_ref_ok = True
+    open_ref_details = []
+    for row in ("L3", "L5", "P6"):
+        pkt = obj(f"current_open_packet_{row}.json")
+        refs = pkt.get("digest_bound_references") if isinstance(pkt, dict) else None
+        if not isinstance(refs, list):
+            open_ref_ok = False
+            open_ref_details.append(f"{row}: digest_bound_references malformed")
+            continue
+        labels = {r.get("label") for r in refs if isinstance(r, dict)}
+        if labels != expected_ref_labels:
+            open_ref_ok = False
+            open_ref_details.append(f"{row}: reference labels differ from complete vendored set")
+        for ref in refs:
+            if not isinstance(ref, dict):
+                open_ref_ok = False
+                continue
+            vendored = ref_target.get(ref.get("path"))
+            if vendored is None:
+                open_ref_ok = False
+                open_ref_details.append(f"{row}:{ref.get('label')} producer_declared_not_consumer_verified")
+            elif ref.get("present") is not True or ref.get("sha256") != sha(blobs.get(vendored, b"")):
+                open_ref_ok = False
+                open_ref_details.append(f"{row}:{ref.get('label')} digest does not match vendored current bytes")
+    check("open_packet_digest_bound_reference_rebind", open_ref_ok, "retained_open is not a freeze of defer-time packet bytes: each pending open packet is rebound to current lane state, and every digest_bound_reference recomputes against vendored current artifact bytes" if open_ref_ok else "; ".join(open_ref_details))
+
     tree = blobs.get("producer_tree_payment.txt", b"").decode(errors="replace").splitlines()
     retired_ok = True
     packet_ok = True

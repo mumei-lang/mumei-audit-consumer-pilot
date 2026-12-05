@@ -125,6 +125,18 @@ def test_p6_nonzero_row_changes_fail(tmp_path):
     assert any("p6_defer" in p for p in report(proc)["problems"])
 
 
+def test_p6_open_packet_requirement_digest_mismatch_fails(tmp_path):
+    bundle = copy_bundle(tmp_path)
+    name = "current_open_packet_P6.json"
+    packet = json.loads((bundle / name).read_text())
+    ref = next(r for r in packet["digest_bound_references"] if r["label"] == "requirement_artifact")
+    ref["sha256"] = "0" * 64
+    write_json(bundle, name, packet)
+    proc = run(bundle)
+    assert proc.returncode != 0
+    assert any("open_packet_digest_bound_reference_rebind" in p for p in report(proc)["problems"])
+
+
 def test_p7_packet_not_retired_fails(tmp_path):
     bundle = copy_bundle(tmp_path)
     name = "producer_tree_payment.txt"
