@@ -371,6 +371,7 @@ def recheck(bundle:Path|None=None):
         if synthetic is False and report.get("synthetic") is not False: problems.append(f"measurement report {cohort}: real-shaped bundle requires synthetic=false report marker")
     if synthetic is False and plan_class!="producer_declared": problems.append("real-shaped bundle: candidate provenance must be producer_declared")
     for path,x in files.items():
+        if x.get("role")!="artifact": continue
         if x["bytes"].lstrip().startswith(b"{"):
             obj=parse(x["bytes"],path,problems)
             if isinstance(obj,dict) and synthetic is True and "synthetic" in obj and obj.get("synthetic") is not True: problems.append(f"{path}: optional synthetic marker must be true")
