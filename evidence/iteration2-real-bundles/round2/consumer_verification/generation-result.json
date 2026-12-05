@@ -1,0 +1,72 @@
+{
+  "schema": "mumei-audit-consumer-pilot.iteration2-generation-evidence-recheck/v0",
+  "outcome": "verified",
+  "boundary": "independent consumer re-check of generation evidence byte integrity, schema exactness, digest chains, frozen-plan binding, and forbidden-input declarations only — never LLM honesty, output quality, uniform-blind behavior, correctness, adequacy, approval, resolution, separation, detection, or semantic equivalence",
+  "consumer_verified": [
+    "generation policy schema/verbatim declaration exactness",
+    "generation evidence schema and trust-boundary exactness",
+    "frozen plan candidate/policy/refusals digest binding and adopted/refused exact coverage",
+    "workspace digest and byte-count recomputation for bundled bytes",
+    "row prompt/draft/candidate digest chain and candidate manifest/v2-report pin agreement",
+    "candidate type, provenance, canonicalization, and draft-contract preservation independent re-check",
+    "forbidden-input access declaration scan"
+  ],
+  "consumer_verification_scope": [
+    "generation policy schema/verbatim declaration exactness",
+    "generation evidence schema and trust-boundary exactness",
+    "frozen plan candidate/policy/refusals digest binding and adopted/refused exact coverage",
+    "workspace digest and byte-count recomputation for bundled bytes",
+    "row prompt/draft/candidate digest chain and candidate manifest/v2-report pin agreement",
+    "candidate type, provenance, canonicalization, and draft-contract preservation independent re-check",
+    "forbidden-input access declaration scan"
+  ],
+  "integration": "consumes the same mumei-audit-consumer-pilot.iteration2-v2-evidence-bundle/v1 package emitted by the bundle packager; plan and report roles are read from that bundle, while generation workspace bytes resolve at bundle-root-relative paths and artifact:// references resolve as location addresses",
+  "producer_declared_not_consumer_verified": [
+    "LLM output quality, honesty, and correctness",
+    "FAIL response byte content and refusal circumstances beyond pinned digest/byte-count/rejection-record shape",
+    "actual uniform-blind behavior during generation",
+    "workspace manifest completeness",
+    "access log completeness and declared purposes",
+    "actor identity and declared timestamps",
+    "timestamped commitment authenticity",
+    "semantic adequacy, correctness, approval, resolution, separation, detection, and semantic equivalence"
+  ],
+  "checks": [
+    {
+      "check": "v1_bundle_plan_and_v2_report_shape",
+      "ok": true,
+      "detail": "v1 bundle plan and v2 report shape"
+    },
+    {
+      "check": "frozen_plan_candidate_policy_binding",
+      "ok": true,
+      "detail": "frozen plan candidate policy binding"
+    },
+    {
+      "check": "generation_evidence_shape_and_policy_chain",
+      "ok": true,
+      "detail": "generation evidence shape and policy chain"
+    },
+    {
+      "check": "candidate_manifest_shape_and_frozen_coverage",
+      "ok": true,
+      "detail": "candidate manifest shape and frozen coverage"
+    },
+    {
+      "check": "workspace_and_access_digest_chain",
+      "ok": true,
+      "detail": "workspace and access digest chain"
+    },
+    {
+      "check": "row_chain_manifest_report_and_candidate_integrity",
+      "ok": true,
+      "detail": "row chain manifest report and candidate integrity"
+    },
+    {
+      "check": "declared_evidence_class_consistency",
+      "ok": true,
+      "detail": "declared evidence class consistency"
+    }
+  ],
+  "problems": []
+}

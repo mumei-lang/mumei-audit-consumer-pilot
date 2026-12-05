@@ -1,0 +1,20 @@
+{
+  "evidence_class": "producer_declared candidate generation in a real-shaped bundle; consumer verification covers internal consistency, schema exactness, strict artifact resolution, and digest/byte binding only \u2014 never correctness, adequacy, approval, resolution, separation, detection, semantic equivalence, actor truth, timestamp truth, access-log completeness, or uniform-blind truth",
+  "extracted_file_count": 143,
+  "frozen_plan_digest": "839d8be18f5caab01055bf6a332aff16de7c85616d0107a87a626c95dad963e9",
+  "initial_consumer_verification": {
+    "generation_outcome": "verified",
+    "generation_result_sha256": "6ab45fe36b9727147ec5742882694c41f728cc602f234a6489382dd7578daefa",
+    "measurement_outcome": "verified",
+    "measurement_result_sha256": "6a651896d869400d3a0e5b8a2f9dbc0a5018d594831d13b6259164e47d0fa2cd",
+    "problems": []
+  },
+  "note": "consumer_verification/ is consumer-side verification metadata overlay; it is not part of the producer bundle byte set pinned by PINNED_SOURCE.json.",
+  "pinned_file_count": 142,
+  "producer_machinery_revision": "b3584cb7f30d663e596020c39f1681090656db3f",
+  "refusals_artifact_sha256": "d513374ee5226966df2f7a8915dfdd98446d584ab9cf0b70fa2bef6a0c7b36bc",
+  "round": "round2",
+  "schema": "mumei-audit-consumer-pilot.iteration2-real-bundle-provenance/v0",
+  "source_tarball_sha256": "8b6ed8b3a4cd802327defe7c8125ce0f458bfb2d64d6df5242a4e997ef34eb93",
+  "witness_completion_manufacturing_revision": "53fa2d9d015d00f1fc0609c843c30b6fe6e48a97"
+}
