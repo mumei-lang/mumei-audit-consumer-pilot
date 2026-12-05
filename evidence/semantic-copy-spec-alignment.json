@@ -1,0 +1,99 @@
+{
+  "boundary": "specification alignment diagnostic only \u2014 never copy intent, correctness, adequacy, approval, detection, resolution, separation, measurement outcome, or semantic-equivalence evidence",
+  "case_rows": [
+    {
+      "baseline": "x >= 0",
+      "candidate": "x >= 0",
+      "consumer_actual": "baseline-copy-byte-identical",
+      "consumer_expected_mapped": "baseline-copy-byte-identical",
+      "name": "byte identical",
+      "producer_expected": "byte-identical",
+      "producer_spec_label_equivalent_under_lenient_mapping": true
+    },
+    {
+      "baseline": "x>=0",
+      "candidate": "x  >=  0",
+      "consumer_actual": "baseline-copy-normalized",
+      "consumer_expected_mapped": "baseline-copy-normalized",
+      "name": "whitespace around operator",
+      "producer_expected": "whitespace-normalized",
+      "producer_spec_label_equivalent_under_lenient_mapping": true
+    },
+    {
+      "baseline": "ab",
+      "candidate": "a b",
+      "consumer_actual": "other",
+      "consumer_expected_mapped": "baseline-copy-normalized",
+      "name": "whitespace merges identifiers under producer spec",
+      "producer_expected": "whitespace-normalized",
+      "producer_spec_label_equivalent_under_lenient_mapping": false
+    },
+    {
+      "baseline": "a <= b and a >= 0",
+      "candidate": "x <= y and x >= 0",
+      "consumer_actual": "other",
+      "consumer_expected_mapped": "exemplar-copy-shaped",
+      "name": "alpha renamed baseline copy",
+      "producer_expected": "alpha-renamed-semantic-copy",
+      "producer_spec_label_equivalent_under_lenient_mapping": false
+    },
+    {
+      "baseline": "x >= 0",
+      "candidate": "x >= 1",
+      "consumer_actual": "other",
+      "consumer_expected_mapped": "other",
+      "name": "numeric literal difference",
+      "producer_expected": "other",
+      "producer_spec_label_equivalent_under_lenient_mapping": true
+    },
+    {
+      "baseline": "x >= 0 and x <= y",
+      "candidate": "x >= 0 or x <= y",
+      "consumer_actual": "other",
+      "consumer_expected_mapped": "other",
+      "name": "keyword difference",
+      "producer_expected": "other",
+      "producer_spec_label_equivalent_under_lenient_mapping": true
+    }
+  ],
+  "divergences": [
+    {
+      "area": "tier vocabulary",
+      "detail": "producer #696 uses byte-identical/whitespace-normalized/alpha-renamed-semantic-copy/other; consumer #213 uses baseline-copy-byte-identical/baseline-copy-normalized/exemplar-copy-shaped/other"
+    },
+    {
+      "area": "comparison target",
+      "detail": "producer alpha tier compares candidate to baseline after alpha canonicalization; consumer exemplar-copy-shaped compares candidate to an optional exemplar shape and otherwise returns other"
+    },
+    {
+      "area": "whitespace normalization",
+      "detail": "producer collapses all whitespace, so `a b` and `ab` normalize equal; consumer canonicalizes token streams with spaces, preserving adjacent-identifier distinctness"
+    },
+    {
+      "area": "alpha canonicalization",
+      "detail": "producer excludes language keywords from renaming and canonicalizes identifiers v0/v1 in first-occurrence order; consumer shape mapping renames every identifier-like token, including keywords, as $1/$2 and applies it only against exemplar"
+    },
+    {
+      "area": "tokenization",
+      "detail": "producer groups non-whitespace symbol runs, while consumer recognizes selected multi-character operators individually"
+    },
+    {
+      "area": "input closure",
+      "detail": "consumer requires digest-pinned artifact references, exact schema, measured/prohibition flags, and fail-closed validation; producer measurement accepts inline strings and raises KeyError on missing keys"
+    },
+    {
+      "area": "coverage semantics",
+      "detail": "consumer models direct-copy-prohibited unmeasured rows; producer machinery measures only supplied rows and has no prohibition/exclusion state"
+    }
+  ],
+  "outcome": "diverged",
+  "producer_reference": {
+    "file": "scripts/measure_iteration2_semantic_copy.py",
+    "file_sha256": "389df3a0fadb83df7cc4bb41bf97c679b3553f84020c29d97e59cb013dd6e12d",
+    "merge_commit": "3b83eaff06061174b83712df723a96226b67e932",
+    "pull_request": "https://github.com/mumei-lang/mumei-demo/pull/696",
+    "repository": "mumei-lang/mumei-demo"
+  },
+  "requires_resolution_before_round6_measurement": true,
+  "schema": "mumei-audit-consumer-pilot.semantic-copy-spec-alignment/v0"
+}
