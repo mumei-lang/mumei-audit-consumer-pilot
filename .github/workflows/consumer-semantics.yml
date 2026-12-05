@@ -99,6 +99,7 @@ jobs:
           tests/test_iteration2_v2_consumer_recheck_v1.py
           tests/test_iteration2_validator_regression.py
           tests/test_round6_five_run_readiness.py
+          tests/test_round7_lane_evidence_validation.py
           tests/test_periodic_freshness.py
           tests/test_round6_75row_rehearsal.py
           tests/test_migration_candidate_list.py
