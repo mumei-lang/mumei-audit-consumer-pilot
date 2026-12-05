@@ -280,3 +280,51 @@ def test_malformed_sidecar_contract_types_fail_closed_without_traceback(tmp_path
     stage01.validate_sidecar_bytes(tmp_path, manifest, [], None, ROUND3, problems)
     assert "sidecar invocation contract: object required" in problems
     assert "sidecar output stability classification must remain producer_declared_deterministic" in problems
+
+
+def test_pre_refusal_round1_profile_is_verified_and_explicit():
+    result, code = stage01.replay_stage1(ROOT / "evidence" / "iteration2-real-bundles" / "round1")
+    assert code == 0 and result["outcome"] == "verified"
+    assert result["rows_reapplied"] == 26 and result["rows_matched"] == 26
+    assert result["compatibility_profile"]["name"] == "iteration2-pre-refusal/v0"
+    assert result["compatibility_profile"]["generation_refused_accounting"] == "absent_by_frozen_schema"
+
+
+def test_round2_and_round3_use_refusal_aware_profile():
+    for round_name, rows in (("round2", 20), ("round3", 26)):
+        result, code = stage01.replay_stage1(ROOT / "evidence" / "iteration2-real-bundles" / round_name)
+        assert code == 0 and result["outcome"] == "verified"
+        assert result["rows_reapplied"] == rows and result["rows_matched"] == rows
+        assert result["compatibility_profile"]["name"] == "iteration2-refusal-aware/v1"
+
+
+def test_pre_refusal_profile_rejects_retrofitted_aggregation_key(tmp_path):
+    bundle = tmp_path / "round1"
+    shutil.copytree(ROOT / "evidence" / "iteration2-real-bundles" / "round1", bundle)
+
+    def mutate(doc):
+        doc["aggregation"]["generation_refused"] = []
+
+    edit_json(bundle / "report.training.json", mutate)
+    result, code = stage01.replay_stage1(bundle)
+    assert code == 1
+    assert any("must be absent under the pinned pre-refusal profile" in p for p in result["problems"])
+
+
+def test_refusal_aware_profile_still_rejects_missing_generation_refused(tmp_path):
+    bundle = copy_round3(tmp_path)
+
+    def mutate(doc):
+        doc["aggregation"].pop("generation_refused", None)
+
+    edit_json(bundle / "report.training.json", mutate)
+    result, code = stage01.replay_stage1(bundle)
+    assert code == 1
+    assert any("aggregation.generation_refused mismatch" in p for p in result["problems"])
+
+
+def test_persisted_round1_round2_stage1_results_use_expected_profiles():
+    r1 = json.loads((ROOT / "evidence" / "iteration2-real-bundles" / "round1" / "consumer_verification" / "measurement-replay-stage1-result.json").read_text())
+    r2 = json.loads((ROOT / "evidence" / "iteration2-real-bundles" / "round2" / "consumer_verification" / "measurement-replay-stage1-result.json").read_text())
+    assert r1["outcome"] == "verified" and r1["compatibility_profile"]["name"] == "iteration2-pre-refusal/v0"
+    assert r2["outcome"] == "verified" and r2["compatibility_profile"]["name"] == "iteration2-refusal-aware/v1"

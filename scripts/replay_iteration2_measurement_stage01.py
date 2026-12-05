@@ -35,6 +35,24 @@ BOUNDARY = (
     "approval, verifier correctness, build provenance, live defect detection, resolution, separation, or semantic-equivalence evidence"
 )
 MISSING_SIDECAR = "sidecar bytes not supplied: byte closure is missing_evidence"
+ROUND1_PRE_REFUSAL_PLAN_DIGEST = "7c8a3961eb3a4748761b8cab75a136bb0a93a5a8a9251c2596e8385d26715e27"
+
+
+def compatibility_profile(plan_digest: str | None) -> dict:
+    """Explicit versioned aggregation-compatibility profile, keyed by frozen plan digest."""
+    if plan_digest == ROUND1_PRE_REFUSAL_PLAN_DIGEST:
+        return {
+            "name": "iteration2-pre-refusal/v0",
+            "plan_digest": plan_digest,
+            "generation_refused_accounting": "absent_by_frozen_schema",
+            "rule": "reports must omit aggregation.generation_refused; refusal-aware keys in plan are forbidden",
+        }
+    return {
+        "name": "iteration2-refusal-aware/v1",
+        "plan_digest": plan_digest,
+        "generation_refused_accounting": "required_exact_list",
+        "rule": "reports must carry exact sorted generation_refused lists under refusal-aware accounting",
+    }
 
 
 def parse_file(path: Path, label: str, problems: list[str]):
@@ -572,7 +590,12 @@ def replay_stage1(bundle: Path):
                 if key and key not in refused:
                     plan_keys.add(key)
         if seen != plan_keys:
-            problems.append(f"measured row coverage mismatch missing={sorted(plan_keys-seen)} extra={sorted(seen-plan_keys)} under refusal-aware accounting")
+            problems.append(f"measured row coverage mismatch missing={sorted(plan_keys-seen)} extra={sorted(seen-plan_keys)} under the selected compatibility profile")
+        profile = compatibility_profile(digest)
+        pre_refusal = profile["name"] == "iteration2-pre-refusal/v0"
+        plan_generation = plan.get("candidate_generation") or {}
+        if pre_refusal and (plan_generation.get("refusals") is not None or plan_generation.get("refused_rows") is not None):
+            problems.append("pre-refusal compatibility profile violated: plan carries refusal-aware keys")
         for report_name, doc in reports:
             cohort = doc.get("cohort")
             cohort_rows = [row for rn, _i, c, row in rows if rn == report_name and c == cohort]
@@ -583,7 +606,10 @@ def replay_stage1(bundle: Path):
                 problems.append(f"{report_name}: aggregation.distinct_defects mismatch")
             cohort_plan_keys = {base.cohort_key(item) for item in (((plan.get('cohorts') or {}).get(cohort) or {}).get('keys') or []) if base.cohort_key(item)}
             expected_refused = sorted(refused & cohort_plan_keys)
-            if aggregation.get("generation_refused") != expected_refused:
+            if pre_refusal:
+                if "generation_refused" in aggregation:
+                    problems.append(f"{report_name}: aggregation.generation_refused must be absent under the pinned pre-refusal profile")
+            elif aggregation.get("generation_refused") != expected_refused:
                 problems.append(f"{report_name}: aggregation.generation_refused mismatch")
     if mismatches:
         problems.append(f"classification reapplication mismatches: {len(mismatches)} row(s) — classification values redacted")
@@ -594,11 +620,15 @@ def replay_stage1(bundle: Path):
         "independent per-row classification reapplication",
         "refusal-aware measured-row coverage and cohort aggregation recomputation",
     ]
+    profile = compatibility_profile(digest)
+    if profile["name"] == "iteration2-pre-refusal/v0":
+        scope[-1] = "pre-refusal measured-row coverage and cohort aggregation recomputation under explicit pinned compatibility profile"
     result = {
         "schema": STAGE1_RESULT_SCHEMA,
         "outcome": "verified" if not problems else "not_established",
         "boundary": BOUNDARY,
         "evaluation_plan_digest": digest,
+        "compatibility_profile": profile,
         "rows_reapplied": len(row_results),
         "rows_matched": sum(1 for row in row_results if row["classification_match"]),
         "rows_mismatched": len(mismatches),
