@@ -1,0 +1,7 @@
+{
+ "schema": "mumei-audit-consumer-pilot.iteration2-report-source-pin/v0",
+ "file": "docs/analysis/2026-12-05-iteration2-round5-measurement-report.md",
+ "file_sha256": "2035d95d7baea1ad1f8169190876a63c8e866503bf2bb280a06fbf3bd652dcec",
+ "byte_count": 10482,
+ "note": "consumer-owned pin of the producer report copy used for stage5 composed-report replay; updated per producer amendment (supersession-not-rewrite)"
+}

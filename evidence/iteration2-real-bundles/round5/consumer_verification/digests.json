@@ -25,6 +25,7 @@
   "stage1": "verified problems 0",
   "stage2": "verified problems 0 (incl. retention recomputation post-repair)",
   "stage3": "verified problems 0",
-  "exact_executor_replay": "30/31 byte-exact; PY08-D01/run2 both transcripts input_error/unsupported consistent \u2014 consumer harness normalization mapping artifact (same class as round-4 documented); z3 pinned closure confirmed"
+  "exact_executor_replay": "31/31 verified problems 0 with normalized transcript semantics (#196); z3 pinned closure confirmed",
+  "stage5": "verified problems 0 (post amend-2; consumer validator multi-run compression parse fix)"
  }
 }
