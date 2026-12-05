@@ -1,0 +1,120 @@
+{
+  "executor": {
+    "binary_version": "synthetic",
+    "byte_count": 25,
+    "path": "executor/mumei",
+    "sha256": "3346fc601393cbb3b2861c259ff550b8ed29dfad8df69fe0eddefd571f5065b8",
+    "source_commit": "0000000000000000000000000000000000000000"
+  },
+  "invocation": {
+    "command": [
+      "verify",
+      "--json",
+      "case.mm"
+    ],
+    "input_filename": "case.mm",
+    "stdout_format": "mumei-verify-json-v0",
+    "timeout_seconds": 120,
+    "working_directory": "consumer-created-empty-temporary-directory"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "environment": "clean-allowlist",
+    "filesystem_writes": "temporary-output-root-only",
+    "network": "disabled",
+    "os": "linux"
+  },
+  "ports": [
+    {
+      "buggy": {
+        "byte_count": 41,
+        "path": "ports/PY99-D01/run1/buggy.mm",
+        "sha256": "fc4b27559fd3b0a2d79af3e2f23b30ceb4c1f607fa42ca1486910502f14f27c7"
+      },
+      "fixed": {
+        "byte_count": 47,
+        "path": "ports/PY99-D01/run1/fixed.mm",
+        "sha256": "ada149825775145adc43adb09038271710bfe362c7c05e3da44a10b512d46718"
+      },
+      "id": "PY99-D01",
+      "run": 1
+    },
+    {
+      "buggy": {
+        "byte_count": 41,
+        "path": "ports/PY99-D01/run2/buggy.mm",
+        "sha256": "17c05815dc17abaa5736b930815a705b184dd7411147cf3febbf4fd2a4fd0ec0"
+      },
+      "fixed": {
+        "byte_count": 47,
+        "path": "ports/PY99-D01/run2/fixed.mm",
+        "sha256": "a52c926145f335e2f84da0bc6c427a2ede084a88cac4266df882683dc62d1f92"
+      },
+      "id": "PY99-D01",
+      "run": 2
+    },
+    {
+      "buggy": {
+        "byte_count": 41,
+        "path": "ports/PY99-D01/run3/buggy.mm",
+        "sha256": "1091aec0bb38eff9cdc0d1f216cf8ba896e5ba835101e566b119022509bc10c9"
+      },
+      "fixed": {
+        "byte_count": 47,
+        "path": "ports/PY99-D01/run3/fixed.mm",
+        "sha256": "4d1827f4b35118b4bc359f2e062db6ba5a2da16dd731c44635b0e7b4cc8b5723"
+      },
+      "id": "PY99-D01",
+      "run": 3
+    },
+    {
+      "buggy": {
+        "byte_count": 41,
+        "path": "ports/PY99-D01/run4/buggy.mm",
+        "sha256": "c702efbda95213692bf8b163babb4ddb60ce11c9d065c51779cb1557122f6272"
+      },
+      "fixed": {
+        "byte_count": 47,
+        "path": "ports/PY99-D01/run4/fixed.mm",
+        "sha256": "e492b1f54b3ec1c2daf2900114425ab6d43ebd54b5f32ade7561f1a4b44ef493"
+      },
+      "id": "PY99-D01",
+      "run": 4
+    },
+    {
+      "buggy": {
+        "byte_count": 41,
+        "path": "ports/PY99-D01/run5/buggy.mm",
+        "sha256": "cb702ba6ea1bcf7da1f77dac7dcb0afc47077459c08aeb2cdd800dbe6cfd186e"
+      },
+      "fixed": {
+        "byte_count": 47,
+        "path": "ports/PY99-D01/run5/fixed.mm",
+        "sha256": "da0ecd1524c51636085d47eaf31fc047637ececeee10f7bc6efe6c1dcb2c5d4e"
+      },
+      "id": "PY99-D01",
+      "run": 5
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.iteration2-replay-sidecar/v0",
+  "target_bundle": {
+    "path": "synthetic-round6-bundle.tar.gz",
+    "plan_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+    "producer_revision": "0000000000000000000000000000000000000000"
+  },
+  "witnesses": {
+    "entries": [
+      {
+        "byte_count": 17,
+        "defect_id": "PY99-D01",
+        "path": "witnesses/PY99-D01.json",
+        "sha256": "de7288ad045cddc0bdd41df93fa18c0153d4e10a6ded70fdad09d77ca15a0682"
+      }
+    ],
+    "manifest": {
+      "byte_count": 3,
+      "path": "witnesses/manifest.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    }
+  }
+}
