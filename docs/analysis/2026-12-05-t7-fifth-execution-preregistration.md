@@ -1,11 +1,15 @@
 # T7 fifth execution pre-registration draft
 
 Date: 2026-12-05
-Status: draft only; execution not authorized and not performed
+Status: finalized before fifth execution; execution authorized by orchestrator instruction received 2026-12-06 JST
 
 ## Boundary
 
 This is a pre-registration草案 for a future fifth T7 consumer execution. It does not execute the journey, read future scoring evidence, or claim correctness, adequacy, approval, productivity, detection, resolution, separation, semantic equivalence, adoption success, defect absence, or operational reliability. Round-5 and round-6 outcome artifacts are excluded.
+
+## Finalization for fifth execution
+
+Finalized at 2026-12-05T16:08:00Z before execution-start recording, periodic triggering, consumer-journey evidence reading, or scoring. The separate execution authorization has been received. No criteria, artifacts, or procedures are changed after this finalization except occurrence-time capture.
 
 ## Execution hold
 
