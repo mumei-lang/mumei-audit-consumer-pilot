@@ -26,6 +26,43 @@ def sync_workspace(b,path):
   if x["path"]==path: x["sha256"]=sha(data);x["byte_count"]=len(data)
  if path=="policy.json": e["policy_document"]["sha256"]=sha(data)
  save(b,"generation_evidence.json",e);repin(b)
+
+def real_shaped_bundle(tmp):
+ b=clone(tmp)
+ pin=load(b,"PINNED_SOURCE.json")
+ refmap={e.get("reference"):"artifact://"+e["path"] for e in pin["files"] if e["role"]=="artifact" and str(e.get("reference","")).startswith("synthetic://")}
+ for path in b.rglob("*.json"):
+  if path.name=="PINNED_SOURCE.json": continue
+  x=load(b,str(path.relative_to(b)))
+  def cv(o):
+   if isinstance(o,dict):
+    return {k:cv(v) for k,v in o.items() if k!="synthetic"}
+   if isinstance(o,list): return [cv(v) for v in o]
+   return refmap.get(o,o) if isinstance(o,str) else o
+  x=cv(x)
+  save(b,str(path.relative_to(b)),x)
+ for rp in REPORTS:
+  x=load(b,rp);x["synthetic"]=False;save(b,rp,x)
+ for e in pin["files"]:
+  if e.get("reference") in refmap: e["reference"]=refmap[e["reference"]]
+ pin["synthetic_fixture"]=False;pin["boundary"]=base.REAL_SHAPED_BUNDLE_BOUNDARY
+ (b/"PINNED_SOURCE.json").write_text(json.dumps(pin,indent=2,sort_keys=True)+"\n")
+ plan=load(b,"plan.json");plan["plan_digest"]=base.plan_digest(plan);save(b,"plan.json",plan)
+ for rp in REPORTS:
+  x=load(b,rp);x["evaluation_plan_digest"]=plan["plan_digest"];save(b,rp,x)
+ e=load(b,"generation_evidence.json")
+ for w in e["workspace_manifest"]:
+  data=(b/w["path"]).read_bytes();w["sha256"]=sha(data);w["byte_count"]=len(data)
+ for row in e["row_artifact_chain"]:
+  for field in ("prompt","draft","candidate"):
+   ref=row[field+"_reference"].removeprefix("artifact://")
+   row[field+"_sha256"]=sha((b/ref).read_bytes())
+ e["policy_document"]["sha256"]=sha((b/"policy.json").read_bytes())
+ e["completion_declaration"]["candidate_manifest_digest"]=sha((b/"candidates/manifest.json").read_bytes())
+ save(b,"generation_evidence.json",e)
+ repin(b)
+ return b
+
 def sync_policy_binding(b):
  data=(b/"policy.json").read_bytes();digest=sha(data)
  plan=load(b,"plan.json");plan["candidate_generation"]["policy_document"]["sha256"]=digest;plan["plan_digest"]=base.plan_digest(plan);save(b,"plan.json",plan)
@@ -165,6 +202,17 @@ def test_api_key_shape_sentinel_rejected(tmp_path):
  b=clone(tmp_path);set_prompt(b,"provider key shaped sentinel sk-live-abc1234567890def inside generated output")
  r,c=run(b);assert c==1 and "secret-looking" in probs(r)
 
+
+
+def test_real_shaped_bundle_without_artifact_markers_verified(tmp_path):
+ b=real_shaped_bundle(tmp_path);r,c=run(b);assert c==0 and r["outcome"]=="verified",probs(r)
+
+def test_real_shaped_artifact_marker_still_rejected(tmp_path):
+ b=real_shaped_bundle(tmp_path);path="generation/drafts/PY03-D05/run1.json";d=load(b,path);d["synthetic"]=True;save(b,path,d);e=load(b,"generation_evidence.json");e["row_artifact_chain"][0]["draft_sha256"]=sha((b/path).read_bytes());save(b,"generation_evidence.json",e);sync_workspace(b,path)
+ r,c=run(b);assert c==1 and "real-shaped bundle contains synthetic marker" in probs(r)
+
+def test_real_shaped_report_role_synthetic_false_is_not_artifact_marker(tmp_path):
+ b=real_shaped_bundle(tmp_path);r,c=run(b);assert c==0 and all("report.training.json: real-shaped" not in p for p in r["problems"])
 
 def test_report_frozen_plan_digest_binding_rejected(tmp_path):
  b=clone(tmp_path);rp="report.held_out.json";report=load(b,rp);report["evaluation_plan_digest"]="0"*64;save(b,rp,report);repin(b)
