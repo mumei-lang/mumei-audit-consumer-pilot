@@ -1,0 +1,8 @@
+{
+  "active_suppressions": 2,
+  "boundary": "suppression governance evidence only \u2014 never correctness, adequacy, approval, defect absence, detection, resolution, separation, or semantic-equivalence evidence",
+  "governed_suppressions": 2,
+  "outcome": "verified",
+  "problems": [],
+  "schema": "mumei-audit-consumer-pilot.suppression-governance-validation/v0"
+}

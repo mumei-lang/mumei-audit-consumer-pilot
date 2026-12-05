@@ -1,0 +1,12 @@
+{
+  "artifact_name": "mumei-audit-evidence",
+  "artifact_run_id": "47522464582",
+  "boundary": "gate consumption evidence only \u2014 never correctness, approval, detection, resolution, or semantic-equivalence evidence",
+  "finding_count": 2,
+  "migration_hint_functions": [
+    "split_cents"
+  ],
+  "ordering": "gate/audit evidence read before candidate disposition review in second scored execution",
+  "read_at": "2026-12-05T13:00:00Z",
+  "schema": "mumei-audit-consumer-pilot.t7-gate-reading-record/v0"
+}

@@ -1,0 +1,13 @@
+{
+  "boundary": "explicit disposition/count consistency evidence only \u2014 never correctness, approval, detection, resolution, or semantic-equivalence evidence",
+  "candidate_dispositions": [
+    {
+      "candidate": "payment_ledger.split_cents",
+      "disposition": "adopt-with-edits",
+      "rationale": "same explicit contract-policy rationale as second execution; semantic equivalence is not claimed"
+    }
+  ],
+  "candidate_list_reference": "evidence/t7-third-execution/raw/migration-candidate-list.json",
+  "reviewed_at": "2026-12-05T13:15:00Z",
+  "schema": "mumei-audit-consumer-pilot.t7-review-record/v0"
+}

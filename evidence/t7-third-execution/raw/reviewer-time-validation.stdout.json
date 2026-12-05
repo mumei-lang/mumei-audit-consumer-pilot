@@ -1,0 +1,41 @@
+{
+  "boundary": "reviewer-time process evidence only \u2014 never correctness, adequacy, approval, productivity, defect absence, detection, resolution, separation, or semantic-equivalence evidence",
+  "closeout": {
+    "boundary": "reviewer-time process evidence only \u2014 never correctness, adequacy, approval, productivity, defect absence, detection, resolution, separation, or semantic-equivalence evidence",
+    "event_count": 13,
+    "events_byte_count": 4370,
+    "events_sha256": "86cd2d17bb6ec478097b26b3bde95a3c7e794cd24a787af7d10255eb1261526b",
+    "friction_event_count": 1,
+    "schema": "mumei-audit-consumer-pilot.reviewer-time-closeout/v0",
+    "section_actor_elapsed_seconds": [
+      {
+        "actor_role": "human_reviewer",
+        "elapsed_seconds": 0.08,
+        "runbook_section": "candidate_disposition_review"
+      },
+      {
+        "actor_role": "human_reviewer",
+        "elapsed_seconds": 0.042,
+        "runbook_section": "candidate_list_reconciliation"
+      },
+      {
+        "actor_role": "human_reviewer",
+        "elapsed_seconds": 0.003,
+        "runbook_section": "gate_reading"
+      },
+      {
+        "actor_role": "human_reviewer",
+        "elapsed_seconds": 0.412,
+        "runbook_section": "governance_record_review"
+      },
+      {
+        "actor_role": "human_reviewer",
+        "elapsed_seconds": 0.362,
+        "runbook_section": "post_adoption_verification"
+      }
+    ]
+  },
+  "outcome": "verified",
+  "problems": [],
+  "schema": "mumei-audit-consumer-pilot.reviewer-time-validation/v0"
+}
