@@ -26,7 +26,8 @@ def substitute(text,atom,req,ens):
 def verify(binary,text,z3lib):
  with tempfile.TemporaryDirectory(prefix='it2-env-control-') as td:
   p=Path(td)/'case.mm';p.write_text(text)
-  env={'PATH':'/usr/bin:/bin','LD_LIBRARY_PATH':str(z3lib)}
+  env={'PATH':'/usr/bin:/bin'}
+  if z3lib is not None:env['LD_LIBRARY_PATH']=str(z3lib)
   try:proc=subprocess.run([str(binary),'verify','--json','case.mm'],check=False,cwd=td,capture_output=True,text=True,timeout=120,env=env)
   except (OSError,subprocess.TimeoutExpired) as e:return {'outcome':'inconclusive','status':'environment failure: '+type(e).__name__,'diagnostics':[],'budget_seconds':120},None,'environment_error'
   try:doc=json.loads(proc.stdout[proc.stdout.index('{'):]) if '{' in proc.stdout else None
@@ -88,9 +89,17 @@ def run(bundle,manifest,producer,binary,pinlib,altlib,outdir):
  divergent=sorted(k for k,x in details.items() if not x.get('altered_exact_match') or 'error' in x)
  pinned={'rows':len(rows),'verified':pinned_rows,'problems':sorted(k+': pinned environment incomplete' for k,x in details.items() if not x.get('pinned_complete'))}
  altered={'rows':len(rows),'verified':altered_matches,'problems':[k+': divergence or input error' for k in divergent]}
- summary={'schema':SCHEMA,'boundary':BOUNDARY,'rows':len(rows),'pinned_environment':{'z3_sha256':sha((pinlib/'libz3.so.4').read_bytes()),'complete_rows':pinned_rows},'altered_environment':{'z3_sha256':sha((altlib/'libz3.so.4').read_bytes()),'exact_match_rows':altered_matches},'divergent_rows':divergent,'pinned_result':pinned,'altered_result':altered,'details':details}
+ altered_meta={'exact_match_rows':altered_matches}
+ if altlib is not None:altered_meta['z3_sha256']=sha((altlib/'libz3.so.4').read_bytes())
+ else:
+  altered_meta['ld_library_path_unset']=True
+  fallback=Path('/lib/x86_64-linux-gnu/libz3.so.4')
+  if fallback.is_file():altered_meta['system_libz3_so4_sha256']=sha(fallback.read_bytes());altered_meta['system_libz3_so4_path']=str(fallback)
+ summary={'schema':SCHEMA,'boundary':BOUNDARY,'rows':len(rows),'pinned_environment':{'z3_sha256':sha((pinlib/'libz3.so.4').read_bytes()),'complete_rows':pinned_rows},'altered_environment':altered_meta,'divergent_rows':divergent,'pinned_result':pinned,'altered_result':altered,'details':details}
  outdir.mkdir(parents=True,exist_ok=True);(outdir/'environment-control-summary.json').write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n');(outdir/'pinned-live-result.json').write_text(json.dumps(pinned,indent=2,sort_keys=True)+'\n');(outdir/'altered-live-result.json').write_text(json.dumps(altered,indent=2,sort_keys=True)+'\n')
  return summary
 def main():
- p=argparse.ArgumentParser();p.add_argument('--bundle',type=Path,required=True);p.add_argument('--sidecar-manifest',type=Path,required=True);p.add_argument('--producer-root',type=Path,required=True);p.add_argument('--executor',type=Path,required=True);p.add_argument('--pinned-z3-dir',type=Path,required=True);p.add_argument('--altered-z3-dir',type=Path,required=True);p.add_argument('--output-dir',type=Path,required=True);a=p.parse_args();r=run(a.bundle,a.sidecar_manifest,a.producer_root,a.executor,a.pinned_z3_dir,a.altered_z3_dir,a.output_dir);print(json.dumps({k:r[k] for k in ('rows','divergent_rows','pinned_result','altered_result')},indent=2,sort_keys=True));return 0 if r['divergent_rows'] else 1
+ p=argparse.ArgumentParser();p.add_argument('--bundle',type=Path,required=True);p.add_argument('--sidecar-manifest',type=Path,required=True);p.add_argument('--producer-root',type=Path,required=True);p.add_argument('--executor',type=Path,required=True);p.add_argument('--pinned-z3-dir',type=Path,required=True);p.add_argument('--altered-z3-dir',type=Path);p.add_argument('--altered-unset-ld',action='store_true');p.add_argument('--output-dir',type=Path,required=True);a=p.parse_args()
+ if (a.altered_z3_dir is None)==(not a.altered_unset_ld):p.error('exactly one of --altered-z3-dir or --altered-unset-ld is required')
+ r=run(a.bundle,a.sidecar_manifest,a.producer_root,a.executor,a.pinned_z3_dir,a.altered_z3_dir,a.output_dir);print(json.dumps({k:r[k] for k in ('rows','divergent_rows','pinned_result','altered_result')},indent=2,sort_keys=True));return 0 if r['divergent_rows'] else 1
 if __name__=='__main__':sys.exit(main())

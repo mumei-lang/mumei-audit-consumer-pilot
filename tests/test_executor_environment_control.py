@@ -110,3 +110,55 @@ def test_pinned_z3_digest_preflight_fails_closed(tmp_path):
     manifest.write_text(json.dumps({"executor": {"sha256": hashlib.sha256(payload).hexdigest(), "byte_count": len(payload)}, "z3_runtime": {"files": {"libz3.so.4": {"sha256": "0" * 64, "bytes": 1}}}}))
     with pytest.raises(ValueError, match="pinned z3 bytes"):
         c.run(tmp_path, manifest, tmp_path, binary, pin, tmp_path, tmp_path / "out")
+
+
+def test_round4_soname_trap_control_evidence_is_consistent():
+    import json
+
+    root = Path(__file__).resolve().parents[1] / "evidence" / "iteration2-real-bundles" / "round4" / "consumer_verification" / "environment-soname-trap-control"
+    manifest = json.loads((root / "soname-trap-evidence-manifest.json").read_text())
+    summary = json.loads((root / "environment-control-summary.json").read_text())
+    validation = json.loads((root / "negative-control-validation.stdout.json").read_text())
+    trap = manifest["soname_trap"]
+    assert validation["outcome"] == "verified"
+    assert len(summary["divergent_rows"]) == 29
+    assert trap["variant_transcripts_equal_to_explicit_altered_z3"] == 68
+    assert trap["variant_transcript_total"] == 68
+    assert trap["same_divergent_row_set_as_explicit_altered_z3"] is True
+    assert manifest["glibc"]["max_version_symbol_observed"] == "GLIBC_2.34"
+    for name in manifest["glibc"]["evidence_files"]:
+        assert (root / name).is_file()
+
+
+def test_verify_omits_ld_library_path_when_unset(monkeypatch, tmp_path):
+    captured = {}
+
+    class Proc:
+        stdout = '{"status":"success","diagnostics":[],"z3_version":"4.8.12.0"}'
+        returncode = 0
+
+    def fake_run(*args, **kwargs):
+        captured.update(kwargs)
+        return Proc()
+
+    monkeypatch.setattr(c.subprocess, "run", fake_run)
+    c.verify(tmp_path / "executor", "atom f(x: i64) -> i64\n requires: true;\n ensures: true;\n body: x\n", None)
+    assert "LD_LIBRARY_PATH" not in captured["env"]
+
+
+def test_verify_sets_ld_library_path_when_pinned(monkeypatch, tmp_path):
+    captured = {}
+
+    class Proc:
+        stdout = '{"status":"success","diagnostics":[],"z3_version":"4.14.1.0"}'
+        returncode = 0
+
+    def fake_run(*args, **kwargs):
+        captured.update(kwargs)
+        return Proc()
+
+    monkeypatch.setattr(c.subprocess, "run", fake_run)
+    z3dir = tmp_path / "z3"
+    z3dir.mkdir()
+    c.verify(tmp_path / "executor", "atom f(x: i64) -> i64\n requires: true;\n ensures: true;\n body: x\n", z3dir)
+    assert captured["env"]["LD_LIBRARY_PATH"] == str(z3dir)
