@@ -203,6 +203,10 @@ def test_api_key_shape_sentinel_rejected(tmp_path):
  r,c=run(b);assert c==1 and "secret-looking" in probs(r)
 
 
+def test_synthetic_bundle_artifact_marker_false_still_rejected(tmp_path):
+ b=clone(tmp_path);path="generation/drafts/PY03-D05/run1.json";d=load(b,path);d["synthetic"]=False;save(b,path,d);e=load(b,"generation_evidence.json");e["row_artifact_chain"][0]["draft_sha256"]=sha((b/path).read_bytes());save(b,"generation_evidence.json",e);sync_workspace(b,path)
+ r,c=run(b);assert c==1 and "optional synthetic marker must be true" in probs(r)
+
 
 def test_real_shaped_bundle_without_artifact_markers_verified(tmp_path):
  b=real_shaped_bundle(tmp_path);r,c=run(b);assert c==0 and r["outcome"]=="verified",probs(r)
