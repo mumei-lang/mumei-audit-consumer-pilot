@@ -48,6 +48,28 @@ def check_round7(repo,d,pr):
    for k,v in counts.items():
     if (got.get('distribution') or {}).get(k)!=(v/measured if measured else None):pr.append(f'round-7 copy tier {lane} distribution mismatch')
 
+def check_rounds16(repo,d,pr):
+ try:
+  for i in range(1,7):
+   root=repo/f'evidence/iteration2-real-bundles/round{i}'
+   plan=json.loads((root/'plan.json').read_text())
+   keys={(x.get('id'),x.get('run')) for c in ('training','confirmatory','held_out','auxiliary') for x in plan.get('cohorts',{}).get(c,{}).get('keys',[]) if isinstance(x,dict)}
+   frozen=len(keys);ref=len((plan.get('candidate_generation') or {}).get('refused_rows') or [])
+   total=res=0
+   for c in ('training','confirmatory','held_out','auxiliary'):
+    rp=root/f'report.{c}.json'
+    if rp.exists():
+     rows=json.loads(rp.read_text()).get('rows',[]);total+=len(rows);res+=sum(1 for r in rows if r.get('classification')=='false_acceptance_resolution')
+   m=next((x for x in d.get('metrics',[]) if isinstance(x,dict) and x.get('round_id')==f'round-{i}'),{})
+   rf=m.get('refusal_rate') or {};rr=m.get('resolution_rate') or {}
+   if rf.get('frozen_rows')!=frozen or rf.get('generation_refused_rows')!=ref or rf.get('rate')!=ref/frozen:pr.append(f'round-{i} refusal does not recompute')
+   if rr.get('measured_rows')!=total or rr.get('resolved_rows')!=res or rr.get('rate')!=res/total:pr.append(f'round-{i} resolution does not recompute')
+  bf=json.loads((repo/'evidence/semantic-copy-round6-byte-copy-backfill/v0.json').read_text())
+  ag=bf['aggregate'];m=next(x for x in d.get('metrics',[]) if x.get('round_id')=='round-6');cc=m.get('copy_tier_distribution') or {}
+  counts={'byte-expression-copy':ag['byte_copy_count'],'other':ag['measured_rows']-ag['byte_copy_count']}
+  if cc.get('counts')!=counts or cc.get('measured_rows')!=ag['measured_rows']:pr.append('round-6 byte-copy distribution does not recompute')
+ except Exception as e:pr.append(f'rounds 1-6 metric source evidence unreadable: {e.__class__.__name__}')
+
 def validate(repo,p):
  pr=[];d=strict(p,pr)
  if not isinstance(d,dict):return out(pr)
@@ -75,7 +97,9 @@ def validate(repo,p):
        if not isinstance(lv.get('counts'),dict) or not isinstance(lv.get('distribution'),dict) or not isinstance(lv.get('measured_rows'),int):pr.append(f'{m["round_id"]}.{f}.{lane} distribution shape invalid')
   if set(ids)!=ROUNDS:pr.append('round coverage mismatch')
  if 'never correctness' not in d.get('boundary',''):pr.append('boundary insufficient')
- if not pr and any((m.get('resolution_rate') or {}).get('state')=='established' or (m.get('copy_tier_distribution') or {}).get('state')=='established' for m in ms if isinstance(m,dict)):check_round7(repo,d,pr)
+ if not pr:
+  check_rounds16(repo,d,pr)
+  if any((m.get('resolution_rate') or {}).get('state')=='established' or (m.get('copy_tier_distribution') or {}).get('state')=='established' for m in ms if isinstance(m,dict)):check_round7(repo,d,pr)
  return out(pr)
 def out(pr):return {'schema':'mumei-audit-consumer-pilot.spec-exit-metrics-validation/v0','outcome':'verified' if not pr else 'not_established','problems':pr,'boundary':'metric structure only; never correctness, adequacy, approval, measurement truth, or outcome-quality evidence'}
 def main():

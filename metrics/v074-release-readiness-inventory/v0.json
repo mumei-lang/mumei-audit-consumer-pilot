@@ -39,9 +39,10 @@
     {
       "element": "measurement_series_exit_criteria",
       "evidence_references": [
-        "metrics/spec-exit-metrics/v0.json"
+        "metrics/spec-exit-metrics/v0.json",
+        "scripts/validate_spec_exit_metrics.py"
       ],
-      "reason": "round-7 real metrics computed; rounds without pinned outcomes remain not_established",
+      "reason": "resolution/refusal metrics recompute for rounds 1-7 and round-6 byte-expression copy distribution recomputes; rounds 1-5 copy-tier distributions remain not_established because vendored evidence has no pinned copy-tier labels",
       "state": "partial"
     },
     {
