@@ -64,7 +64,13 @@ def compute(repo):
  for key,rows,names in [('A_baseline',baseA,A),('A_round2',r2,A),('B_baseline',baseB,B),('B_round2',r2,B),('C_baseline',baseC,C),('C_round1',r1C,C),('C_round2',r2,C),('Cp_round1',r1Cp,Cp),('Cp_round2',r2,Cp),('D_round2',r2,names)]:vals[key]=counts(rows,names)
  exact_same={n:detected_ids(r1C,n)==detected_ids(r2,n) for n in C}
  # independent manifest pins for report-documented evidence files
- manifest_entries=len(man);manifest_bytes_ok=all((root/x).is_file() and sha(root/x)==h and len((root/x).read_bytes())==b for x,(h,b) in man.items() if (root/x).suffix in {'.jsonl','.stdout','.stderr'} or x.endswith('coverage.json'))
+ manifest_entries=len(man)
+ def vendored_manifest_path(x):
+  if x.startswith('artifacts/'):return root/'coverage-round2'/x[len('artifacts/'):]
+  return root/x
+ selected=[x for x in man if Path(x).suffix in {'.jsonl','.stdout','.stderr'} or x.endswith('coverage.json')]
+ manifest_bytes_ok=bool(selected) and all((lambda p:p.is_file() and sha(p)==man[x][0] and len(p.read_bytes())==man[x][1])(vendored_manifest_path(x)) for x in selected)
+ if not manifest_bytes_ok:problems.append('vendored manifest byte subset mismatch')
  pins={k:{'llm_model':run['pins']['llm_model'],'mumei_agent_commit':run['pins']['mumei_agent_commit'],'mumei_commit':run['pins']['mumei_commit'],'openai_api_key_set':run['pins']['openai_api_key_set']} for k in ['run']}
  expected={'A_baseline':[6,54],'A_round2':[20,54],'B_baseline':[12,171],'B_round2':[45,171],'C_baseline':[6,117],'C_round1':[25,117],'C_round2':[25,117],'Cp_round1':[25,122],'Cp_round2':[25,122],'D_round2':[45,176]}
  value_match={k:[vals[k]['detected'],vals[k]['total']]==v for k,v in expected.items()}

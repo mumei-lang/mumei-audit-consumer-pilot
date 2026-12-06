@@ -246,7 +246,7 @@
   "schema": "mumei-audit-consumer-pilot.lane-c-round2-recheck/v0",
   "source": {
     "evidence_inputs": 37,
-    "manifest_bytes_verified_subset": false,
+    "manifest_bytes_verified_subset": true,
     "manifest_entries": 160,
     "mumei_agent_commit": "3aae5c059e071ebd8c5683e19e7880d284524067",
     "producer_commit": "a57014edec7791ea7cb393cdeb7daeb23e4acaa8"
