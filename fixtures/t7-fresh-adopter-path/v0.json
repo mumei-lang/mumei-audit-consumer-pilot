@@ -1,0 +1,40 @@
+{
+  "schema": "mumei-audit-consumer-pilot.fresh-adopter-path/v0",
+  "path_id": "t7-fresh-adopter/v0",
+  "golden_path": "fixtures/t7-golden-path/v0.json",
+  "clean_fixture": "fixtures/t7-fifth-real-compat/fixture.json",
+  "path_mode": "fresh_adopter_validation_only",
+  "required_step_order": [
+    "pre_register",
+    "capture_start",
+    "read_noise_gate_inputs",
+    "execute_noise_gate",
+    "capture_periodic_lane",
+    "capture_suppression_governance",
+    "record_friction",
+    "record_reviewer_time",
+    "validate_closeout"
+  ],
+  "prohibited_deviations": [
+    "preexisting_adoption_state",
+    "workflow_dispatch_permission_failure",
+    "historical_suppression_rationale_unavailable",
+    "reviewer_time_logging_backfilled",
+    "periodic_trigger_ordering_deviation",
+    "preregistration_prose_timestamp_imprecise"
+  ],
+  "clean_requirements": {
+    "pre_registration_before_start": true,
+    "freshness_before_scoring": true,
+    "trigger_fallback_absent": true,
+    "reviewer_time_occurrence_ordered": true,
+    "friction_log_empty": true,
+    "supersession_records_absent": true
+  },
+  "source_compatibility_expectation": {
+    "fixture_family": "real-compat",
+    "cleanliness": "not_clean_real_execution",
+    "minimum_declared_deviation_count": 1
+  },
+  "boundary": "fresh-adopter validation structure only; the referenced real-compat execution is not clean and passing future synthetic validation would never correctness, adequacy, approval, adoption success, productivity, semantic equivalence, lane reliability, operational success, or outcome-quality evidence"
+}
