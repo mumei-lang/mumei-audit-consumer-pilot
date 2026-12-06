@@ -16,6 +16,8 @@ def test_manifest_and_report_pins():
   r=x['rounds'][f'round{n}']['reconstruction_report'];assert r['manifest_pin_matches'] and r['manifest_path_matches'] and r['round_matches'] and r['z3_report_pin_matches'] and r['executor_report_pin_matches']
 def test_measurement_report_files_pin_backed():
  x=L();assert all(x['rounds'][f'round{n}']['measurement_report_pin']['complete'] for n in (4,5,6));assert [x['rounds'][f'round{n}']['measurement_report_pin']['matches'] for n in (4,5,6)]==[4,4,2]
+def test_replay_row_status_derived_from_variants():
+ x=L();assert all(x['rounds'][f'round{n}']['reconstruction_report']['row_statuses_match_variant_verdicts'] for n in (4,5,6));assert all(x['rounds'][f'round{n}']['reconstruction_report']['row_status_mismatch_keys']==[] for n in (4,5,6))
 def test_manifest_consistency_detail():
  x=L()
  for n in (4,5,6):
