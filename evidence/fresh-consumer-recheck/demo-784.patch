@@ -1,0 +1,1772 @@
+diff --git a/.github/workflows/integration.yml b/.github/workflows/integration.yml
+index e7af3d35d290fcda182548ca0693d838358d63a9..5e043c2edfe6560bfe791982e011377b97e5640b 100644
+--- a/.github/workflows/integration.yml
++++ b/.github/workflows/integration.yml
+@@ -72,6 +72,8 @@ jobs:
+         run: python -m pytest -q tests/test_fresh_consumer_pull_request_timing_preregistration.py
+       - name: Recheck pull-request adoption timing result
+         run: python -m pytest -q tests/test_fresh_consumer_pull_request_timing.py
++      - name: Recheck sandbox-3 hosted adoption timing evidence
++        run: python -m pytest -q tests/test_fresh_consumer_pull_request_timing_sandbox_3.py
+       - name: Check v2 pull-request adoption timing preregistration
+         run: python -m pytest -q tests/test_fresh_consumer_pull_request_timing_preregistration_v2.py
+       - run: python -m pytest tests/test_baseline_witness_retention.py tests/test_build_ci_evidence_pack.py tests/test_candidate_registry.py tests/test_machine_tv_instruction_stream_pilot.py tests/test_check_execution_chain.py tests/test_check_execution_chain_continuity.py tests/test_check_machine_tv_stability.py tests/test_check_scenario_contracts.py tests/test_check_test_lane_registration.py tests/test_decision_packet_pack_integration.py tests/test_decision_packets.py tests/test_decision_rehearsal.py tests/test_defect_directed_mutation.py tests/test_defer_decision_application.py tests/test_negative_domain_mutation.py tests/test_callee_precondition_discharge.py tests/test_ensures_arithmetic_encoding.py tests/test_evidence_completeness_matrix.py tests/test_evidence_regressions.py tests/test_evidence_trust_report.py tests/test_generate_report.py tests/test_guarddrop_full_cohort.py tests/test_human_decision_ingestion.py tests/test_intent_traceability.py tests/test_iteration2_evaluation_plan.py tests/test_iteration2_freeze_generator.py tests/test_iteration2_freeze_handoff.py tests/test_iteration2_generation_adapter.py tests/test_iteration2_copy_tiers.py tests/test_iteration2_semantic_copy.py tests/test_iteration2_round6_corpus_authoring.py tests/test_iteration2_round6_derived_rows_authoring.py tests/test_iteration2_round6_freeze_input_assembly.py tests/test_iteration2_round7_corpus_authoring.py tests/test_iteration2_round7_derived_rows_authoring.py tests/test_iteration2_round7_freeze_input_assembly.py tests/test_iteration2_lane_identity.py tests/test_iteration2_fa_corpus_extension.py tests/test_iteration2_pla_corpus_extension.py tests/test_iteration2_generation_evidence.py tests/test_iteration2_generation_runner.py tests/test_iteration2_measurement_manifests.py tests/test_iteration2_preregistration_draft.py tests/test_iteration2_round3_freeze_input_assembly.py tests/test_iteration2_round4_freeze_input_assembly.py tests/test_iteration2_round5_freeze_input_assembly.py tests/test_iteration2_round4_corpus_extension.py tests/test_iteration2_v2_schemas.py tests/test_llm_contract_mutation_survival.py tests/test_measure_execution_chain_value.py tests/test_measure_iteration2.py tests/test_migration_readiness_report.py tests/test_generate_migration_review_queue.py tests/test_migration_recommendation_gate.py tests/test_migration_trust_report.py tests/test_narrow_domain_application.py tests/test_package_iteration2_bundle.py tests/test_package_iteration2_sidecar.py tests/test_parse_wheel_filename_candidate.py tests/test_payment_ledger_scenario_wiring.py tests/test_payment_readiness_report.py tests/test_payment_starter_template.py tests/test_real_migration_easter3.py tests/test_real_migration_payment_ledger.py tests/test_real_migration_ymd2ord.py tests/test_record_model_evidence.py tests/test_record_scenario.py tests/test_reference.py tests/test_refinement_candidates.py tests/test_reformulate_application.py tests/test_replacement_recheck.py tests/test_replay_requires_witness.py tests/test_antecedent_exclusion_lint.py tests/test_round7_byte_import.py tests/test_replay_reconstruction_reports.py tests/test_assemble_execution_log_chain.py tests/test_reconstruct_replay_sidecar.py tests/test_reqlinked_validation.py tests/test_retrieve_decision_event.py tests/test_review_charter_baseline.py tests/test_run_golden_path_live_llm.py tests/test_run_scenario.py tests/test_schema_registry.py tests/test_scenario_evidence.py tests/test_setup_repos.py tests/test_sigsum_monitor.py tests/test_sigsum_verify.py tests/test_sigsum_witness.py tests/test_update_mumei_agent_pin.py tests/test_validate_iteration2_bundle_tarball.py tests/test_verify_chain_evidence.py tests/test_verify_ci_evidence_pack.py tests/test_verify_distribution_reference.py -q --junitxml=reports/evidence-tests.xml
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3.md b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d5903e78630009038538b0dcabc5b2ef6ed506f1
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3.md
+@@ -0,0 +1,105 @@
++# Fresh consumer audit CI via pull request — sandbox-3 result (v0.7.4 readiness)
++
++**Sandbox-3 met the 600-second target: `validated` after 46.958 seconds.**
++The timed attempt started before the first clone of an empty public repo
++and ended after the GitHub-hosted artifact was downloaded and independently
++checked locally. This is one observation, not a latency guarantee or a
++claim that the checker proves the audited source correct.
++
++## Preconditions and fixed procedure
++
++The user authorized one non-writing permission probe outside the clock.
++In a separate scratch Git repo with an empty commit,
++`git push --dry-run https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3.git HEAD:refs/heads/main`
++returned exit `0`. After the probe, the repository API reported
++`size: 0`, public visibility and default branch `main`; the commits API
++returned `409: Git Repository is empty.`; `git ls-remote` returned no
++refs. The probe verified access to receive-pack without writing a commit
++or ref. We accepted the user's confirmation of the App's PR creation
++permission; the timed push and PR creation then succeeded.
++
++We used the [merged #781 v2 preregistration](https://github.com/mumei-lang/mumei-demo/blob/5b575fb0d73e5929222c8eb4a1f15fa545e5f416/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2.md).
++The exact `measure.sh` bytes matched SHA-256
++`c41a1a12cc4e07ca6450b29cd6a55f25cc962ba3ad21103d3841dabbb79b944d`
++before execution. We ran them once, without edits, retries, or
++`workflow_dispatch`. The unmodified starter came from demo commit
++`b1d1e98a8d66aacdd2507b9d0f9ad5e74146c194`, tree
++`e70eb3511ab1a4c916e8c9d9a155c3cabeffd1ce`; the two template tree listings
++matched by path, blob ID, and mode. Repository creation, App setup, the
++probe, and read-only preflight were outside the clock.
++
++## Timed milestones
++
++| Timeline event | UTC on 2026-12-06 | Seconds from clone start |
++|---|---|---:|
++| `clone-start` | 12:43:04.523637 | 0.000 |
++| `clone-completed` | 12:43:05.032822 | 0.509 |
++| `seed-commit-completed` | 12:43:05.266313 | 0.743 |
++| `seed-push-completed` | 12:43:06.673358 | 2.150 |
++| `template-copy-completed` | 12:43:06.905377 | 2.382 |
++| `template-commit-completed` | 12:43:07.139885 | 2.616 |
++| `template-push-completed` | 12:43:08.388175 | 3.864 |
++| `pr-create-completed` | 12:43:09.747445 | 5.224 |
++| `run-discovery-completed` | 12:43:17.333159 | 12.809 |
++| `run-watch-completed` | 12:43:49.398563 | 44.875 |
++| `run-metadata-completed` | 12:43:49.948984 | 45.425 |
++| `artifact-download-completed` | 12:43:51.088126 | 46.564 |
++| `checker-completed` | 12:43:51.481452 | 46.958 |
++
++[Sandbox PR #1](https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3/pull/1)
++used head `a22d49bbbd14f271064b3f81fbe1aa8e44621123` and seed/base
++`850378c1aa84643a64763b036f5285f2a1a77c5c`. GitHub recorded
++[run 47650851940](https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940)
++as `pull_request`, attempt 1, conclusion `success`.
++
++| GitHub timestamp | UTC on 2026-12-06 |
++|---|---|
++| Run `created_at` (queue-time proxy) | 12:43:13 |
++| Run `run_started_at` | 12:43:13 |
++| Audit job started / completed | 12:43:17 / 12:43:35 |
++| Hosted evidence-check job started / completed | 12:43:38 / 12:43:46 |
++
++Both hosted jobs concluded `success`. The **separate local checker**
++reported `validated`, one SARIF run and zero SARIF results. The
++client observation at 44.875 seconds is not a server completion
++timestamp. There were no timed errors or capture failures. The earlier
++sandbox attempts remain separate `not_reached` observations.
++
++## Digest pins and recheck
++
++The [capture directory](2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/)
++contains 52 captures including the pre-clock probe, timeline, PR, run,
++job, and artifact metadata, job logs, archive, extracted members, and
++checker output. [`pins.json`](2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pins.json)
++pins SHA-256 and byte count for **every** capture; altered captures also
++list the original byte count and SHA-256. The manifest and key captures
++are pinned here:
++
++| File | SHA-256 | Bytes |
++|---|---|---:|
++| `pins.json` | `c8f7d8c21af142bc6bf4e404ce3d691b9f35cf9ca8208c059c007d43c9b8ee0f` | 7,675 |
++| `pre-clock/probe.log` | `885bb010d07d4a3f1a93efd5542eb36bae22c634e004779ba87b21783dd52511` | 303 |
++| `pre-clock/post-probe-repo.json` | `41da2a335808aaf18015aa575f92c041e5331d465c3fe535c0604aa2c3f0c69b` | 113 |
++| `pre-clock/post-probe-commits.json` | `3219c624a5654c384fdc372f69b58a3942d6e803c23f6a877a656adc805c436f` | 133 |
++| `timeline.json` | `c7a4a3b2178b017219d5c4d9579d4a8cc2158bbc0a009f7597a2d795c27e6e40` | 3,769 |
++| `pr.json` | `95e3985b78edd23ca86e4e6d7c71e21fa9fbf91ce263ac8f5ac462bcc4d8c7cf` | 17,929 |
++| `run.json` | `380caad55dccd2f694a3a69e65a4626bbe8d99898b37f19248fd00f99934b1a9` | 15,077 |
++| `jobs.json` | `751161ab0da2c7ada591e1f396f09d48456b7efba5b74dde647155244dae6521` | 4,193 |
++| `jobs.log` | `c10723c7c114efda770f0634dd2819f429733dec7e1af8f1ba3f8635b753dc76` | 113,452 |
++| `artifacts.json` | `8b5b9acd8745eb3ab3b208380fbfd5ffbee0c0eb67d9dcc583a1ebfe2b2b3d3e` | 770 |
++| `checker.json` | `135030f9c6ef081ebc6d4b0eaca01ff54c1e858f83393764718dac8b564e411b` | 61 |
++| `artifact.zip` (redacted) | `110652a868855158a491c4edd8bb39390196783bd7767bd2e99abd92d0abb643` | 2,474 |
++| Original ZIP (kept private) | `4d9acf2fb15c9cb5d54459bc90d875f0a318f873fc93c08ff7e79275b7fdead0` | 2,597 |
++
++Before redaction, the ZIP matched the digest recorded by GitHub for
++artifact `15988795086`, and all eight members matched the downloaded
++files byte for byte. The raw ZIP contains runner paths in `audit.json`;
++the published ZIP was rebuilt with the redacted `audit.json`. The
++published contents match the published `downloaded/` files. Local
++workspace, runner-home and hosted tool-cache paths, Git proxy prefixes, and one backend
++artifact-storage URL were replaced in the affected logs and audit output.
++The other captures, including the timing and checker result, are unchanged.
++
++The offline test checks the manifest, recomputes the reported timings,
++joins the PR/run/jobs/artifact evidence, compares the published ZIP with
++the extracted captures, and runs the pinned checker again.
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/.gitattributes b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/.gitattributes
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa38955e50cd88a736bdad661e21e52d436258ca
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/.gitattributes
+@@ -0,0 +1,4 @@
++* -text
++jobs.log -diff
++run-watch.stdout whitespace=-blank-at-eof
++template-push.stderr whitespace=-blank-at-eol
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/artifact-download.stderr b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/artifact-download.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/artifact-download.stdout b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/artifact-download.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/artifact.zip b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/artifact.zip
+new file mode 100644
+index 0000000000000000000000000000000000000000..f1c0a6ae5012417989189269e5c22cc4ecb6dc99
+GIT binary patch
+literal 2474
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/artifacts.json b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/artifacts.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..015e3ad351d23f3c800d0f81887a3004e1a723d4
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/artifacts.json
+@@ -0,0 +1 @@
++{"total_count":1,"artifacts":[{"id":15988795086,"node_id":"MDg6QXJ0aWZhY3QxNTk4ODc5NTA4Ng==","name":"mumei-audit-evidence","size_in_bytes":2597,"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/artifacts/15988795086","archive_download_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/artifacts/15988795086/zip","expired":false,"digest":"sha256:4d9acf2fb15c9cb5d54459bc90d875f0a318f873fc93c08ff7e79275b7fdead0","created_at":"2026-12-06T12:43:31Z","updated_at":"2026-12-06T12:43:31Z","expires_at":"2027-03-06T12:43:14Z","workflow_run":{"id":47650851940,"repository_id":1485755357,"head_repository_id":1485755357,"head_branch":"consumer-audit","head_sha":"a22d49bbbd14f271064b3f81fbe1aa8e44621123"}}]}
+\ No newline at end of file
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/checker.json b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/checker.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..05833fa59a22c059e41835fb1e2bb84e3cce26a7
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/checker.json
+@@ -0,0 +1 @@
++{"sarif_results": 0, "sarif_runs": 1, "status": "validated"}
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/checker.stderr b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/checker.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/checker.stdout b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/checker.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..27ba77ddaf61532f217964734769a42cdabc17dc
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/checker.stdout
+@@ -0,0 +1 @@
++true
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/clone.stderr b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/clone.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..4e474d5b2d5d403519031964bbe53047fac90779
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/clone.stderr
+@@ -0,0 +1,2 @@
++Cloning into '<capture>/consumer'...
++warning: You appear to have cloned an empty repository.
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/clone.stdout b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/clone.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/consumer-template-tree.txt b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/consumer-template-tree.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..35d851b42078a08037b81dc1c65e40438fa13518
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/consumer-template-tree.txt
+@@ -0,0 +1,5 @@
++100644 blob 0f7d78dafc74bc8ab12b9e3ee043eb88b8c34c28	.github/workflows/mumei-audit.yml
++100644 blob 7f4b12e4c0b20a872c4e9d00d192a4f1f6146c0e	.gitignore
++100644 blob 1431da3873caa3e47c67b5983c516028aacd4f49	README.md
++100644 blob 5b38b28734994ed9d36b0f2f59f2498bb84f5939	src/example.py
++100644 blob f69f9119d2ec18cad2e08ea3e506fbad6f0a68d7	verify_audit_artifact.py
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/audit.json b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/audit.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..71551b68a012face36fbf9b31520bdd4d806f773
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/audit.json
+@@ -0,0 +1,105 @@
++{
++  "success": true,
++  "source_file": "<runner-home>/work/mumei-fresh-consumer-sandbox-3/mumei-fresh-consumer-sandbox-3/src/example.py",
++  "language": "python",
++  "spec_extracted": true,
++  "verification_status": "verified",
++  "spec_health_issues": [],
++  "verification_violations": [],
++  "counterexample_values": [],
++  "cross_validation_gaps": [],
++  "migration_hints": [],
++  "healed_files": [],
++  "heal_errors": [],
++  "trusted_atoms": [],
++  "next_steps": [
++    {
++      "priority": "info",
++      "action": "監査完了。追加の .mm 移行は不要",
++      "command": ""
++    },
++    {
++      "priority": "medium",
++      "action": "underspecified な意図を明文化（推測で補完しない）: add.requires",
++      "command": "mumei-agent validate-spec --input <spec> --format human",
++      "subjects": [
++        "add.requires"
++      ],
++      "subject_count": 1
++    }
++  ],
++  "body_ports": [],
++  "native_replays": [],
++  "scheduled_verification": null,
++  "scheduled_verification_check": null,
++  "finding_counts": {
++    "code": 0,
++    "confirmed": 0,
++    "spec": 0,
++    "model_limitations": 0,
++    "errors": 0
++  },
++  "findings": [],
++  "triage": {
++    "schema": "mumei.audit-triage/v1",
++    "refuted": [],
++    "verified": [
++      "<runner-home>/work/mumei-fresh-consumer-sandbox-3/mumei-fresh-consumer-sandbox-3/src/example.py"
++    ],
++    "unverifiable": {
++      "skipped_rate_limited": [],
++      "timeout": [],
++      "encoding_gap": [],
++      "no_function_declarations": [],
++      "other": []
++    },
++    "counts": {
++      "refuted": 0,
++      "verified": 1,
++      "unverifiable": 0,
++      "unverifiable_by_cause": {
++        "skipped_rate_limited": 0,
++        "timeout": 0,
++        "encoding_gap": 0,
++        "no_function_declarations": 0,
++        "other": 0
++      }
++    }
++  },
++  "llm_usage": null,
++  "function_verification": {
++    "add": "unverifiable"
++  },
++  "spec_provenance": {
++    "add": {
++      "requires": [
++        {
++          "clause": "true",
++          "source": "none",
++          "quote": null,
++          "line": null
++        }
++      ],
++      "ensures": [
++        {
++          "clause": "result == left + right",
++          "source": "none",
++          "quote": null,
++          "line": null
++        }
++      ]
++    }
++  },
++  "finding_summary": {
++    "schema": "mumei.audit-finding-summary/v1",
++    "total": 0,
++    "actionable": 0,
++    "non_actionable": 0,
++    "by_bucket": {}
++  },
++  "proof_certificate": null,
++  "lean_bridge": null,
++  "report": "Audit passed: <runner-home>/work/mumei-fresh-consumer-sandbox-3/mumei-fresh-consumer-sandbox-3/src/example.py\nlanguage: python\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: add.requires\n    command: mumei-agent validate-spec --input <spec> --format human",
++  "errors": [],
++  "skipped_rate_limited": false
++}
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/audit.sarif b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/audit.sarif
+new file mode 100644
+index 0000000000000000000000000000000000000000..38bcc70fdb9a0828003de189abe84a2ba42d26b9
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/audit.sarif
+@@ -0,0 +1,67 @@
++{
++  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
++  "runs": [
++    {
++      "results": [],
++      "tool": {
++        "driver": {
++          "informationUri": "https://github.com/mumei-lang/mumei-agent",
++          "name": "mumei-agent audit",
++          "rules": [
++            {
++              "defaultConfiguration": {
++                "level": "error"
++              },
++              "id": "mumei.audit/verification-violation",
++              "name": "VerificationViolation",
++              "shortDescription": {
++                "text": "Evidence against the audited code"
++              }
++            },
++            {
++              "defaultConfiguration": {
++                "level": "warning"
++              },
++              "id": "mumei.audit/spec-health",
++              "name": "SpecHealthDiagnostic",
++              "shortDescription": {
++                "text": "Evidence against the extracted specification"
++              }
++            },
++            {
++              "defaultConfiguration": {
++                "level": "warning"
++              },
++              "id": "mumei.audit/cross-validation-gap",
++              "name": "CrossValidationGap",
++              "shortDescription": {
++                "text": "Spec/code cross-validation gap requiring review"
++              }
++            },
++            {
++              "defaultConfiguration": {
++                "level": "warning"
++              },
++              "id": "mumei.audit/trusted-atom",
++              "name": "TrustedAtom",
++              "shortDescription": {
++                "text": "Trusted atom bypasses Z3 verification"
++              }
++            },
++            {
++              "defaultConfiguration": {
++                "level": "error"
++              },
++              "id": "mumei.audit/audit-error",
++              "name": "AuditError",
++              "shortDescription": {
++                "text": "Audit could not complete normally"
++              }
++            }
++          ]
++        }
++      }
++    }
++  ],
++  "version": "2.1.0"
++}
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/audit.stderr.log b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/audit.stderr.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/audit.stdout.log b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/audit.stdout.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/timing/audit_end b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/timing/audit_end
+new file mode 100644
+index 0000000000000000000000000000000000000000..4bc37b1641f59f45b3677d05d8a7464a5ec4d08c
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/timing/audit_end
+@@ -0,0 +1 @@
++1796561010
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/timing/audit_start b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/timing/audit_start
+new file mode 100644
+index 0000000000000000000000000000000000000000..f7c91c2723a6e1f16c386e4f0911794877a14652
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/timing/audit_start
+@@ -0,0 +1 @@
++1796561008
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/timing/setup_end b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/timing/setup_end
+new file mode 100644
+index 0000000000000000000000000000000000000000..f7c91c2723a6e1f16c386e4f0911794877a14652
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/timing/setup_end
+@@ -0,0 +1 @@
++1796561008
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/timing/start b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/timing/start
+new file mode 100644
+index 0000000000000000000000000000000000000000..247307f0b87d1afcb5903e7e8226e4436ec4fc31
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/downloaded/timing/start
+@@ -0,0 +1 @@
++1796561004
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/driver.log b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/driver.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..ac3329ff0d1b00481e56cf10317a3a3cef14fc87
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/driver.log
+@@ -0,0 +1,4 @@
++CONSUMER.md: OK
++src/example.py: OK
++true
++true
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/jobs.json b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/jobs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f3129a67603f3654752f117370ab5d6197336d6e
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/jobs.json
+@@ -0,0 +1 @@
++[{"total_count":2,"jobs":[{"id":146086318013,"run_id":47650851940,"workflow_name":"Mumei audit","head_branch":"consumer-audit","run_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940","run_attempt":1,"node_id":"CR_kwDOWI7T3c8AAAAiA2xPvQ","head_sha":"a22d49bbbd14f271064b3f81fbe1aa8e44621123","url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/jobs/146086318013","html_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/job/146086318013","status":"completed","conclusion":"success","created_at":"2026-12-06T12:43:14Z","started_at":"2026-12-06T12:43:17Z","completed_at":"2026-12-06T12:43:35Z","name":"audit","steps":[{"name":"Set up job","status":"completed","conclusion":"success","number":1,"started_at":"2026-12-06T12:43:18Z","completed_at":"2026-12-06T12:43:22Z"},{"name":"Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683","status":"completed","conclusion":"success","number":2,"started_at":"2026-12-06T12:43:22Z","completed_at":"2026-12-06T12:43:24Z"},{"name":"Run deterministic Mumei audit","status":"completed","conclusion":"success","number":3,"started_at":"2026-12-06T12:43:24Z","completed_at":"2026-12-06T12:43:31Z"},{"name":"Post Run deterministic Mumei audit","status":"completed","conclusion":"success","number":5,"started_at":"2026-12-06T12:43:31Z","completed_at":"2026-12-06T12:43:33Z"},{"name":"Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683","status":"completed","conclusion":"success","number":6,"started_at":"2026-12-06T12:43:33Z","completed_at":"2026-12-06T12:43:33Z"},{"name":"Complete job","status":"completed","conclusion":"success","number":7,"started_at":"2026-12-06T12:43:33Z","completed_at":"2026-12-06T12:43:33Z"}],"check_run_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/check-runs/146086318013","labels":["ubuntu-latest"],"runner_id":1000048163,"runner_name":"GitHub Actions 1000048163","runner_group_id":0,"runner_group_name":"GitHub Actions"},{"id":146086419185,"run_id":47650851940,"workflow_name":"Mumei audit","head_branch":"consumer-audit","run_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940","run_attempt":1,"node_id":"CR_kwDOWI7T3c8AAAAiA23a8Q","head_sha":"a22d49bbbd14f271064b3f81fbe1aa8e44621123","url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/jobs/146086419185","html_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/job/146086419185","status":"completed","conclusion":"success","created_at":"2026-12-06T12:43:35Z","started_at":"2026-12-06T12:43:38Z","completed_at":"2026-12-06T12:43:46Z","name":"verify-downloaded-evidence","steps":[{"name":"Set up job","status":"completed","conclusion":"success","number":1,"started_at":"2026-12-06T12:43:39Z","completed_at":"2026-12-06T12:43:40Z"},{"name":"Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683","status":"completed","conclusion":"success","number":2,"started_at":"2026-12-06T12:43:40Z","completed_at":"2026-12-06T12:43:41Z"},{"name":"Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093","status":"completed","conclusion":"success","number":3,"started_at":"2026-12-06T12:43:41Z","completed_at":"2026-12-06T12:43:42Z"},{"name":"Check audit evidence files independently of the audit verdict","status":"completed","conclusion":"success","number":4,"started_at":"2026-12-06T12:43:43Z","completed_at":"2026-12-06T12:43:43Z"},{"name":"Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683","status":"completed","conclusion":"success","number":8,"started_at":"2026-12-06T12:43:43Z","completed_at":"2026-12-06T12:43:43Z"},{"name":"Complete job","status":"completed","conclusion":"success","number":9,"started_at":"2026-12-06T12:43:43Z","completed_at":"2026-12-06T12:43:43Z"}],"check_run_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/check-runs/146086419185","labels":["ubuntu-latest"],"runner_id":1000048164,"runner_name":"GitHub Actions 1000048164","runner_group_id":0,"runner_group_name":"GitHub Actions"}]}]
+\ No newline at end of file
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/jobs.log b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/jobs.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..075209e77b1761a7d7bdd46ca583d3e58a5c2ea4
+GIT binary patch
+literal 113452
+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
+I8lv?70KCLzsQ>@~
+
+literal 0
+HcmV?d00001
+
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/local.stderr b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/local.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..31b5ebdb0321d384cffbe292e36bd26f242530a1
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/local.stderr
+@@ -0,0 +1 @@
++Switched to a new branch 'consumer-audit'
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pins.json b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pins.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..df1b3a2cf19e717194fd592fd3a95abd4b2c087f
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pins.json
+@@ -0,0 +1,238 @@
++{
++  "artifact-download.stderr": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "artifact-download.stdout": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "artifact.zip": {
++    "bytes": 2474,
++    "original": {
++      "bytes": 2597,
++      "sha256": "4d9acf2fb15c9cb5d54459bc90d875f0a318f873fc93c08ff7e79275b7fdead0"
++    },
++    "sha256": "110652a868855158a491c4edd8bb39390196783bd7767bd2e99abd92d0abb643"
++  },
++  "artifacts.json": {
++    "bytes": 770,
++    "sha256": "8b5b9acd8745eb3ab3b208380fbfd5ffbee0c0eb67d9dcc583a1ebfe2b2b3d3e"
++  },
++  "checker.json": {
++    "bytes": 61,
++    "sha256": "135030f9c6ef081ebc6d4b0eaca01ff54c1e858f83393764718dac8b564e411b"
++  },
++  "checker.stderr": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "checker.stdout": {
++    "bytes": 5,
++    "sha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74"
++  },
++  "clone.stderr": {
++    "bytes": 93,
++    "original": {
++      "bytes": 124,
++      "sha256": "0ee83d8652a3c0f3e444f13a1dd1fbfc1b32094afb929da098fcfcd05ca628d7"
++    },
++    "sha256": "3d1a2a2168bdbf9a13ad604e10563502d38d1bf7b4ed50fb5f0e58c78f541cbb"
++  },
++  "clone.stdout": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "consumer-template-tree.txt": {
++    "bytes": 360,
++    "sha256": "7a964b5838eced96c9278c955aa22ac18bdd1072534bcd6c916e086828145a88"
++  },
++  "downloaded/audit.json": {
++    "bytes": 3239,
++    "original": {
++      "bytes": 3236,
++      "sha256": "0326ebc607c1393e4671fac1ea114e03a5e93702e6a122bb20020e8bc9efbd42"
++    },
++    "sha256": "398e4d09679b9bd7211fa502b988a0935688e6223a1764faeed0d35952c2c32f"
++  },
++  "downloaded/audit.sarif": {
++    "bytes": 1991,
++    "sha256": "7a4a6b06bb0c4dc2640898e44ceaa81db88d101c9f3813add86542120929d638"
++  },
++  "downloaded/audit.stderr.log": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "downloaded/audit.stdout.log": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "downloaded/timing/audit_end": {
++    "bytes": 11,
++    "sha256": "b3f7b8c32ec24445805c4a214c3022cfc035879dc01d673ee608682f3f3eebe4"
++  },
++  "downloaded/timing/audit_start": {
++    "bytes": 11,
++    "sha256": "17b4ac28435d6c55946b0d54a72bbbb64598dcb2ac21c17d0a8ca01bbd4d0e29"
++  },
++  "downloaded/timing/setup_end": {
++    "bytes": 11,
++    "sha256": "17b4ac28435d6c55946b0d54a72bbbb64598dcb2ac21c17d0a8ca01bbd4d0e29"
++  },
++  "downloaded/timing/start": {
++    "bytes": 11,
++    "sha256": "11399d6e81e7b9febceaa9034688624a97af705ba39864a35dd352e06c66d0ad"
++  },
++  "driver.log": {
++    "bytes": 45,
++    "sha256": "6a2826f113aa0b8825ff4a18ed78ac1d219d389a9db3ed6260ddec05338ad8eb"
++  },
++  "jobs.json": {
++    "bytes": 4193,
++    "sha256": "751161ab0da2c7ada591e1f396f09d48456b7efba5b74dde647155244dae6521"
++  },
++  "jobs.log": {
++    "bytes": 113452,
++    "original": {
++      "bytes": 113643,
++      "sha256": "f3be20f9ec8b23410730505b3288002bbd67386adc378a625367dbdb7a0b8aaf"
++    },
++    "sha256": "c10723c7c114efda770f0634dd2819f429733dec7e1af8f1ba3f8635b753dc76"
++  },
++  "local.stderr": {
++    "bytes": 42,
++    "sha256": "83b1880004c792d71ba9abe51caabe7079f086da97c636a8ef03a08d3f26de38"
++  },
++  "pr-create.stderr": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "pr-create.stdout": {
++    "bytes": 17929,
++    "sha256": "95e3985b78edd23ca86e4e6d7c71e21fa9fbf91ce263ac8f5ac462bcc4d8c7cf"
++  },
++  "pr.json": {
++    "bytes": 17929,
++    "sha256": "95e3985b78edd23ca86e4e6d7c71e21fa9fbf91ce263ac8f5ac462bcc4d8c7cf"
++  },
++  "pre-clock/post-probe-commits.json": {
++    "bytes": 133,
++    "sha256": "3219c624a5654c384fdc372f69b58a3942d6e803c23f6a877a656adc805c436f"
++  },
++  "pre-clock/post-probe-commits.stderr": {
++    "bytes": 40,
++    "sha256": "8ad4864d4c038a9b138c644b48945acd9b7f6bb28b8a755ac2e4ebeb83b80acf"
++  },
++  "pre-clock/post-probe-refs.txt": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "pre-clock/post-probe-repo.json": {
++    "bytes": 113,
++    "sha256": "41da2a335808aaf18015aa575f92c041e5331d465c3fe535c0604aa2c3f0c69b"
++  },
++  "pre-clock/probe.log": {
++    "bytes": 303,
++    "original": {
++      "bytes": 326,
++      "sha256": "89d9e118a09c30ba066d445c14634909fa12b619c3ec5764f2c1f32da24cb4b5"
++    },
++    "sha256": "885bb010d07d4a3f1a93efd5542eb36bae22c634e004779ba87b21783dd52511"
++  },
++  "preflight-refs.txt": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "preflight.tsv": {
++    "bytes": 12,
++    "sha256": "771139e1e6e4465bc0d73e719a8e01eab508ebf2d1936d1a7e893452dc4b89d6"
++  },
++  "run-discovery.stderr": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "run-discovery.stdout": {
++    "bytes": 12,
++    "sha256": "05c6756c687609c1a85d4b496675c626e94d2687a84447dbfe27fff3f2d6592c"
++  },
++  "run-metadata.stderr": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "run-metadata.stdout": {
++    "bytes": 15077,
++    "sha256": "380caad55dccd2f694a3a69e65a4626bbe8d99898b37f19248fd00f99934b1a9"
++  },
++  "run-search.json": {
++    "bytes": 15105,
++    "sha256": "6d8fe2719984f77fc933bc0ae05738af620f58813a97733bc206724379d29e0d"
++  },
++  "run-watch.stderr": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "run-watch.stdout": {
++    "bytes": 8509,
++    "sha256": "0e7a7e7dec26a3a70cd700b30837aebce7f060be2a74d81cb8101f5ddf23306e"
++  },
++  "run.json": {
++    "bytes": 15077,
++    "sha256": "380caad55dccd2f694a3a69e65a4626bbe8d99898b37f19248fd00f99934b1a9"
++  },
++  "seed-commit.stderr": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "seed-commit.stdout": {
++    "bytes": 124,
++    "sha256": "6be4997a10dcf06cfb346822f30c93947613c81b7211d9df0651c322166352d7"
++  },
++  "seed-push.stderr": {
++    "bytes": 106,
++    "original": {
++      "bytes": 129,
++      "sha256": "7f31109e58619c61c3fdc06d07c65ef9734be070dd826b7f287855c09eb08a29"
++    },
++    "sha256": "07217a20c4697694658e3b1380672a71208a16fd2126dbe3c81b85eb73d436d2"
++  },
++  "seed-push.stdout": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "template-commit.stderr": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "template-commit.stdout": {
++    "bytes": 287,
++    "sha256": "c858762bbd8824c7b23970156e9f738c1403dd26add0fb0746a3dadaec59f0b5"
++  },
++  "template-copy.stderr": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "template-copy.stdout": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "template-push.stderr": {
++    "bytes": 322,
++    "original": {
++      "bytes": 345,
++      "sha256": "eeaa86f76d33ac5da5b8dab5ddf80a79d59adcd940aa5606856c688751a5ea6d"
++    },
++    "sha256": "7e86594ee2cec1c1fd30d7df16049ea3b78300053dee7ad830f0bb9f2645172c"
++  },
++  "template-push.stdout": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "template-tree.txt": {
++    "bytes": 360,
++    "sha256": "7a964b5838eced96c9278c955aa22ac18bdd1072534bcd6c916e086828145a88"
++  },
++  "timeline.json": {
++    "bytes": 3769,
++    "sha256": "c7a4a3b2178b017219d5c4d9579d4a8cc2158bbc0a009f7597a2d795c27e6e40"
++  }
++}
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pr-create.stderr b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pr-create.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pr-create.stdout b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pr-create.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..44edead426c67751f931e21e31bb45ad35d99aef
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pr-create.stdout
+@@ -0,0 +1 @@
++{"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/1","id":5675533724,"node_id":"PR_kwDOWI7T3c8AAAABUknFnA","html_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3/pull/1","diff_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3/pull/1.diff","patch_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3/pull/1.patch","issue_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/1","number":1,"state":"open","locked":false,"title":"Adopt Mumei audit CI","user":{"login":"devin-ai-integration[bot]","id":158243242,"node_id":"BOT_kgDOCW6Zqg","avatar_url":"https://avatars.githubusercontent.com/in/811515?v=4","gravatar_id":"","url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D","html_url":"https://github.com/apps/devin-ai-integration","followers_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/followers","following_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/following{/other_user}","gists_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/gists{/gist_id}","starred_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/subscriptions","organizations_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/orgs","repos_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/repos","events_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/events{/privacy}","received_events_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/received_events","type":"Bot","user_view_type":"public","site_admin":false},"body":"Install the pinned audit-only starter.","created_at":"2026-12-06T12:43:09Z","updated_at":"2026-12-06T12:43:09Z","closed_at":null,"merged_at":null,"merge_commit_sha":null,"assignees":[],"requested_reviewers":[],"requested_teams":[],"labels":[],"milestone":null,"draft":false,"commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/1/commits","review_comments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/1/comments","review_comment_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/comments{/number}","comments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/1/comments","statuses_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/statuses/a22d49bbbd14f271064b3f81fbe1aa8e44621123","head":{"label":"mumei-lang:consumer-audit","ref":"consumer-audit","sha":"a22d49bbbd14f271064b3f81fbe1aa8e44621123","user":{"login":"mumei-lang","id":264798120,"node_id":"O_kgDOD8h_qA","avatar_url":"https://avatars.githubusercontent.com/u/264798120?v=4","gravatar_id":"","url":"https://api.github.com/users/mumei-lang","html_url":"https://github.com/mumei-lang","followers_url":"https://api.github.com/users/mumei-lang/followers","following_url":"https://api.github.com/users/mumei-lang/following{/other_user}","gists_url":"https://api.github.com/users/mumei-lang/gists{/gist_id}","starred_url":"https://api.github.com/users/mumei-lang/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/mumei-lang/subscriptions","organizations_url":"https://api.github.com/users/mumei-lang/orgs","repos_url":"https://api.github.com/users/mumei-lang/repos","events_url":"https://api.github.com/users/mumei-lang/events{/privacy}","received_events_url":"https://api.github.com/users/mumei-lang/received_events","type":"Organization","user_view_type":"public","site_admin":false},"repo":{"id":1485755357,"node_id":"R_kgDOWI7T3Q","name":"mumei-fresh-consumer-sandbox-3","full_name":"mumei-lang/mumei-fresh-consumer-sandbox-3","private":false,"owner":{"login":"mumei-lang","id":264798120,"node_id":"O_kgDOD8h_qA","avatar_url":"https://avatars.githubusercontent.com/u/264798120?v=4","gravatar_id":"","url":"https://api.github.com/users/mumei-lang","html_url":"https://github.com/mumei-lang","followers_url":"https://api.github.com/users/mumei-lang/followers","following_url":"https://api.github.com/users/mumei-lang/following{/other_user}","gists_url":"https://api.github.com/users/mumei-lang/gists{/gist_id}","starred_url":"https://api.github.com/users/mumei-lang/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/mumei-lang/subscriptions","organizations_url":"https://api.github.com/users/mumei-lang/orgs","repos_url":"https://api.github.com/users/mumei-lang/repos","events_url":"https://api.github.com/users/mumei-lang/events{/privacy}","received_events_url":"https://api.github.com/users/mumei-lang/received_events","type":"Organization","user_view_type":"public","site_admin":false},"html_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3","description":null,"fork":false,"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3","forks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/forks","keys_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/keys{/key_id}","collaborators_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/collaborators{/collaborator}","teams_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/teams","hooks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/hooks","issue_events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/events{/number}","events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/events","assignees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/assignees{/user}","branches_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/branches{/branch}","tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/tags","blobs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/blobs{/sha}","git_tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/tags{/sha}","git_refs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/refs{/sha}","trees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/trees{/sha}","statuses_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/statuses/{sha}","languages_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/languages","stargazers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/stargazers","contributors_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contributors","subscribers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscribers","subscription_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscription","commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/commits{/sha}","git_commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/commits{/sha}","comments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/comments{/number}","issue_comment_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/comments{/number}","contents_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contents/{+path}","compare_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/compare/{base}...{head}","merges_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/merges","archive_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/{archive_format}{/ref}","downloads_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/downloads","issues_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues{/number}","pulls_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls{/number}","milestones_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/milestones{/number}","notifications_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/notifications{?since,all,participating}","labels_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/labels{/name}","releases_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/releases{/id}","deployments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/deployments","created_at":"2026-12-06T12:40:16Z","updated_at":"2026-12-06T12:40:18Z","pushed_at":"2026-12-06T12:43:07Z","git_url":"git://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3.git","ssh_url":"git@github.com:mumei-lang/mumei-fresh-consumer-sandbox-3.git","clone_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3.git","svn_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3","homepage":null,"size":0,"stargazers_count":0,"watchers_count":0,"language":null,"has_issues":true,"has_projects":true,"has_downloads":false,"has_wiki":true,"has_pages":false,"has_discussions":false,"forks_count":0,"mirror_url":null,"archived":false,"disabled":false,"open_issues_count":1,"license":null,"allow_forking":true,"is_template":false,"web_commit_signoff_required":false,"has_pull_requests":true,"pull_request_creation_policy":"all","topics":[],"visibility":"public","forks":0,"open_issues":1,"watchers":0,"default_branch":"main"}},"base":{"label":"mumei-lang:main","ref":"main","sha":"850378c1aa84643a64763b036f5285f2a1a77c5c","user":{"login":"mumei-lang","id":264798120,"node_id":"O_kgDOD8h_qA","avatar_url":"https://avatars.githubusercontent.com/u/264798120?v=4","gravatar_id":"","url":"https://api.github.com/users/mumei-lang","html_url":"https://github.com/mumei-lang","followers_url":"https://api.github.com/users/mumei-lang/followers","following_url":"https://api.github.com/users/mumei-lang/following{/other_user}","gists_url":"https://api.github.com/users/mumei-lang/gists{/gist_id}","starred_url":"https://api.github.com/users/mumei-lang/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/mumei-lang/subscriptions","organizations_url":"https://api.github.com/users/mumei-lang/orgs","repos_url":"https://api.github.com/users/mumei-lang/repos","events_url":"https://api.github.com/users/mumei-lang/events{/privacy}","received_events_url":"https://api.github.com/users/mumei-lang/received_events","type":"Organization","user_view_type":"public","site_admin":false},"repo":{"id":1485755357,"node_id":"R_kgDOWI7T3Q","name":"mumei-fresh-consumer-sandbox-3","full_name":"mumei-lang/mumei-fresh-consumer-sandbox-3","private":false,"owner":{"login":"mumei-lang","id":264798120,"node_id":"O_kgDOD8h_qA","avatar_url":"https://avatars.githubusercontent.com/u/264798120?v=4","gravatar_id":"","url":"https://api.github.com/users/mumei-lang","html_url":"https://github.com/mumei-lang","followers_url":"https://api.github.com/users/mumei-lang/followers","following_url":"https://api.github.com/users/mumei-lang/following{/other_user}","gists_url":"https://api.github.com/users/mumei-lang/gists{/gist_id}","starred_url":"https://api.github.com/users/mumei-lang/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/mumei-lang/subscriptions","organizations_url":"https://api.github.com/users/mumei-lang/orgs","repos_url":"https://api.github.com/users/mumei-lang/repos","events_url":"https://api.github.com/users/mumei-lang/events{/privacy}","received_events_url":"https://api.github.com/users/mumei-lang/received_events","type":"Organization","user_view_type":"public","site_admin":false},"html_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3","description":null,"fork":false,"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3","forks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/forks","keys_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/keys{/key_id}","collaborators_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/collaborators{/collaborator}","teams_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/teams","hooks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/hooks","issue_events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/events{/number}","events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/events","assignees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/assignees{/user}","branches_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/branches{/branch}","tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/tags","blobs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/blobs{/sha}","git_tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/tags{/sha}","git_refs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/refs{/sha}","trees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/trees{/sha}","statuses_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/statuses/{sha}","languages_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/languages","stargazers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/stargazers","contributors_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contributors","subscribers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscribers","subscription_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscription","commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/commits{/sha}","git_commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/commits{/sha}","comments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/comments{/number}","issue_comment_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/comments{/number}","contents_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contents/{+path}","compare_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/compare/{base}...{head}","merges_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/merges","archive_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/{archive_format}{/ref}","downloads_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/downloads","issues_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues{/number}","pulls_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls{/number}","milestones_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/milestones{/number}","notifications_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/notifications{?since,all,participating}","labels_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/labels{/name}","releases_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/releases{/id}","deployments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/deployments","created_at":"2026-12-06T12:40:16Z","updated_at":"2026-12-06T12:40:18Z","pushed_at":"2026-12-06T12:43:07Z","git_url":"git://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3.git","ssh_url":"git@github.com:mumei-lang/mumei-fresh-consumer-sandbox-3.git","clone_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3.git","svn_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3","homepage":null,"size":0,"stargazers_count":0,"watchers_count":0,"language":null,"has_issues":true,"has_projects":true,"has_downloads":false,"has_wiki":true,"has_pages":false,"has_discussions":false,"forks_count":0,"mirror_url":null,"archived":false,"disabled":false,"open_issues_count":1,"license":null,"allow_forking":true,"is_template":false,"web_commit_signoff_required":false,"has_pull_requests":true,"pull_request_creation_policy":"all","topics":[],"visibility":"public","forks":0,"open_issues":1,"watchers":0,"default_branch":"main"}},"_links":{"self":{"href":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/1"},"html":{"href":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3/pull/1"},"issue":{"href":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/1"},"comments":{"href":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/1/comments"},"review_comments":{"href":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/1/comments"},"review_comment":{"href":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/comments{/number}"},"commits":{"href":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/1/commits"},"statuses":{"href":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/statuses/a22d49bbbd14f271064b3f81fbe1aa8e44621123"}},"author_association":"NONE","auto_merge":null,"assignee":null,"active_lock_reason":null,"merged":false,"mergeable":null,"rebaseable":null,"mergeable_state":"unknown","merged_by":null,"comments":0,"review_comments":0,"maintainer_can_modify":false,"commits":1,"additions":200,"deletions":0,"changed_files":5}
+\ No newline at end of file
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pr.json b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pr.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..44edead426c67751f931e21e31bb45ad35d99aef
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pr.json
+@@ -0,0 +1 @@
++{"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/1","id":5675533724,"node_id":"PR_kwDOWI7T3c8AAAABUknFnA","html_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3/pull/1","diff_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3/pull/1.diff","patch_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3/pull/1.patch","issue_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/1","number":1,"state":"open","locked":false,"title":"Adopt Mumei audit CI","user":{"login":"devin-ai-integration[bot]","id":158243242,"node_id":"BOT_kgDOCW6Zqg","avatar_url":"https://avatars.githubusercontent.com/in/811515?v=4","gravatar_id":"","url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D","html_url":"https://github.com/apps/devin-ai-integration","followers_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/followers","following_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/following{/other_user}","gists_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/gists{/gist_id}","starred_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/subscriptions","organizations_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/orgs","repos_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/repos","events_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/events{/privacy}","received_events_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/received_events","type":"Bot","user_view_type":"public","site_admin":false},"body":"Install the pinned audit-only starter.","created_at":"2026-12-06T12:43:09Z","updated_at":"2026-12-06T12:43:09Z","closed_at":null,"merged_at":null,"merge_commit_sha":null,"assignees":[],"requested_reviewers":[],"requested_teams":[],"labels":[],"milestone":null,"draft":false,"commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/1/commits","review_comments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/1/comments","review_comment_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/comments{/number}","comments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/1/comments","statuses_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/statuses/a22d49bbbd14f271064b3f81fbe1aa8e44621123","head":{"label":"mumei-lang:consumer-audit","ref":"consumer-audit","sha":"a22d49bbbd14f271064b3f81fbe1aa8e44621123","user":{"login":"mumei-lang","id":264798120,"node_id":"O_kgDOD8h_qA","avatar_url":"https://avatars.githubusercontent.com/u/264798120?v=4","gravatar_id":"","url":"https://api.github.com/users/mumei-lang","html_url":"https://github.com/mumei-lang","followers_url":"https://api.github.com/users/mumei-lang/followers","following_url":"https://api.github.com/users/mumei-lang/following{/other_user}","gists_url":"https://api.github.com/users/mumei-lang/gists{/gist_id}","starred_url":"https://api.github.com/users/mumei-lang/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/mumei-lang/subscriptions","organizations_url":"https://api.github.com/users/mumei-lang/orgs","repos_url":"https://api.github.com/users/mumei-lang/repos","events_url":"https://api.github.com/users/mumei-lang/events{/privacy}","received_events_url":"https://api.github.com/users/mumei-lang/received_events","type":"Organization","user_view_type":"public","site_admin":false},"repo":{"id":1485755357,"node_id":"R_kgDOWI7T3Q","name":"mumei-fresh-consumer-sandbox-3","full_name":"mumei-lang/mumei-fresh-consumer-sandbox-3","private":false,"owner":{"login":"mumei-lang","id":264798120,"node_id":"O_kgDOD8h_qA","avatar_url":"https://avatars.githubusercontent.com/u/264798120?v=4","gravatar_id":"","url":"https://api.github.com/users/mumei-lang","html_url":"https://github.com/mumei-lang","followers_url":"https://api.github.com/users/mumei-lang/followers","following_url":"https://api.github.com/users/mumei-lang/following{/other_user}","gists_url":"https://api.github.com/users/mumei-lang/gists{/gist_id}","starred_url":"https://api.github.com/users/mumei-lang/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/mumei-lang/subscriptions","organizations_url":"https://api.github.com/users/mumei-lang/orgs","repos_url":"https://api.github.com/users/mumei-lang/repos","events_url":"https://api.github.com/users/mumei-lang/events{/privacy}","received_events_url":"https://api.github.com/users/mumei-lang/received_events","type":"Organization","user_view_type":"public","site_admin":false},"html_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3","description":null,"fork":false,"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3","forks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/forks","keys_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/keys{/key_id}","collaborators_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/collaborators{/collaborator}","teams_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/teams","hooks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/hooks","issue_events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/events{/number}","events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/events","assignees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/assignees{/user}","branches_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/branches{/branch}","tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/tags","blobs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/blobs{/sha}","git_tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/tags{/sha}","git_refs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/refs{/sha}","trees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/trees{/sha}","statuses_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/statuses/{sha}","languages_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/languages","stargazers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/stargazers","contributors_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contributors","subscribers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscribers","subscription_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscription","commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/commits{/sha}","git_commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/commits{/sha}","comments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/comments{/number}","issue_comment_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/comments{/number}","contents_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contents/{+path}","compare_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/compare/{base}...{head}","merges_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/merges","archive_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/{archive_format}{/ref}","downloads_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/downloads","issues_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues{/number}","pulls_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls{/number}","milestones_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/milestones{/number}","notifications_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/notifications{?since,all,participating}","labels_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/labels{/name}","releases_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/releases{/id}","deployments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/deployments","created_at":"2026-12-06T12:40:16Z","updated_at":"2026-12-06T12:40:18Z","pushed_at":"2026-12-06T12:43:07Z","git_url":"git://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3.git","ssh_url":"git@github.com:mumei-lang/mumei-fresh-consumer-sandbox-3.git","clone_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3.git","svn_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3","homepage":null,"size":0,"stargazers_count":0,"watchers_count":0,"language":null,"has_issues":true,"has_projects":true,"has_downloads":false,"has_wiki":true,"has_pages":false,"has_discussions":false,"forks_count":0,"mirror_url":null,"archived":false,"disabled":false,"open_issues_count":1,"license":null,"allow_forking":true,"is_template":false,"web_commit_signoff_required":false,"has_pull_requests":true,"pull_request_creation_policy":"all","topics":[],"visibility":"public","forks":0,"open_issues":1,"watchers":0,"default_branch":"main"}},"base":{"label":"mumei-lang:main","ref":"main","sha":"850378c1aa84643a64763b036f5285f2a1a77c5c","user":{"login":"mumei-lang","id":264798120,"node_id":"O_kgDOD8h_qA","avatar_url":"https://avatars.githubusercontent.com/u/264798120?v=4","gravatar_id":"","url":"https://api.github.com/users/mumei-lang","html_url":"https://github.com/mumei-lang","followers_url":"https://api.github.com/users/mumei-lang/followers","following_url":"https://api.github.com/users/mumei-lang/following{/other_user}","gists_url":"https://api.github.com/users/mumei-lang/gists{/gist_id}","starred_url":"https://api.github.com/users/mumei-lang/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/mumei-lang/subscriptions","organizations_url":"https://api.github.com/users/mumei-lang/orgs","repos_url":"https://api.github.com/users/mumei-lang/repos","events_url":"https://api.github.com/users/mumei-lang/events{/privacy}","received_events_url":"https://api.github.com/users/mumei-lang/received_events","type":"Organization","user_view_type":"public","site_admin":false},"repo":{"id":1485755357,"node_id":"R_kgDOWI7T3Q","name":"mumei-fresh-consumer-sandbox-3","full_name":"mumei-lang/mumei-fresh-consumer-sandbox-3","private":false,"owner":{"login":"mumei-lang","id":264798120,"node_id":"O_kgDOD8h_qA","avatar_url":"https://avatars.githubusercontent.com/u/264798120?v=4","gravatar_id":"","url":"https://api.github.com/users/mumei-lang","html_url":"https://github.com/mumei-lang","followers_url":"https://api.github.com/users/mumei-lang/followers","following_url":"https://api.github.com/users/mumei-lang/following{/other_user}","gists_url":"https://api.github.com/users/mumei-lang/gists{/gist_id}","starred_url":"https://api.github.com/users/mumei-lang/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/mumei-lang/subscriptions","organizations_url":"https://api.github.com/users/mumei-lang/orgs","repos_url":"https://api.github.com/users/mumei-lang/repos","events_url":"https://api.github.com/users/mumei-lang/events{/privacy}","received_events_url":"https://api.github.com/users/mumei-lang/received_events","type":"Organization","user_view_type":"public","site_admin":false},"html_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3","description":null,"fork":false,"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3","forks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/forks","keys_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/keys{/key_id}","collaborators_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/collaborators{/collaborator}","teams_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/teams","hooks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/hooks","issue_events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/events{/number}","events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/events","assignees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/assignees{/user}","branches_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/branches{/branch}","tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/tags","blobs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/blobs{/sha}","git_tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/tags{/sha}","git_refs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/refs{/sha}","trees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/trees{/sha}","statuses_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/statuses/{sha}","languages_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/languages","stargazers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/stargazers","contributors_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contributors","subscribers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscribers","subscription_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscription","commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/commits{/sha}","git_commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/commits{/sha}","comments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/comments{/number}","issue_comment_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/comments{/number}","contents_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contents/{+path}","compare_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/compare/{base}...{head}","merges_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/merges","archive_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/{archive_format}{/ref}","downloads_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/downloads","issues_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues{/number}","pulls_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls{/number}","milestones_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/milestones{/number}","notifications_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/notifications{?since,all,participating}","labels_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/labels{/name}","releases_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/releases{/id}","deployments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/deployments","created_at":"2026-12-06T12:40:16Z","updated_at":"2026-12-06T12:40:18Z","pushed_at":"2026-12-06T12:43:07Z","git_url":"git://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3.git","ssh_url":"git@github.com:mumei-lang/mumei-fresh-consumer-sandbox-3.git","clone_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3.git","svn_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3","homepage":null,"size":0,"stargazers_count":0,"watchers_count":0,"language":null,"has_issues":true,"has_projects":true,"has_downloads":false,"has_wiki":true,"has_pages":false,"has_discussions":false,"forks_count":0,"mirror_url":null,"archived":false,"disabled":false,"open_issues_count":1,"license":null,"allow_forking":true,"is_template":false,"web_commit_signoff_required":false,"has_pull_requests":true,"pull_request_creation_policy":"all","topics":[],"visibility":"public","forks":0,"open_issues":1,"watchers":0,"default_branch":"main"}},"_links":{"self":{"href":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/1"},"html":{"href":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3/pull/1"},"issue":{"href":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/1"},"comments":{"href":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/1/comments"},"review_comments":{"href":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/1/comments"},"review_comment":{"href":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/comments{/number}"},"commits":{"href":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/1/commits"},"statuses":{"href":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/statuses/a22d49bbbd14f271064b3f81fbe1aa8e44621123"}},"author_association":"NONE","auto_merge":null,"assignee":null,"active_lock_reason":null,"merged":false,"mergeable":null,"rebaseable":null,"mergeable_state":"unknown","merged_by":null,"comments":0,"review_comments":0,"maintainer_can_modify":false,"commits":1,"additions":200,"deletions":0,"changed_files":5}
+\ No newline at end of file
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pre-clock/post-probe-commits.json b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pre-clock/post-probe-commits.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..da64d23deb6ff06f8a530e5fef0eb5181831cbc6
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pre-clock/post-probe-commits.json
+@@ -0,0 +1 @@
++{"message":"Git Repository is empty.","documentation_url":"https://docs.github.com/rest/commits/commits#list-commits","status":"409"}
+\ No newline at end of file
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pre-clock/post-probe-commits.stderr b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pre-clock/post-probe-commits.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..42be98a0b1745575201ecced50a08f3e425a5013
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pre-clock/post-probe-commits.stderr
+@@ -0,0 +1 @@
++gh: Git Repository is empty. (HTTP 409)
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pre-clock/post-probe-refs.txt b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pre-clock/post-probe-refs.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pre-clock/post-probe-repo.json b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pre-clock/post-probe-repo.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6d36d454305355ca1cdde5370bd1ce9b865f435
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pre-clock/post-probe-repo.json
+@@ -0,0 +1 @@
++{"default_branch":"main","full_name":"mumei-lang/mumei-fresh-consumer-sandbox-3","size":0,"visibility":"public"}
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pre-clock/probe.log b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pre-clock/probe.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..81dc5f2beecf4ac68cee2fa3dcb6a764e8e2ad2b
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/pre-clock/probe.log
+@@ -0,0 +1,6 @@
++git init --initial-branch=main
++git commit --allow-empty -m "Preflight dry-run probe"
++git push --dry-run https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3.git HEAD:refs/heads/main
++To <git-proxy>/github.com/mumei-lang/mumei-fresh-consumer-sandbox-3.git
++ * [new branch]      HEAD -> main
++exit=0
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/preflight-refs.txt b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/preflight-refs.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/preflight.tsv b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/preflight.tsv
+new file mode 100644
+index 0000000000000000000000000000000000000000..549d84bb75d276403a74895b96e1a307ced541e0
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/preflight.tsv
+@@ -0,0 +1 @@
++main	public
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-discovery.stderr b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-discovery.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-discovery.stdout b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-discovery.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..c69ed4d6dfdeaeab802261b86df5bfec74c05b95
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-discovery.stdout
+@@ -0,0 +1 @@
++47650851940
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-metadata.stderr b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-metadata.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-metadata.stdout b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-metadata.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..662f3fe9509f04b02c49b4e96bd7eb6b642f4ced
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-metadata.stdout
+@@ -0,0 +1 @@
++{"id":47650851940,"name":"Mumei audit","node_id":"WFR_kwLOWI7T3c8AAAALGDZMZA","head_branch":"consumer-audit","head_sha":"a22d49bbbd14f271064b3f81fbe1aa8e44621123","path":".github/workflows/mumei-audit.yml","display_title":"Adopt Mumei audit CI","run_number":1,"event":"pull_request","status":"completed","conclusion":"success","workflow_id":442983536,"check_suite_id":128840243145,"check_suite_node_id":"CS_kwDOWI7T3c8AAAAd_3oXyQ","url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940","html_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940","pull_requests":[{"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/1","id":5675533724,"number":1,"head":{"ref":"consumer-audit","sha":"a22d49bbbd14f271064b3f81fbe1aa8e44621123","repo":{"id":1485755357,"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3","name":"mumei-fresh-consumer-sandbox-3"}},"base":{"ref":"main","sha":"850378c1aa84643a64763b036f5285f2a1a77c5c","repo":{"id":1485755357,"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3","name":"mumei-fresh-consumer-sandbox-3"}}}],"created_at":"2026-12-06T12:43:13Z","updated_at":"2026-12-06T12:43:46Z","actor":{"login":"devin-ai-integration[bot]","id":158243242,"node_id":"BOT_kgDOCW6Zqg","avatar_url":"https://avatars.githubusercontent.com/in/811515?v=4","gravatar_id":"","url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D","html_url":"https://github.com/apps/devin-ai-integration","followers_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/followers","following_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/following{/other_user}","gists_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/gists{/gist_id}","starred_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/subscriptions","organizations_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/orgs","repos_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/repos","events_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/events{/privacy}","received_events_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/received_events","type":"Bot","user_view_type":"public","site_admin":false},"run_attempt":1,"referenced_workflows":[],"run_started_at":"2026-12-06T12:43:13Z","triggering_actor":{"login":"devin-ai-integration[bot]","id":158243242,"node_id":"BOT_kgDOCW6Zqg","avatar_url":"https://avatars.githubusercontent.com/in/811515?v=4","gravatar_id":"","url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D","html_url":"https://github.com/apps/devin-ai-integration","followers_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/followers","following_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/following{/other_user}","gists_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/gists{/gist_id}","starred_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/subscriptions","organizations_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/orgs","repos_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/repos","events_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/events{/privacy}","received_events_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/received_events","type":"Bot","user_view_type":"public","site_admin":false},"jobs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/jobs","logs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/logs","check_suite_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/check-suites/128840243145","artifacts_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/artifacts","cancel_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/cancel","rerun_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/rerun","previous_attempt_url":null,"workflow_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/workflows/442983536","head_commit":{"id":"a22d49bbbd14f271064b3f81fbe1aa8e44621123","tree_id":"066ece77ad9c20cb87f67b9ef8755ce615fa7803","message":"Add pinned Mumei audit starter","timestamp":"2026-12-06T12:43:07Z","author":{"name":"Mumei consumer timing","email":"mumei-consumer-timing@users.noreply.github.com"},"committer":{"name":"Mumei consumer timing","email":"mumei-consumer-timing@users.noreply.github.com"}},"repository":{"id":1485755357,"node_id":"R_kgDOWI7T3Q","name":"mumei-fresh-consumer-sandbox-3","full_name":"mumei-lang/mumei-fresh-consumer-sandbox-3","private":false,"owner":{"login":"mumei-lang","id":264798120,"node_id":"O_kgDOD8h_qA","avatar_url":"https://avatars.githubusercontent.com/u/264798120?v=4","gravatar_id":"","url":"https://api.github.com/users/mumei-lang","html_url":"https://github.com/mumei-lang","followers_url":"https://api.github.com/users/mumei-lang/followers","following_url":"https://api.github.com/users/mumei-lang/following{/other_user}","gists_url":"https://api.github.com/users/mumei-lang/gists{/gist_id}","starred_url":"https://api.github.com/users/mumei-lang/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/mumei-lang/subscriptions","organizations_url":"https://api.github.com/users/mumei-lang/orgs","repos_url":"https://api.github.com/users/mumei-lang/repos","events_url":"https://api.github.com/users/mumei-lang/events{/privacy}","received_events_url":"https://api.github.com/users/mumei-lang/received_events","type":"Organization","user_view_type":"public","site_admin":false},"html_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3","description":null,"fork":false,"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3","forks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/forks","keys_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/keys{/key_id}","collaborators_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/collaborators{/collaborator}","teams_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/teams","hooks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/hooks","issue_events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/events{/number}","events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/events","assignees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/assignees{/user}","branches_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/branches{/branch}","tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/tags","blobs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/blobs{/sha}","git_tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/tags{/sha}","git_refs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/refs{/sha}","trees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/trees{/sha}","statuses_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/statuses/{sha}","languages_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/languages","stargazers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/stargazers","contributors_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contributors","subscribers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscribers","subscription_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscription","commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/commits{/sha}","git_commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/commits{/sha}","comments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/comments{/number}","issue_comment_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/comments{/number}","contents_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contents/{+path}","compare_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/compare/{base}...{head}","merges_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/merges","archive_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/{archive_format}{/ref}","downloads_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/downloads","issues_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues{/number}","pulls_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls{/number}","milestones_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/milestones{/number}","notifications_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/notifications{?since,all,participating}","labels_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/labels{/name}","releases_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/releases{/id}","deployments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/deployments"},"head_repository":{"id":1485755357,"node_id":"R_kgDOWI7T3Q","name":"mumei-fresh-consumer-sandbox-3","full_name":"mumei-lang/mumei-fresh-consumer-sandbox-3","private":false,"owner":{"login":"mumei-lang","id":264798120,"node_id":"O_kgDOD8h_qA","avatar_url":"https://avatars.githubusercontent.com/u/264798120?v=4","gravatar_id":"","url":"https://api.github.com/users/mumei-lang","html_url":"https://github.com/mumei-lang","followers_url":"https://api.github.com/users/mumei-lang/followers","following_url":"https://api.github.com/users/mumei-lang/following{/other_user}","gists_url":"https://api.github.com/users/mumei-lang/gists{/gist_id}","starred_url":"https://api.github.com/users/mumei-lang/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/mumei-lang/subscriptions","organizations_url":"https://api.github.com/users/mumei-lang/orgs","repos_url":"https://api.github.com/users/mumei-lang/repos","events_url":"https://api.github.com/users/mumei-lang/events{/privacy}","received_events_url":"https://api.github.com/users/mumei-lang/received_events","type":"Organization","user_view_type":"public","site_admin":false},"html_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3","description":null,"fork":false,"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3","forks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/forks","keys_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/keys{/key_id}","collaborators_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/collaborators{/collaborator}","teams_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/teams","hooks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/hooks","issue_events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/events{/number}","events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/events","assignees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/assignees{/user}","branches_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/branches{/branch}","tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/tags","blobs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/blobs{/sha}","git_tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/tags{/sha}","git_refs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/refs{/sha}","trees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/trees{/sha}","statuses_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/statuses/{sha}","languages_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/languages","stargazers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/stargazers","contributors_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contributors","subscribers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscribers","subscription_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscription","commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/commits{/sha}","git_commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/commits{/sha}","comments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/comments{/number}","issue_comment_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/comments{/number}","contents_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contents/{+path}","compare_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/compare/{base}...{head}","merges_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/merges","archive_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/{archive_format}{/ref}","downloads_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/downloads","issues_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues{/number}","pulls_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls{/number}","milestones_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/milestones{/number}","notifications_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/notifications{?since,all,participating}","labels_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/labels{/name}","releases_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/releases{/id}","deployments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/deployments"}}
+\ No newline at end of file
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-search.json b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-search.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..126ba1b7dfafdfcd0159e5d7c4e8d35eaae5ea70
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-search.json
+@@ -0,0 +1 @@
++{"total_count":1,"workflow_runs":[{"id":47650851940,"name":"Mumei audit","node_id":"WFR_kwLOWI7T3c8AAAALGDZMZA","head_branch":"consumer-audit","head_sha":"a22d49bbbd14f271064b3f81fbe1aa8e44621123","path":".github/workflows/mumei-audit.yml","display_title":"Adopt Mumei audit CI","run_number":1,"event":"pull_request","status":"queued","conclusion":null,"workflow_id":442983536,"check_suite_id":128840243145,"check_suite_node_id":"CS_kwDOWI7T3c8AAAAd_3oXyQ","url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940","html_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940","pull_requests":[{"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/1","id":5675533724,"number":1,"head":{"ref":"consumer-audit","sha":"a22d49bbbd14f271064b3f81fbe1aa8e44621123","repo":{"id":1485755357,"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3","name":"mumei-fresh-consumer-sandbox-3"}},"base":{"ref":"main","sha":"850378c1aa84643a64763b036f5285f2a1a77c5c","repo":{"id":1485755357,"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3","name":"mumei-fresh-consumer-sandbox-3"}}}],"created_at":"2026-12-06T12:43:13Z","updated_at":"2026-12-06T12:43:13Z","actor":{"login":"devin-ai-integration[bot]","id":158243242,"node_id":"BOT_kgDOCW6Zqg","avatar_url":"https://avatars.githubusercontent.com/in/811515?v=4","gravatar_id":"","url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D","html_url":"https://github.com/apps/devin-ai-integration","followers_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/followers","following_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/following{/other_user}","gists_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/gists{/gist_id}","starred_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/subscriptions","organizations_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/orgs","repos_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/repos","events_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/events{/privacy}","received_events_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/received_events","type":"Bot","user_view_type":"public","site_admin":false},"run_attempt":1,"referenced_workflows":[],"run_started_at":"2026-12-06T12:43:13Z","triggering_actor":{"login":"devin-ai-integration[bot]","id":158243242,"node_id":"BOT_kgDOCW6Zqg","avatar_url":"https://avatars.githubusercontent.com/in/811515?v=4","gravatar_id":"","url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D","html_url":"https://github.com/apps/devin-ai-integration","followers_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/followers","following_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/following{/other_user}","gists_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/gists{/gist_id}","starred_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/subscriptions","organizations_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/orgs","repos_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/repos","events_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/events{/privacy}","received_events_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/received_events","type":"Bot","user_view_type":"public","site_admin":false},"jobs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/jobs","logs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/logs","check_suite_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/check-suites/128840243145","artifacts_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/artifacts","cancel_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/cancel","rerun_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/rerun","previous_attempt_url":null,"workflow_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/workflows/442983536","head_commit":{"id":"a22d49bbbd14f271064b3f81fbe1aa8e44621123","tree_id":"066ece77ad9c20cb87f67b9ef8755ce615fa7803","message":"Add pinned Mumei audit starter","timestamp":"2026-12-06T12:43:07Z","author":{"name":"Mumei consumer timing","email":"mumei-consumer-timing@users.noreply.github.com"},"committer":{"name":"Mumei consumer timing","email":"mumei-consumer-timing@users.noreply.github.com"}},"repository":{"id":1485755357,"node_id":"R_kgDOWI7T3Q","name":"mumei-fresh-consumer-sandbox-3","full_name":"mumei-lang/mumei-fresh-consumer-sandbox-3","private":false,"owner":{"login":"mumei-lang","id":264798120,"node_id":"O_kgDOD8h_qA","avatar_url":"https://avatars.githubusercontent.com/u/264798120?v=4","gravatar_id":"","url":"https://api.github.com/users/mumei-lang","html_url":"https://github.com/mumei-lang","followers_url":"https://api.github.com/users/mumei-lang/followers","following_url":"https://api.github.com/users/mumei-lang/following{/other_user}","gists_url":"https://api.github.com/users/mumei-lang/gists{/gist_id}","starred_url":"https://api.github.com/users/mumei-lang/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/mumei-lang/subscriptions","organizations_url":"https://api.github.com/users/mumei-lang/orgs","repos_url":"https://api.github.com/users/mumei-lang/repos","events_url":"https://api.github.com/users/mumei-lang/events{/privacy}","received_events_url":"https://api.github.com/users/mumei-lang/received_events","type":"Organization","user_view_type":"public","site_admin":false},"html_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3","description":null,"fork":false,"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3","forks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/forks","keys_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/keys{/key_id}","collaborators_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/collaborators{/collaborator}","teams_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/teams","hooks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/hooks","issue_events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/events{/number}","events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/events","assignees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/assignees{/user}","branches_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/branches{/branch}","tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/tags","blobs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/blobs{/sha}","git_tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/tags{/sha}","git_refs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/refs{/sha}","trees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/trees{/sha}","statuses_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/statuses/{sha}","languages_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/languages","stargazers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/stargazers","contributors_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contributors","subscribers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscribers","subscription_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscription","commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/commits{/sha}","git_commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/commits{/sha}","comments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/comments{/number}","issue_comment_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/comments{/number}","contents_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contents/{+path}","compare_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/compare/{base}...{head}","merges_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/merges","archive_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/{archive_format}{/ref}","downloads_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/downloads","issues_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues{/number}","pulls_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls{/number}","milestones_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/milestones{/number}","notifications_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/notifications{?since,all,participating}","labels_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/labels{/name}","releases_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/releases{/id}","deployments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/deployments"},"head_repository":{"id":1485755357,"node_id":"R_kgDOWI7T3Q","name":"mumei-fresh-consumer-sandbox-3","full_name":"mumei-lang/mumei-fresh-consumer-sandbox-3","private":false,"owner":{"login":"mumei-lang","id":264798120,"node_id":"O_kgDOD8h_qA","avatar_url":"https://avatars.githubusercontent.com/u/264798120?v=4","gravatar_id":"","url":"https://api.github.com/users/mumei-lang","html_url":"https://github.com/mumei-lang","followers_url":"https://api.github.com/users/mumei-lang/followers","following_url":"https://api.github.com/users/mumei-lang/following{/other_user}","gists_url":"https://api.github.com/users/mumei-lang/gists{/gist_id}","starred_url":"https://api.github.com/users/mumei-lang/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/mumei-lang/subscriptions","organizations_url":"https://api.github.com/users/mumei-lang/orgs","repos_url":"https://api.github.com/users/mumei-lang/repos","events_url":"https://api.github.com/users/mumei-lang/events{/privacy}","received_events_url":"https://api.github.com/users/mumei-lang/received_events","type":"Organization","user_view_type":"public","site_admin":false},"html_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3","description":null,"fork":false,"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3","forks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/forks","keys_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/keys{/key_id}","collaborators_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/collaborators{/collaborator}","teams_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/teams","hooks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/hooks","issue_events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/events{/number}","events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/events","assignees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/assignees{/user}","branches_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/branches{/branch}","tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/tags","blobs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/blobs{/sha}","git_tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/tags{/sha}","git_refs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/refs{/sha}","trees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/trees{/sha}","statuses_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/statuses/{sha}","languages_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/languages","stargazers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/stargazers","contributors_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contributors","subscribers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscribers","subscription_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscription","commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/commits{/sha}","git_commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/commits{/sha}","comments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/comments{/number}","issue_comment_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/comments{/number}","contents_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contents/{+path}","compare_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/compare/{base}...{head}","merges_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/merges","archive_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/{archive_format}{/ref}","downloads_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/downloads","issues_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues{/number}","pulls_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls{/number}","milestones_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/milestones{/number}","notifications_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/notifications{?since,all,participating}","labels_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/labels{/name}","releases_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/releases{/id}","deployments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/deployments"}}]}
+\ No newline at end of file
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-watch.stderr b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-watch.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-watch.stdout b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-watch.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..ca67e3c626b772d85296a871892e0d1d5192b79a
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run-watch.stdout
+@@ -0,0 +1,190 @@
++Refreshing run status every 2 seconds. Press Ctrl+C to quit.
++
++* consumer-audit Mumei audit mumei-lang/mumei-fresh-consumer-sandbox-3#1 · 47650851940
++Triggered via pull_request less than a minute ago
++
++JOBS
++* audit (ID 146086318013)
++Refreshing run status every 2 seconds. Press Ctrl+C to quit.
++
++* consumer-audit Mumei audit mumei-lang/mumei-fresh-consumer-sandbox-3#1 · 47650851940
++Triggered via pull_request less than a minute ago
++
++JOBS
++* audit (ID 146086318013)
++  * Set up job
++Refreshing run status every 2 seconds. Press Ctrl+C to quit.
++
++* consumer-audit Mumei audit mumei-lang/mumei-fresh-consumer-sandbox-3#1 · 47650851940
++Triggered via pull_request less than a minute ago
++
++JOBS
++* audit (ID 146086318013)
++  ✓ Set up job
++  * Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  * Run deterministic Mumei audit
++  * Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++Refreshing run status every 2 seconds. Press Ctrl+C to quit.
++
++* consumer-audit Mumei audit mumei-lang/mumei-fresh-consumer-sandbox-3#1 · 47650851940
++Triggered via pull_request less than a minute ago
++
++JOBS
++* audit (ID 146086318013)
++  ✓ Set up job
++  ✓ Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  * Run deterministic Mumei audit
++  * Post Run deterministic Mumei audit
++  * Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++Refreshing run status every 2 seconds. Press Ctrl+C to quit.
++
++* consumer-audit Mumei audit mumei-lang/mumei-fresh-consumer-sandbox-3#1 · 47650851940
++Triggered via pull_request less than a minute ago
++
++JOBS
++* audit (ID 146086318013)
++  ✓ Set up job
++  ✓ Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  * Run deterministic Mumei audit
++  * Post Run deterministic Mumei audit
++  * Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++Refreshing run status every 2 seconds. Press Ctrl+C to quit.
++
++* consumer-audit Mumei audit mumei-lang/mumei-fresh-consumer-sandbox-3#1 · 47650851940
++Triggered via pull_request less than a minute ago
++
++JOBS
++* audit (ID 146086318013)
++  ✓ Set up job
++  ✓ Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  ✓ Run deterministic Mumei audit
++  * Post Run deterministic Mumei audit
++  * Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++Refreshing run status every 2 seconds. Press Ctrl+C to quit.
++
++* consumer-audit Mumei audit mumei-lang/mumei-fresh-consumer-sandbox-3#1 · 47650851940
++Triggered via pull_request less than a minute ago
++
++JOBS
++* audit (ID 146086318013)
++  ✓ Set up job
++  ✓ Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  ✓ Run deterministic Mumei audit
++  ✓ Post Run deterministic Mumei audit
++  ✓ Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  ✓ Complete job
++Refreshing run status every 2 seconds. Press Ctrl+C to quit.
++
++* consumer-audit Mumei audit mumei-lang/mumei-fresh-consumer-sandbox-3#1 · 47650851940
++Triggered via pull_request less than a minute ago
++
++JOBS
++✓ audit in 18s (ID 146086318013)
++  ✓ Set up job
++  ✓ Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  ✓ Run deterministic Mumei audit
++  ✓ Post Run deterministic Mumei audit
++  ✓ Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  ✓ Complete job
++* verify-downloaded-evidence (ID 146086419185)
++
++ANNOTATIONS
++! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@v4, astral-sh/setup-uv@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
++audit: .github#2
++
++Refreshing run status every 2 seconds. Press Ctrl+C to quit.
++
++* consumer-audit Mumei audit mumei-lang/mumei-fresh-consumer-sandbox-3#1 · 47650851940
++Triggered via pull_request less than a minute ago
++
++JOBS
++✓ audit in 18s (ID 146086318013)
++  ✓ Set up job
++  ✓ Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  ✓ Run deterministic Mumei audit
++  ✓ Post Run deterministic Mumei audit
++  ✓ Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  ✓ Complete job
++* verify-downloaded-evidence (ID 146086419185)
++  ✓ Set up job
++  * Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  * Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
++  * Check audit evidence files independently of the audit verdict
++  * Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++
++ANNOTATIONS
++! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@v4, astral-sh/setup-uv@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
++audit: .github#2
++
++Refreshing run status every 2 seconds. Press Ctrl+C to quit.
++
++* consumer-audit Mumei audit mumei-lang/mumei-fresh-consumer-sandbox-3#1 · 47650851940
++Triggered via pull_request less than a minute ago
++
++JOBS
++✓ audit in 18s (ID 146086318013)
++  ✓ Set up job
++  ✓ Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  ✓ Run deterministic Mumei audit
++  ✓ Post Run deterministic Mumei audit
++  ✓ Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  ✓ Complete job
++* verify-downloaded-evidence (ID 146086419185)
++  ✓ Set up job
++  ✓ Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  * Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
++  * Check audit evidence files independently of the audit verdict
++  * Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++
++ANNOTATIONS
++! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@v4, astral-sh/setup-uv@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
++audit: .github#2
++
++Refreshing run status every 2 seconds. Press Ctrl+C to quit.
++
++* consumer-audit Mumei audit mumei-lang/mumei-fresh-consumer-sandbox-3#1 · 47650851940
++Triggered via pull_request less than a minute ago
++
++JOBS
++✓ audit in 18s (ID 146086318013)
++  ✓ Set up job
++  ✓ Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  ✓ Run deterministic Mumei audit
++  ✓ Post Run deterministic Mumei audit
++  ✓ Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  ✓ Complete job
++* verify-downloaded-evidence (ID 146086419185)
++  ✓ Set up job
++  ✓ Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  ✓ Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
++  ✓ Check audit evidence files independently of the audit verdict
++  ✓ Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  ✓ Complete job
++
++ANNOTATIONS
++! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@v4, astral-sh/setup-uv@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
++audit: .github#2
++
++✓ consumer-audit Mumei audit mumei-lang/mumei-fresh-consumer-sandbox-3#1 · 47650851940
++Triggered via pull_request less than a minute ago
++
++JOBS
++✓ audit in 18s (ID 146086318013)
++  ✓ Set up job
++  ✓ Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  ✓ Run deterministic Mumei audit
++  ✓ Post Run deterministic Mumei audit
++  ✓ Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  ✓ Complete job
++✓ verify-downloaded-evidence in 8s (ID 146086419185)
++  ✓ Set up job
++  ✓ Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  ✓ Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
++  ✓ Check audit evidence files independently of the audit verdict
++  ✓ Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++  ✓ Complete job
++
++ANNOTATIONS
++! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@v4, astral-sh/setup-uv@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
++audit: .github#2
++
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run.json b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..662f3fe9509f04b02c49b4e96bd7eb6b642f4ced
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/run.json
+@@ -0,0 +1 @@
++{"id":47650851940,"name":"Mumei audit","node_id":"WFR_kwLOWI7T3c8AAAALGDZMZA","head_branch":"consumer-audit","head_sha":"a22d49bbbd14f271064b3f81fbe1aa8e44621123","path":".github/workflows/mumei-audit.yml","display_title":"Adopt Mumei audit CI","run_number":1,"event":"pull_request","status":"completed","conclusion":"success","workflow_id":442983536,"check_suite_id":128840243145,"check_suite_node_id":"CS_kwDOWI7T3c8AAAAd_3oXyQ","url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940","html_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940","pull_requests":[{"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls/1","id":5675533724,"number":1,"head":{"ref":"consumer-audit","sha":"a22d49bbbd14f271064b3f81fbe1aa8e44621123","repo":{"id":1485755357,"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3","name":"mumei-fresh-consumer-sandbox-3"}},"base":{"ref":"main","sha":"850378c1aa84643a64763b036f5285f2a1a77c5c","repo":{"id":1485755357,"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3","name":"mumei-fresh-consumer-sandbox-3"}}}],"created_at":"2026-12-06T12:43:13Z","updated_at":"2026-12-06T12:43:46Z","actor":{"login":"devin-ai-integration[bot]","id":158243242,"node_id":"BOT_kgDOCW6Zqg","avatar_url":"https://avatars.githubusercontent.com/in/811515?v=4","gravatar_id":"","url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D","html_url":"https://github.com/apps/devin-ai-integration","followers_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/followers","following_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/following{/other_user}","gists_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/gists{/gist_id}","starred_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/subscriptions","organizations_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/orgs","repos_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/repos","events_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/events{/privacy}","received_events_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/received_events","type":"Bot","user_view_type":"public","site_admin":false},"run_attempt":1,"referenced_workflows":[],"run_started_at":"2026-12-06T12:43:13Z","triggering_actor":{"login":"devin-ai-integration[bot]","id":158243242,"node_id":"BOT_kgDOCW6Zqg","avatar_url":"https://avatars.githubusercontent.com/in/811515?v=4","gravatar_id":"","url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D","html_url":"https://github.com/apps/devin-ai-integration","followers_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/followers","following_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/following{/other_user}","gists_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/gists{/gist_id}","starred_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/subscriptions","organizations_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/orgs","repos_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/repos","events_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/events{/privacy}","received_events_url":"https://api.github.com/users/devin-ai-integration%5Bbot%5D/received_events","type":"Bot","user_view_type":"public","site_admin":false},"jobs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/jobs","logs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/logs","check_suite_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/check-suites/128840243145","artifacts_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/artifacts","cancel_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/cancel","rerun_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/rerun","previous_attempt_url":null,"workflow_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/workflows/442983536","head_commit":{"id":"a22d49bbbd14f271064b3f81fbe1aa8e44621123","tree_id":"066ece77ad9c20cb87f67b9ef8755ce615fa7803","message":"Add pinned Mumei audit starter","timestamp":"2026-12-06T12:43:07Z","author":{"name":"Mumei consumer timing","email":"mumei-consumer-timing@users.noreply.github.com"},"committer":{"name":"Mumei consumer timing","email":"mumei-consumer-timing@users.noreply.github.com"}},"repository":{"id":1485755357,"node_id":"R_kgDOWI7T3Q","name":"mumei-fresh-consumer-sandbox-3","full_name":"mumei-lang/mumei-fresh-consumer-sandbox-3","private":false,"owner":{"login":"mumei-lang","id":264798120,"node_id":"O_kgDOD8h_qA","avatar_url":"https://avatars.githubusercontent.com/u/264798120?v=4","gravatar_id":"","url":"https://api.github.com/users/mumei-lang","html_url":"https://github.com/mumei-lang","followers_url":"https://api.github.com/users/mumei-lang/followers","following_url":"https://api.github.com/users/mumei-lang/following{/other_user}","gists_url":"https://api.github.com/users/mumei-lang/gists{/gist_id}","starred_url":"https://api.github.com/users/mumei-lang/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/mumei-lang/subscriptions","organizations_url":"https://api.github.com/users/mumei-lang/orgs","repos_url":"https://api.github.com/users/mumei-lang/repos","events_url":"https://api.github.com/users/mumei-lang/events{/privacy}","received_events_url":"https://api.github.com/users/mumei-lang/received_events","type":"Organization","user_view_type":"public","site_admin":false},"html_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3","description":null,"fork":false,"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3","forks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/forks","keys_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/keys{/key_id}","collaborators_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/collaborators{/collaborator}","teams_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/teams","hooks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/hooks","issue_events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/events{/number}","events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/events","assignees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/assignees{/user}","branches_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/branches{/branch}","tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/tags","blobs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/blobs{/sha}","git_tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/tags{/sha}","git_refs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/refs{/sha}","trees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/trees{/sha}","statuses_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/statuses/{sha}","languages_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/languages","stargazers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/stargazers","contributors_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contributors","subscribers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscribers","subscription_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscription","commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/commits{/sha}","git_commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/commits{/sha}","comments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/comments{/number}","issue_comment_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/comments{/number}","contents_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contents/{+path}","compare_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/compare/{base}...{head}","merges_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/merges","archive_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/{archive_format}{/ref}","downloads_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/downloads","issues_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues{/number}","pulls_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls{/number}","milestones_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/milestones{/number}","notifications_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/notifications{?since,all,participating}","labels_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/labels{/name}","releases_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/releases{/id}","deployments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/deployments"},"head_repository":{"id":1485755357,"node_id":"R_kgDOWI7T3Q","name":"mumei-fresh-consumer-sandbox-3","full_name":"mumei-lang/mumei-fresh-consumer-sandbox-3","private":false,"owner":{"login":"mumei-lang","id":264798120,"node_id":"O_kgDOD8h_qA","avatar_url":"https://avatars.githubusercontent.com/u/264798120?v=4","gravatar_id":"","url":"https://api.github.com/users/mumei-lang","html_url":"https://github.com/mumei-lang","followers_url":"https://api.github.com/users/mumei-lang/followers","following_url":"https://api.github.com/users/mumei-lang/following{/other_user}","gists_url":"https://api.github.com/users/mumei-lang/gists{/gist_id}","starred_url":"https://api.github.com/users/mumei-lang/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/mumei-lang/subscriptions","organizations_url":"https://api.github.com/users/mumei-lang/orgs","repos_url":"https://api.github.com/users/mumei-lang/repos","events_url":"https://api.github.com/users/mumei-lang/events{/privacy}","received_events_url":"https://api.github.com/users/mumei-lang/received_events","type":"Organization","user_view_type":"public","site_admin":false},"html_url":"https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3","description":null,"fork":false,"url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3","forks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/forks","keys_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/keys{/key_id}","collaborators_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/collaborators{/collaborator}","teams_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/teams","hooks_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/hooks","issue_events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/events{/number}","events_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/events","assignees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/assignees{/user}","branches_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/branches{/branch}","tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/tags","blobs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/blobs{/sha}","git_tags_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/tags{/sha}","git_refs_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/refs{/sha}","trees_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/trees{/sha}","statuses_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/statuses/{sha}","languages_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/languages","stargazers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/stargazers","contributors_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contributors","subscribers_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscribers","subscription_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/subscription","commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/commits{/sha}","git_commits_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/git/commits{/sha}","comments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/comments{/number}","issue_comment_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues/comments{/number}","contents_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/contents/{+path}","compare_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/compare/{base}...{head}","merges_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/merges","archive_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/{archive_format}{/ref}","downloads_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/downloads","issues_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/issues{/number}","pulls_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/pulls{/number}","milestones_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/milestones{/number}","notifications_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/notifications{?since,all,participating}","labels_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/labels{/name}","releases_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/releases{/id}","deployments_url":"https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox-3/deployments"}}
+\ No newline at end of file
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/seed-commit.stderr b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/seed-commit.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/seed-commit.stdout b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/seed-commit.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..65ed7a6f0120eb075fca321a36416f3f5d5a8ef7
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/seed-commit.stdout
+@@ -0,0 +1,3 @@
++[main (root-commit) 850378c] Initialize consumer repository
++ 1 file changed, 1 insertion(+)
++ create mode 100644 CONSUMER.md
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/seed-push.stderr b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/seed-push.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..abb83d4c7a5baa5d334a45e72c2d583566829172
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/seed-push.stderr
+@@ -0,0 +1,2 @@
++To <git-proxy>/github.com/mumei-lang/mumei-fresh-consumer-sandbox-3.git
++ * [new branch]      HEAD -> main
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/seed-push.stdout b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/seed-push.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/template-commit.stderr b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/template-commit.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/template-commit.stdout b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/template-commit.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ee494e7bcf1b5d8a4cdc658669fcb1850fa424a
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/template-commit.stdout
+@@ -0,0 +1,7 @@
++[consumer-audit a22d49b] Add pinned Mumei audit starter
++ 5 files changed, 200 insertions(+)
++ create mode 100644 .github/workflows/mumei-audit.yml
++ create mode 100644 .gitignore
++ create mode 100644 README.md
++ create mode 100644 src/example.py
++ create mode 100644 verify_audit_artifact.py
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/template-copy.stderr b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/template-copy.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/template-copy.stdout b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/template-copy.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/template-push.stderr b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/template-push.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..fc032597f559e53b07f4388ff390f9869498732b
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/template-push.stderr
+@@ -0,0 +1,6 @@
++remote: 
++remote: Create a pull request for 'consumer-audit' on GitHub by visiting:        
++remote:      https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3/pull/new/consumer-audit        
++remote: 
++To <git-proxy>/github.com/mumei-lang/mumei-fresh-consumer-sandbox-3.git
++ * [new branch]      HEAD -> consumer-audit
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/template-push.stdout b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/template-push.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/template-tree.txt b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/template-tree.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..35d851b42078a08037b81dc1c65e40438fa13518
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/template-tree.txt
+@@ -0,0 +1,5 @@
++100644 blob 0f7d78dafc74bc8ab12b9e3ee043eb88b8c34c28	.github/workflows/mumei-audit.yml
++100644 blob 7f4b12e4c0b20a872c4e9d00d192a4f1f6146c0e	.gitignore
++100644 blob 1431da3873caa3e47c67b5983c516028aacd4f49	README.md
++100644 blob 5b38b28734994ed9d36b0f2f59f2498bb84f5939	src/example.py
++100644 blob f69f9119d2ec18cad2e08ea3e506fbad6f0a68d7	verify_audit_artifact.py
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/timeline.json b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/timeline.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c22eb12272b651cc54ae76260e17f0ad1c828486
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/timeline.json
+@@ -0,0 +1,146 @@
++[
++  {
++    "event": "clone-start",
++    "utc": "2026-12-06T12:43:04.523637+00:00",
++    "monotonic_ns": 12255114631506,
++    "elapsed_ns": 0
++  },
++  {
++    "event": "clone-completed",
++    "utc": "2026-12-06T12:43:05.032822+00:00",
++    "monotonic_ns": 12255623764264,
++    "elapsed_ns": 509132758
++  },
++  {
++    "event": "seed-commit-start",
++    "utc": "2026-12-06T12:43:05.149605+00:00",
++    "monotonic_ns": 12255740542768,
++    "elapsed_ns": 625911262
++  },
++  {
++    "event": "seed-commit-completed",
++    "utc": "2026-12-06T12:43:05.266313+00:00",
++    "monotonic_ns": 12255857251009,
++    "elapsed_ns": 742619503
++  },
++  {
++    "event": "seed-push-start",
++    "utc": "2026-12-06T12:43:05.382231+00:00",
++    "monotonic_ns": 12255973168725,
++    "elapsed_ns": 858537219
++  },
++  {
++    "event": "seed-push-completed",
++    "utc": "2026-12-06T12:43:06.673358+00:00",
++    "monotonic_ns": 12257264291283,
++    "elapsed_ns": 2149659777
++  },
++  {
++    "event": "template-copy-start",
++    "utc": "2026-12-06T12:43:06.788779+00:00",
++    "monotonic_ns": 12257379715271,
++    "elapsed_ns": 2265083765
++  },
++  {
++    "event": "template-copy-completed",
++    "utc": "2026-12-06T12:43:06.905377+00:00",
++    "monotonic_ns": 12257496311127,
++    "elapsed_ns": 2381679621
++  },
++  {
++    "event": "template-commit-start",
++    "utc": "2026-12-06T12:43:07.022305+00:00",
++    "monotonic_ns": 12257613240072,
++    "elapsed_ns": 2498608566
++  },
++  {
++    "event": "template-commit-completed",
++    "utc": "2026-12-06T12:43:07.139885+00:00",
++    "monotonic_ns": 12257730812735,
++    "elapsed_ns": 2616181229
++  },
++  {
++    "event": "template-push-start",
++    "utc": "2026-12-06T12:43:07.257632+00:00",
++    "monotonic_ns": 12257848560807,
++    "elapsed_ns": 2733929301
++  },
++  {
++    "event": "template-push-completed",
++    "utc": "2026-12-06T12:43:08.388175+00:00",
++    "monotonic_ns": 12258979091940,
++    "elapsed_ns": 3864460434
++  },
++  {
++    "event": "pr-create-start",
++    "utc": "2026-12-06T12:43:08.505187+00:00",
++    "monotonic_ns": 12259096105767,
++    "elapsed_ns": 3981474261
++  },
++  {
++    "event": "pr-create-completed",
++    "utc": "2026-12-06T12:43:09.747445+00:00",
++    "monotonic_ns": 12260338344257,
++    "elapsed_ns": 5223712751
++  },
++  {
++    "event": "run-discovery-start",
++    "utc": "2026-12-06T12:43:09.880323+00:00",
++    "monotonic_ns": 12260471248106,
++    "elapsed_ns": 5356616600
++  },
++  {
++    "event": "run-discovery-completed",
++    "utc": "2026-12-06T12:43:17.333159+00:00",
++    "monotonic_ns": 12267924080880,
++    "elapsed_ns": 12809449374
++  },
++  {
++    "event": "run-watch-start",
++    "utc": "2026-12-06T12:43:17.448254+00:00",
++    "monotonic_ns": 12268039178853,
++    "elapsed_ns": 12924547347
++  },
++  {
++    "event": "run-watch-completed",
++    "utc": "2026-12-06T12:43:49.398563+00:00",
++    "monotonic_ns": 12299989474408,
++    "elapsed_ns": 44874842902
++  },
++  {
++    "event": "run-metadata-start",
++    "utc": "2026-12-06T12:43:49.515480+00:00",
++    "monotonic_ns": 12300106397424,
++    "elapsed_ns": 44991765918
++  },
++  {
++    "event": "run-metadata-completed",
++    "utc": "2026-12-06T12:43:49.948984+00:00",
++    "monotonic_ns": 12300539881471,
++    "elapsed_ns": 45425249965
++  },
++  {
++    "event": "artifact-download-start",
++    "utc": "2026-12-06T12:43:50.085008+00:00",
++    "monotonic_ns": 12300675918527,
++    "elapsed_ns": 45561287021
++  },
++  {
++    "event": "artifact-download-completed",
++    "utc": "2026-12-06T12:43:51.088126+00:00",
++    "monotonic_ns": 12301679042902,
++    "elapsed_ns": 46564411396
++  },
++  {
++    "event": "checker-start",
++    "utc": "2026-12-06T12:43:51.214608+00:00",
++    "monotonic_ns": 12301805516041,
++    "elapsed_ns": 46690884535
++  },
++  {
++    "event": "checker-completed",
++    "utc": "2026-12-06T12:43:51.481452+00:00",
++    "monotonic_ns": 12302072366288,
++    "elapsed_ns": 46957734782
++  }
++]
+diff --git a/tests/test_fresh_consumer_pull_request_timing_sandbox_3.py b/tests/test_fresh_consumer_pull_request_timing_sandbox_3.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..d84bf33f839ae1c1e5882841066430fc2b27f244
+--- /dev/null
++++ b/tests/test_fresh_consumer_pull_request_timing_sandbox_3.py
+@@ -0,0 +1,126 @@
++"""Recheck the successful sandbox-3 hosted adoption result offline."""
++
++import hashlib
++import json
++import re
++import subprocess
++import sys
++import zipfile
++from datetime import datetime
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++CAPTURE = ROOT / "docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3"
++REPORT = CAPTURE.with_suffix(".md")
++REPO = "mumei-lang/mumei-fresh-consumer-sandbox-3"
++PROTOCOL = "5b575fb0d73e5929222c8eb4a1f15fa545e5f416"
++TEMPLATE = "b1d1e98a8d66aacdd2507b9d0f9ad5e74146c194:templates/audit-only-starter"
++
++
++def payload(name):
++    return json.loads((CAPTURE / name).read_bytes())
++
++
++def pin(data):
++    return {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
++
++
++def test_all_published_captures_match_the_report_bound_manifest():
++    report = REPORT.read_text()
++    manifest_pin = pin((CAPTURE / "pins.json").read_bytes())
++    assert f"| `pins.json` | `{manifest_pin['sha256']}` | {manifest_pin['bytes']:,} |" in report
++    manifest = payload("pins.json")
++    files = {p.relative_to(CAPTURE).as_posix() for p in CAPTURE.rglob("*") if p.is_file()}
++    assert len(manifest) == 52 and set(manifest) == files - {".gitattributes", "pins.json"}
++    for name, metadata in manifest.items():
++        data = (CAPTURE / name).read_bytes()
++        assert pin(data) == {k: v for k, v in metadata.items() if k != "original"}
++        assert not any(marker in data for marker in (
++            b"/home/ubuntu", b"/home/runner", b"/opt/hostedtoolcache", b"git-manager.devin.ai",
++            b"productionresultssa1.blob.core.windows.net",
++        ))
++        assert not re.search(rb"gh[pousr]_[a-z0-9]{15,}|github_pat_[a-z0-9_]{15,}|https?://[^\s\x1b\"]+[?&](?:sig|x-amz-signature|token)=", data, re.I)
++    for key in (
++        "pre-clock/probe.log", "pre-clock/post-probe-repo.json", "pre-clock/post-probe-commits.json",
++        "timeline.json", "pr.json", "run.json", "jobs.json", "jobs.log", "artifacts.json", "checker.json", "artifact.zip",
++    ):
++        label = "`artifact.zip` (redacted)" if key == "artifact.zip" else f"`{key}`"
++        assert f"| {label} | `{manifest[key]['sha256']}` | {manifest[key]['bytes']:,} |" in report
++
++
++def test_preclock_probe_and_measured_timeline_match_the_report():
++    report = REPORT.read_text()
++    meta = payload("pre-clock/post-probe-repo.json")
++    assert meta == {"full_name": REPO, "size": 0, "visibility": "public", "default_branch": "main"}
++    commits = payload("pre-clock/post-probe-commits.json")
++    assert commits["status"] == "409" and commits["message"] == "Git Repository is empty."
++    assert (CAPTURE / "pre-clock/post-probe-refs.txt").read_bytes() == b""
++    assert (CAPTURE / "preflight-refs.txt").read_bytes() == b""
++    probe = (CAPTURE / "pre-clock/probe.log").read_text()
++    assert f"git push --dry-run https://github.com/{REPO}.git HEAD:refs/heads/main" in probe
++    assert probe.endswith("exit=0\n")
++    template_tree = (CAPTURE / "template-tree.txt").read_bytes()
++    assert template_tree and template_tree == (CAPTURE / "consumer-template-tree.txt").read_bytes()
++    harness_path = CAPTURE.relative_to(ROOT).as_posix().removesuffix("-sandbox-3") + "-preregistration-v2/measure.sh"
++    harness = subprocess.check_output(["git", "show", f"{PROTOCOL}:{harness_path}"], cwd=ROOT)
++    assert f"`{pin(harness)['sha256']}`" in report
++
++    timeline = payload("timeline.json")
++    assert timeline[0]["event"] == "clone-start" and timeline[-1]["event"] == "checker-completed"
++    assert [step["event"] for step in timeline] == [
++        f"{phase}-{suffix}"
++        for phase in ("clone", "seed-commit", "seed-push", "template-copy", "template-commit", "template-push",
++                      "pr-create", "run-discovery", "run-watch", "run-metadata", "artifact-download", "checker")
++        for suffix in ("start", "completed")
++    ]
++    expected_rows = []
++    previous = -1
++    for step in timeline:
++        stamp = datetime.fromisoformat(step["utc"])
++        elapsed = step["monotonic_ns"] - timeline[0]["monotonic_ns"]
++        assert stamp.date().isoformat() == "2026-12-06" and elapsed == step["elapsed_ns"] and elapsed > previous
++        previous = elapsed
++        if step == timeline[0] or step["event"].endswith("-completed"):
++            expected_rows.append((step["event"], stamp.strftime("%H:%M:%S.%f"), f"{elapsed / 1e9:.3f}"))
++    rows = re.findall(r"^\| `([\w-]+)` \| (\d\d:\d\d:\d\d\.\d{6}) \| (\d+\.\d{3}) \|$", report, re.M)
++    assert rows == expected_rows
++    assert 0 < previous <= 600_000_000_000
++    assert f"`validated` after {expected_rows[-1][-1]} seconds." in report
++
++
++def test_pull_request_run_jobs_and_download_are_bound():
++    report = REPORT.read_text()
++    pr = payload("pr.json")
++    run = payload("run.json")
++    assert not pr["draft"] and pr["base"]["ref"] == "main" and pr["head"]["ref"] == "consumer-audit"
++    assert run["event"] == "pull_request" and run["run_attempt"] == 1 and run["conclusion"] == "success"
++    assert run["path"].split("@", 1)[0] == ".github/workflows/mumei-audit.yml"
++    assert run["head_sha"] == pr["head"]["sha"]
++    assert str(run["id"]) == (CAPTURE / "run-discovery.stdout").read_text().strip()
++    assert all(value in report for value in (pr["html_url"], run["html_url"], pr["head"]["sha"], pr["base"]["sha"]))
++    assert f"| Run `created_at` (queue-time proxy) | {run['created_at'][11:19]} |" in report
++    assert f"| Run `run_started_at` | {run['run_started_at'][11:19]} |" in report
++    jobs = {job["name"]: job for page in payload("jobs.json") for job in page["jobs"]}
++    assert set(jobs) == {"audit", "verify-downloaded-evidence"}
++    for key, label in (("audit", "Audit"), ("verify-downloaded-evidence", "Hosted evidence-check")):
++        job = jobs[key]
++        assert job["run_id"] == run["id"] and job["conclusion"] == "success"
++        assert f"| {label} job started / completed | {job['started_at'][11:19]} / {job['completed_at'][11:19]} |" in report
++    hosted, = payload("artifacts.json")["artifacts"]
++    assert hosted["name"] == "mumei-audit-evidence" and hosted["workflow_run"]["id"] == run["id"]
++    assert f"artifact `{hosted['id']}`" in report
++    original = payload("pins.json")["artifact.zip"]["original"]
++    assert original == {"sha256": hosted["digest"].removeprefix("sha256:"), "bytes": hosted["size_in_bytes"]}
++    assert f"| Original ZIP (kept private) | `{original['sha256']}` | {original['bytes']:,} |" in report
++
++    downloaded = CAPTURE / "downloaded"
++    with zipfile.ZipFile(CAPTURE / "artifact.zip") as archive:
++        files = {p.relative_to(downloaded).as_posix() for p in downloaded.rglob("*") if p.is_file()}
++        assert len(archive.namelist()) == len(files) == 8 and set(archive.namelist()) == files
++        assert all(archive.read(name) == (downloaded / name).read_bytes() for name in files)
++    checker = subprocess.check_output(
++        ["git", "show", f"{TEMPLATE}/verify_audit_artifact.py"], cwd=ROOT, text=True,
++    )
++    observed = subprocess.check_output([sys.executable, "-c", checker, str(downloaded)])
++    assert observed == (CAPTURE / "checker.json").read_bytes()
++    assert json.loads(observed) == {"status": "validated", "sarif_runs": 1, "sarif_results": 0}
+diff --git a/tests/test_update_mumei_agent_pin.py b/tests/test_update_mumei_agent_pin.py
+index ca22091d74be26d9a5e662d1c23b71f6b5293820..5951d513c67dab42bcb7ba47393ec7895e521609 100644
+--- a/tests/test_update_mumei_agent_pin.py
++++ b/tests/test_update_mumei_agent_pin.py
+@@ -192,6 +192,7 @@ def test_real_repo_surfaces_cover_every_pin_reference() -> None:
+         # The report and captured action outputs pin the measurement, not the current workflow.
+         "docs/analysis/2026-12-06-fresh-consumer-ci-adoption-timing.md",
+         "docs/analysis/2026-12-06-fresh-consumer-ci-adoption-timing/action-outputs.txt",
++        "docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/jobs.log",
+     }
+     offenders = [o for o in offenders if o not in exempt]
+     assert not offenders, f"pin referenced outside registered surfaces: {offenders}"

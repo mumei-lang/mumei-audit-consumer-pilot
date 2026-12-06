@@ -1,0 +1,58 @@
+{
+  "boundary": "independent byte/pin/timeline/join recomputation only; one pull_request-triggered hosted observation is never a latency guarantee, implementation correctness, audit correctness, deployment readiness beyond its narrow pre-registered procedure, productivity, or outcome-quality evidence",
+  "checks": {
+    "all_capture_pins_match": true,
+    "archive_exact_file_count": true,
+    "archive_no_duplicate_names": true,
+    "artifact_original_digest_consistent": true,
+    "artifact_zip_published_exact": true,
+    "checker_exact": true,
+    "doc_digest": true,
+    "final_timing_exact": true,
+    "jobs_exact": true,
+    "measure_digest_in_result_doc": true,
+    "measure_script_exact": true,
+    "patch781_bytes": true,
+    "patch781_digest": true,
+    "patch784_bytes": true,
+    "patch784_digest": true,
+    "pins_count_52": true,
+    "pins_digest": true,
+    "pr_linkage_exact": true,
+    "preclock_probe_exact": true,
+    "result_doc_timing_claim": true,
+    "run_linkage_exact": true,
+    "run_search_single_pull_request": true,
+    "target_met": true,
+    "timeline_elapsed_arithmetic_exact": true,
+    "timeline_exact_24_events": true,
+    "timeline_monotonic": true,
+    "zip_exact_8_members": true,
+    "zip_matches_downloaded_bytes": true
+  },
+  "inventory": {
+    "file_count": 54,
+    "job_count": 2,
+    "pin_count": 52,
+    "zip_members": 8
+  },
+  "producer_patches": {
+    "781": {
+      "bytes": 29307,
+      "merge_commit": "5b575fb0d73e5929222c8eb4a1f15fa545e5f416",
+      "sha256": "1f15c02b4e342faa1a2f5e1067b285d6f1e5e528d4a1748cba2751740ec7a2b4"
+    },
+    "784": {
+      "bytes": 183007,
+      "merge_commit": "b3b230067bc45eaa2e854d00fc11ab6ef17c35c2",
+      "sha256": "a7f6bad3d56d69c38d9cad9b46bd9971fe90aa26262a4c356f4c7a2ddd8b574b"
+    }
+  },
+  "schema": "mumei-audit-consumer-pilot.fresh-consumer-recheck/v0",
+  "timing": {
+    "elapsed_ns": 46957734782,
+    "elapsed_seconds_rounded": 46.958,
+    "event_count": 24,
+    "final_event": "checker-completed"
+  }
+}
