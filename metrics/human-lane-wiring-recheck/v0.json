@@ -8,6 +8,7 @@
     "json_sarif_gate_files_changed": []
   },
   "direct_probe": {
+    "command_exact": true,
     "environmental_boundary": true,
     "exact_commit_pin": true,
     "exit_code": 0,
