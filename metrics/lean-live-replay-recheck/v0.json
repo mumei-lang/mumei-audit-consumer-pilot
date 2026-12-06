@@ -2,6 +2,9 @@
   "boundary": "independent byte and recorded-output recomputation only; Lean kernel/audit evidence for generated theorems is never source-semantic preservation, translator correctness, structural-lane applicability, adequacy, approval, or outcome quality",
   "checks": {
     "all_atoms_lean_verified": true,
+    "archive_exact_file_set": true,
+    "archive_member_count_23": true,
+    "archive_no_duplicate_names": true,
     "axiom_sets_exact": true,
     "both_routes_3of3": true,
     "cert_sha_pins_match": true,

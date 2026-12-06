@@ -7,7 +7,7 @@ def build(tmp_path,mutate=None):
  if mutate:mutate(x)
  o=w/'metrics/lean-live-replay-recheck';o.mkdir(parents=True);(o/'v0.json').write_text(json.dumps(x,sort_keys=True));return w,o/'v0.json'
 def test_valid():assert v.validate(ROOT,ROOT/'metrics/lean-live-replay-recheck/v0.json')['outcome']=='verified'
-def test_inventory():x=v.validate(ROOT,ROOT/'metrics/lean-live-replay-recheck/v0.json');assert x['inventory']=={'checks':16,'sha256sum_rows':20,'file_count':23}
+def test_inventory():x=v.validate(ROOT,ROOT/'metrics/lean-live-replay-recheck/v0.json');assert x['inventory']=={'checks':18,'sha256sum_rows':20,'file_count':23}
 def test_route_counts():x=json.loads((ROOT/'metrics/lean-live-replay-recheck/v0.json').read_text());assert all(x['runs'][r]['summary_counts']==[3,3,3] for r in ['cert_run','bundle_run'])
 def test_axioms_exact():x=json.loads((ROOT/'metrics/lean-live-replay-recheck/v0.json').read_text());assert x['runs']['cert_run']['kernel_axioms']['ff_zero_eq_zero']==[] and x['runs']['bundle_run']['kernel_axioms']['ff_mul_add_distributive']==['propext']
 def test_mutation(tmp_path):
