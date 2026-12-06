@@ -34,3 +34,10 @@ def test_sarif_evidence_files_tracked():
  import subprocess
  tracked=subprocess.check_output(['git','ls-files','evidence/audit-lane-ux-recheck/capture'],text=True)
  assert 'deterministic/audit.sarif' in tracked and 'llm/audit.sarif' in tracked
+
+def test_strict_record_shapes():
+ x=load();assert x['observation_checks']['audit_exit_matches_refuted_gate'] is True;assert all(x['lanes'][z]['validation_status']=='validated' for z in ('deterministic','llm'))
+def test_validation_status_mutation_fails():
+ d=load();d['lanes']['llm']['validation_status']='invalid';assert mut(d)['outcome']=='not_established'
+def test_capture_attributes_protect_bytes():
+ assert Path('evidence/audit-lane-ux-recheck/capture/.gitattributes').read_text()=='* binary\n'

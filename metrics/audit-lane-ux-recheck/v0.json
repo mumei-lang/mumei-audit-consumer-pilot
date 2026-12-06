@@ -34,6 +34,7 @@
       "summary_reconciled": true,
       "validation_exit": 0,
       "validation_problem_count": 0,
+      "validation_status": "validated",
       "validation_stderr_bytes": 0,
       "verification_status": "refuted"
     },
@@ -69,11 +70,13 @@
       "summary_reconciled": true,
       "validation_exit": 0,
       "validation_problem_count": 0,
+      "validation_status": "validated",
       "validation_stderr_bytes": 0,
       "verification_status": "refuted"
     }
   },
   "observation_checks": {
+    "audit_exit_matches_refuted_gate": true,
     "deterministic_sdk_blocked": true,
     "deterministic_verified_not_hypothesis": true,
     "gate_exits_match": true,
