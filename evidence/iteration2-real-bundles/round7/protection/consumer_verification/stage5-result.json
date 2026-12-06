@@ -1,0 +1,19 @@
+{
+  "boundary": "stage5 composed-report consistency only — markdown distribution/retention/refusal statements mechanically recomputed from digest-pinned report rows; producer prose/source declarations are never correctness, adequacy, approval, detection, resolution, separation, or semantic-equivalence evidence",
+  "consumer_verification_scope": [
+    "markdown distribution table row counts and identifiers",
+    "total row arithmetic",
+    "refused-row prose identifiers",
+    "witness-retention prose counts"
+  ],
+  "distribution_rows_checked": 5,
+  "outcome": "verified",
+  "problems": [],
+  "producer_declared_not_consumer_verified": [
+    "report prose interpretation and source revision truth",
+    "correctness/adequacy/approval/detection/resolution/separation/semantic equivalence"
+  ],
+  "refused_rows_checked": 58,
+  "rows_recomputed": 29,
+  "schema": "mumei-audit-consumer-pilot.iteration2-measurement-replay-stage5/v0"
+}
