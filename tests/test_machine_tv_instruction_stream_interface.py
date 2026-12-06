@@ -9,7 +9,8 @@ def test_committed():
  assert x['inventory']['stream_schema_valid'] is True
  assert x['inventory']['instruction_count']==2 and x['inventory']['byte_window_count']==5
  assert x['inventory']['outside_profile_reasons_empty'] is True
- assert x['inventory']['object_digest_pin']=='pinned_not_recomputed_object_bytes_absent'
+ assert x['inventory']['object_digest_pin']=='recomputed_from_vendored_object_bytes'
+ assert x['inventory']['object_artifact_present'] is True and x['inventory']['object_byte_count']==752
 def var(tmp_path,fn):
  d=json.loads(M.read_text());fn(d);p=tmp_path/'m.json';p.write_text(json.dumps(d));return validate(R,p)
 def test_exact_keys(tmp_path):assert var(tmp_path,lambda d:d.update(extra=1))['outcome']=='not_established'
@@ -32,5 +33,12 @@ def test_object_digest_pin_mutation(tmp_path):assert prodvar(tmp_path,lambda d:d
 def test_isa_profile_mutation(tmp_path):assert prodvar(tmp_path,lambda d:d.update(isa_profile=''))['outcome']=='not_established'
 def test_symbol_identity_shape_mutation(tmp_path):assert prodvar(tmp_path,lambda d:d.update(symbol_identity={'function':'pilot_add'}))['outcome']=='not_established'
 def test_byte_window_text_mutation(tmp_path):assert prodvar(tmp_path,lambda d:d['byte_window'].update(encoding=''))['outcome']=='not_established'
+def test_object_bytes_mutation(tmp_path):
+ root=tmp_path/'root';(root/'evidence/machine-tv/objects').mkdir(parents=True)
+ d=json.loads(P.read_text());(root/'evidence/machine-tv/producer-instruction-stream.json').write_text(json.dumps(d))
+ (root/'evidence/machine-tv/objects/f76c3bc3c2981ba7610ffb440e94f8a17b23a386f3e28bd955a9469afe2efb59.o').write_bytes(b'bad')
+ assert validate(root,M)['outcome']=='not_established'
+def test_object_reference_mutation(tmp_path):assert prodvar(tmp_path,lambda d:d['symbol_identity'].update(object_artifact='objects/missing.o'))['outcome']=='not_established'
+def test_pilot2_object_reference_missing(tmp_path):assert prodvar(tmp_path,lambda d:d['symbol_identity'].pop('object_artifact'))['outcome']=='not_established'
 def test_committed_validation_artifact_current():
  v=json.loads((R/'evidence/machine-tv-instruction-stream-interface/v0-validation.json').read_text());assert v==validate(R,M)

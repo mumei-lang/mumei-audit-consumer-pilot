@@ -29,7 +29,7 @@
         "evidence/evidence-join/round7-naturalistic-real-v0.json",
         "evidence/evidence-join/machine-tv-instruction-stream-v0.json"
       ],
-      "reason": "real structural joins exist for rounds 4-7 and the Machine-TV pilot interface; executor replay environment, execution-log chain edges, and Machine-TV object-bytes digest recomputation remain blocking unresolved, so element stays partial",
+      "reason": "real structural joins exist for rounds 4-7 and the Machine-TV pilot interface; executor replay environment and execution-log chain edges remain blocking unresolved, while Machine-TV object digest recomputation is resolved from vendored object bytes, so element stays partial",
       "state": "partial"
     },
     {
