@@ -50,7 +50,8 @@ def validate(root:Path,repo_root:Path|None=None,pre_scoring:bool=False):
     problems=[]; inventory={}
     pre=load(root/"pre-registration.json",problems,"pre-registration")
     scoring_path=root/"scoring.json"
-    if pre_scoring and not scoring_path.is_file():
+    scoring_absent_for_prevalidation=pre_scoring and not scoring_path.is_file()
+    if scoring_absent_for_prevalidation:
         scoring=None
     else:
         scoring=load(scoring_path,problems,"scoring")
@@ -89,7 +90,7 @@ def validate(root:Path,repo_root:Path|None=None,pre_scoring:bool=False):
                 val=script_digest(repo_root,"scripts/validate_weekly_lane_observation.py")
                 if cap!=pre["capture_script_sha256"]: problems.append("capture script digest mismatch")
                 if val!=pre["validation_script_sha256"]: problems.append("validation script digest mismatch")
-    if scoring is not None and exact(scoring,SCORING_KEYS,"scoring",problems):
+    if not scoring_absent_for_prevalidation and exact(scoring,SCORING_KEYS,"scoring",problems):
         if scoring["schema"]!="mumei-audit-consumer-pilot.weekly-observation-scoring/v0": problems.append("scoring schema mismatch")
         if not isinstance(scoring["lane_results"],list) or not scoring["lane_results"]: problems.append("lane_results: non-empty list required")
         else:
@@ -168,6 +169,7 @@ def validate(root:Path,repo_root:Path|None=None,pre_scoring:bool=False):
             required_files=REQUIRED_CAPTURE_FILES-{"scoring.json"} if pre_scoring else REQUIRED_CAPTURE_FILES
             for required in sorted(required_files):
                 if required not in names: problems.append(f"manifest missing {required}")
+    if isinstance(pre,dict) and isinstance(manifest,dict) and pre.get("observation_id")!=manifest.get("observation_id"): problems.append("pre-registration/manifest observation id mismatch")
     if isinstance(pre,dict) and isinstance(scoring,dict) and pre.get("observation_id")!=scoring.get("observation_id"): problems.append("observation id mismatch")
     if isinstance(manifest,dict) and isinstance(scoring,dict) and manifest.get("observation_id")!=scoring.get("observation_id"): problems.append("manifest/scoring observation id mismatch")
     inventory["pre_scoring"]=pre_scoring

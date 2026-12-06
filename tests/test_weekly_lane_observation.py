@@ -183,3 +183,14 @@ def test_missing_scoring_still_fails_final_validation(tmp_path):
 
 def test_pre_scoring_still_rejects_digest_mismatch(tmp_path):
  fixture(tmp_path);remove_scoring(tmp_path);(tmp_path/'logs.zip').write_bytes(b'other');assert validate(tmp_path,pre_scoring=True)['outcome']=='not_established'
+
+def refresh_manifest_file(root,name):
+ man=json.loads((root/'capture-manifest.json').read_text());b=(root/name).read_bytes()
+ for x in man['files']:
+  if x['path']==name:x['sha256']=hashlib.sha256(b).hexdigest();x['byte_count']=len(b)
+ write(root,'capture-manifest.json',man)
+
+def test_null_scoring_fails_final_validation_even_when_manifested(tmp_path):
+ fixture(tmp_path);(tmp_path/'scoring.json').write_text('null\n');refresh_manifest_file(tmp_path,'scoring.json');r=validate(tmp_path);assert r['outcome']=='not_established';assert 'scoring: object required' in r['problems']
+def test_pre_scoring_pre_registration_manifest_id_mismatch_rejected(tmp_path):
+ fixture(tmp_path);remove_scoring(tmp_path);man=json.loads((tmp_path/'capture-manifest.json').read_text());man['observation_id']='other';write(tmp_path,'capture-manifest.json',man);r=validate(tmp_path,pre_scoring=True);assert 'pre-registration/manifest observation id mismatch' in r['problems']
