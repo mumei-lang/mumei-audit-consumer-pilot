@@ -1,0 +1,17 @@
+{
+  "boundary": "evidence linkage structure only; never correctness or semantic equivalence",
+  "inventory": {
+    "assumed": 0,
+    "blocking_unresolved": 2,
+    "blocking_unresolved_rate": 0.16666666666666666,
+    "edges": 10,
+    "established": 10,
+    "not_established": 0,
+    "producer_declared": 0,
+    "unresolved": 2,
+    "unsupported": 0
+  },
+  "outcome": "verified",
+  "problems": [],
+  "schema": "mumei-audit-consumer-pilot.evidence-join-validation/v0"
+}
