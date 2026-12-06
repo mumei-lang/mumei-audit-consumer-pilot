@@ -1,0 +1,100 @@
+{
+  "chains": {
+    "naturalistic": {
+      "byte_reverification": {
+        "absent": 1,
+        "mismatch": 0,
+        "synthetic_marker_absent": 1
+      },
+      "candidate_digests_total": 58,
+      "events_total": 306,
+      "exact_chain_shape": true,
+      "generation_rows": 60,
+      "independent_closure_hits": 58,
+      "llm_request_id_null_markers": 60,
+      "measurement_access_entries": 243,
+      "producer_closure": {
+        "candidate_digests_total": 58,
+        "referenced_in_measurement": 58
+      },
+      "producer_summary": {
+        "byte_reverification_absent": 1,
+        "byte_reverification_mismatches": 0,
+        "events_total": 306
+      }
+    },
+    "protection": {
+      "byte_reverification": {
+        "absent": 1,
+        "mismatch": 0,
+        "synthetic_marker_absent": 1
+      },
+      "candidate_digests_total": 29,
+      "events_total": 151,
+      "exact_chain_shape": true,
+      "generation_rows": 29,
+      "independent_closure_hits": 29,
+      "llm_request_id_null_markers": 29,
+      "measurement_access_entries": 119,
+      "producer_closure": {
+        "candidate_digests_total": 29,
+        "referenced_in_measurement": 29
+      },
+      "producer_summary": {
+        "byte_reverification_absent": 1,
+        "byte_reverification_mismatches": 0,
+        "events_total": 151
+      }
+    }
+  },
+  "producer_claim_assessment": {
+    "boundary": "chain-of-custody and byte-identity linkage evidence only; never correctness, measurement truth, approval, semantic equivalence, or outcome-quality evidence",
+    "chain_byte_gap_state": "file-byte absence gap is closed in the vendored #771 chain artifacts except one synthetic freeze-input digest marker per lane; llm_request_id remains never-captured null-marker gap",
+    "post_hoc_boundary": "chain artifacts remain post-hoc additive normalization, not original capture",
+    "replay_environment_boundary": "byte-complete replay input availability is supported, but fresh exact-executor re-execution environment is not thereby established",
+    "round7_producer_side_imported_bytes": "independently compared through consumer-created exact-commit digest/git-blob index: 642/650 entries match consumer-pilot pinned bundle bytes; 8 producer-side root-level files have no byte source in the consumer bundle (two per lane are duplicates of nested candidate files, two per lane are measurement metadata files)"
+  },
+  "producer_import_index": {
+    "by_lane": {
+      "naturalistic": 403,
+      "protection": 247
+    },
+    "consumer_byte_matches": 642,
+    "entries": 650,
+    "git_blob_matches": 642,
+    "mismatched": [],
+    "missing": [
+      "candidates_manifest.json",
+      "candidates_refusals.json",
+      "copy_tier_measurement.json",
+      "semantic_copy_measurement.json",
+      "candidates_manifest.json",
+      "candidates_refusals.json",
+      "copy_tier_measurement.json",
+      "semantic_copy_measurement.json"
+    ]
+  },
+  "producer_verification_claims": {
+    "chain_summary": {
+      "naturalistic": {
+        "byte_reverification_absent": 1,
+        "byte_reverification_mismatches": 0,
+        "events_total": 306
+      },
+      "protection": {
+        "byte_reverification_absent": 1,
+        "byte_reverification_mismatches": 0,
+        "events_total": 151
+      }
+    },
+    "never_captured": [
+      "llm_request_id \u2014 never captured at generation time; permanent null-marker gap, unrecoverable post-hoc"
+    ],
+    "replay_status": "byte-complete",
+    "synthetic_markers": [
+      "round7-freeze-input-sha256:<digest> \u2014 synthetic commitment reference, not an artifact file; the single residual 'absent' per lane in chain byte reverification is exactly this marker"
+    ]
+  },
+  "schema": "mumei-audit-consumer-pilot.round7-byte-import-recheck/v0",
+  "surface": "round7 byte import closure"
+}
