@@ -1,0 +1,135 @@
+{
+  "analysis_doc": {
+    "asymmetric_demoted": true,
+    "correction_log_present": true,
+    "false_alarm_caveat_present": true,
+    "internal_completion_line_consistent": false,
+    "symmetric_values_present": true
+  },
+  "boundary": "independent aggregation, byte/digest consistency, and disclosure completeness only; never measurement truth, implementation correctness, audit adequacy, statistical significance, approval, semantic equivalence, lane reliability, productivity, or outcome-quality evidence",
+  "corpus": {
+    "baseline_cohort_defects": 171,
+    "baseline_cohort_specimens": 16,
+    "defects": 176,
+    "postbaseline_specimens": [
+      "py-05-intutils",
+      "py-06-payment-posting",
+      "py-07-seq-posting",
+      "py-08-payout-split",
+      "ts-04-invoice-discount"
+    ],
+    "specimens": 21
+  },
+  "detection": {
+    "baseline_symmetric": {
+      "detected": 6,
+      "function_flagged": 28,
+      "missed": 83,
+      "rate": 0.05128205128205128,
+      "total": 117
+    },
+    "baseline_whole_cohort": {
+      "detected": 12,
+      "rate": 0.07017543859649122,
+      "total": 171
+    },
+    "current_symmetric": {
+      "detected": 25,
+      "function_flagged": 71,
+      "missed": 21,
+      "rate": 0.21367521367521367,
+      "total": 117
+    },
+    "fresh_measured_including_postbaseline": {
+      "detected": 25,
+      "function_flagged": 73,
+      "missed": 24,
+      "rate": 0.20491803278688525,
+      "total": 122
+    },
+    "ratio_symmetric": 4.166666666666667
+  },
+  "false_alarms": {
+    "bare_comparison_valid": false,
+    "baseline_post_adjudication": 211,
+    "current_finding_composition": {
+      "defect_evidence": 27,
+      "false_positive": 1,
+      "real": 4,
+      "total": 256,
+      "unreviewed": 224
+    },
+    "current_fixed_finding_composition": {
+      "defect_evidence": 0,
+      "false_positive": 0,
+      "real": 2,
+      "total": 242,
+      "unreviewed": 240
+    },
+    "current_fixed_raw_unreviewed_conservative": 240,
+    "not_bare_comparable_justified": true
+  },
+  "measurement_completion": {
+    "baseline_measured": [
+      "go-02-logscan-cli",
+      "py-01-expense-tracker",
+      "py-02-report-cli",
+      "py-03-ledger-api",
+      "py-04-doc-vault",
+      "rs-02-kv-server",
+      "rs-03-matrix-tool",
+      "sol-01-token-vault",
+      "sol-02-auction",
+      "ts-01-task-board",
+      "ts-02-url-shortener"
+    ],
+    "baseline_not_measured": [
+      "go-01-inventory-api",
+      "go-03-auth-gateway",
+      "rs-01-bank-core",
+      "sol-03-staking-rewards",
+      "ts-03-invoice-cli"
+    ],
+    "expected_not_measured_match": true,
+    "fresh_coverage_rows": 16,
+    "stale_not_measured_generated_at": {
+      "go-01-inventory-api": "2026-11-03T05:18:58Z",
+      "go-03-auth-gateway": "2026-11-03T05:18:58Z",
+      "rs-01-bank-core": "2026-11-03T05:18:58Z",
+      "sol-03-staking-rewards": "2026-11-03T05:18:58Z",
+      "ts-03-invoice-cli": "2026-11-03T05:18:58Z"
+    }
+  },
+  "measurement_integrity": {
+    "baseline_cohort_non_generated_changes": [
+      {
+        "path": "specimens/rust/rs-01-bank-core/DEFECTS.json",
+        "status": "M"
+      }
+    ],
+    "correction_history_visible": true,
+    "planted_catalog_unchanged_since_baseline": false,
+    "rs01_defect_count_unchanged": true
+  },
+  "retry_accounting": {
+    "all_21_specimens_disclosed": true,
+    "independent_verifiability": "not_established: runner retry/invocation logs are not vendored; attempt counts remain producer-declared",
+    "not_measured_rows": [
+      "go-01-inventory-api",
+      "go-03-auth-gateway",
+      "rs-01-bank-core",
+      "sol-03-staking-rewards",
+      "ts-03-invoice-cli"
+    ],
+    "not_measured_rows_match": true,
+    "selection_rule_disclosed": true,
+    "specimen_rows": 21
+  },
+  "schema": "mumei-audit-consumer-pilot.lane-c-llm-remeasurement-recheck/v0",
+  "source": {
+    "baseline_reference_commit": "d05c3aef435171a49c25c5f0fc43f0c597e1be7a",
+    "digest_pins_documented": 17,
+    "digest_pins_matching": 17,
+    "producer_commit": "412032fa06dfaa96e576f85e516040a9f67023ea"
+  }
+}
