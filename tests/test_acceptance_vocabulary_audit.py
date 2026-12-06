@@ -92,3 +92,8 @@ def test_all_pinned_release_files_are_tracked():
 
 def test_report_preserves_scope_boundary():
  t=Path('docs/analysis/2026-12-06-acceptance-vocabulary-consumer-audit.md').read_text();assert 'payload/process statuses are not acceptance verdicts' in t and 'not semantic equivalence' in t
+
+def test_evidence_tree_checkout_is_binary_pinned():
+    lines=(Path(__file__).resolve().parents[1]/'.gitattributes').read_text().splitlines()
+    assert 'evidence/** binary' in lines
+    assert not any(line.startswith('evidence/') and line!='evidence/** binary' for line in lines)
