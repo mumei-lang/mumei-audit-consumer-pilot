@@ -42,15 +42,17 @@
         "metrics/spec-exit-metrics/v0.json",
         "scripts/validate_spec_exit_metrics.py"
       ],
-      "reason": "resolution/refusal metrics recompute for rounds 1-7 and round-6 byte-expression copy distribution recomputes; rounds 1-5 copy-tier distributions remain not_established because vendored evidence has no pinned copy-tier labels",
+      "reason": "resolution/refusal metrics recompute for rounds 1-7, round-6 byte-expression copy recomputes, and uniform re-validation is verified for rounds 4-7; rounds 1-5 copy-tier labels remain unavailable, so the element stays partial",
       "state": "partial"
     },
     {
       "element": "adoption_noise_model",
       "evidence_references": [
-        "metrics/adoption-noise-longitudinal/v0.json"
+        "metrics/adoption-noise-longitudinal/v0.json",
+        "scripts/validate_adoption_noise_longitudinal.py",
+        "docs/analysis/2026-12-06-adoption-noise-threshold-preregistration-design.md"
       ],
-      "reason": "T7 process series sparse; measurement-series signals added without thresholds",
+      "reason": "rounds 1-7 refusal/not-established signals and round-6/7 byte-tier signals recompute, but thresholds are only design-stage and T7 process series remains sparse; element stays partial",
       "state": "partial"
     },
     {
@@ -80,9 +82,11 @@
     {
       "element": "semantic_copy_consumer_validation",
       "evidence_references": [
-        "scripts/check_iteration2_validator_regression.py"
+        "scripts/check_iteration2_validator_regression.py",
+        "tests/fixtures/iteration2-validator-regression-manifest.json",
+        "docs/analysis/2026-12-06-series-uniform-revalidation.md"
       ],
-      "reason": "round-7 lane-aware compatibility and regression coverage merged for narrow structural scope",
+      "reason": "round-7 lane-aware compatibility plus uniform re-validation for rounds 4-7 verified under the current structural validator suite",
       "state": "established"
     },
     {
