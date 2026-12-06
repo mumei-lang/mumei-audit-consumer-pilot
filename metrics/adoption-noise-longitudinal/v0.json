@@ -28,7 +28,7 @@
         "state": "established",
         "outcome": "verified"
       },
-      "ordering_deviation_count": 0,
+      "ordering_deviation_count": 1,
       "trigger_fallback_used": true,
       "source_root": "evidence/t7-fifth-execution/raw"
     }
