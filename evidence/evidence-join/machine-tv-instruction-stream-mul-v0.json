@@ -1,0 +1,78 @@
+{
+  "artifacts": [
+    {
+      "artifact_id": "machine-tv-producer-stream",
+      "byte_count": 1594,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/machine-tv/producer-instruction-stream-mul.json",
+      "schema": "machine-tv-instruction-stream/v0",
+      "sha256": "fdfab5b9a31f6f1165991044749e930c32b1aed5a590208a10615bfcba274f28"
+    },
+    {
+      "artifact_id": "machine-tv-object-bytes",
+      "byte_count": 752,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/machine-tv/objects/fbd5148357fef7961eb3f8fe89f09022cb7b07a58c419dc98759d2e24aaecb6d.o",
+      "schema": "compiled-object-bytes",
+      "sha256": "fbd5148357fef7961eb3f8fe89f09022cb7b07a58c419dc98759d2e24aaecb6d"
+    },
+    {
+      "artifact_id": "machine-tv-interface-record",
+      "byte_count": 1550,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/machine-tv-instruction-stream-interface/v0-mul.json",
+      "schema": "mumei-audit-consumer-pilot.machine-tv-instruction-stream-interface/v0",
+      "sha256": "bc6b03ffdb3d582c7608338d74b422d0f1f69eb9c0b299c845bf4b7728a4836a"
+    },
+    {
+      "artifact_id": "machine-tv-interface-validation",
+      "byte_count": 748,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/machine-tv-instruction-stream-interface/v0-mul-validation.json",
+      "schema": "mumei-audit-consumer-pilot.machine-tv-instruction-stream-interface-validation/v0",
+      "sha256": "5c4e67ba0c34944d120db9112ba03b18becac6bd6e5387262b6ffaa5d33aa518"
+    }
+  ],
+  "boundary": "evidence linkage only",
+  "created_at": "2026-12-06T00:00:00Z",
+  "edges": [
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-producer-interface",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "machine-tv-producer-stream",
+        "machine-tv-object-bytes",
+        "machine-tv-interface-record",
+        "machine-tv-interface-validation"
+      ],
+      "from_artifact": "machine-tv-producer-stream",
+      "notes": "consumer validator recomputes artifact digest, strict schema shape, contiguous byte-window reconstruction, object-bytes digest, and boundary text from vendored bytes; byte transcription structure only",
+      "subject": "machine-tv-pilot",
+      "to_artifact": "machine-tv-interface-validation"
+    }
+  ],
+  "join_id": "machine-tv-instruction-stream-mul-v0",
+  "schema": "mumei-audit-consumer-pilot.evidence-join/v0",
+  "subjects": [
+    {
+      "identity": "pilot-2-mul",
+      "kind": "machine_tv_instruction_stream",
+      "subject_id": "machine-tv-pilot"
+    }
+  ],
+  "unresolved": []
+}

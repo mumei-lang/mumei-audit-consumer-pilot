@@ -42,3 +42,20 @@ def test_object_reference_mutation(tmp_path):assert prodvar(tmp_path,lambda d:d[
 def test_pilot2_object_reference_missing(tmp_path):assert prodvar(tmp_path,lambda d:d['symbol_identity'].pop('object_artifact'))['outcome']=='not_established'
 def test_committed_validation_artifact_current():
  v=json.loads((R/'evidence/machine-tv-instruction-stream-interface/v0-validation.json').read_text());assert v==validate(R,M)
+
+def specimen(slug):
+ return R/f'evidence/machine-tv-instruction-stream-interface/v0-{slug}.json'
+def test_mul_specimen_committed():
+ x=validate(R,specimen('mul'));assert x['outcome']=='verified',x
+ assert x['inventory']['instruction_count']==3 and x['inventory']['byte_window_count']==8 and x['inventory']['object_byte_count']==752
+ assert x['inventory']['object_digest_pin']=='recomputed_from_vendored_object_bytes'
+def test_max_specimen_committed():
+ x=validate(R,specimen('max'));assert x['outcome']=='verified',x
+ assert x['inventory']['instruction_count']==6 and x['inventory']['byte_window_count']==13 and x['inventory']['object_byte_count']==760
+ assert x['inventory']['object_digest_pin']=='recomputed_from_vendored_object_bytes'
+def test_canonical_producer_digest_unchanged():
+ d=json.loads(P.read_text());assert d['version']=='pilot-2' and d['object_digest']=='f76c3bc3c2981ba7610ffb440e94f8a17b23a386f3e28bd955a9469afe2efb59'
+def test_max_validation_artifact_current():
+ m=specimen('max');v=json.loads((R/'evidence/machine-tv-instruction-stream-interface/v0-max-validation.json').read_text());assert v==validate(R,m)
+def test_mul_validation_artifact_current():
+ m=specimen('mul');v=json.loads((R/'evidence/machine-tv-instruction-stream-interface/v0-mul-validation.json').read_text());assert v==validate(R,m)

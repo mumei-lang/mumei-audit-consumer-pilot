@@ -1,0 +1,38 @@
+{
+  "boundary": "Machine-TV interface availability and structural contract recording only; missing producer artifact is not_established and never correctness, translation correctness, hardware equivalence, semantic equivalence, defect absence, build provenance, approval, or outcome-quality evidence",
+  "interface_contract": {
+    "closed_comparison_outcomes": [
+      "agree",
+      "diverge",
+      "unknown",
+      "outside_profile",
+      "decode_failure"
+    ],
+    "optional_top_level_keys": [
+      "symbol_identity"
+    ],
+    "producer_code_execution": "prohibited",
+    "required_top_level_keys": [
+      "schema",
+      "version",
+      "object_digest",
+      "byte_window",
+      "isa_profile",
+      "instructions",
+      "outside_profile_reasons",
+      "boundary"
+    ],
+    "semantics_comparison": "outside_initial_scope"
+  },
+  "producer_artifact": {
+    "byte_count": 2018,
+    "expected_schema": "machine-tv-instruction-stream/v0",
+    "object_digest": "7f1f5136a6124573dd12188518f72f21af5eef8a57bc0e4d3568739ab76e61c0",
+    "path": "evidence/machine-tv/producer-instruction-stream-max.json",
+    "reason": "producer Machine-TV multi-specimen instruction-stream artifact and content-addressed object bytes are vendored from mumei-demo main and structurally revalidated from consumer-held bytes",
+    "sha256": "72a7b2f09af87a14bbff31266866142a5a554047af5c43a9d92675b65040547b",
+    "state": "interface_available",
+    "version": "pilot-2"
+  },
+  "schema": "mumei-audit-consumer-pilot.machine-tv-instruction-stream-interface/v0"
+}

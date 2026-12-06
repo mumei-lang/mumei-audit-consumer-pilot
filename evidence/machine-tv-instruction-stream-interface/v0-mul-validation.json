@@ -1,0 +1,17 @@
+{
+  "boundary": "interface availability and byte-window reconstruction structure only; never correctness, translation correctness, hardware equivalence, semantic equivalence, defect absence, approval, or outcome-quality evidence",
+  "inventory": {
+    "byte_window_count": 8,
+    "instruction_count": 3,
+    "object_artifact_present": true,
+    "object_byte_count": 752,
+    "object_digest_pin": "recomputed_from_vendored_object_bytes",
+    "outside_profile_reasons_empty": true,
+    "producer_artifact_present": true,
+    "producer_stream_state": "interface_available",
+    "stream_schema_valid": true
+  },
+  "outcome": "verified",
+  "problems": [],
+  "schema": "mumei-audit-consumer-pilot.machine-tv-instruction-stream-interface-validation/v0"
+}
