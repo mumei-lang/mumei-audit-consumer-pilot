@@ -1,0 +1,1 @@
+{"boundary": "weekly capture pre-flight structural gate only; never capture success, lane correctness, reliability, productivity, or outcome-quality evidence", "inventory": {"evidence_root_present": true, "pins": 3, "tools": 2}, "outcome": "verified", "problems": [], "schema": "mumei-audit-consumer-pilot.weekly-capture-preflight/v0"}

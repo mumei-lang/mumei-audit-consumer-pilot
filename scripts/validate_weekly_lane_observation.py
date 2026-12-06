@@ -6,6 +6,8 @@ from pathlib import Path
 
 CLASSES={"observed_success","observed_lane_failure","infrastructure_failure","not_established","not_applicable"}
 PRE_KEYS={"schema","observation_id","lanes","scoring_rubric_version","allowed_sources","fail_closed_conditions","observer_actor_type","independence_boundary","created_at","target_repository","workflow_path","scheduled_window_start","scheduled_window_end"}
+PRE_V1_EXTRA_KEYS={"run_id","capture_root","capture_script_sha256","validation_script_sha256"}
+PRE_V1_KEYS=PRE_KEYS|PRE_V1_EXTRA_KEYS
 SCORING_KEYS={"schema","observation_id","lane_results","scored_at","scoring_rubric_version"}
 LANE_KEYS={"lane","classification","evidence_references","rationale"}
 MANIFEST_KEYS={"schema","observation_id","captured_at","files"}
@@ -36,21 +38,59 @@ def parse_time(value):
     except ValueError: return None
     return parsed if parsed.tzinfo is not None else None
 
-def validate(root:Path):
+def is_hex64(value):
+    return isinstance(value,str) and len(value)==64 and all(c in "0123456789abcdef" for c in value)
+
+def script_digest(repo_root:Path,rel):
+    p=repo_root/rel
+    if not p.is_file(): return None
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+def validate(root:Path,repo_root:Path|None=None,pre_scoring:bool=False):
     problems=[]; inventory={}
     pre=load(root/"pre-registration.json",problems,"pre-registration")
-    scoring=load(root/"scoring.json",problems,"scoring")
+    scoring_path=root/"scoring.json"
+    scoring_absent_for_prevalidation=pre_scoring and not scoring_path.is_file()
+    if scoring_absent_for_prevalidation:
+        scoring=None
+    else:
+        scoring=load(scoring_path,problems,"scoring")
     manifest=load(root/"capture-manifest.json",problems,"capture-manifest")
     workflow_run=load(root/"workflow-run.json",problems,"workflow-run")
     artifact_inventory=load(root/"artifact-inventory.json",problems,"artifact-inventory")
-    if exact(pre,PRE_KEYS,"pre-registration",problems):
-        if pre["schema"]!="mumei-audit-consumer-pilot.weekly-observation-pre-registration/v0": problems.append("pre-registration schema mismatch")
+    pre_version=None
+    if isinstance(pre,dict):
+        if pre.get("schema")=="mumei-audit-consumer-pilot.weekly-observation-pre-registration/v0":
+            pre_version="v0"; pre_keys=PRE_KEYS
+        elif pre.get("schema")=="mumei-audit-consumer-pilot.weekly-observation-pre-registration/v1":
+            pre_version="v1"; pre_keys=PRE_V1_KEYS
+        else:
+            pre_keys=PRE_KEYS
+    else:
+        pre_keys=PRE_KEYS
+    if exact(pre,pre_keys,"pre-registration",problems):
+        if pre_version not in {"v0","v1"}: problems.append("pre-registration schema mismatch")
         if not isinstance(pre["lanes"],list) or not pre["lanes"]: problems.append("pre-registration lanes: non-empty list required")
         if not isinstance(pre["target_repository"],str) or "/" not in pre["target_repository"]: problems.append("pre-registration target_repository malformed")
         if not isinstance(pre["workflow_path"],str) or not pre["workflow_path"].startswith(".github/workflows/"): problems.append("pre-registration workflow_path malformed")
         start=parse_time(pre["scheduled_window_start"]); end=parse_time(pre["scheduled_window_end"])
         if start is None or end is None or end<=start: problems.append("pre-registration scheduled window malformed")
-    if exact(scoring,SCORING_KEYS,"scoring",problems):
+        if pre_version=="v1":
+            if not isinstance(pre["run_id"],int) or pre["run_id"]<=0: problems.append("pre-registration run_id malformed")
+            capture_rel=pre["capture_root"].rstrip("/") if isinstance(pre["capture_root"],str) else ""
+            if not capture_rel or Path(capture_rel).is_absolute() or ".." in Path(capture_rel).parts: problems.append("pre-registration capture_root unsafe")
+            if not is_hex64(pre["capture_script_sha256"]) or not is_hex64(pre["validation_script_sha256"]): problems.append("pre-registration script digest malformed")
+            if repo_root is None:
+                problems.append("v1 pre-registration requires repository root binding")
+            elif capture_rel:
+                try:
+                    if (repo_root/capture_rel).resolve()!=root.resolve(): problems.append("pre-registration capture_root does not match capture directory")
+                except OSError: problems.append("pre-registration capture_root unresolvable")
+                cap=script_digest(repo_root,"scripts/capture_weekly_lane_observation.py")
+                val=script_digest(repo_root,"scripts/validate_weekly_lane_observation.py")
+                if cap!=pre["capture_script_sha256"]: problems.append("capture script digest mismatch")
+                if val!=pre["validation_script_sha256"]: problems.append("validation script digest mismatch")
+    if not scoring_absent_for_prevalidation and exact(scoring,SCORING_KEYS,"scoring",problems):
         if scoring["schema"]!="mumei-audit-consumer-pilot.weekly-observation-scoring/v0": problems.append("scoring schema mismatch")
         if not isinstance(scoring["lane_results"],list) or not scoring["lane_results"]: problems.append("lane_results: non-empty list required")
         else:
@@ -68,6 +108,7 @@ def validate(root:Path):
             if workflow_run.get("path")!=pre.get("workflow_path"): problems.append("workflow-run workflow path does not match pre-registration")
             start=parse_time(pre.get("scheduled_window_start")); end=parse_time(pre.get("scheduled_window_end"))
             if created is not None and start is not None and end is not None and not (start<=created<end): problems.append("workflow-run created outside pre-registered schedule window")
+            if pre.get("schema")=="mumei-audit-consumer-pilot.weekly-observation-pre-registration/v1" and workflow_run.get("run_id")!=pre.get("run_id"): problems.append("workflow-run run_id does not match pre-registration")
     logs_capture=load(root/"logs-capture.json",problems,"logs-capture")
     if exact(logs_capture,LOG_CAPTURE_KEYS,"logs-capture",problems):
         if logs_capture["schema"]!="mumei-audit-consumer-pilot.weekly-log-capture/v0": problems.append("logs-capture schema mismatch")
@@ -125,14 +166,20 @@ def validate(root:Path):
                     h,n=digest(target)
                     if h!=f["sha256"] or n!=f["byte_count"]: problems.append(f"files[{i}]: digest or byte count mismatch")
             inventory["manifested_files"]=len(names)
-            for required in sorted(REQUIRED_CAPTURE_FILES):
+            required_files=REQUIRED_CAPTURE_FILES-{"scoring.json"} if pre_scoring else REQUIRED_CAPTURE_FILES
+            for required in sorted(required_files):
                 if required not in names: problems.append(f"manifest missing {required}")
+    if isinstance(pre,dict) and isinstance(manifest,dict) and pre.get("observation_id")!=manifest.get("observation_id"): problems.append("pre-registration/manifest observation id mismatch")
     if isinstance(pre,dict) and isinstance(scoring,dict) and pre.get("observation_id")!=scoring.get("observation_id"): problems.append("observation id mismatch")
     if isinstance(manifest,dict) and isinstance(scoring,dict) and manifest.get("observation_id")!=scoring.get("observation_id"): problems.append("manifest/scoring observation id mismatch")
+    inventory["pre_scoring"]=pre_scoring
     return {"schema":"mumei-audit-consumer-pilot.weekly-observation-validation/v0","outcome":"verified" if not problems else "not_established","problems":problems,"inventory":inventory,"boundary":"observation artifact structure only; never lane correctness, reliability, adequacy, detection, or operational success evidence"}
 
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument("root",type=Path); a=ap.parse_args()
-    print(json.dumps(validate(a.root),sort_keys=True))
+    ap=argparse.ArgumentParser(); ap.add_argument("repo_or_root",type=Path); ap.add_argument("capture_root",type=Path,nargs="?"); ap.add_argument("--pre-scoring",action="store_true"); a=ap.parse_args()
+    if a.capture_root is None:
+        print(json.dumps(validate(a.repo_or_root,pre_scoring=a.pre_scoring),sort_keys=True))
+    else:
+        print(json.dumps(validate(a.capture_root,a.repo_or_root,pre_scoring=a.pre_scoring),sort_keys=True))
 
 if __name__=="__main__": main()

@@ -32,7 +32,7 @@ Export the exact integer as `RUN_ID`.
 
 ## Step 2 — write pre-registration before capture interpretation
 
-Create `evidence/weekly-lane-observations/2026-12-07-execution-chain-first/pre-registration.json` before reading logs or interpreting outcomes. It must record the run id, workflow path, capture root, scheduled window, capture script digest, validation script digest, and boundary that capture is process evidence only.
+Create `evidence/weekly-lane-observations/2026-12-07-execution-chain-first/pre-registration.json` before reading logs or interpreting outcomes. Use schema `mumei-audit-consumer-pilot.weekly-observation-pre-registration/v1`. It must record the run id in `run_id`, workflow path, capture root in `capture_root`, scheduled window, capture script digest in `capture_script_sha256`, validation script digest in `validation_script_sha256`, and boundary that capture is process evidence only. The validator binds those digests and the capture root only when invoked with the repository root as its first argument and the capture directory as its second argument.
 
 ## Step 3 — capture bytes
 
@@ -53,14 +53,14 @@ Run:
 
 ```bash
 python3 scripts/validate_weekly_lane_observation.py \
-  . evidence/weekly-lane-observations/2026-12-07-execution-chain-first
+  --pre-scoring . evidence/weekly-lane-observations/2026-12-07-execution-chain-first
 ```
 
-If outcome is not `verified`, stop interpretation and preserve the validator output. Do not patch artifacts by hand. Capture friction is evidence; it is not to be hidden.
+If outcome is not `verified`, stop interpretation and preserve the validator output. Do not patch artifacts by hand. Capture friction is evidence; it is not to be hidden. This pre-scoring validation intentionally does not require `scoring.json`; final validation after scoring and manifest regeneration does require it and uses the same command without `--pre-scoring`.
 
 ## Step 5 — persist results
 
-1. Commit the complete capture root and validator output unchanged.
+1. Commit the complete capture root and validator output unchanged. Store validator output outside the capture root at `evidence/weekly-lane-observations/2026-12-07-execution-chain-first-validation.json` to avoid manifest self-reference.
 2. Recompute `capture-manifest.json` only if post-capture scoring files are added, using `--manifest-only`.
 3. Run the validator again after any manifest regeneration.
 4. Report exact capture-root digest inventory, run id, artifact count, log capture state, validation outcome, and problems verbatim.

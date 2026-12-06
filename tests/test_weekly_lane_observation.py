@@ -140,3 +140,57 @@ def test_weekly_capture_preflight_digest_failure(tmp_path):
  d=json.loads(Path('profiles/weekly-capture-preflight/v0.json').read_text());d['pins'][0]['sha256']='0'*64
  p=tmp_path/'p.json';p.write_text(json.dumps(d))
  assert preflight(Path('.'),p,lambda x:True)['outcome']=='not_established'
+
+def v1_repo_fixture(tmp_path):
+ repo=tmp_path/'repo'; root=repo/'evidence/weekly-lane-observations/test-first'; root.mkdir(parents=True); (repo/'scripts').mkdir()
+ for name in ['capture_weekly_lane_observation.py','validate_weekly_lane_observation.py']:
+  (repo/'scripts'/name).write_bytes((Path('scripts')/name).read_bytes())
+ fixture(root)
+ p=pre()
+ p['schema']='mumei-audit-consumer-pilot.weekly-observation-pre-registration/v1'
+ p.update({'run_id':123,'capture_root':'evidence/weekly-lane-observations/test-first','capture_script_sha256':hashlib.sha256((repo/'scripts/capture_weekly_lane_observation.py').read_bytes()).hexdigest(),'validation_script_sha256':hashlib.sha256((repo/'scripts/validate_weekly_lane_observation.py').read_bytes()).hexdigest()})
+ write(root,'pre-registration.json',p)
+ man=json.loads((root/'capture-manifest.json').read_text()); b=(root/'pre-registration.json').read_bytes(); man['files']=[x for x in man['files'] if x['path']!='pre-registration.json']+[{'path':'pre-registration.json','sha256':hashlib.sha256(b).hexdigest(),'byte_count':len(b)}]; write(root,'capture-manifest.json',man)
+ return repo,root
+
+def test_v1_preregistration_valid_with_repo_binding(tmp_path):
+ repo,root=v1_repo_fixture(tmp_path); r=validate(root,repo); assert r['outcome']=='verified',r
+
+def test_v1_requires_repo_binding(tmp_path):
+ repo,root=v1_repo_fixture(tmp_path); assert 'v1 pre-registration requires repository root binding' in validate(root)['problems']
+
+def test_v1_run_id_mismatch_rejected(tmp_path):
+ repo,root=v1_repo_fixture(tmp_path); p=json.loads((root/'pre-registration.json').read_text()); p['run_id']=999; write(root,'pre-registration.json',p); assert 'workflow-run run_id does not match pre-registration' in validate(root,repo)['problems']
+
+def test_v1_capture_root_mismatch_rejected(tmp_path):
+ repo,root=v1_repo_fixture(tmp_path); p=json.loads((root/'pre-registration.json').read_text()); p['capture_root']='evidence/other'; write(root,'pre-registration.json',p); assert 'pre-registration capture_root does not match capture directory' in validate(root,repo)['problems']
+
+def test_v1_script_digest_mismatch_rejected(tmp_path):
+ repo,root=v1_repo_fixture(tmp_path); p=json.loads((root/'pre-registration.json').read_text()); p['validation_script_sha256']='0'*64; write(root,'pre-registration.json',p); assert 'validation script digest mismatch' in validate(root,repo)['problems']
+
+def test_v1_exact_keys_rejected(tmp_path):
+ repo,root=v1_repo_fixture(tmp_path); p=json.loads((root/'pre-registration.json').read_text()); p['extra']=1; write(root,'pre-registration.json',p); assert any('pre-registration: exact keys violation' in x for x in validate(root,repo)['problems'])
+
+def remove_scoring(root):
+ (root/'scoring.json').unlink()
+ man=json.loads((root/'capture-manifest.json').read_text());man['files']=[x for x in man['files'] if x['path']!='scoring.json'];write(root,'capture-manifest.json',man)
+
+def test_pre_scoring_capture_validates_without_scoring(tmp_path):
+ fixture(tmp_path);remove_scoring(tmp_path);r=validate(tmp_path,pre_scoring=True);assert r['outcome']=='verified',r;assert r['inventory']['pre_scoring'] is True
+
+def test_missing_scoring_still_fails_final_validation(tmp_path):
+ fixture(tmp_path);remove_scoring(tmp_path);r=validate(tmp_path);assert r['outcome']=='not_established';assert 'scoring: unreadable json' in r['problems'] or 'manifest missing scoring.json' in r['problems']
+
+def test_pre_scoring_still_rejects_digest_mismatch(tmp_path):
+ fixture(tmp_path);remove_scoring(tmp_path);(tmp_path/'logs.zip').write_bytes(b'other');assert validate(tmp_path,pre_scoring=True)['outcome']=='not_established'
+
+def refresh_manifest_file(root,name):
+ man=json.loads((root/'capture-manifest.json').read_text());b=(root/name).read_bytes()
+ for x in man['files']:
+  if x['path']==name:x['sha256']=hashlib.sha256(b).hexdigest();x['byte_count']=len(b)
+ write(root,'capture-manifest.json',man)
+
+def test_null_scoring_fails_final_validation_even_when_manifested(tmp_path):
+ fixture(tmp_path);(tmp_path/'scoring.json').write_text('null\n');refresh_manifest_file(tmp_path,'scoring.json');r=validate(tmp_path);assert r['outcome']=='not_established';assert 'scoring: object required' in r['problems']
+def test_pre_scoring_pre_registration_manifest_id_mismatch_rejected(tmp_path):
+ fixture(tmp_path);remove_scoring(tmp_path);man=json.loads((tmp_path/'capture-manifest.json').read_text());man['observation_id']='other';write(tmp_path,'capture-manifest.json',man);r=validate(tmp_path,pre_scoring=True);assert 'pre-registration/manifest observation id mismatch' in r['problems']
