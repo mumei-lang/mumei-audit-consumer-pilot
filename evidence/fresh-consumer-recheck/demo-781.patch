@@ -1,0 +1,508 @@
+diff --git a/.github/workflows/integration.yml b/.github/workflows/integration.yml
+index 550f02cac829dab67512164c1712b1de7e9449a1..85bb5e41090f418aca6919f45e93d46e7253e5f4 100644
+--- a/.github/workflows/integration.yml
++++ b/.github/workflows/integration.yml
+@@ -72,6 +72,8 @@ jobs:
+         run: python -m pytest -q tests/test_fresh_consumer_pull_request_timing_preregistration.py
+       - name: Recheck pull-request adoption timing result
+         run: python -m pytest -q tests/test_fresh_consumer_pull_request_timing.py
++      - name: Check v2 pull-request adoption timing preregistration
++        run: python -m pytest -q tests/test_fresh_consumer_pull_request_timing_preregistration_v2.py
+       - run: python -m pytest tests/test_baseline_witness_retention.py tests/test_build_ci_evidence_pack.py tests/test_candidate_registry.py tests/test_machine_tv_instruction_stream_pilot.py tests/test_check_execution_chain.py tests/test_check_execution_chain_continuity.py tests/test_check_machine_tv_stability.py tests/test_check_scenario_contracts.py tests/test_check_test_lane_registration.py tests/test_decision_packet_pack_integration.py tests/test_decision_packets.py tests/test_decision_rehearsal.py tests/test_defect_directed_mutation.py tests/test_defer_decision_application.py tests/test_negative_domain_mutation.py tests/test_evidence_completeness_matrix.py tests/test_evidence_regressions.py tests/test_evidence_trust_report.py tests/test_generate_report.py tests/test_guarddrop_full_cohort.py tests/test_human_decision_ingestion.py tests/test_intent_traceability.py tests/test_iteration2_evaluation_plan.py tests/test_iteration2_freeze_generator.py tests/test_iteration2_freeze_handoff.py tests/test_iteration2_generation_adapter.py tests/test_iteration2_copy_tiers.py tests/test_iteration2_semantic_copy.py tests/test_iteration2_round6_corpus_authoring.py tests/test_iteration2_round6_derived_rows_authoring.py tests/test_iteration2_round6_freeze_input_assembly.py tests/test_iteration2_round7_corpus_authoring.py tests/test_iteration2_round7_derived_rows_authoring.py tests/test_iteration2_round7_freeze_input_assembly.py tests/test_iteration2_lane_identity.py tests/test_iteration2_fa_corpus_extension.py tests/test_iteration2_pla_corpus_extension.py tests/test_iteration2_generation_evidence.py tests/test_iteration2_generation_runner.py tests/test_iteration2_measurement_manifests.py tests/test_iteration2_preregistration_draft.py tests/test_iteration2_round3_freeze_input_assembly.py tests/test_iteration2_round4_freeze_input_assembly.py tests/test_iteration2_round5_freeze_input_assembly.py tests/test_iteration2_round4_corpus_extension.py tests/test_iteration2_v2_schemas.py tests/test_llm_contract_mutation_survival.py tests/test_measure_execution_chain_value.py tests/test_measure_iteration2.py tests/test_migration_readiness_report.py tests/test_generate_migration_review_queue.py tests/test_migration_recommendation_gate.py tests/test_migration_trust_report.py tests/test_narrow_domain_application.py tests/test_package_iteration2_bundle.py tests/test_package_iteration2_sidecar.py tests/test_parse_wheel_filename_candidate.py tests/test_payment_ledger_scenario_wiring.py tests/test_payment_readiness_report.py tests/test_payment_starter_template.py tests/test_real_migration_easter3.py tests/test_real_migration_payment_ledger.py tests/test_real_migration_ymd2ord.py tests/test_record_model_evidence.py tests/test_record_scenario.py tests/test_reference.py tests/test_refinement_candidates.py tests/test_reformulate_application.py tests/test_replacement_recheck.py tests/test_replay_requires_witness.py tests/test_round7_byte_import.py tests/test_replay_reconstruction_reports.py tests/test_assemble_execution_log_chain.py tests/test_reconstruct_replay_sidecar.py tests/test_reqlinked_validation.py tests/test_retrieve_decision_event.py tests/test_review_charter_baseline.py tests/test_run_golden_path_live_llm.py tests/test_run_scenario.py tests/test_schema_registry.py tests/test_scenario_evidence.py tests/test_setup_repos.py tests/test_sigsum_monitor.py tests/test_sigsum_verify.py tests/test_sigsum_witness.py tests/test_update_mumei_agent_pin.py tests/test_validate_iteration2_bundle_tarball.py tests/test_verify_chain_evidence.py tests/test_verify_ci_evidence_pack.py tests/test_verify_distribution_reference.py -q --junitxml=reports/evidence-tests.xml
+       - uses: actions/upload-artifact@v7
+         if: always()
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2.md b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..825cacecbbf86a73e864a5740e7b76695c46b3bd
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2.md
+@@ -0,0 +1,105 @@
++# Fresh consumer audit CI via pull request — v0.7.4 readiness preregistration v2
++
++**Protocol and offline dry run only. No hosted measurement has been run.**
++Use this protocol for a new attempt only after this document is merged and
++the user confirms that [sandbox-3](https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3)
++is an empty public repo with default branch `main` and the GitHub App has
++access. Do not clone or write to the sandbox before the measured attempt.
++
++## Changes from #772
++
++This supersedes the
++[#772 protocol](https://github.com/mumei-lang/mumei-demo/blob/45548a097e3f8a6cfe2e1cb7da7314dc9e0bb3e6/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration.md)
++for the next attempt, not the [recorded sandbox-2 outcome](2026-12-06-fresh-consumer-pull-request-timing.md).
++
++1. Target `mumei-lang/mumei-fresh-consumer-sandbox-3`: sandbox-2 already
++   contains the seed commit and cannot be used for a fresh measurement.
++2. Run `git -C "$DEMO" ls-tree -r "$tree"` for the reference tree.
++   `git archive` copied files into sandbox-2, but did not copy the source
++   tree object into its object database. The consumer-side comparison still
++   reads the consumer's committed tree.
++3. The previously inline Bash blocks are stored together in the SHA-256-pinned
++   [measurement harness](2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2/measure.sh),
++   and an offline dry-run driver and transcript are added. The executable
++   commands have only the two substitutions above; the dry run exposed
++   no other defect.
++
++## Fixed procedure
++
++Keep the #772 inputs and success criteria. The seed commit contains only
++`CONSUMER.md` with `# Fresh consumer sandbox` followed by one LF
++(SHA-256 `45320f28e2cbc8bd1fd99fc4a659a4811213c9aa1ca1d8640545ed0c0fa1ab49`).
++Copy `templates/audit-only-starter` unchanged from demo commit
++`b1d1e98a8d66aacdd2507b9d0f9ad5e74146c194`, Git tree
++`e70eb3511ab1a4c916e8c9d9a155c3cabeffd1ce`.
++Use its unchanged `src/example.py` as the tiny consumer source
++(SHA-256 `0049214146c09e015865e54237ecc4d15c9e043886cb20d1d9c68659bf744bc9`).
++
++Run the pinned harness once in Bash on Linux with Git, GitHub CLI, Python 3,
++jq and GNU coreutils. Replace `DEMO` with the absolute demo checkout path
++and `OUT` with a new private capture directory under the workspace repos
++directory but outside any existing Git worktree. Use the existing App
++identity, without expanding or switching permissions. From the merged
++demo checkout:
++
++```bash
++DEMO=/absolute/path/to/mumei-demo OUT=/absolute/path/to/repos/sandbox-3-capture \
++  bash docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2/measure.sh
++```
++
++- Preflight uses only GitHub metadata and `git ls-remote`. Time zero is
++  immediately before the first clone, excluding repo creation, App setup,
++  and preflight. Seed `main`, copy and compare the template, push
++  `consumer-audit`, then open a same-repo, non-draft PR via `gh api`.
++- Select the unique first-attempt `pull_request` run matching path
++  (ignoring an `@ref` suffix), head branch, and head SHA. The discovery
++  and wait caps are unchanged. Do not use `workflow_dispatch`, change
++  the template, push follow-up commits, or rerun a job.
++- Download the run's named artifact and run the pinned independent checker
++  locally. Stop on `validated`; the target is **at most 600 seconds**.
++  Record other checker outcomes, audit/workflow conclusions, and capture
++  failures separately. Report UTC/elapsed phase times and GitHub timestamps
++  as in #772, not as inferred success if the checker is not reached.
++- Preserve timeline, PR/run/job JSON, job logs, archive, checker output,
++  and command captures as in #772. Compare the raw ZIP contents with the
++  downloaded evidence before claiming they match. Remove private paths,
++  signed URLs, and secrets before publishing; disclose any redaction or
++  omission and pin the published bytes by SHA-256 and size.
++- At the first timed failure, stop and report the exact error (redacting
++  sensitive values), phase and elapsed time. If a push or PR creation is
++  denied, do not retry or switch credentials. A retry is a separately
++  preregistered attempt in another empty repo.
++
++## Dry run
++
++From the demo checkout, pass the workspace repos directory as the parent
++for the disposable local Git repositories:
++
++```bash
++python3 docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2/dry_run.py \
++  /absolute/path/to/repos
++```
++
++The driver allows only Git's file transport and rewrites the expected URL to
++an empty local bare repo. A `gh` shim checks the expected request arguments,
++provides fixture responses, and supplies an archive using the already
++published [local audit capture](2026-12-06-fresh-consumer-ci-adoption-timing.md)
++(`audit.json` and `audit.sarif`); it does not run a new audit. Actual Git
++commands cloned and pushed both branches, and the reference and consumer
++tree listings matched by mode and blob ID. The harness handled a pending
++poll, ignored an unrelated workflow, selected the `@ref`-qualified run,
++downloaded the mock archive, and the actual pinned checker returned
++`validated` (1 SARIF run, 0 results). The post-stop captures and ZIP byte
++comparison also ran. The transcript is a summary of these dry-run
++assertions; no hosted latency, App permissions, Actions triggering,
++runner behavior, or live artifact transport was verified.
++
++## Digest pins
++
++Paths are relative to the [v2 capture directory](2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2/).
++
++| File | SHA-256 | Bytes |
++|---|---|---:|
++| `measure.sh` | `c41a1a12cc4e07ca6450b29cd6a55f25cc962ba3ad21103d3841dabbb79b944d` | 5675 |
++| `dry_run.py` | `111fe13e9fe1c20abd5497e40c7a7bf624fdb3fea5725cb2a8e5fc83776f6370` | 6949 |
++| `dry-run.txt` | `a0332fcc62c9aff6f3d3ee7fb794d82ffbf2c3ce7d075ca084f04ae1dd4da50d` | 866 |
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2/.gitattributes b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2/.gitattributes
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa1385d99a319b43c06f5309d1aae9fdd3adea46
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2/.gitattributes
+@@ -0,0 +1 @@
++* -text
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2/dry-run.txt b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2/dry-run.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..399d203ef0266fa84ecb32e74c8ca7879520bfd6
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2/dry-run.txt
+@@ -0,0 +1,17 @@
++DRY RUN ONLY — file:// Git, mocked GitHub; no hosted measurement
++Preflight: empty bare repo, main/public metadata fixture
++Completed phases: clone, seed-commit, seed-push, template-copy, template-commit, template-push, pr-create, run-discovery, run-watch, run-metadata, artifact-download, checker
++Template comparison: identical modes and blob IDs
++repository metadata
++pull request opened after branch push
++pull_request poll pending
++pull_request poll with @ref path and unrelated workflow
++matching run watched
++completed first run metadata
++artifact downloaded from mock ZIP and extracted
++first-attempt jobs captured
++first-attempt job log captured
++artifact listing captured
++raw mock artifact ZIP captured
++ZIP members match the extracted audit.json and audit.sarif fixtures byte for byte
++Independent checker: {"sarif_results": 0, "sarif_runs": 1, "status": "validated"}
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2/dry_run.py b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2/dry_run.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..87d10593e79aaed516fec52f94633bd474e9889a
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2/dry_run.py
+@@ -0,0 +1,141 @@
++"""Exercise the v2 harness with file-only Git and mocked GitHub responses."""
++
++import io
++import json
++import os
++import subprocess
++import sys
++import tempfile
++import zipfile
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++DEMO = HERE.parents[2]
++FIXTURE = HERE.parent / "2026-12-06-fresh-consumer-ci-adoption-timing"
++REPO = "mumei-lang/mumei-fresh-consumer-sandbox-3"
++RUN = "42"
++ARTIFACT = "mumei-audit-evidence"
++
++
++def evidence_zip():
++    buf = io.BytesIO()
++    with zipfile.ZipFile(buf, "w") as archive:
++        for name in ("audit.json", "audit.sarif"):
++            archive.writestr(zipfile.ZipInfo(name), (FIXTURE / name).read_bytes())
++    return buf.getvalue()
++
++
++def mock_gh(args):
++    out = Path(os.environ["OUT"])
++    api = f"repos/{REPO}"
++    run = f"{api}/actions/runs/{RUN}"
++    workflow = ".github/workflows/mumei-audit.yml"
++    if args == ["api", api, "--jq", "[.default_branch,.visibility] | @tsv"]:
++        print("main\tpublic")
++        label = "repository metadata"
++    elif args[:3] == ["api", "--method", "POST"]:
++        assert args[3:] == [
++            f"{api}/pulls", "-f", "base=main", "-f", "head=consumer-audit",
++            "-F", "draft=false", "-f", "title=Adopt Mumei audit CI",
++            "-f", "body=Install the pinned audit-only starter.",
++        ]
++        sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
++        remote = subprocess.check_output(["git", "ls-remote", "origin", "refs/heads/consumer-audit"], text=True)
++        assert remote.split() == [sha, "refs/heads/consumer-audit"]
++        print(json.dumps({"head": {"sha": sha, "ref": "consumer-audit"}, "base": {"ref": "main"}, "draft": False}))
++        label = "pull request opened after branch push"
++    elif args[:4] == ["api", "--method", "GET", f"{api}/actions/runs"]:
++        sha = json.loads((out / "pr.json").read_bytes())["head"]["sha"]
++        assert args[4:] == ["-f", "event=pull_request", "-f", "branch=consumer-audit", "-f", f"head_sha={sha}",
++                            "-F", "per_page=100"]
++        if not (out / "mock-polled").exists():
++            (out / "mock-polled").touch()
++            print('{"workflow_runs":[]}')
++            label = "pull_request poll pending"
++        else:
++            row = {"id": int(RUN), "event": "pull_request", "head_branch": "consumer-audit", "head_sha": sha,
++                   "path": f"{workflow}@refs/pull/1/merge", "run_attempt": 1}
++            other = dict(row, id=43, path=".github/workflows/other.yml@refs/pull/1/merge")
++            print(json.dumps({"workflow_runs": [other, row]}))
++            label = "pull_request poll with @ref path and unrelated workflow"
++    elif args == ["run", "watch", RUN, "--repo", REPO, "--interval", "2"]:
++        print("fixture run completed")
++        label = "matching run watched"
++    elif args == ["api", run]:
++        print('{"run_attempt":1,"status":"completed","conclusion":"success"}')
++        label = "completed first run metadata"
++    elif args == ["run", "download", RUN, "--repo", REPO, "--name", ARTIFACT, "--dir", str(out / "evidence")]:
++        with zipfile.ZipFile(io.BytesIO(evidence_zip())) as archive:
++            archive.extractall(out / "evidence")
++        label = "artifact downloaded from mock ZIP and extracted"
++    elif args == ["api", "--paginate", "--slurp", f"{run}/attempts/1/jobs?per_page=100"]:
++        print('[{"jobs":[{"id":1,"name":"fixture audit","status":"completed"}]}]')
++        label = "first-attempt jobs captured"
++    elif args == ["run", "view", RUN, "--repo", REPO, "--attempt", "1", "--log"]:
++        print("fixture job log")
++        label = "first-attempt job log captured"
++    elif args == ["api", f"{run}/artifacts?per_page=100"]:
++        print(json.dumps({"artifacts": [{"name": ARTIFACT, "id": 70, "expired": False}]}))
++        label = "artifact listing captured"
++    elif args == ["api", f"{api}/actions/artifacts/70/zip"]:
++        sys.stdout.buffer.write(evidence_zip())
++        label = "raw mock artifact ZIP captured"
++    else:
++        raise AssertionError(f"unrecognized mock gh call: {args!r}")
++    with (out / "mock-calls.txt").open("a") as log:
++        print(label, file=log)
++
++
++def dry_run(root):
++    remote, out, bin_dir = (root / name for name in ("bare.git", "capture", "bin"))
++    bin_dir.mkdir()
++    mock = bin_dir / "gh"
++    mock.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{Path(__file__).resolve()}" --mock-gh "$@"\n')
++    mock.chmod(0o700)
++    env = {
++        "PATH": f"{bin_dir}:{os.environ['PATH']}",
++        "HOME": str(root),
++        "LC_ALL": "C",
++        "GIT_CONFIG_NOSYSTEM": "1",
++        "GIT_ALLOW_PROTOCOL": "file",
++        "GIT_CONFIG_COUNT": "1",
++        "GIT_CONFIG_KEY_0": f"url.{remote.as_uri()}.insteadOf",
++        "GIT_CONFIG_VALUE_0": f"https://github.com/{REPO}.git",
++        "DEMO": str(DEMO),
++        "OUT": str(out),
++    }
++    subprocess.run(["git", "init", "--bare", "--initial-branch=main", str(remote)], env=env,
++                   check=True, capture_output=True)
++    subprocess.run(["bash", str(HERE / "measure.sh")], env=env, check=True, capture_output=True)
++    timeline = json.loads((out / "timeline.json").read_bytes())
++    events = [event["event"] for event in timeline]
++    phases = ("clone", "seed-commit", "seed-push", "template-copy", "template-commit", "template-push", "pr-create",
++              "run-discovery", "run-watch", "run-metadata", "artifact-download", "checker")
++    assert events == [f"{phase}-{suffix}" for phase in phases for suffix in ("start", "completed")]
++    assert not (out / "preflight-refs.txt").read_bytes()
++    tree = (out / "template-tree.txt").read_bytes()
++    assert tree and tree == (out / "consumer-template-tree.txt").read_bytes()
++    assert (out / "run-discovery.stdout").read_text().strip() == RUN
++    with zipfile.ZipFile(out / "artifact.zip") as archive:
++        assert set(archive.namelist()) == {"audit.json", "audit.sarif"}
++        for name in archive.namelist():
++            assert archive.read(name) == (out / "evidence" / name).read_bytes() == (FIXTURE / name).read_bytes()
++    checker = json.loads((out / "checker.json").read_bytes())
++    assert checker == {"status": "validated", "sarif_runs": 1, "sarif_results": 0}
++    return (
++        "DRY RUN ONLY — file:// Git, mocked GitHub; no hosted measurement\n"
++        "Preflight: empty bare repo, main/public metadata fixture\n"
++        f"Completed phases: {', '.join(phases)}\n"
++        "Template comparison: identical modes and blob IDs\n"
++        f"{(out / 'mock-calls.txt').read_text()}"
++        "ZIP members match the extracted audit.json and audit.sarif fixtures byte for byte\n"
++        f"Independent checker: {json.dumps(checker, sort_keys=True)}\n"
++    )
++
++
++if __name__ == "__main__":
++    if sys.argv[1] == "--mock-gh":
++        mock_gh(sys.argv[2:])
++    else:
++        with tempfile.TemporaryDirectory(dir=sys.argv[1], prefix="v074-pr-v2-dry-") as directory:
++            print(dry_run(Path(directory).resolve()), end="")
+diff --git a/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2/measure.sh b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2/measure.sh
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e33ffa2d0784bd1ee9fb32df886cc1f554843a7
+--- /dev/null
++++ b/docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2/measure.sh
+@@ -0,0 +1,141 @@
++set -euo pipefail
++umask 077
++repo=mumei-lang/mumei-fresh-consumer-sandbox-3
++url="https://github.com/$repo.git"
++pin=b1d1e98a8d66aacdd2507b9d0f9ad5e74146c194
++tree=e70eb3511ab1a4c916e8c9d9a155c3cabeffd1ce
++branch=consumer-audit
++artifact=mumei-audit-evidence
++mkdir "$OUT"
++gh api "repos/$repo" --jq '[.default_branch,.visibility] | @tsv' > "$OUT/preflight.tsv"
++test "$(cat "$OUT/preflight.tsv")" = $'main\tpublic'
++git ls-remote "$url" > "$OUT/preflight-refs.txt"
++test ! -s "$OUT/preflight-refs.txt"
++test "$(git -C "$DEMO" rev-parse "$pin:templates/audit-only-starter")" = "$tree"
++
++mark() {
++  python3 - "$OUT/timeline.json" "$1" <<'PY'
++import json
++import sys
++import time
++from datetime import datetime, timezone
++from pathlib import Path
++
++path, event = Path(sys.argv[1]), sys.argv[2]
++now = time.monotonic_ns()
++timeline = json.loads(path.read_text()) if path.exists() else []
++start = timeline[0]["monotonic_ns"] if timeline else now
++timeline.append({
++    "event": event,
++    "utc": datetime.now(timezone.utc).isoformat(),
++    "monotonic_ns": now,
++    "elapsed_ns": now - start,
++})
++path.write_text(json.dumps(timeline, indent=2) + "\n")
++PY
++}
++
++step() {
++  local phase=$1 rc
++  shift
++  mark "$phase-start"
++  "$@" > "$OUT/$phase.stdout" 2> "$OUT/$phase.stderr" || {
++    rc=$?
++    mark "$phase-failed"
++    printf '%s\n' "$rc" > "$OUT/$phase.exit"
++    exit "$rc"
++  }
++  mark "$phase-completed"
++}
++
++record_local_failure() {
++  local rc=$1 line=$2
++  mark "local-failed"
++  printf 'line=%s exit=%s\n' "$line" "$rc" > "$OUT/local.exit"
++  exit "$rc"
++}
++exec 2>> "$OUT/local.stderr"
++trap 'record_local_failure "$?" "$LINENO"' ERR
++step clone git clone "$url" "$OUT/consumer"
++cd "$OUT/consumer"
++git symbolic-ref HEAD refs/heads/main
++printf '# Fresh consumer sandbox\n' > CONSUMER.md
++git -c core.autocrlf=false add -- CONSUMER.md
++commit_consumer() {
++  git -c user.name="Mumei consumer timing" \
++    -c user.email=mumei-consumer-timing@users.noreply.github.com commit -m "$1"
++}
++step seed-commit commit_consumer "Initialize consumer repository"
++test "$(git ls-tree -r --name-only HEAD)" = CONSUMER.md
++test "$(git show HEAD:CONSUMER.md | sha256sum | cut -d ' ' -f 1)" = \
++  45320f28e2cbc8bd1fd99fc4a659a4811213c9aa1ca1d8640545ed0c0fa1ab49
++step seed-push git push origin HEAD:refs/heads/main
++git switch -c "$branch"
++
++copy_starter() {
++  git -C "$DEMO" archive "$tree" | tar -xf -
++}
++step template-copy copy_starter
++printf '%s  %s\n' \
++  45320f28e2cbc8bd1fd99fc4a659a4811213c9aa1ca1d8640545ed0c0fa1ab49 CONSUMER.md \
++  0049214146c09e015865e54237ecc4d15c9e043886cb20d1d9c68659bf744bc9 src/example.py \
++  | sha256sum -c -
++git -c core.autocrlf=false add -- .github/workflows/mumei-audit.yml .gitignore \
++  README.md src/example.py verify_audit_artifact.py
++step template-commit commit_consumer "Add pinned Mumei audit starter"
++head_sha=$(git rev-parse HEAD)
++git -C "$DEMO" ls-tree -r "$tree" > "$OUT/template-tree.txt"
++git ls-tree -r "$head_sha" -- .github/workflows/mumei-audit.yml .gitignore \
++  README.md src/example.py verify_audit_artifact.py > "$OUT/consumer-template-tree.txt"
++cmp "$OUT/template-tree.txt" "$OUT/consumer-template-tree.txt"
++step template-push git push origin "HEAD:refs/heads/$branch"
++step pr-create gh api --method POST "repos/$repo/pulls" \
++  -f base=main -f head="$branch" -F draft=false \
++  -f title="Adopt Mumei audit CI" -f body="Install the pinned audit-only starter."
++cp "$OUT/pr-create.stdout" "$OUT/pr.json"
++jq -e --arg sha "$head_sha" --arg branch "$branch" \
++  '.head.sha == $sha and .head.ref == $branch and .base.ref == "main" and .draft == false' \
++  "$OUT/pr.json"
++find_run() {
++  local i matches
++  for ((i = 0; i < 120; i++)); do
++    gh api --method GET "repos/$repo/actions/runs" \
++      -f event=pull_request -f branch="$branch" -f head_sha="$head_sha" \
++      -F per_page=100 > "$OUT/run-search.json" || return
++    matches=$(jq -c --arg sha "$head_sha" --arg branch "$branch" '
++      [.workflow_runs[] | select(.event == "pull_request" and .head_sha == $sha
++        and .head_branch == $branch
++        and ((.path // "") | split("@")[0]) == ".github/workflows/mumei-audit.yml")]
++    ' "$OUT/run-search.json") || return
++    case "$(jq length <<< "$matches")" in
++      0) sleep 2 ;;
++      1) jq -er '.[0] | select(.run_attempt == 1) | .id' <<< "$matches"; return ;;
++      *) printf 'Ambiguous workflow runs\n' >&2; return 1 ;;
++    esac
++  done
++  printf 'No matching pull_request run after 120 queries\n' >&2
++  return 1
++}
++step run-discovery find_run
++run_id=$(cat "$OUT/run-discovery.stdout")
++step run-watch timeout 1800 gh run watch "$run_id" --repo "$repo" --interval 2
++step run-metadata gh api "repos/$repo/actions/runs/$run_id"
++cp "$OUT/run-metadata.stdout" "$OUT/run.json"
++jq -e '.run_attempt == 1 and .status == "completed"' "$OUT/run.json"
++step artifact-download gh run download "$run_id" --repo "$repo" \
++  --name "$artifact" --dir "$OUT/evidence"
++
++validate_download() {
++  python3 "$OUT/consumer/verify_audit_artifact.py" "$OUT/evidence" > "$OUT/checker.json" || return
++  jq -e '.status == "validated"' "$OUT/checker.json"
++}
++step checker validate_download
++trap - ERR
++test -s "$OUT/run.json" || gh api "repos/$repo/actions/runs/$run_id" > "$OUT/run.json"
++gh api --paginate --slurp "repos/$repo/actions/runs/$run_id/attempts/1/jobs?per_page=100" > "$OUT/jobs.json"
++gh run view "$run_id" --repo "$repo" --attempt 1 --log > "$OUT/jobs.log"
++gh api "repos/$repo/actions/runs/$run_id/artifacts?per_page=100" > "$OUT/artifacts.json"
++artifact_id=$(jq -er --arg name "$artifact" \
++  '[.artifacts[] | select(.name == $name and .expired == false)] | select(length == 1) | .[0].id' \
++  "$OUT/artifacts.json")
++gh api "repos/$repo/actions/artifacts/$artifact_id/zip" > "$OUT/artifact.zip"
+diff --git a/scripts/reference.py b/scripts/reference.py
+index 7f06362ca41baca258dcb3a333876132dfc5130a..b406dfb0504ecd3b8cd9bfe5063298ad3eeb66b9 100644
+--- a/scripts/reference.py
++++ b/scripts/reference.py
+@@ -226,6 +226,8 @@ INTERNAL_ENV_ALLOWLIST = {
+ 
+     "HOME": "Isolated per-invocation by the golden path lane so the mumei proof-store cache never makes re-verification dishonest; not user configuration.",
+     "OPENAI_API_KEY": "Credential for audit metadata and the LLM-only review; the value is never reported.",
++    "OUT": "Private capture directory passed from the preregistration harness to the offline GitHub CLI fixture.",
++    "PATH": "System tool search path inherited by the offline dry run after prepending its GitHub CLI fixture.",
+ }
+ 
+ 
+diff --git a/tests/test_fresh_consumer_pull_request_timing_preregistration_v2.py b/tests/test_fresh_consumer_pull_request_timing_preregistration_v2.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d2ef9d4c4f2bb5a4a060f99ca822e1c92f03ce7
+--- /dev/null
++++ b/tests/test_fresh_consumer_pull_request_timing_preregistration_v2.py
+@@ -0,0 +1,41 @@
++"""Recheck the corrected preregistration and exercise the harness offline."""
++
++import hashlib
++import re
++import subprocess
++import sys
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++CAPTURE = ROOT / "docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-preregistration-v2"
++PREREG = "45548a097e3f8a6cfe2e1cb7da7314dc9e0bb3e6"
++
++
++def test_v2_keeps_v1_commands_except_repo_and_reference_tree_lookup():
++    v1_path = CAPTURE.relative_to(ROOT).as_posix().removesuffix("-v2") + ".md"
++    v1 = subprocess.check_output(["git", "show", f"{PREREG}:{v1_path}"], cwd=ROOT, text=True)
++    expected = "".join(re.findall(r"```bash\n(.*?)```", v1, re.S))
++    expected = expected.replace("mumei-fresh-consumer-sandbox-2", "mumei-fresh-consumer-sandbox-3")
++    expected = expected.replace(
++        'git ls-tree -r "$tree" > "$OUT/template-tree.txt"',
++        'git -C "$DEMO" ls-tree -r "$tree" > "$OUT/template-tree.txt"',
++    )
++    assert (CAPTURE / "measure.sh").read_text() == expected
++
++
++def test_v2_digest_pins_match_published_bytes():
++    report = CAPTURE.with_suffix(".md").read_text()
++    assert "No hosted measurement has been run." in report
++    pins = re.findall(r"^\| `([^`]+)` \| `([a-f0-9]{64})` \| (\d+) \|$", report, re.M)
++    assert len(pins) == 3 and {name for name, _, _ in pins} == {"measure.sh", "dry_run.py", "dry-run.txt"}
++    for name, digest, size in pins:
++        data = (CAPTURE / name).read_bytes()
++        assert hashlib.sha256(data).hexdigest() == digest
++        assert len(data) == int(size)
++
++
++def test_v2_harness_reproduces_offline_dry_run(tmp_path):
++    transcript = subprocess.check_output(
++        [sys.executable, str(CAPTURE / "dry_run.py"), str(tmp_path)], cwd=ROOT,
++    )
++    assert transcript == (CAPTURE / "dry-run.txt").read_bytes()
