@@ -29,3 +29,8 @@ def test_cli_nonzero():
  assert r.returncode==1
 def test_workflow_registered():
  t=Path('.github/workflows/consumer-semantics.yml').read_text();assert 'tests/test_audit_lane_ux_recheck.py' in t and 'scripts/validate_audit_lane_ux_recheck.py' in t and 'evidence/audit-lane-ux-recheck/**' in t
+
+def test_sarif_evidence_files_tracked():
+ import subprocess
+ tracked=subprocess.check_output(['git','ls-files','evidence/audit-lane-ux-recheck/capture'],text=True)
+ assert 'deterministic/audit.sarif' in tracked and 'llm/audit.sarif' in tracked
