@@ -11,7 +11,7 @@
     "lean_docs": 1,
     "lean_report_counts_present": true,
     "machine_tv_docs": 6,
-    "real_byte_replay_reports_test_output_hash": true
+    "real_byte_replay_reports_test_output_hash": false
   },
   "independent_recheck": {
     "lean_axiom_audit_behavior": "not_established: implementation patch bytes are pinned, but no raw live Lean audit output bytes are vendored for independent behavioral verification",
