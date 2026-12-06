@@ -1,127 +1,177 @@
 {
-  "schema": "mumei-audit-consumer-pilot.spec-exit-metrics/v0",
-  "source_series_index": "series/measurement-series-index/v0.json",
+  "boundary": "quantitative measurement-power/process aggregation only; absent outcome inputs remain not_established and this artifact never correctness, adequacy, approval, specification quality, measurement truth, semantic equivalence, copy intent, defect resolution truth, productivity, or outcome-quality evidence",
   "metrics": [
     {
-      "round_id": "round-1",
-      "resolution_rate": {
-        "state": "not_established",
-        "reason": "series index does not pin resolution outcomes"
-      },
       "copy_tier_distribution": {
-        "state": "not_established",
-        "reason": "series index does not pin copy-tier counts"
+        "reason": "series index does not pin copy-tier counts",
+        "state": "not_established"
       },
       "refusal_rate": {
-        "state": "not_established",
-        "reason": "series index does not pin refusal counts"
-      }
+        "reason": "series index does not pin refusal counts",
+        "state": "not_established"
+      },
+      "resolution_rate": {
+        "reason": "series index does not pin resolution outcomes",
+        "state": "not_established"
+      },
+      "round_id": "round-1"
     },
     {
-      "round_id": "round-2",
-      "resolution_rate": {
-        "state": "not_established",
-        "reason": "series index does not pin resolution outcomes"
-      },
       "copy_tier_distribution": {
-        "state": "not_established",
-        "reason": "series index does not pin copy-tier counts"
+        "reason": "series index does not pin copy-tier counts",
+        "state": "not_established"
       },
       "refusal_rate": {
-        "state": "not_established",
-        "reason": "series index does not pin refusal counts"
-      }
+        "reason": "series index does not pin refusal counts",
+        "state": "not_established"
+      },
+      "resolution_rate": {
+        "reason": "series index does not pin resolution outcomes",
+        "state": "not_established"
+      },
+      "round_id": "round-2"
     },
     {
-      "round_id": "round-3",
-      "resolution_rate": {
-        "state": "not_established",
-        "reason": "series index does not pin resolution outcomes"
-      },
       "copy_tier_distribution": {
-        "state": "not_established",
-        "reason": "series index does not pin copy-tier counts"
+        "reason": "series index does not pin copy-tier counts",
+        "state": "not_established"
       },
       "refusal_rate": {
-        "state": "not_established",
-        "reason": "series index does not pin refusal counts"
-      }
+        "reason": "series index does not pin refusal counts",
+        "state": "not_established"
+      },
+      "resolution_rate": {
+        "reason": "series index does not pin resolution outcomes",
+        "state": "not_established"
+      },
+      "round_id": "round-3"
     },
     {
-      "round_id": "round-4",
-      "resolution_rate": {
-        "state": "not_established",
-        "reason": "series index does not pin resolution outcomes"
-      },
       "copy_tier_distribution": {
-        "state": "not_established",
-        "reason": "series index does not pin copy-tier counts"
+        "reason": "series index does not pin copy-tier counts",
+        "state": "not_established"
       },
       "refusal_rate": {
-        "state": "not_established",
-        "reason": "series index does not pin refusal counts"
-      }
+        "reason": "series index does not pin refusal counts",
+        "state": "not_established"
+      },
+      "resolution_rate": {
+        "reason": "series index does not pin resolution outcomes",
+        "state": "not_established"
+      },
+      "round_id": "round-4"
     },
     {
-      "round_id": "round-5",
-      "resolution_rate": {
-        "state": "not_established",
-        "reason": "series index does not pin resolution outcomes"
-      },
       "copy_tier_distribution": {
-        "state": "not_established",
-        "reason": "series index does not pin copy-tier counts"
+        "reason": "series index does not pin copy-tier counts",
+        "state": "not_established"
       },
       "refusal_rate": {
-        "state": "not_established",
-        "reason": "series index does not pin refusal counts"
-      }
+        "reason": "series index does not pin refusal counts",
+        "state": "not_established"
+      },
+      "resolution_rate": {
+        "reason": "series index does not pin resolution outcomes",
+        "state": "not_established"
+      },
+      "round_id": "round-5"
     },
     {
-      "round_id": "round-6",
-      "resolution_rate": {
-        "state": "not_established",
-        "reason": "series index does not pin resolution outcomes"
-      },
       "copy_tier_distribution": {
-        "state": "not_established",
-        "reason": "series index does not pin copy-tier counts"
+        "reason": "series index does not pin copy-tier counts",
+        "state": "not_established"
       },
       "refusal_rate": {
-        "state": "established",
-        "generation_refused_rows": 44,
+        "basis": "round-6 plan structural metadata in series index",
         "frozen_rows": 75,
+        "generation_refused_rows": 44,
         "rate": 0.5866666666666667,
-        "basis": "round-6 plan structural metadata in series index"
-      }
+        "state": "established"
+      },
+      "resolution_rate": {
+        "reason": "series index does not pin resolution outcomes",
+        "state": "not_established"
+      },
+      "round_id": "round-6"
     },
     {
-      "round_id": "round-7",
-      "resolution_rate": {
-        "state": "not_established",
-        "reason": "series index does not pin resolution outcomes"
-      },
       "copy_tier_distribution": {
-        "state": "not_established",
-        "reason": "series index does not pin copy-tier counts"
-      },
-      "refusal_rate": {
-        "state": "established",
         "lanes": {
-          "protection": {
-            "generation_refused_rows": 58,
-            "frozen_rows": 87,
-            "rate": 0.6666666666666666
-          },
           "naturalistic": {
-            "generation_refused_rows": 27,
-            "frozen_rows": 87,
-            "rate": 0.3103448275862069
+            "basis": "consumer-parsed vendored round-7 report copy-tier table; syntactic/evidence-chain tier labels only",
+            "counts": {
+              "alpha-renamed semantic copy": 0,
+              "baseline-copy-byte-identical": 23,
+              "baseline-copy-normalized": 0,
+              "exemplar-copy-shaped": 0,
+              "other": 37
+            },
+            "distribution": {
+              "alpha-renamed semantic copy": 0.0,
+              "baseline-copy-byte-identical": 0.38333333333333336,
+              "baseline-copy-normalized": 0.0,
+              "exemplar-copy-shaped": 0.0,
+              "other": 0.6166666666666667
+            },
+            "measured_rows": 60
+          },
+          "protection": {
+            "basis": "consumer-parsed vendored round-7 report copy-tier table; syntactic/evidence-chain tier labels only",
+            "counts": {
+              "alpha-renamed semantic copy": 0,
+              "baseline-copy-byte-identical": 0,
+              "baseline-copy-normalized": 0,
+              "exemplar-copy-shaped": 0,
+              "other": 29
+            },
+            "distribution": {
+              "alpha-renamed semantic copy": 0.0,
+              "baseline-copy-byte-identical": 0.0,
+              "baseline-copy-normalized": 0.0,
+              "exemplar-copy-shaped": 0.0,
+              "other": 1.0
+            },
+            "measured_rows": 29
           }
         },
-        "basis": "round-7 lane entries in series index"
-      }
+        "state": "established"
+      },
+      "refusal_rate": {
+        "basis": "round-7 lane entries in series index",
+        "lanes": {
+          "naturalistic": {
+            "frozen_rows": 87,
+            "generation_refused_rows": 27,
+            "rate": 0.3103448275862069
+          },
+          "protection": {
+            "frozen_rows": 87,
+            "generation_refused_rows": 58,
+            "rate": 0.6666666666666666
+          }
+        },
+        "state": "established"
+      },
+      "resolution_rate": {
+        "lanes": {
+          "naturalistic": {
+            "basis": "vendored round-7 report rows; false_acceptance_resolution / all measured rows",
+            "measured_rows": 60,
+            "rate": 0.13333333333333333,
+            "resolved_rows": 8
+          },
+          "protection": {
+            "basis": "vendored round-7 report rows; false_acceptance_resolution / all measured rows",
+            "measured_rows": 29,
+            "rate": 0.41379310344827586,
+            "resolved_rows": 12
+          }
+        },
+        "state": "established"
+      },
+      "round_id": "round-7"
     }
   ],
-  "boundary": "quantitative measurement-power/process aggregation only; absent outcome inputs remain not_established and this artifact never correctness, adequacy, approval, specification quality, measurement truth, semantic equivalence, copy intent, defect resolution truth, productivity, or outcome-quality evidence"
+  "schema": "mumei-audit-consumer-pilot.spec-exit-metrics/v0",
+  "source_series_index": "series/measurement-series-index/v0.json"
 }
