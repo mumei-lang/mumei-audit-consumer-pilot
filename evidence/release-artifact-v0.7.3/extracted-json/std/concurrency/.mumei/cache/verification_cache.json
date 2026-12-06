@@ -1,0 +1,12 @@
+{
+  "allocate_runway": {
+    "proof_hash": "42fc38425f64d37065235b08368f3885dada314c996ce27a57fd01a8eec9b77e",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142429s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  }
+}

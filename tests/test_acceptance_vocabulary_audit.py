@@ -33,7 +33,7 @@ def test_cli_failure_exit_code():
  with tempfile.NamedTemporaryFile('w',suffix='.json') as f:j.dump(d,f);f.flush();r=subprocess.run(['python3','scripts/validate_acceptance_vocabulary_audit.py','.',f.name],capture_output=True)
  assert r.returncode==1
 def test_workflow_trigger_covers_audit_inputs():
- t=Path('.github/workflows/consumer-semantics.yml').read_text();assert 'scripts/validate_acceptance_vocabulary_audit.py' in t and 'profiles/acceptance-vocabulary-taxonomy/**' in t and 'metrics/acceptance-vocabulary-audit/**' in t and 'evidence/demo-evidence-pack/v0/pack/**' in t and 'evidence/**/*.sarif' in t
+ t=Path('.github/workflows/consumer-semantics.yml').read_text();assert 'scripts/validate_acceptance_vocabulary_audit.py' in t and 'profiles/acceptance-vocabulary-taxonomy/**' in t and 'metrics/acceptance-vocabulary-audit/**' in t and 'evidence/demo-evidence-pack/v0/pack/**' in t and 'evidence/**/*.sarif' in t and 'evidence/release-artifact-v0.7.3/extracted-json/**' in t
 
 def demo_surface():return load()['external_surfaces']['mumei-demo evidence pack']
 def test_demo_evidence_pack_surface_established():
@@ -72,6 +72,17 @@ def test_demo_pin_rejects_duplicate_file_rows(tmp_path):
 def test_all_pinned_pack_files_are_tracked():
  import subprocess
  pin=json.loads(Path('evidence/demo-evidence-pack/v0/PINNED_SOURCE.json').read_text());tracked=set(subprocess.check_output(['git','ls-files','evidence/demo-evidence-pack/v0/pack'],text=True).splitlines());missing=[row['path'] for row in pin['files'] if 'evidence/demo-evidence-pack/v0/pack/'+row['path'] not in tracked];assert not missing,missing
+
+def release_surface():return load()['external_surfaces']['release artifact']
+def test_release_artifact_surface_established():
+ s=release_surface();assert s['status']=='established';assert s['json_files_pinned']==68;assert sum(s['root_acceptance_outcome_counts'].values())==0;assert s['payload_or_process_summary']['token_counts']['verified']==700;assert s['payload_or_process_summary']['token_counts']['satisfiable']==706
+def test_release_surface_status_mutation_fails():
+ d=load();d['external_surfaces']['release artifact']['status']='not_established';assert mutate(d)['outcome']=='not_established'
+def test_release_payload_count_mutation_fails():
+ d=load();d['external_surfaces']['release artifact']['payload_or_process_summary']['token_counts']['verified']=699;assert mutate(d)['outcome']=='not_established'
+def test_all_pinned_release_files_are_tracked():
+ import subprocess
+ pin=json.loads(Path('evidence/release-artifact-v0.7.3/PINNED_SOURCE.json').read_text());tracked=set(subprocess.check_output(['git','ls-files','evidence/release-artifact-v0.7.3/extracted-json'],text=True).splitlines());missing=[row['path'] for row in pin['files'] if 'evidence/release-artifact-v0.7.3/extracted-json/'+row['path'] not in tracked];assert not missing,missing
 
 def test_report_preserves_scope_boundary():
  t=Path('docs/analysis/2026-12-06-acceptance-vocabulary-consumer-audit.md').read_text();assert 'payload/process statuses are not acceptance verdicts' in t and 'not semantic equivalence' in t
