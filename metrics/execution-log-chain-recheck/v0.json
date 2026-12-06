@@ -25,6 +25,16 @@
       "producer_reported_byte_absent": 0,
       "producer_reported_byte_mismatches": 0,
       "producer_reported_events": 176,
+      "source_evidence_pin": {
+        "checked_files": [
+          "freeze_handoff.json",
+          "generation_evidence.json",
+          "measurement_manifest.json"
+        ],
+        "complete": true,
+        "matches": 3,
+        "total": 3
+      },
       "unrecoverable_fields": {
         "llm_request_id_fields_present": 0,
         "llm_request_ids_unrecoverable": true,
@@ -56,6 +66,16 @@
       "producer_reported_byte_absent": 0,
       "producer_reported_byte_mismatches": 0,
       "producer_reported_events": 161,
+      "source_evidence_pin": {
+        "checked_files": [
+          "freeze_handoff.json",
+          "generation_evidence.json",
+          "measurement_manifest.json"
+        ],
+        "complete": true,
+        "matches": 3,
+        "total": 3
+      },
       "unrecoverable_fields": {
         "llm_request_id_fields_present": 0,
         "llm_request_ids_unrecoverable": true,
@@ -87,6 +107,16 @@
       "producer_reported_byte_absent": 0,
       "producer_reported_byte_mismatches": 0,
       "producer_reported_events": 161,
+      "source_evidence_pin": {
+        "checked_files": [
+          "freeze_handoff.json",
+          "generation_evidence.json",
+          "measurement_manifest.json"
+        ],
+        "complete": true,
+        "matches": 3,
+        "total": 3
+      },
       "unrecoverable_fields": {
         "llm_request_id_fields_present": 0,
         "llm_request_ids_unrecoverable": true,
@@ -118,6 +148,16 @@
       "producer_reported_byte_absent": 423,
       "producer_reported_byte_mismatches": 0,
       "producer_reported_events": 306,
+      "source_evidence_pin": {
+        "checked_files": [
+          "freeze_handoff.json",
+          "generation_evidence.json",
+          "measurement_manifest.json"
+        ],
+        "complete": true,
+        "matches": 3,
+        "total": 3
+      },
       "unrecoverable_fields": {
         "llm_request_id_fields_present": 0,
         "llm_request_ids_unrecoverable": true,
@@ -149,6 +189,16 @@
       "producer_reported_byte_absent": 206,
       "producer_reported_byte_mismatches": 0,
       "producer_reported_events": 151,
+      "source_evidence_pin": {
+        "checked_files": [
+          "freeze_handoff.json",
+          "generation_evidence.json",
+          "measurement_manifest.json"
+        ],
+        "complete": true,
+        "matches": 3,
+        "total": 3
+      },
       "unrecoverable_fields": {
         "llm_request_id_fields_present": 0,
         "llm_request_ids_unrecoverable": true,
