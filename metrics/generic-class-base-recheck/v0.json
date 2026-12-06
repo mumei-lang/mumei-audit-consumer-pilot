@@ -1,0 +1,123 @@
+{
+  "boundary": "independent byte and row-presence recomputation only; never correctness, adequacy, precision, recall, false-alarm-zero, defect absence, implementation correctness, approval, productivity, or outcome-quality evidence",
+  "inventory": {
+    "archive_bytes_match": true,
+    "archive_sha256_match": true,
+    "internal_entries": 50,
+    "internal_manifest_bytes_match": true,
+    "internal_manifest_sha256_match": true,
+    "internal_mismatches": [],
+    "table_match": true
+  },
+  "producer_patches": {
+    "evidence_1696": {
+      "bytes": 909514,
+      "merge_commit": "a0fc7cae4cad752a64e35c25f1201a5b3577b915",
+      "sha256": "7578fc021d06cc623aa56c8522bb06232557b2bc2cfe99322eec3602c80dc306"
+    },
+    "implementation_1695": {
+      "bytes": 17876,
+      "merge_commit": "4c25e28605180f6244f3f0c840e7ae30fb5f1175",
+      "sha256": "520f561f03757c6729aa6766be568e29a2245949c45059e29b2a1051a3d229de"
+    }
+  },
+  "rows": {
+    "click": {
+      "added_fingerprints": 0,
+      "after_distinct_fingerprints": 158,
+      "after_rows": 159,
+      "after_sha256": "be848cf47d4bdfbb1e1bec25d0d4dd5f2531cfec215c6acaa219b81340f9bfa0",
+      "before_distinct_fingerprints": 173,
+      "before_rows": 176,
+      "before_sha256": "1e41a24d600ecd4ac5c64c7b71fd5f251a972720bae595d17f1cd90ebc960885",
+      "extraction_full": true,
+      "fully_removed_fingerprint_row_contribution": 15,
+      "removed_fingerprints": 15,
+      "removed_rows_total": 17,
+      "shared_fingerprint_row_reduction": 2,
+      "shared_multiplicity_reductions": {
+        "1c436ef5674ebcd0f71b4765898ce65e0c585814cc3b851ad0e42af3a3b05b7e": {
+          "after_rows": 1,
+          "before_rows": 2,
+          "row_reduction": 1
+        },
+        "78d067ddb77bd31e3bc21f483ef7d28e2cccdbef08c26f8801de346ed2231738": {
+          "after_rows": 1,
+          "before_rows": 2,
+          "row_reduction": 1
+        }
+      },
+      "spec_extraction_gap_delta": 0,
+      "verification_status_transitions": 0
+    },
+    "dateutil": {
+      "added_fingerprints": 0,
+      "after_distinct_fingerprints": 311,
+      "after_rows": 332,
+      "after_sha256": "8ef00b4831c5829ed52c5dac869ad3667e4e6f84b72b54d7a85d7470934559ab",
+      "before_distinct_fingerprints": 311,
+      "before_rows": 332,
+      "before_sha256": "8ef00b4831c5829ed52c5dac869ad3667e4e6f84b72b54d7a85d7470934559ab",
+      "extraction_full": true,
+      "fully_removed_fingerprint_row_contribution": 0,
+      "removed_fingerprints": 0,
+      "removed_rows_total": 0,
+      "shared_fingerprint_row_reduction": 0,
+      "shared_multiplicity_reductions": {},
+      "spec_extraction_gap_delta": 0,
+      "verification_status_transitions": 0
+    },
+    "packaging": {
+      "added_fingerprints": 0,
+      "after_distinct_fingerprints": 183,
+      "after_rows": 190,
+      "after_sha256": "9cc4d47d42f9a886d87e47f7c860e5c1b42c35774449be7d0cfba256967f3d8d",
+      "before_distinct_fingerprints": 183,
+      "before_rows": 190,
+      "before_sha256": "9cc4d47d42f9a886d87e47f7c860e5c1b42c35774449be7d0cfba256967f3d8d",
+      "extraction_full": true,
+      "fully_removed_fingerprint_row_contribution": 0,
+      "removed_fingerprints": 0,
+      "removed_rows_total": 0,
+      "shared_fingerprint_row_reduction": 0,
+      "shared_multiplicity_reductions": {},
+      "spec_extraction_gap_delta": 0,
+      "verification_status_transitions": 0
+    },
+    "requests": {
+      "added_fingerprints": 0,
+      "after_distinct_fingerprints": 126,
+      "after_rows": 134,
+      "after_sha256": "a0a52b8893d47074ad731e7667b52c4e4bb309e0e6d640afff413c4eff45f0b7",
+      "before_distinct_fingerprints": 126,
+      "before_rows": 134,
+      "before_sha256": "a0a52b8893d47074ad731e7667b52c4e4bb309e0e6d640afff413c4eff45f0b7",
+      "extraction_full": true,
+      "fully_removed_fingerprint_row_contribution": 0,
+      "removed_fingerprints": 0,
+      "removed_rows_total": 0,
+      "shared_fingerprint_row_reduction": 0,
+      "shared_multiplicity_reductions": {},
+      "spec_extraction_gap_delta": 0,
+      "verification_status_transitions": 0
+    },
+    "urllib3": {
+      "added_fingerprints": 0,
+      "after_distinct_fingerprints": 165,
+      "after_rows": 167,
+      "after_sha256": "6912d5e1c09f94fab125fb790740a163072299f54ea9f402b3cb1cb56dd7150f",
+      "before_distinct_fingerprints": 165,
+      "before_rows": 167,
+      "before_sha256": "6912d5e1c09f94fab125fb790740a163072299f54ea9f402b3cb1cb56dd7150f",
+      "extraction_full": true,
+      "fully_removed_fingerprint_row_contribution": 0,
+      "removed_fingerprints": 0,
+      "removed_rows_total": 0,
+      "shared_fingerprint_row_reduction": 0,
+      "shared_multiplicity_reductions": {},
+      "spec_extraction_gap_delta": 0,
+      "verification_status_transitions": 0
+    }
+  },
+  "schema": "mumei-audit-consumer-pilot.generic-class-base-recheck/v0"
+}
