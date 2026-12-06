@@ -21,3 +21,11 @@ def test_round7_cohort_enforced(tmp_path):
  r=variant(tmp_path,lambda d:d['rounds'][6]['cohort_composition'].update(training=29));assert any('cohort composition' in x for x in r['problems'])
 def test_duplicate_json(tmp_path):
  p=tmp_path/'i.json';p.write_text('{"schema":"x","schema":"x"}');assert any('unreadable' in x for x in validate(p)['problems'])
+def test_round7_lane_entries_required(tmp_path):
+ r=variant(tmp_path,lambda d:d['rounds'][6].pop('lane_entries'));assert any('exact keys' in x for x in r['problems'])
+def test_round7_lane_coverage_enforced(tmp_path):
+ r=variant(tmp_path,lambda d:d['rounds'][6]['lane_entries']['protection'].update(generation_refused_rows=59));assert any('total 87' in x for x in r['problems'])
+def test_round7_lane_digest_enforced(tmp_path):
+ r=variant(tmp_path,lambda d:d['rounds'][6]['lane_entries']['naturalistic'].update(plan_digest='z'*64));assert any('malformed digest' in x for x in r['problems'])
+def test_round7_measured_equals_adopted(tmp_path):
+ r=variant(tmp_path,lambda d:d['rounds'][6]['lane_entries']['naturalistic'].update(measured_rows=59));assert any('measured rows must equal adopted' in x for x in r['problems'])
