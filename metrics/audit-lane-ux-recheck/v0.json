@@ -1,0 +1,98 @@
+{
+  "capture_files_pinned": 20,
+  "evidence_boundary": "harness records and published output bytes are internally consistency-checked; network behavior is producer-recorded harness evidence, not independent live proof; never defect truth, correctness, adequacy, approval, operational success, or outcome-quality evidence",
+  "lanes": {
+    "deterministic": {
+      "audit_exit": 1,
+      "cli_exit_refuted": 1,
+      "gate_exit_codes": {
+        "high-confidence": 1,
+        "never": 0,
+        "refuted": 1
+      },
+      "json_tier_counts": {
+        "environment": 0,
+        "llm_hypothesis": 0,
+        "spec_quality": 0,
+        "spec_refinement_candidate": 1,
+        "unsupported_extraction": 0,
+        "verified_defect_evidence": 1
+      },
+      "llm_usage_calls": 0,
+      "report_tier_line": "evidence_tiers: spec_refinement_candidate=1 verified_defect_evidence=1",
+      "sarif_rows": [
+        {
+          "evidence_tier": "verified_defect_evidence",
+          "level": "error"
+        }
+      ],
+      "sdk_call_count": 0,
+      "sdk_calls_all_returned_temperature_zero": true,
+      "source_file": "<workspace>/tiny_ledger.py",
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "summary_reconciled": true,
+      "validation_exit": 0,
+      "validation_problem_count": 0,
+      "validation_status": "validated",
+      "validation_stderr_bytes": 0,
+      "verification_status": "refuted"
+    },
+    "llm": {
+      "audit_exit": 0,
+      "cli_exit_refuted": 0,
+      "gate_exit_codes": {
+        "high-confidence": 0,
+        "never": 0,
+        "refuted": 0
+      },
+      "json_tier_counts": {
+        "environment": 0,
+        "llm_hypothesis": 1,
+        "spec_quality": 0,
+        "spec_refinement_candidate": 1,
+        "unsupported_extraction": 0,
+        "verified_defect_evidence": 0
+      },
+      "llm_usage_calls": 2,
+      "report_tier_line": "evidence_tiers: llm_hypothesis=1 spec_refinement_candidate=1",
+      "sarif_rows": [
+        {
+          "evidence_tier": "llm_hypothesis",
+          "level": "error"
+        }
+      ],
+      "sdk_call_count": 2,
+      "sdk_calls_all_returned_temperature_zero": true,
+      "source_file": "<workspace>/tiny_ledger.py",
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "summary_reconciled": true,
+      "validation_exit": 0,
+      "validation_problem_count": 0,
+      "validation_status": "validated",
+      "validation_stderr_bytes": 0,
+      "verification_status": "refuted"
+    }
+  },
+  "observation_checks": {
+    "audit_exit_matches_refuted_gate": true,
+    "deterministic_sdk_blocked": true,
+    "deterministic_verified_not_hypothesis": true,
+    "gate_exits_match": true,
+    "llm_hypothesis_not_verified": true,
+    "llm_two_temperature_zero_calls": true,
+    "sarif_deterministic_verified_error": true,
+    "sarif_llm_hypothesis_error": true,
+    "streams_empty": true,
+    "validation_clean": true
+  },
+  "schema": "mumei-audit-consumer-pilot.audit-lane-ux-recheck/v0",
+  "surface": "verified/hypothesis audit lane UX capture",
+  "ux_gap": {
+    "default_human_omits_evidence_tier": true,
+    "human_outputs_byte_identical": true,
+    "legacy_report_tier_lines_distinct": true,
+    "severity_not_provenance": true
+  }
+}
