@@ -1,0 +1,12 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 81933656af47f587f6858ae310e8918a1ae760b0..71df488ce1aa01a7899a972e679949e9a02d79f9 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -202,6 +202,7 @@ jobs:
+           python -m pytest \
+               tests/test_lean_bridge_e2e.py \
+               tests/test_bridge.py \
++              tests/test_verify_axiom_audit.py \
+               -v \
+               --run-integration \
+               -k "lake_available" \

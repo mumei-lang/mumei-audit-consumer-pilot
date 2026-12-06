@@ -1,0 +1,299 @@
+diff --git a/docs/analysis/2026-12-03-array-memory-sum-admission-boundary.md b/docs/analysis/2026-12-03-array-memory-sum-admission-boundary.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3891ed036be0f283ceafc8a8bf32fd9175b8b4e3
+--- /dev/null
++++ b/docs/analysis/2026-12-03-array-memory-sum-admission-boundary.md
+@@ -0,0 +1,88 @@
++# Array memory and `sum` admission boundary for machine-TV (mumei#1654)
++
++Evidence assessment of the exact soundness boundary for array memory
++modeling in machine-TV, following the SIB independent-semantics pinning
++(mumei#1652/#1653). No admission was widened; this is documentation plus
++test evidence around the current boundary.
++
++## Inventory: admitted array-memory forms after the SIB boundary work
++
++Machine side (lifter, `machine_tv.rs` + pinned in
++`machine_tv_cpu_differential.rs`):
++
++| form | status | evidence |
++|---|---|---|
++| element reads, constant displacement `movq 8k(%rsi)` off the array pointer | admitted, bound to element `k` | positive independent-semantics proofs |
++| element reads, scaled-index `movq disp(%rsi,%idx,8)`, `disp % 8 == 0` | admitted, element index `idx + disp/8` | positive proofs + ring-distributivity theorem |
++| value-equal copied pointer as base | admitted (z3 term identity — sound) | positive pin |
++| value-equal recomputed term as base | **not bound** — falls back to free input memory (safe direction) | conservative pin |
++| non-8 scales (1/2/4) | fallback to byte-indexed free input memory, disconnected | negative-control pins |
++| `%rsp` in base/index, unencodable scales, misaligned/negative displacement | fail-closed `unsupported_instruction` | rejection pins |
++| **element writes / memory mutation stores through any input-memory base** | **fail-closed — no input-memory store path exists at all** | new pins: `array_element_store_is_fail_closed`, `input_memory_store_through_any_base_is_fail_closed`, `array_write_then_read_sequence_is_fail_closed` |
++| width-variant input-memory accesses (`movl`/`movb`/`movzbl`) | fail-closed — byte-granular aliasing unrepresentable in the aligned-qword model | new pin: `input_memory_width_variant_accesses_are_fail_closed` |
++| aliasing/overlapping memory | outside profile by construction (aligned-element model rejects rather than mis-models) | inventory + width/misalignment pins |
++| bounds/index arithmetic | no bounds proof obligation: index arithmetic is wrapping 64-bit; array bounds rest on the caller contract (`array_param_len_nonnegative` is an in-language assumption not checked at FFI boundaries) | documented at `semantic_contract.rs` array admission notes |
++
++Source/verification side (empirically probed and pinned in
++`tests/test_native_bundle.rs`):
++
++| contract shape | `mumei verify` | `native-bundle build` (machine-TV admission) |
++|---|---|---|
++| read-only array element read (`read_at`) | verified | admitted, machine-TV accepted |
++| `sum(k, 0, n, arr[k])` in ensures | **verified** — Z3 discharges the bounded-sum encoding | **rejected fail-closed** at `extract_pure_i64_module_contracts` — "unsupported or invalid module source" |
++| array parameter mutation (`a[i] = v` in body) | **verified** — in-language value semantics rebinds the array | **rejected fail-closed** at extraction |
++
++## Why the boundary is where it is
++
++The machine-TV comparison is quantifier-free bit-vector equivalence over
++finite lifted paths. A `sum`/`count`/quantified array obligation has no
++machine-side counterpart in that fragment: the machine code implements it
++as a loop, which is outside the bounded path-lifting profile (loops only
++enter through bounded unrolling at the IR level, and a symbolically bounded
++`while i < n` cannot unroll). Admitting such contracts would require either
++loop invariant reasoning on the machine side — a solver-completeness project
++of its own — or weakening the comparison to skip the quantified obligation,
++which would silently drop the semantic content machine-TV exists to check.
++Both violate the evidence boundary, so admission stays fail-closed.
++
++Mutation is narrower than it looks: mumei arrays are value semantics, so
++`a[i] = v` rebinds a copy — perfectly verifiable. But the machine code for a
++mutating function must store through the array pointer into caller memory.
++Modeling that store requires caller-memory modeling (what else aliases the
++caller's buffer, what the store's effect frame is), which is precisely the
++high-risk validator-core change the roadmap sequences *after* this
++assessment. Until it lands, the machine side correctly has no input-memory
++store path — stores reject rather than silently drop.
++
++## Go/no-go recommendation for the next array slice
++
++**No-go for admission widening now; go for caller-memory modeling scoping
++as the next research item.** Rationale:
++
++1. The read-only boundary is now completely pinned — positive proofs,
++   negative controls, fail-closed rejection at every crossing point
++   (lifter, extraction, verification). There is no soundness hole in what
++   is admitted.
++2. Widening admission to `sum`-style contracts is blocked behind *two*
++   independent problems (machine-side loop reasoning + bounded unroll
++   interaction), neither of which is a small slice. Acceptance-rate chase
++   here would pressure exactly the wrong direction.
++3. Array mutation is the smaller honest increment — the IR semantics are
++   already value-rebinding, so the only missing piece is caller-memory
++   store modeling. That is a validator-core change with real aliasing
++   risk, and the SIB/syntax pins from #1653 are the evidence base it must
++   preserve. It deserves its own scoped assessment with explicit
++   go/no-go, not a ride-along in a bench-improvement PR.
++4. The `array_param_len_nonnegative` assumption (unconstrained at FFI
++   boundaries) is the one documented assumption a caller-memory design
++   must either preserve honestly or eliminate — flagged here so the
++   scoping does not overlook it.
++
++## What this assessment did not do
++
++- No admission was widened; no benchmark acceptance count changed (the
++  diff is tests + docs only).
++- No solver-completeness work; no quantifier encoding changes.
++- No claim beyond the bounded machine-TV evidence boundary: these pins
++  say what the lifter rejects and why, not what correct machine code is
++  in general.
+diff --git a/mumei-emit-llvm/src/machine_tv_cpu_differential.rs b/mumei-emit-llvm/src/machine_tv_cpu_differential.rs
+index 07f41f056d45a4322143133bf6e858687d0fb536..134c8c1e131287673f8f7ecb795e993ee0be13e0 100644
+--- a/mumei-emit-llvm/src/machine_tv_cpu_differential.rs
++++ b/mumei-emit-llvm/src/machine_tv_cpu_differential.rs
+@@ -2902,6 +2902,85 @@ fn sib_pointer_copy_base_reads_the_same_array_element() {
+     );
+ }
+ 
++/// Array element writes are outside the bounded profile in both
++/// directions: the contract language admits array *parameters* as
++/// read-only, and the machine side has no input-memory store path at
++/// all. These tests pin the machine half — a store through the array
++/// pointer register must reject fail-closed, never silently drop. The
++/// machine half matters because nothing in the object file distinguishes
++/// a mumei-compiled function from a hand-written one: the lifter cannot
++/// rely on the IR side never producing such stores.
++#[test]
++fn array_element_store_is_fail_closed() {
++    let context = Context::new(&Config::new());
++    for assembly in [
++        "movq %rax, (%rsi)",
++        "movq %rax, 8(%rsi)",
++        "movq %rax, 16(%rsi)",
++        "movq %rax, (%rsi,%rcx,8)",
++        "movq %rax, 64(%rsi,%rcx,8)",
++        "movq $7, (%rsi)",
++        "movq $0, 8(%rsi,%rcx,8)",
++    ] {
++        assert_array_sequence_outside_profile(&[assembly, "retq"], &context, "array element store");
++    }
++}
++
++/// Stores through input-memory base registers that are not the array
++/// pointer reject identically — there is no input-memory store path for
++/// any base, so a write can never be silently dropped while the
++/// corresponding read still binds.
++#[test]
++fn input_memory_store_through_any_base_is_fail_closed() {
++    let context = Context::new(&Config::new());
++    for assembly in [
++        "movq %rax, (%rcx)",
++        "movq %rax, 8(%rdx)",
++        "movq %rax, (%rbx,%rcx,8)",
++        "movq %rbx, 16(%rdi)",
++    ] {
++        assert_array_sequence_outside_profile(&[assembly, "retq"], &context, "input memory store");
++    }
++}
++
++/// Write-then-read control: if a store were silently dropped rather than
++/// rejected, the subsequent read would still lift and the comparison
++/// could accept a function whose machine code mutates memory the IR does
++/// not. The whole sequence must reject at the store.
++#[test]
++fn array_write_then_read_sequence_is_fail_closed() {
++    let context = Context::new(&Config::new());
++    for sequence in [
++        ["movq %rax, (%rsi,%rcx,8)", "movq (%rsi,%rcx,8), %rdx"].as_slice(),
++        ["movq $1, 8(%rsi)", "movq 8(%rsi), %rax"].as_slice(),
++    ] {
++        let mut full = sequence.to_vec();
++        full.push("retq");
++        assert_array_sequence_outside_profile(&full, &context, "write-then-read sequence");
++    }
++}
++
++/// Read-only admission does not extend to width-variant forms: byte and
++/// dword memory accesses through input memory are byte-granular in ways
++/// the aligned-qword array model cannot represent, so they stay outside
++/// the profile rather than mis-modeling aliasing.
++#[test]
++fn input_memory_width_variant_accesses_are_fail_closed() {
++    let context = Context::new(&Config::new());
++    for assembly in [
++        "movl (%rsi), %eax",
++        "movl (%rsi,%rcx,4), %eax",
++        "movb (%rsi), %al",
++        "movzbl (%rsi,%rcx,1), %eax",
++    ] {
++        assert_array_sequence_outside_profile(
++            &[assembly, "retq"],
++            &context,
++            "width-variant input memory access",
++        );
++    }
++}
++
+ /// Base-binding precision control: a register that is merely value-equal
+ /// to the array pointer — computed by an add/sub roundtrip rather than
+ /// copied — must NOT bind the array. The binding is syntactic on the
+diff --git a/tests/test_native_bundle.rs b/tests/test_native_bundle.rs
+index 2118e622da9cb64ddd3be153af9ec404eff9de6c..ee9deb6101d959b72a4e24d66a573c971e263bbf 100644
+--- a/tests/test_native_bundle.rs
++++ b/tests/test_native_bundle.rs
+@@ -70,6 +70,44 @@ requires: true;
+ ensures: result == 0;
+ body: 0;
+ "#;
++const SUM_QUANTIFIER_MODULE: &str = r#"
++atom sum_loop(arr: [i64], n: i64) -> i64
++requires: n >= 0 && len(arr) >= n;
++ensures: result == sum(k, 0, n, arr[k]);
++body: {
++    let acc = 0;
++    let i = 0;
++    while i < n
++    invariant: i >= 0 && i <= n && acc == sum(k, 0, i, arr[k])
++    decreases: n - i
++    {
++        acc = acc + arr[i];
++        i = i + 1;
++    };
++    acc
++};
++
++atom main() -> i64
++requires: true;
++ensures: result == 0;
++body: 0;
++"#;
++
++const ARRAY_PARAM_MUTATION_MODULE: &str = r#"
++atom write_at(a: [i64], i: i64, v: i64) -> i64
++requires: i >= 0 && i < len(a);
++ensures: result == 0;
++body: {
++    a[i] = v;
++    0
++};
++
++atom main() -> i64
++requires: true;
++ensures: result == 0;
++body: 0;
++"#;
++
+ const NON_EXITING_REQUIRES_LOOP_MODULE: &str = r#"
+ atom helper() -> i64
+ requires: { let j = 0; while true invariant: j >= 0 decreases: 4 { j = j + 1 }; true };
+@@ -8223,6 +8261,65 @@ ensures: result == 0;
+ body: 0;
+ "#;
+ 
++/// Quantified contracts verify but stay outside the machine-TV admission
++/// boundary: `sum` over array elements is provable by the verifier yet the
++/// native-bundle extraction rejects the module fail-closed, because the
++/// bounded machine comparison has no machine-side counterpart for a
++/// quantified array obligation. Pinning both sides keeps the gap exact —
++/// the boundary is admission, not verification.
++#[test]
++fn sum_quantifier_module_verifies_but_is_fail_closed_at_bundle_admission() {
++    let root = tempfile::tempdir().unwrap();
++    let source = root.path().join("sum.mm");
++    fs::write(&source, SUM_QUANTIFIER_MODULE).unwrap();
++    let verify = cli(&["verify", "--json", source.to_str().unwrap()]);
++    assert_success(&verify);
++    let bundle = root.path().join("bundle");
++    let build = cli(&[
++        "native-bundle",
++        "build",
++        source.to_str().unwrap(),
++        "-o",
++        bundle.to_str().unwrap(),
++    ]);
++    assert!(
++        !build.status.success(),
++        "quantified array module must stay outside bundle admission\n{}",
++        String::from_utf8_lossy(&build.stdout)
++    );
++    assert!(
++        !bundle.join(RECORD_FILE).exists(),
++        "a rejected admission must not leave a verifiable bundle behind"
++    );
++}
++
++/// Array mutation is in-language value semantics — rebinding, verified
++/// like any other contract — but machine-TV admission is read-only: the
++/// bundle extraction rejects the module fail-closed. The boundary is
++/// admission, not verification, and the machine-side lifter rejection of
++/// array stores is pinned separately in the differential tests.
++#[test]
++fn array_parameter_mutation_verifies_but_is_fail_closed_at_bundle_admission() {
++    let root = tempfile::tempdir().unwrap();
++    let source = root.path().join("write.mm");
++    fs::write(&source, ARRAY_PARAM_MUTATION_MODULE).unwrap();
++    let verify = cli(&["verify", "--json", source.to_str().unwrap()]);
++    assert_success(&verify);
++    let bundle = root.path().join("bundle");
++    let build = cli(&[
++        "native-bundle",
++        "build",
++        source.to_str().unwrap(),
++        "-o",
++        bundle.to_str().unwrap(),
++    ]);
++    assert!(
++        !build.status.success(),
++        "array parameter mutation must stay outside bundle admission\n{}",
++        String::from_utf8_lossy(&build.stdout)
++    );
++}
++
+ #[test]
+ fn array_parameter_constant_index_read_is_machine_tv_accepted() {
+     let root = tempfile::tempdir().unwrap();

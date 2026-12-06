@@ -1,0 +1,174 @@
+{
+  "boundary": "independent patch/doc byte pinning and evidence availability classification only; never implementation correctness, proof correctness, semantic equivalence, admission adequacy, approval, productivity, or outcome-quality evidence",
+  "documented_surface": {
+    "array_memory_documented_patch_pins_match": {
+      "1644": true,
+      "1653": true,
+      "1655": true,
+      "1688": true,
+      "1689": true
+    },
+    "lean_docs": 1,
+    "lean_report_counts_present": true,
+    "machine_tv_docs": 6,
+    "real_byte_replay_reports_test_output_hash": true
+  },
+  "independent_recheck": {
+    "lean_axiom_audit_behavior": "not_established: implementation patch bytes are pinned, but no raw live Lean audit output bytes are vendored for independent behavioral verification",
+    "lean_patch_evidence": "verified: merged patch bytes are digest-pinned and vendored",
+    "lean_std_unknown_scan": "not_established: per-module certificates, raw scan output, solver logs, and escalation bundle bytes are not vendored; table counts cannot be independently recomputed",
+    "machine_tv_admission_decision": "not_established as measurement truth; documentation consistently frames no-go as design/evidence assessment, not proof of correctness",
+    "machine_tv_patch_evidence": "verified: merged patch bytes are digest-pinned and vendored",
+    "machine_tv_symbolic_or_decode_outcomes": "not_established: raw test logs/objdump logs/replay output bytes are not durably vendored; consumer cannot independently re-execute or reimplement producer semantics as byte proof"
+  },
+  "patch_pins": {
+    "entries": {
+      "mumei#1644": {
+        "bytes": 20871,
+        "git_blob_sha": "df5f91a837fb5a1359c7c28d9564d74f8dae0713",
+        "match": true,
+        "merge_commit": "b28b8e4ba7e618a1585c36074d44c94cbaa313a1",
+        "sha256": "c172f1299f2398f8449857f56d5cbbddb20b0f0f3e6824166137e68828e3e62e"
+      },
+      "mumei#1653": {
+        "bytes": 18010,
+        "git_blob_sha": "01f301404f4b5545e11c1970e6d44322c5784b8f",
+        "match": true,
+        "merge_commit": "6411d4d2916b4e8319b62fe3f1bcf733a3070e41",
+        "sha256": "0ae0c56f49361ee16bc391317ab3986db596ed60cb759ffab4c27a86f6c26994"
+      },
+      "mumei#1655": {
+        "bytes": 13961,
+        "git_blob_sha": "4464d44ba9e63836ee251b07fdcf84e8c0a3f0cf",
+        "match": true,
+        "merge_commit": "20eb7e64f0a6d97e51cdb2f0ca559bad44f1bc39",
+        "sha256": "4a74e724745643ca8f9b063a5d81eb74829926d05223354ad9837d0f5af6798b"
+      },
+      "mumei#1688": {
+        "bytes": 34015,
+        "git_blob_sha": "2b5e227096054f37ef8bb9817633c4fcdb5c1426",
+        "match": true,
+        "merge_commit": "e59064fb5bb4cc0a09db29314856698fec06b42f",
+        "sha256": "fdab8ef3d1f085b3aa924b78c63f065fe015536c29422a2c1ea8a3c70216b3b9"
+      },
+      "mumei#1689": {
+        "bytes": 13486,
+        "git_blob_sha": "c7a934a0a31f332a28bf5f30610c1cdbe9553d31",
+        "match": true,
+        "merge_commit": "7feb3103885c1201dea52dfd0a3eb4ff7d4793bb",
+        "sha256": "44cce814b77df6eef12cbb9139bc912236f3e7b813abb46356116a2f92dfb9cf"
+      },
+      "mumei#1690": {
+        "bytes": 7939,
+        "git_blob_sha": "1b10dd76eda3b5c27b9a234e32d6243368fc1f78",
+        "match": true,
+        "merge_commit": "45b5f6eca5ec22ad03baf54c32444d3654d5919f",
+        "sha256": "c4a44d635d3534398a1805d08c643f4da1b12cb9281c7b223162a2a8b8c7670a"
+      },
+      "mumei#1691": {
+        "bytes": 7936,
+        "git_blob_sha": "4c497ebd3d278eef84191cee0feb10e6f887eded",
+        "match": true,
+        "merge_commit": "1a9098bfb5abbc9f58fbc12ef46657d04d953f16",
+        "sha256": "dde59df6398a671ac6385d78a6b23929b39f80f3b203e4a2a231685b8728d9f2"
+      },
+      "mumei#1692": {
+        "bytes": 19816,
+        "git_blob_sha": "b8c26649d42eb8a9d8d42d0605b79fbae362a53c",
+        "match": true,
+        "merge_commit": "3bf0bccc0ab34eead6cda8c9753c9acc6a082a14",
+        "sha256": "9ba2981712f48b25933d75759c99f26dbfd8443cbedc06f69d68a92964c68126"
+      },
+      "mumei#1693": {
+        "bytes": 6012,
+        "git_blob_sha": "2f8834826912bfde7cd737dd7fc91c32d4046826",
+        "match": true,
+        "merge_commit": "e1db39bc3b1f5b5205b3a8cf7b04896c77543f85",
+        "sha256": "62f3b46f8abe52a1178e7c41e1a8f8330e61c9818d6302f96675bf6363ac7532"
+      },
+      "mumei#1694": {
+        "bytes": 15037,
+        "git_blob_sha": "c854b522517990d3c3bc162d5db6f2c4e15df8f3",
+        "match": true,
+        "merge_commit": "8d1c6cda80951613ae3301bee6e613f9401a04ef",
+        "sha256": "524eb9ede932f0fa8c023eed0a82f2f7fa3616d97e5e0293409dffdccf05eeee"
+      },
+      "mumei#1695": {
+        "bytes": 14983,
+        "git_blob_sha": "8a7f9941a742640cf368a91d7a172183e133a283",
+        "match": true,
+        "merge_commit": "12b13f367e4b84fb82ec0fc8c3b0c0bf2630683f",
+        "sha256": "02be485cf4b864fa89a7495c3bdac7f269f317a20258c8fd5c1f3f6717505146"
+      },
+      "mumei#1696": {
+        "bytes": 9170,
+        "git_blob_sha": "f85e18f1f0da6369f709631786e704fc2b5492fc",
+        "match": true,
+        "merge_commit": "8ee20f823b284c8c2620b360879a81df9f54b7d5",
+        "sha256": "32521fe6f7c9cdc84ad2da78eb9e3ac1954fab76b61d5e28f014781337557823"
+      },
+      "mumei#1697": {
+        "bytes": 12031,
+        "git_blob_sha": "a1805ad18eccc92faf0a4e125310911497a19d99",
+        "match": true,
+        "merge_commit": "9d4b0fa5b7ab360d348d4578a88c50633a083070",
+        "sha256": "ab43ca3e9a1dd5156405c55ae2159a1f1684dc90a31d5de559fc387e040cd265"
+      },
+      "mumei#1698": {
+        "bytes": 9723,
+        "git_blob_sha": "68fc6fb0abda9a05361a071a026caa5493bc3d00",
+        "match": true,
+        "merge_commit": "9fa150f53e755861dba4d729f19a8a1e023db190",
+        "sha256": "92a9d1ed53c3649295749542dc4c0015b0e25daa59c391da0b276613ec8d6f44"
+      },
+      "mumei-lean#176": {
+        "bytes": 78269,
+        "git_blob_sha": "4844fed60cbbff117781f6d2f68279e8acebda01",
+        "match": true,
+        "merge_commit": "c489eeac9b47f90339969e7fa16f016e22a04573",
+        "sha256": "7ffb19e6148f2393ba5160542b50ae96cde482de61b2e0c6a6e9fc75ec99dd97"
+      },
+      "mumei-lean#177": {
+        "bytes": 13651,
+        "git_blob_sha": "7052881843b2e95007d6a1194e25dc65fa06e4c7",
+        "match": true,
+        "merge_commit": "7d93e78e8949ea5ebaf4c17b7defafdcb0335a4c",
+        "sha256": "35ba7c635b2e6cd64c0b0a7365e4df4f9e10bc19121c9d99cd2dd8a514a82b70"
+      },
+      "mumei-lean#178": {
+        "bytes": 13919,
+        "git_blob_sha": "c9b3857d1f95c8ffa688f447f221694b80a21dc3",
+        "match": true,
+        "merge_commit": "0e8b9fa477b7d5aa19e78e7973ade74f5a0e63b2",
+        "sha256": "5e93ea77153720ac1b34ec20dc54501b83ddafcbb0ea44129f543b2df79efa11"
+      },
+      "mumei-lean#179": {
+        "bytes": 506,
+        "git_blob_sha": "ba75c1ce1096564e3a40c61be070f53bff67c15c",
+        "match": true,
+        "merge_commit": "d7113beb0af3e778c016e7e13ea98cd5696117b4",
+        "sha256": "713dbaacffdf21148efcfbfc689eefcf1a5c3ea39e144e27b3d8aa03db3e65a2"
+      }
+    },
+    "matching": 18,
+    "total": 18
+  },
+  "producer_docs": {
+    "count": 7,
+    "sha256": {
+      "mumei-lean/2026-12-06-phase4-structural-lemma-real-unknowns.md": "a7301662c529f9b34d3022493d58b834e33bae6caf57642b46432e4f6340ff89",
+      "mumei/2026-12-06-machine-tv-alias-model-limits.md": "edd1fc6d8d2651272fa78c03142eb355370a1d53edd9b2e59bbbfc0bb8f46abc",
+      "mumei/2026-12-06-machine-tv-array-memory-go-no-go.md": "fb5e9baa41ca3729e39618fe9cf10932294b3ade230e27d9e8c3e7025f283131",
+      "mumei/2026-12-06-machine-tv-caller-memory-design.md": "159740b679e93990c41a39e7873d63ea5441eec90cd594d40b7083197659db0a",
+      "mumei/2026-12-06-machine-tv-independent-semantics-coverage.md": "834ab6791116a4fd75078c224dc10a5daab0fb8a92167ac90ad3a0caf15f320d",
+      "mumei/2026-12-06-machine-tv-real-byte-decode-replay.md": "121107e1913d9c81b4e49a41d331fce063804897f640c4bc33d519c6ad68d26f",
+      "mumei/2026-12-06-machine-tv-write-effect-frame-oracle.md": "c4751c1039814b5cb2c868f8c3f7b837ac639e35960393b0cd64cdd67ec2a2d9"
+    }
+  },
+  "required_producer_evidence": [
+    "for Machine-TV replay/semantic claims, publish raw cargo test logs, objdump/llvm-objdump logs, llvm-mc logs, fixture object/section bytes, and exact command environment manifest as durable digest-pinned bytes",
+    "for Lean std scan, publish all proof certificates, escalation bundle, verify-cert output, scan summary rows, and solver/stdout/stderr logs as durable digest-pinned bytes",
+    "for live Lean axiom-audit claims, publish axiom_audit.json/log and lake build output bytes or mark the behavioral claim non-byte-reproducible"
+  ],
+  "schema": "mumei-audit-consumer-pilot.readiness-evidence-recheck/v0"
+}

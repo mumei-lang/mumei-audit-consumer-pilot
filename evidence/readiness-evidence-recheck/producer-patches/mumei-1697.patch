@@ -1,0 +1,294 @@
+diff --git a/docs/analysis/2026-12-06-machine-tv-caller-memory-design.md b/docs/analysis/2026-12-06-machine-tv-caller-memory-design.md
+index e005a32ce3c403fe0a9542c1d2343fc08de26ba9..823ac4cf6e466b95422e13e0d9eeffbaa18925c0 100644
+--- a/docs/analysis/2026-12-06-machine-tv-caller-memory-design.md
++++ b/docs/analysis/2026-12-06-machine-tv-caller-memory-design.md
+@@ -42,6 +42,13 @@ Check the byte-level oracle and effect comparison under the same
+ pre-state and caller assumptions; separate models for actually aliasing
+ addresses could make the frame check vacuous.
+ 
++The [test-only write-effect frame oracle](2026-12-06-machine-tv-write-effect-frame-oracle.md)
++now checks ordered byte traces, forbidden write footprints and
++preservation outside a bounded concrete frame. The read-only model
++agrees on the seeded entry cell and still rejects the caller store.
++This supplies negative controls, not a source-visible write contract
++or a frame proof for production candidate code.
++
+ ## Evidence expected before a decision
+ 
+ Record the declared subset and rejection envelope before writing a
+diff --git a/docs/analysis/2026-12-06-machine-tv-write-effect-frame-oracle.md b/docs/analysis/2026-12-06-machine-tv-write-effect-frame-oracle.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c1c0d3ab37d09eaf2e6ad956c4a274341c3a0f06
+--- /dev/null
++++ b/docs/analysis/2026-12-06-machine-tv-write-effect-frame-oracle.md
+@@ -0,0 +1,71 @@
++# Machine-TV test-only write effect frame oracle
++
++This extends the [byte alias oracle](2026-12-06-machine-tv-byte-alias-oracle.md)
++for the [caller-memory write gate](2026-12-06-machine-tv-caller-memory-design.md).
++It does not implement caller writes in the validator or change admission.
++
++## Frame rule
++
++The oracle takes one small writable span and an ordered trace of
++little-endian writes of zero to eight bytes. It checks every touched
++wrapping address against the span, then applies the trace in order.
++A rejected trace returns its first forbidden byte and does not
++produce a partial replay; this is an oracle interface, not a claim
++that machine writes are transactional. An empty write touches no
++addresses, even when its start is outside the frame.
++
++The post-state check compares both sparse maps' keys outside the
++writable span, including keys present only before or only after the
++write. Outside their union both states have the same default byte,
++so the check covers all outside addresses in this concrete model.
++The write-footprint check is separate: a same-value write or a write
++later restored is invalid if it touched an out-of-frame byte, even
++if the post-state check passes.
++
++The tests reject out-of-frame widths and footprints, distinguish
++reordered overlapping writes, and check preservation on either side
++of a wrapping frame. Modified and newly present outside bytes serve
++as negative controls for the post-state check. Wrap here is
++arithmetic in a concrete oracle; it does not authorize an ABI
++object spanning the wrap.
++
++## Compare with production
++
++The existing Machine-TV element model agrees with the oracle's
++entry qword for an array load. The comparison binds the array
++pointer, initial element and proposed write value to the fixture's
++concrete pre-state and checks that those constraints are satisfiable.
++For the write side, pinned bytes `48 89 0e 48 8b 06 c3` decode as
++`movq %rcx, (%rsi); movq (%rsi), %rax; retq`. A write then read of
++that cell changes the value in the oracle; production rejects the
++decoded sequence as outside profile. This is agreement for the
++read-only entry value and a difference in supported operations, not
++a failed production post-state comparison. No admitted production
++caller-write post-state exists to compare.
++
++The source-visible write-effect specification, end-to-end frame
++proof, ABI/FFI bounds and bounded aggregate evidence are still
++missing. PY02-D05 remains principled non-acceptance.
++In particular, the oracle tests caller memory only; the validator's
++separate stack and result-buffer store paths are not caller-write
++evidence.
++
++## Reproduce
++
++```sh
++export LLVM_SYS_170_PREFIX=/usr/lib/llvm-17
++export LIBCLANG_PATH=/usr/lib/x86_64-linux-gnu
++cargo fmt --all -- --check
++cargo clippy --all-targets -- -D warnings
++cargo test -p mumei-emit-llvm --lib machine_tv
++```
++
++| Raw output | SHA-256 |
++| --- | --- |
++| Machine-TV lib tests (280 passed; 3 new frame tests) | `284588bc35be00ecebd93e5a2a32a191666b9cfab94a47ecedd9e624052898e9` |
++| Clippy | `e1d810a16c45ea0d66eeb358abfc2eb5bd3c4039929bbe18b964e6d8e710489f` |
++
++The implementation commit `ffa82dba` differs from its parent by
++11,360 bytes in `git diff --binary --full-index ffa82dba^1 ffa82dba`:
++SHA-256 `f052f2ff968acd1f48d0987bcfbc974562785935d1e3eefe1e2feca777a12682`,
++Git blob SHA `82355f2c6173b369bfe24ba51eb6d3b369fd1d69`.
+diff --git a/mumei-emit-llvm/src/machine_tv_byte_alias_oracle.rs b/mumei-emit-llvm/src/machine_tv_byte_alias_oracle.rs
+index 853ad38a4bd7460826c7844132125d191d1bd363..2436945f245284cf9387f2971cc30447f930cf3f 100644
+--- a/mumei-emit-llvm/src/machine_tv_byte_alias_oracle.rs
++++ b/mumei-emit-llvm/src/machine_tv_byte_alias_oracle.rs
+@@ -1,4 +1,7 @@
+-use super::{lift_symbolic_array_probe, Ast, Bool, Config, Context, SatResult, Solver, BV};
++use super::{
++    array_fixture_model, assert_proved_equal, disassemble, lift, lift_symbolic_array_probe, Ast,
++    Bool, Config, Context, FunctionOutcome, SatResult, Solver, BV,
++};
+ use std::collections::BTreeMap;
+ 
+ #[derive(Clone, Copy)]
+@@ -16,13 +19,17 @@ impl Span {
+         (0..self.bytes).map(move |offset| self.start.wrapping_add(u64::from(offset)))
+     }
+ 
++    fn contains(self, address: u64) -> bool {
++        address.wrapping_sub(self.start) < u64::from(self.bytes)
++    }
++
+     fn overlaps(self, other: Self) -> bool {
+         self.addresses()
+             .any(|byte| other.addresses().any(|other_byte| byte == other_byte))
+     }
+ }
+ 
+-#[derive(Default)]
++#[derive(Clone, Default)]
+ struct ByteMemory(BTreeMap<u64, u8>);
+ 
+ impl ByteMemory {
+@@ -41,6 +48,31 @@ impl ByteMemory {
+             self.0.insert(address, byte);
+         }
+     }
++
++    fn write_trace_in_frame(&mut self, frame: Span, writes: &[(Span, u64)]) -> Result<(), u64> {
++        for &(span, _) in writes {
++            assert!(span.bytes <= 8);
++            if let Some(outside) = span.addresses().find(|&address| !frame.contains(address)) {
++                return Err(outside);
++            }
++        }
++        for &(span, value) in writes {
++            self.write_le(span, value);
++        }
++        Ok(())
++    }
++
++    fn unchanged_outside(&self, post: &Self, frame: Span) -> bool {
++        self.0
++            .keys()
++            .chain(post.0.keys())
++            .copied()
++            .filter(|&address| !frame.contains(address))
++            .all(|address| {
++                let byte = Span::new(address, 1);
++                self.read_le(byte) == post.read_le(byte)
++            })
++    }
+ }
+ 
+ #[test]
+@@ -83,6 +115,134 @@ fn overlapping_writes_change_only_the_bytes_written_in_order() {
+     assert_eq!(memory.read_le(Span::new(6, 1)), 0x37);
+ }
+ 
++#[test]
++fn frame_replay_preserves_outside_bytes_and_orders_wrapping_overlap() {
++    let frame = Span::new(u64::MAX - 1, 4);
++    let before_frame = Span::new(u64::MAX - 2, 1);
++    let after_frame = Span::new(2, 1);
++    let mut before = ByteMemory::default();
++    before.write_le(before_frame, 0x91);
++    before.write_le(after_frame, 0x29);
++    let trace = [
++        (frame, 0x4433_2211),
++        (Span::new(u64::MAX, 2), 0xaabb),
++        (Span::new(2, 0), u64::MAX),
++    ];
++
++    let mut after = before.clone();
++    assert_eq!(after.write_trace_in_frame(frame, &trace), Ok(()));
++    assert_eq!(after.read_le(frame), 0x44aa_bb11);
++    assert!(before.unchanged_outside(&after, frame));
++    assert_eq!(after.read_le(before_frame), 0x91);
++    assert_eq!(after.read_le(after_frame), 0x29);
++
++    let mut reordered = before.clone();
++    assert_eq!(
++        reordered.write_trace_in_frame(frame, &[trace[1], trace[0], trace[2]]),
++        Ok(())
++    );
++    assert_eq!(reordered.read_le(frame), 0x4433_2211);
++    assert!(before.unchanged_outside(&reordered, frame));
++
++    for (outside, corrupt_value) in [(before_frame, 0), (Span::new(3, 1), 0x77)] {
++        let mut corrupt = after.clone();
++        corrupt.write_le(outside, corrupt_value);
++        assert!(!before.unchanged_outside(&corrupt, frame));
++    }
++}
++
++#[test]
++fn frame_checks_the_write_footprint_even_when_the_final_bytes_match() {
++    let frame = Span::new(u64::MAX, 2);
++    let outside = Span::new(1, 1);
++    let mut before = ByteMemory::default();
++    before.write_le(outside, 0x55);
++
++    let crosses_boundary = (Span::new(0, 2), 0x5500);
++    let restore_outside = [(outside, 0x66), (outside, 0x55)];
++    for writes in [[(frame, 0xbeef), crosses_boundary], restore_outside] {
++        let mut unguarded = before.clone();
++        for (span, value) in writes {
++            unguarded.write_le(span, value);
++        }
++        assert!(before.unchanged_outside(&unguarded, frame));
++
++        let mut checked = before.clone();
++        assert_eq!(checked.write_trace_in_frame(frame, &writes), Err(1));
++        assert_eq!(checked.0, before.0);
++    }
++
++    let mut checked = before.clone();
++    let empty_frame = Span::new(0, 0);
++    assert_eq!(
++        checked.write_trace_in_frame(empty_frame, &[(Span::new(1, 0), u64::MAX)]),
++        Ok(())
++    );
++    assert_eq!(
++        checked.write_trace_in_frame(empty_frame, &[(outside, 0x55)]),
++        Err(1)
++    );
++    assert_eq!(checked.0, before.0);
++}
++
++#[test]
++fn caller_array_reads_agree_but_real_byte_stores_remain_outside_profile() {
++    let context = Context::new(&Config::new());
++    let cell = Span::new(0x1000, 8);
++    let mut before = ByteMemory::default();
++    before.write_le(cell, 0x1122_3344_5566_7788);
++    let mut post = before.clone();
++    assert_eq!(
++        post.write_trace_in_frame(cell, &[(cell, 0x8877_6655_4433_2211)]),
++        Ok(())
++    );
++    assert_ne!(before.read_le(cell), post.read_le(cell));
++    assert!(before.unchanged_outside(&post, cell));
++
++    let (probe, elements) = lift_symbolic_array_probe(&["movq (%rsi), %rax"], &context);
++    let entry = probe.symbolic_registers.unwrap();
++    let first_element = elements
++        .select(&BV::from_u64(&context, 0, 64))
++        .as_bv()
++        .unwrap();
++    assert_proved_equal(
++        &context,
++        &probe.final_state.unwrap().registers[0],
++        &first_element,
++        "the read-only lift observes the same entry cell as the oracle",
++    );
++    let solver = Solver::new(&context);
++    solver.assert(&entry[6]._eq(&BV::from_u64(&context, cell.start, 64)));
++    solver.assert(&entry[1]._eq(&BV::from_u64(&context, post.read_le(cell), 64)));
++    solver.assert(&first_element._eq(&BV::from_u64(&context, before.read_le(cell), 64)));
++    assert_eq!(solver.check(), SatResult::Sat, "shared concrete pre-state");
++
++    let store_then_load = [0x48, 0x89, 0x0e, 0x48, 0x8b, 0x06, 0xc3];
++    let decoded = disassemble(&store_then_load, 0x2000).expect("decode caller store and load");
++    let [store, load, ret] = decoded.as_slice() else {
++        panic!("expected store, load and return: {decoded:?}");
++    };
++    assert_eq!(
++        (store.mnemonic.as_str(), store.operands.as_str()),
++        ("movq", "%rcx, (%rsi)")
++    );
++    assert_eq!(
++        (load.mnemonic.as_str(), load.operands.as_str()),
++        ("movq", "(%rsi), %rax")
++    );
++    assert_eq!(ret.mnemonic, "retq");
++    assert!(matches!(
++        lift(
++            &decoded,
++            store_then_load.len() as u64,
++            &array_fixture_model(&context),
++            &BTreeMap::new(),
++            &context,
++        ),
++        Err(FunctionOutcome::OutsideProfile(_)),
++    ));
++}
++
+ #[test]
+ fn array_elements_match_disjoint_cells_but_not_wrapped_index_aliases() {
+     let context = Context::new(&Config::new());

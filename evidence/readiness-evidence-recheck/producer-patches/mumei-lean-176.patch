@@ -1,0 +1,1688 @@
+diff --git a/docs/CLI_REFERENCE.md b/docs/CLI_REFERENCE.md
+index 29e44e3e50f1b3242e443bbd201ddd235ce1eea6..7e4993457dad3895c1b9d7bb256bb830a4a66c85 100644
+--- a/docs/CLI_REFERENCE.md
++++ b/docs/CLI_REFERENCE.md
+@@ -22,6 +22,7 @@ An explicit command-line repository path takes precedence over its environment v
+ | `scripts/ingest_cert.py` | 5 | Translate a mumei .proof-cert.json into Lean theorem sources. |
+ | `scripts/lean_to_executable.py` | 9 | Compile a Lean 4 executable and copy its .lean-cert.json. |
+ | `scripts/sync_contract_constants.py` | 7 | — |
++| `scripts/verify_axiom_audit.py` | 5 | Independently verify the axiom policy disclosed in Lean certificates. |
+ 
+ ## `scripts/bridge.py`
+ 
+@@ -156,3 +157,18 @@ Compile a Lean 4 executable and copy its .lean-cert.json.
+ | `--mumei-agent-repo` | `<MUMEI_AGENT_REPO>` | no | — | — |
+ | `--require-siblings` | — | no | — | — |
+ | `--print` | — | no | — | — |
++
++
++## `scripts/verify_axiom_audit.py`
++
++Independently verify the axiom policy disclosed in Lean certificates.
++
++### Options
++
++| Option | Value | Required | Default | Description |
++|---|---|---|---|---|
++| `--cert` | `<CERT>` | yes | — | Path to the Lean certificate. |
++| `--raw-audit` | `<RAW_AUDIT>` | no | — | Compare the producer's per-theorem audit JSON. |
++| `--toolchain-file` | `<TOOLCHAIN_FILE>` | no | — | Compare the expected lean-toolchain pin. |
++| `--run-lean` | — | no | — | Re-audit in a trusted, pre-built Lake project. |
++| `--repo-dir` | `<REPO_DIR>` | no | — | Lake project root for --run-lean. |
+diff --git a/docs/CONSUMER_AXIOM_AUDIT_PROCEDURE.md b/docs/CONSUMER_AXIOM_AUDIT_PROCEDURE.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..455f6a503f4747eb608a3b7fc55c6a7a56b2aa29
+--- /dev/null
++++ b/docs/CONSUMER_AXIOM_AUDIT_PROCEDURE.md
+@@ -0,0 +1,79 @@
++# Consumer Lean axiom audit (v0.7.4 readiness)
++
++Use this procedure to verify the axiom policy for Lean escalation evidence
++and Z3-unsat dual checks. It does not change any certificate or acceptance
++verdict. In particular, a passing audit alone does not establish source-to-Lean
++translation correctness, theorem equivalence to the source obligation, or
++artifact authenticity.
++
++## Verify the evidence
++
++1. Obtain the emitted `.lean-cert.json`, its accompanying `axiom_audit.json`,
++   and the producer's pinned `lean-toolchain`. Keep the original bytes and
++   compare their SHA-256 values with independently trusted pins; matching JSON
++   fields alone are not a provenance check. Retain the source obligation and
++   exact generated Lean sources if you will re-audit in Lean.
++2. From the verifier checkout, run the byte-only check (no Lean execution):
++
++   ```sh
++   python scripts/verify_axiom_audit.py \
++     --cert evidence/module.lean-cert.json \
++     --raw-audit evidence/axiom_audit.json \
++     --toolchain-file evidence/lean-toolchain
++   ```
++
++   Both comparison inputs are optional, but omit one only if it is
++   unavailable and report that the corresponding comparison was not made.
++   Older exports can be checked when they contain the audit fields; the
++   legacy `lean_version` can stand in for `lean_toolchain` only if it
++   contains the exact pin. An absent or unknown pin cannot pass a requested
++   toolchain comparison. A bridge run without a verified pin records
++   `lean_toolchain: null`; its display-only `lean_version` cannot substitute.
++3. Exit 0 means every applicable row passes this check; exit 1 means a policy,
++   evidence, or input failure. Read `overall_status`, the input digests,
++   and per-atom `reasons`. A certificate with only `not_applicable` rows
++   has no Lean audit evidence. An audited row is checked even when it was
++   not promoted; an unaudited Lean attempt does not count as a proof. A
++   dual check stays separate, with the original Z3 `unsat` verdict.
++4. The policy allows `propext`, `Classical.choice`, and `Quot.sound`
++   everywhere. Only explicit atom-level `encoding: "bv64"` may add
++   `Lean.ofReduceBool`, and only as the sole extra axiom. The valid scoped row
++   has raw `rejected`, effective `passed`, and
++   `scoped_allowance_applied: true`. Producer claims and optional raw entries
++   must agree with the independent result. A raw file may contain rows for
++   other certificates from the same run; only theorems cited by the supplied
++   certificate are compared. Each cited theorem must resolve to exactly one
++   atom within the certificate; duplicate claims fail.
++
++## Optional live replay
++
++Use a trusted, isolated Lake project. Verify the source/proof-identity join,
++the generated Lean sources and dependency pins before building. Do not build
++or import untrusted producer code as part of byte validation. Build the
++referenced modules with the pinned toolchain, then rerun the command above
++with `--run-lean --repo-dir /path/to/built/project` and Elan on `PATH`.
++The verifier checks that project's `lean-toolchain`, uses that exact pin
++via Elan, imports the audited module, and queries the named declaration
++with `#print axioms`. It checks
++the observed axiom set, not the theorem statement. It does not build the
++project or follow producer-supplied filesystem paths.
++
++## Fixture handoff
++
++`tests/fixtures/consumer_axiom_audit/` contains a synthetic byte-only golden
++certificate and raw audit pair, plus a Lean fixture for live replay tests.
++The synthetic JSON pair is a policy control, not an attestation of the
++Lean fixture or a naturally occurring Z3 unknown. The live test compares
++against the axioms actually reported for the compiled fixture.
++
++| Fixture | SHA-256 |
++|---|---|
++| `synthetic-scoped.lean-cert.json` | `7835fc728d2bc1ccda79ef31105d21d51be0cad06e809767683177eb8835629a` |
++| `synthetic-scoped.axiom_audit.json` | `1b16bc0a19c33d67d6192011cec30dff912102e15de9f75eaabfc346d6896003` |
++| `ConsumerAuditFixture.lean` | `58305efade54f5e5d944d6f19810015f7371eed9166489a7fed4c214905803f3` |
++
++For `mumei-audit-consumer-pilot`, send this procedure and fixture paths to
++owner 54 for independent byte validation; this repository does not edit the
++consumer-pilot. Rust `mumei-core` / `mumei verify-cert` currently uses the
++standard-only allowlist; aligning its acceptance policy is a separate
++`mumei` follow-up, not an effect of this tool.
+diff --git a/docs/INTEGRATION.md b/docs/INTEGRATION.md
+index b902db95294d0c1a4861c1d567bc374af7f32207..a344e7b21d44c96056128ceff7efe7b69a50ff13 100644
+--- a/docs/INTEGRATION.md
++++ b/docs/INTEGRATION.md
+@@ -23,7 +23,7 @@ Field handling is fixed:
+ | `logic_fragment_tags` | Ordered fragment tags used for bridge lemma selection, metrics, and mumei certificate parity. |
+ | `translator_ir` | Typed lowering contract emitted into generated Lean and copied into `.lean-cert.json` for mumei-side auditing. |
+ | `manual_lemma_reason` | Stable reason a generated theorem needs human lemma work; dry runs should emit `manual_lemma_required`, not `lean_verified`. |
+-| `kernel_axioms` / `axiom_audit` | Kernel-reported axioms and the audit status (`passed`, `rejected`, or `error`) for an audited theorem. |
++| `kernel_axioms` / `axiom_audit` | Kernel-reported axioms and the effective audit status (`passed`, `rejected`, or `error`) for an audited theorem. |
+ | `lean_dual_check` | Separate Lean re-proof metadata for a Z3-unsat verified atom; it does not change the atom's proof status or Z3 result. |
+ | `stale_translator` | mumei-side rejection when `translator_version` or `bridge_lemma_hash` differs from the current mumei/mumei-lean contract. |
+ 
+@@ -37,16 +37,22 @@ The existing Z3-unknown route can promote a candidate to `lean_verified` when al
+ 2. Generated Lean builds successfully without unresolved manual-lemma placeholders.
+ 3. The exported atom and `lean_result_metadata` both carry the current `translator_version`.
+ 4. The exported atom and `lean_result_metadata` both carry the current `bridge_lemma_hash`.
+-5. The Lean kernel axiom audit passes: only `propext`, `Classical.choice`, and
+-   `Quot.sound` are allowed. Any other axiom rejects promotion; missing theorem
++5. The Lean kernel axiom audit passes: `propext`, `Classical.choice`, and
++   `Quot.sound` are allowed. The only exception is `Lean.ofReduceBool` as
++   the sole extra axiom on an atom explicitly encoded as `bv64` (kernel
++   reflection in `bv_decide`). Other encodings receive no exception, and
++   `Lean.trustCompiler` is never allowed. Any disallowed axiom rejects promotion; missing theorem
+    output, a failed audit process, or a timeout is an error and also blocks
+    promotion. `--no-build` and missing-Lake paths do not run the audit and
+    promote nothing.
+ 
+-Audited escalations record `kernel_axioms` and `axiom_audit` in
+-`lean_result_metadata`. The complete theorem-to-result map is written to
+-`<out-dir>/axiom_audit.json`; when `--summary-json` is used, its `axiom_audit`
+-object counts passed, rejected, and error results.
++Audited escalations disclose `kernel_axioms`, the effective `axiom_audit`,
++the raw status, and any scoped allowance in `lean_result_metadata`. The
++theorem-to-result map in `<out-dir>/axiom_audit.json` retains the raw
++`status`, `axioms`, and `disallowed`, and adds `effective_audit_status` and
++the allowance metadata. `--summary-json` counts effective results.
++See the [consumer procedure](CONSUMER_AXIOM_AUDIT_PROCEDURE.md) for the
++independent check and its boundaries.
+ 
+ The bridge audits one Lean module per invocation. After an aggregate build
+ fails, it rebuilds each module before its audit; a module that does not build
+diff --git a/docs/LEAN_HARNESS_CONTRACT.md b/docs/LEAN_HARNESS_CONTRACT.md
+index 94fd96754a5e5ef0b7f4125bdfb43b270c28b194..88c691168236fba772b0db4499d2abaeab01f153 100644
+--- a/docs/LEAN_HARNESS_CONTRACT.md
++++ b/docs/LEAN_HARNESS_CONTRACT.md
+@@ -45,7 +45,11 @@ Field handling is fixed:
+ | `logic_fragment_tags` | Ordered fragment tags used for bridge lemma selection, metrics, and mumei certificate parity. |
+ | `translator_ir` | Typed lowering contract emitted into generated Lean and copied into `.lean-cert.json` for mumei-side auditing. |
+ | `manual_lemma_reason` | Stable reason a generated theorem needs human lemma work; dry runs should emit `manual_lemma_required`, not `lean_verified`. |
+-| `kernel_axioms` / `axiom_audit` | Kernel-reported axioms and the audit status (`passed`, `rejected`, or `error`) for an audited theorem. |
++| `kernel_axioms` / `axiom_audit` | Kernel-reported axioms and the effective audit status (`passed`, `rejected`, or `error`) for an audited theorem. |
++| `raw_axiom_audit_status` / `axiom_audit_policy` | Audit status before the scoped allowance, and the policy identifier. |
++| `encoding` / `scoped_allowance_applied` / `scoped_allowance_reason` | Audited encoding and disclosure of any scoped allowance; `encoding` at the atom level is authoritative for consumers. |
++| `axiom_audit_theorem` / `axiom_audit_module` | Declaration and import actually queried in the pinned Lean build, distinct from any underlying witness lemma. |
++| `lean_toolchain` | Pinned Lean toolchain in the certificate envelope; `null` if the bridge did not verify a pin. Legacy `lean_version` is unchanged. |
+ | `stale_translator` | mumei-side rejection when `translator_version` or `bridge_lemma_hash` differs from the current mumei/mumei-lean contract. |
+ 
+ Current contract constants are `translator_version = mumei-lean-translator-ir-v2` and `bridge_lemma_hash = 849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136`.
+@@ -59,15 +63,21 @@ The bridge is a complement for Z3 `unknown` obligations only. A candidate can be
+ 3. The exported atom and `lean_result_metadata` both carry the current `translator_version`.
+ 4. The exported atom and `lean_result_metadata` both carry the current `bridge_lemma_hash`.
+ 5. The kernel-reported axiom set contains only `propext`, `Classical.choice`,
+-   and `Quot.sound`. A disallowed axiom rejects promotion; missing theorem
++   and `Quot.sound`, with one exception: `Lean.ofReduceBool` is allowed when
++   the atom explicitly carries `encoding: "bv64"` and it is the only extra
++   axiom. The exception covers `bv_decide` kernel reflection, not integers,
++   missing/other encodings, or `Lean.trustCompiler`. A disallowed axiom rejects promotion; missing theorem
+    output, a failed audit process, or a timeout records `error` and blocks
+    promotion. Dry runs and builds that cannot run because Lake is missing
+    promote nothing.
+ 
+-Audited atoms carry `kernel_axioms` and `axiom_audit` in
+-`lean_result_metadata`. The theorem-to-result map is written to
+-`<out-dir>/axiom_audit.json`; `--summary-json` includes passed, rejected, and
+-error counts under `axiom_audit`.
++Audited atoms carry this metadata in `lean_result_metadata` and its
++`lean_metadata` alias, or in `lean_dual_check` for Z3-unsat dual checks.
++`<out-dir>/axiom_audit.json` maps each queried theorem to its raw
++`status`, `axioms` and `disallowed`, plus `effective_audit_status` and
++the scoped allowance fields. `--summary-json` counts effective results under
++`axiom_audit`. See the [consumer procedure](CONSUMER_AXIOM_AUDIT_PROCEDURE.md)
++for independent recomputation and optional live re-audit.
+ 
+ The bridge audits one Lean module per invocation. After an aggregate build
+ fails, it rebuilds each module before its audit; a module that does not build
+diff --git a/scripts/axiom_audit.py b/scripts/axiom_audit.py
+index 4647ffbb3e3de18960f08bf85ff18702586b6a46..c393988e976cd48cd24b8af89a88a6204c4b876b 100644
+--- a/scripts/axiom_audit.py
++++ b/scripts/axiom_audit.py
+@@ -11,6 +11,9 @@ STANDARD_KERNEL_AXIOMS = frozenset(
+     {"propext", "Classical.choice", "Quot.sound"}
+ )
+ DEFAULT_AXIOM_AUDIT_TIMEOUT_S = 300.0
++AXIOM_AUDIT_POLICY = "mumei-lean.axiom-audit/v1"
++BV64_REFLECTION_AXIOM = "Lean.ofReduceBool"
++BV64_ALLOWANCE_REASON = "bv64_bv_decide_kernel_reflection"
+ 
+ 
+ class AuditResult(TypedDict):
+@@ -19,11 +22,40 @@ class AuditResult(TypedDict):
+     disallowed: list[str]
+ 
+ 
++class ScopedAuditResult(AuditResult):
++    raw_axiom_audit_status: Literal["passed", "rejected", "error"]
++    effective_audit_status: Literal["passed", "rejected", "error"]
++    scoped_allowance_applied: bool
++    scoped_allowance_reason: str | None
++    axiom_audit_policy: str
++    encoding: str
++
++
++def scope_axiom_audit(raw: AuditResult, encoding: str) -> ScopedAuditResult:
++    # bv_decide uses kernel reflection on bv64; this does not authorize
++    # Lean.ofReduceBool on int or Lean.trustCompiler on any encoding.
++    applied = (
++        raw["status"] == "rejected"
++        and encoding == "bv64"
++        and set(raw["axioms"]) - STANDARD_KERNEL_AXIOMS == {BV64_REFLECTION_AXIOM}
++        and set(raw["disallowed"]) == {BV64_REFLECTION_AXIOM}
++    )
++    return {
++        **raw,
++        "raw_axiom_audit_status": raw["status"],
++        "effective_audit_status": "passed" if applied else raw["status"],
++        "scoped_allowance_applied": applied,
++        "scoped_allowance_reason": BV64_ALLOWANCE_REASON if applied else None,
++        "axiom_audit_policy": AXIOM_AUDIT_POLICY,
++        "encoding": encoding,
++    }
++
++
+ _NO_AXIOMS_RE = re.compile(
+-    r"^'(?P<theorem>[^']+)' does not depend on any axioms\.?$"
++    r"^'(?P<theorem>.+?)' does not depend on any axioms\.?$"
+ )
+ _AXIOMS_RE = re.compile(
+-    r"^'(?P<theorem>[^']+)' depends on axioms:\s*\[(?P<axioms>.*)$"
++    r"^'(?P<theorem>.+?)' depends on axioms:\s*\[(?P<axioms>.*)$"
+ )
+ 
+ 
+@@ -37,35 +69,36 @@ def render_audit_source(modules: list[str], theorems: list[str]) -> str:
+ 
+ def parse_axiom_output(text: str) -> dict[str, list[str]]:
+     results: dict[str, list[str]] = {}
+-    lines = text.splitlines()
++    seen: set[str] = set()
++    lines = [line.strip().removeprefix("info: ") for line in text.splitlines()]
+     index = 0
+     while index < len(lines):
+-        line = lines[index].strip()
+-        if line.startswith("info: "):
+-            line = line[len("info: ") :]
+-        no_axioms = _NO_AXIOMS_RE.match(line)
+-        if no_axioms is not None:
+-            results[no_axioms.group("theorem")] = []
+-            index += 1
++        no_axioms = _NO_AXIOMS_RE.match(lines[index])
++        depends = _AXIOMS_RE.match(lines[index])
++        index += 1
++        match = no_axioms or depends
++        if match is None:
+             continue
+-
+-        depends = _AXIOMS_RE.match(line)
+-        if depends is None:
+-            index += 1
++        theorem = match.group("theorem")
++        if theorem in seen:
++            results.pop(theorem, None)
++            continue
++        seen.add(theorem)
++        if no_axioms:
++            results[theorem] = []
+             continue
+-        theorem = depends.group("theorem")
+-        axioms_text = depends.group("axioms")
+-        while "]" not in axioms_text and index + 1 < len(lines):
++        axioms_text = match.group("axioms")
++        while "]" not in axioms_text and index < len(lines):
++            line = lines[index]
++            if _NO_AXIOMS_RE.match(line) or _AXIOMS_RE.match(line):
++                break
++            axioms_text += " " + line
+             index += 1
+-            axioms_text += " " + lines[index].strip()
+-        if "]" in axioms_text:
+-            axioms_text = axioms_text.split("]", maxsplit=1)[0]
+-            results[theorem] = [
+-                axiom.strip()
+-                for axiom in axioms_text.split(",")
+-                if axiom.strip()
+-            ]
+-        index += 1
++        names, delimiter, tail = axioms_text.partition("]")
++        if delimiter and tail.strip() in {"", "."}:
++            axioms = [name.strip() for name in names.split(",")]
++            if all(axioms):
++                results[theorem] = axioms
+     return results
+ 
+ 
+@@ -97,6 +130,8 @@ def run_axiom_audit(
+     theorems: list[str],
+     log_path: Path,
+     timeout_s: float,
++    *,
++    lake_prefix: list[str] | None = None,
+ ) -> dict[str, AuditResult]:
+     """Run one pinned ``lake env lean`` process for the requested theorems."""
+     theorems = list(dict.fromkeys(theorems))
+@@ -105,12 +140,13 @@ def run_axiom_audit(
+         return {}
+ 
+     try:
+-        try:
+-            from .bridge import _lake_command_prefix
+-        except ImportError:  # direct ``python scripts/bridge.py`` import path
+-            from bridge import _lake_command_prefix  # type: ignore
++        if lake_prefix is None:
++            try:
++                from .bridge import _lake_command_prefix
++            except ImportError:  # direct ``python scripts/bridge.py`` import path
++                from bridge import _lake_command_prefix  # type: ignore
+ 
+-        lake_prefix = _lake_command_prefix(repo_dir)
++            lake_prefix = _lake_command_prefix(repo_dir)
+     except Exception as exc:
+         _write_log(log_path, f"error: unable to select Lake toolchain: {exc}\n")
+         return _error_results(theorems)
+diff --git a/scripts/bridge.py b/scripts/bridge.py
+index 09e8b15940d6d83207fff72bd0c3bcf0db2dedd5..c318088f771b72dd373d29d2d873fc516d1bb826 100644
+--- a/scripts/bridge.py
++++ b/scripts/bridge.py
+@@ -30,6 +30,7 @@ import shutil
+ import subprocess
+ import sys
+ import time
++from collections import Counter
+ from pathlib import Path
+ from typing import Dict, List, Optional, Set, Tuple
+ 
+@@ -37,7 +38,9 @@ try:
+     from .axiom_audit import (
+         AuditResult,
+         DEFAULT_AXIOM_AUDIT_TIMEOUT_S,
++        ScopedAuditResult,
+         run_axiom_audit,
++        scope_axiom_audit,
+     )
+     from .proofcert import Z3CheckResult
+     from .ingest_cert import (
+@@ -109,7 +112,9 @@ except ImportError:  # pragma: no cover - direct ``python scripts/bridge.py``
+     from axiom_audit import (  # type: ignore
+         AuditResult,
+         DEFAULT_AXIOM_AUDIT_TIMEOUT_S,
++        ScopedAuditResult,
+         run_axiom_audit,
++        scope_axiom_audit,
+     )
+     from proofcert import Z3CheckResult  # type: ignore
+     from ingest_cert import (  # type: ignore
+@@ -190,7 +195,7 @@ def _empty_axiom_audit_counts() -> dict[str, int]:
+ 
+ def _write_axiom_audit_report(
+     out_dir: Path,
+-    results: Dict[str, AuditResult],
++    results: Dict[str, ScopedAuditResult],
+ ) -> None:
+     path = out_dir / "axiom_audit.json"
+     path.parent.mkdir(parents=True, exist_ok=True)
+@@ -199,10 +204,10 @@ def _write_axiom_audit_report(
+     )
+ 
+ 
+-def _axiom_audit_counts(results: Dict[str, AuditResult]) -> dict[str, int]:
++def _axiom_audit_counts(results: Dict[str, ScopedAuditResult]) -> dict[str, int]:
+     counts = _empty_axiom_audit_counts()
+     for result in results.values():
+-        status = result["status"]
++        status = result["effective_audit_status"]
+         if status in counts:
+             counts[status] += 1
+     return counts
+@@ -293,8 +298,9 @@ def _audit_proved_atoms(
+     repo_dir: Path,
+     out_dir: Path,
+     module_prefix: str,
+-) -> Tuple[Dict[str, AuditResult], Dict[AtomKey, AuditResult]]:
++) -> Tuple[Dict[str, ScopedAuditResult], Dict[AtomKey, Tuple[str, ScopedAuditResult]]]:
+     theorem_by_atom: Dict[AtomKey, str] = {}
++    theorem_claims: Counter[str] = Counter()
+     atoms_by_key: Dict[AtomKey, IngestedAtom] = {}
+     theorems_by_module: Dict[str, Set[str]] = {}
+     audit_results: Dict[str, AuditResult] = {}
+@@ -320,29 +326,36 @@ def _audit_proved_atoms(
+             try:
+                 declarations = _THEOREM_DECL_RE.findall(render_theorem(atom))
+             except ValueError:
++                declarations = []
++            if expected_name not in declarations and len(declarations) != 1:
+                 audit_key = f"unrendered:{atom.module_key}:{atom.name}"
+                 theorem_by_atom[key] = audit_key
+                 audit_results[audit_key] = dict(error_result)
+                 continue
+-            theorem_name = (
+-                expected_name
+-                if expected_name in declarations
+-                else declarations[0]
+-                if len(declarations) == 1
+-                else expected_name
+-            )
++            theorem_name = expected_name if expected_name in declarations else declarations[0]
+             theorem = f"{module}.{theorem_name}"
+             theorem_by_atom[key] = theorem
++            theorem_claims[theorem] += 1
+             theorems_by_module.setdefault(module, set()).add(theorem)
+ 
+     if not theorem_by_atom:
+         return {}, {}
+ 
++    for key, theorem in theorem_by_atom.items():
++        if theorem_claims[theorem] > 1:
++            audit_key = f"ambiguous:{key[0]}:{key[1]}"
++            theorem_by_atom[key] = audit_key
++            audit_results[audit_key] = dict(error_result)
++
+     if theorems_by_module:
+         audit_log_dir = out_dir / "axiom_audit_logs"
+         audit_log_dir.mkdir(parents=True, exist_ok=True)
+         for module in sorted(theorems_by_module):
+-            theorem_names = sorted(theorems_by_module[module])
++            theorem_names = sorted(
++                theorem for theorem in theorems_by_module[module] if theorem_claims[theorem] == 1
++            )
++            if not theorem_names:
++                continue
+             if build_rc != 0:
+                 build_log_path = (
+                     audit_log_dir / f"{module.replace('.', '_')}.build.log"
+@@ -387,28 +400,14 @@ def _audit_proved_atoms(
+                         "disallowed": list(disallowed),
+                     }
+ 
+-    results_by_atom: Dict[AtomKey, AuditResult] = {}
++    scoped_results: Dict[str, ScopedAuditResult] = {}
++    results_by_atom: Dict[AtomKey, Tuple[str, ScopedAuditResult]] = {}
+     for key, theorem in theorem_by_atom.items():
+-        result = dict(audit_results[theorem])
+-        atom_for_scope = atoms_by_key.get(key)
+-        if (
+-            atom_for_scope is not None
+-            and atom_for_scope.encoding == "bv64"
+-            and result["status"] == "rejected"
+-            and set(result["disallowed"]) <= {"Lean.ofReduceBool"}
+-        ):
+-            # ``bv_decide`` closes bitvector goals through a verified SAT
+-            # certificate checker whose kernel reflection is expressed as
+-            # ``Lean.ofReduceBool`` — the axiom is intrinsic to the tactic
+-            # and cannot be eliminated. Scope the allowance to bv64 atoms
+-            # only; the full axiom list stays recorded in ``axioms`` so the
+-            # trust-base widening is disclosed in the certificate rather
+-            # than hidden.
+-            result["status"] = "passed"
+-            result["disallowed"] = []
+-        results_by_atom[key] = result
+-        if result["status"] == "rejected":
+-            atom = atoms_by_key[key]
++        atom = atoms_by_key[key]
++        result = scope_axiom_audit(audit_results[theorem], atom.encoding)
++        results_by_atom[key] = (theorem, result)
++        scoped_results[theorem] = result
++        if result["effective_audit_status"] == "rejected":
+             print(
+                 f"warning: kernel axiom audit rejected atom {atom.name}: "
+                 f"disallowed axioms: {', '.join(result['disallowed'])}",
+@@ -428,12 +427,12 @@ def _audit_proved_atoms(
+                 atom.name in proved_names
+                 and atom.name not in failed_names
+                 and result is not None
+-                and result["status"] != "passed"
++                and result[1]["effective_audit_status"] != "passed"
+             ):
+                 failed.append(atom.name)
+                 failed_names.add(atom.name)
+ 
+-    return audit_results, results_by_atom
++    return scoped_results, results_by_atom
+ 
+ 
+ def _candidate_metadata(
+@@ -677,7 +676,7 @@ def _metadata_for_atoms(
+     lean_solver_time_s: Optional[float] = None,
+     tactic_search_results: Optional[Dict[AtomKey, TacticSearchResult]] = None,
+     build_failures: Optional[List[dict]] = None,
+-    axiom_audit_by_atom: Optional[Dict[AtomKey, AuditResult]] = None,
++    axiom_audit_by_atom: Optional[Dict[AtomKey, Tuple[str, ScopedAuditResult]]] = None,
+ ) -> Dict[str, dict]:
+     metadata_by_atom: Dict[str, dict] = {}
+     known_witness_proved = known_witness_proved or set()
+@@ -709,10 +708,23 @@ def _metadata_for_atoms(
+         )
+         if _atom_key(atom) in known_witness_proved:
+             metadata = _known_witness_metadata(atom, metadata, harness_stage)
+-        audit_result = axiom_audit_by_atom.get(_atom_key(atom))
+-        if audit_result is not None:
++        audit = axiom_audit_by_atom.get(_atom_key(atom))
++        if audit is not None:
++            theorem, audit_result = audit
+             metadata["kernel_axioms"] = list(audit_result["axioms"])
+-            metadata["axiom_audit"] = audit_result["status"]
++            metadata["axiom_audit"] = audit_result["effective_audit_status"]
++            metadata["axiom_audit_theorem"] = theorem
++            metadata["axiom_audit_module"] = _module_to_lean_namespace(
++                atom.module_key, module_prefix
++            )
++            for field in (
++                "raw_axiom_audit_status",
++                "scoped_allowance_applied",
++                "scoped_allowance_reason",
++                "axiom_audit_policy",
++                "encoding",
++            ):
++                metadata[field] = audit_result[field]
+         metadata_by_atom[atom.name] = metadata
+     return metadata_by_atom
+ 
+@@ -1708,6 +1720,7 @@ def main(argv: Optional[List[str]] = None) -> int:
+                     proved_atoms=proved_per_payload[0],
+                     failed_atoms=proved_per_payload[0],
+                     lean_version=args.lean_version,
++                    lean_toolchain=None,
+                     atom_metadata=metadata_per_payload[0],
+                     harness_contract=harness_contract,
+                     dual_check=args.dual_check,
+@@ -1735,6 +1748,7 @@ def main(argv: Optional[List[str]] = None) -> int:
+                         proved_atoms=proved,
+                         failed_atoms=proved,
+                         lean_version=args.lean_version,
++                        lean_toolchain=None,
+                         atom_metadata=metadata,
+                         harness_contract=harness_contract,
+                         dual_check=args.dual_check,
+@@ -1900,8 +1914,8 @@ def main(argv: Optional[List[str]] = None) -> int:
+         )
+ 
+     if lake_missing:
+-        axiom_audit_results: Dict[str, AuditResult] = {}
+-        axiom_audit_by_atom: Dict[AtomKey, AuditResult] = {}
++        axiom_audit_results: Dict[str, ScopedAuditResult] = {}
++        axiom_audit_by_atom: Dict[AtomKey, Tuple[str, ScopedAuditResult]] = {}
+     else:
+         axiom_audit_results, axiom_audit_by_atom = _audit_proved_atoms(
+             atoms_per_payload,
+@@ -1915,7 +1929,8 @@ def main(argv: Optional[List[str]] = None) -> int:
+         known_witness_proved.difference_update(
+             key
+             for key in tuple(known_witness_proved)
+-            if axiom_audit_by_atom.get(key, {}).get("status") != "passed"
++            if key not in axiom_audit_by_atom
++            or axiom_audit_by_atom[key][1]["effective_audit_status"] != "passed"
+         )
+     _write_axiom_audit_report(args.out_dir, axiom_audit_results)
+     summary_payload["axiom_audit"] = _axiom_audit_counts(axiom_audit_results)
+@@ -1970,12 +1985,18 @@ def main(argv: Optional[List[str]] = None) -> int:
+     if args.no_export:
+         return rc
+ 
++    lean_toolchain = (
++        lake_cmd[2]
++        if not lake_missing and lake_cmd and len(lake_cmd) == 4 and lake_cmd[1] == "run"
++        else None
++    )
+     if len(payloads) == 1:
+         upgraded = upgrade_certificate(
+             cert=payloads[0][1],
+             proved_atoms=proved_per_payload[0],
+             failed_atoms=per_payload_failed[0],
+             lean_version=args.lean_version,
++            lean_toolchain=lean_toolchain,
+             atom_metadata=metadata_per_payload[0],
+             harness_contract=harness_contract,
+             dual_check=args.dual_check,
+@@ -2007,6 +2028,7 @@ def main(argv: Optional[List[str]] = None) -> int:
+             proved_atoms=proved,
+             failed_atoms=failed,
+             lean_version=args.lean_version,
++            lean_toolchain=lean_toolchain,
+             atom_metadata=metadata,
+             harness_contract=harness_contract,
+             dual_check=args.dual_check,
+diff --git a/scripts/cli_reference.py b/scripts/cli_reference.py
+index f5a7bde1879ae93059b6cdee330c9f9db0648253..2d8e45b39576635cf15b5e3cedc07d740a37bbce 100644
+--- a/scripts/cli_reference.py
++++ b/scripts/cli_reference.py
+@@ -20,6 +20,7 @@ CLI_SCRIPTS = (
+     ("scripts/ingest_cert.py", "ingest_cert"),
+     ("scripts/lean_to_executable.py", "lean_to_executable"),
+     ("scripts/sync_contract_constants.py", "sync_contract_constants"),
++    ("scripts/verify_axiom_audit.py", "verify_axiom_audit"),
+ )
+ 
+ ENVIRONMENT_VARIABLES = (
+diff --git a/scripts/export_cert.py b/scripts/export_cert.py
+index 0223bd99f4645b1c3e765da971e8ffdb306e5779..c290031617ef5c4cea5dccb3140b6ece4f55d395 100644
+--- a/scripts/export_cert.py
++++ b/scripts/export_cert.py
+@@ -502,6 +502,8 @@ def _atom_proved(
+         return False
+     if not _lean_result_contract_current(metadata):
+         return False
++    if metadata is not None and "axiom_audit" in metadata and metadata["axiom_audit"] != "passed":
++        return False
+     if dual_check and not _dual_check_audit_passed(metadata):
+         return False
+     source_reason = atom.get("manual_lemma_reason")
+@@ -735,6 +737,8 @@ def upgrade_certificate(
+     harness_contract: Optional[Dict[str, Any]] = None,
+     known_witness_override: Optional[Iterable[str]] = None,
+     dual_check: bool = False,
++    *,
++    lean_toolchain: str | None = "",
+ ) -> dict:
+     """Return a new certificate dict with successful Lean proofs marked.
+ 
+@@ -746,6 +750,9 @@ def upgrade_certificate(
+     Both per-module ``ProofCertificate`` and ``ProofBundle`` envelopes
+     are accepted: bundles are detected by the presence of a ``modules``
+     dict, and each nested certificate is upgraded independently.
++
++    An empty toolchain retains the legacy field layout; None explicitly
++    records that the producer did not verify a toolchain pin.
+     """
+     proved_set = _normalise_atom_names(proved_atoms)
+     failed_set = _normalise_atom_names(failed_atoms)
+@@ -810,6 +817,10 @@ def upgrade_certificate(
+         )
+ 
+     out["lean_version"] = lean_version
++    if lean_toolchain != "":
++        out["lean_toolchain"] = lean_toolchain
++    else:
++        out.pop("lean_toolchain", None)
+     out["lean_cert_schema_version"] = LEAN_CERT_SCHEMA_VERSION
+     if harness_contract is not None:
+         # The vendored proof-cert schema (and mumei's ``ProofCertificate``
+diff --git a/scripts/verify_axiom_audit.py b/scripts/verify_axiom_audit.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b4102f3902fb047d8dd3838879d2a10df82a957
+--- /dev/null
++++ b/scripts/verify_axiom_audit.py
+@@ -0,0 +1,342 @@
++"""Independently verify the axiom policy disclosed in Lean certificates."""
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++import re
++import shutil
++import tempfile
++from collections import Counter
++from pathlib import Path
++
++try:
++    from .axiom_audit import (
++        AXIOM_AUDIT_POLICY,
++        BV64_ALLOWANCE_REASON,
++        BV64_REFLECTION_AXIOM,
++        DEFAULT_AXIOM_AUDIT_TIMEOUT_S,
++        STANDARD_KERNEL_AXIOMS,
++        run_axiom_audit,
++    )
++except ImportError:  # direct CLI invocation
++    from axiom_audit import (
++        AXIOM_AUDIT_POLICY,
++        BV64_ALLOWANCE_REASON,
++        BV64_REFLECTION_AXIOM,
++        DEFAULT_AXIOM_AUDIT_TIMEOUT_S,
++        STANDARD_KERNEL_AXIOMS,
++        run_axiom_audit,
++    )
++
++
++# Lean 4's bare identifier classes (Init.Meta); exclude escaped identifiers.
++_LETTER_LIKE = (
++    "\u03b1-\u03ba\u03bc-\u03c9\u0391-\u039f\u03a1-\u03a2\u03a4-\u03a9"
++    "\u03ca-\u03fb\u1f00-\u1ffe\u2100-\u214f\U0001d49c-\U0001d59f"
++)
++_SEGMENT = rf"[A-Za-z_{_LETTER_LIKE}][A-Za-z_0-9'!?{_LETTER_LIKE}\u2080-\u2089\u2090-\u209c\u1d62-\u1d6a]*"
++_NAME = re.compile(rf"{_SEGMENT}(?:\.{_SEGMENT})*")
++_AUDIT_FIELDS = (
++    "axiom_audit", "kernel_axioms", "raw_axiom_audit_status",
++    "scoped_allowance_applied", "scoped_allowance_reason", "axiom_audit_policy",
++    "axiom_audit_theorem", "axiom_audit_module",
++)
++_MISSING = object()
++
++
++def _unique_object(pairs: list[tuple[str, object]]) -> dict:
++    result: dict = {}
++    for key, value in pairs:
++        if key in result:
++            raise ValueError("duplicate JSON key")
++        result[key] = value
++    return result
++
++
++def _invalid_constant(_value: str) -> None:
++    raise ValueError("non-finite JSON constant")
++
++
++def _read_json(path: Path, report: dict, digest_key: str) -> dict:
++    raw = path.read_bytes()
++    report[digest_key] = hashlib.sha256(raw).hexdigest()
++    value = json.loads(raw, object_pairs_hook=_unique_object, parse_constant=_invalid_constant)
++    if not isinstance(value, dict):
++        raise ValueError("expected a JSON object")
++    return value
++
++
++def _atoms(payload: dict, module: str | None = None):
++    keys = [key for key in ("modules", "atoms", "candidates") if key in payload]
++    if len(keys) != 1:
++        raise ValueError("expected exactly one of modules, atoms, or candidates")
++    key = keys[0]
++    if key == "modules":
++        if module is not None or not isinstance(payload[key], dict):
++            raise ValueError("invalid modules envelope")
++        for name, cert in payload[key].items():
++            if not isinstance(cert, dict):
++                raise ValueError("invalid module certificate")
++            yield from _atoms(cert, name)
++    else:
++        if not isinstance(payload[key], list):
++            raise ValueError("expected a list of atoms")
++        source = module if module is not None else payload.get("file")
++        if source is not None and not isinstance(source, str):
++            raise ValueError("invalid certificate file")
++        yield from ((source, atom) for atom in payload[key])
++
++
++def _axioms(value: object) -> set[str] | None:
++    if not isinstance(value, list) or not all(_nonblank_string(item) for item in value):
++        return None
++    return set(value)
++
++
++def _nonblank_string(value: object) -> bool:
++    return isinstance(value, str) and bool(value) and value == value.strip()
++
++
++def _matches_fields(actual: dict, expected: dict, *, require_all: bool = False) -> bool:
++    for key, value in expected.items():
++        if key not in actual:
++            if require_all:
++                return False
++            continue
++        if type(actual[key]) is not type(value) or actual[key] != value:
++            return False
++    return True
++
++
++def _check_atom(atom: object, module: str | None, raw: dict | None, live_audit) -> dict:
++    row = {
++        "name": None, "module": module, "lane": "not_applicable", "theorem": None,
++        "encoding": None, "kernel_axioms": None,
++        "raw_audit_status": "not_applicable", "effective_audit_status": "not_applicable",
++        "scoped_allowance_applied": False, "scoped_allowance_reason": None,
++        "extra_axioms": [], "disallowed_axioms": [], "reasons": [],
++    }
++    reasons = row["reasons"]
++    if not isinstance(atom, dict):
++        row["effective_audit_status"] = "error"
++        reasons.append("invalid_atom")
++        return row
++    name, encoding = atom.get("name"), atom.get("encoding")
++    if isinstance(name, str):
++        row["name"] = name
++    if isinstance(encoding, str):
++        row["encoding"] = encoding
++    promoted = atom.get("z3_check_result") == "lean_verified" or atom.get("status") == "lean_verified"
++    dual = atom.get("lean_dual_check") is not None
++    copies = [
++        atom[field] for field in ("lean_result_metadata", "lean_metadata")
++        if atom.get(field) is not None
++    ]
++    malformed = any(not isinstance(copy, dict) for copy in copies)
++    metas = [copy for copy in copies if isinstance(copy, dict)]
++    audited = any(
++        any(field in meta for field in _AUDIT_FIELDS) or meta.get("status") == "lean_verified"
++        for meta in metas
++    )
++    if not (promoted or dual or audited or malformed):
++        reasons.append("no_kernel_audit")
++        return row
++
++    row.update(lane="dual_check" if dual else "lean", effective_audit_status="error")
++    if dual and (promoted or audited):
++        reasons.append("conflicting_lean_lanes")
++    if malformed:
++        reasons.append("invalid_lean_metadata")
++    if not _nonblank_string(name):
++        reasons.append("invalid_atom_name")
++    if "encoding" in atom and not _nonblank_string(encoding):
++        reasons.append("invalid_atom_encoding")
++    metadata = atom["lean_dual_check"] if dual else (metas[0] if metas else None)
++    if not isinstance(metadata, dict):
++        reasons.append("missing_or_invalid_lean_metadata")
++        return row
++    if not dual and len(metas) > 1:
++        fields = (*_AUDIT_FIELDS, "status", "encoding", "lean_theorem_name", "lean_module")
++        for key in fields:
++            left, right = (meta.get(key, _MISSING) for meta in metas)
++            if key == "kernel_axioms":
++                left, right = (_axioms(value) for value in (left, right))
++                if left is None or right is None:
++                    reasons.append("invalid_kernel_axioms_in_metadata_copy")
++                    break
++            if type(left) is not type(right) or left != right:
++                reasons.append("inconsistent_lean_metadata_copies")
++                break
++
++    if not dual and (
++        (metadata.get("status") == "lean_verified") != promoted
++        or promoted and atom.get("status") != "verified"
++    ):
++        reasons.append("contradictory_lean_verdict")
++    if dual and atom.get("z3_check_result") != "unsat":
++        reasons.append("dual_check_requires_unsat")
++    if dual and (
++        atom.get("status") not in ("verified", "escalation_candidate")
++        or atom.get("z3_result_class") == "unknown"
++        or atom.get("escalation_reason") == "spurious_candidate"
++    ):
++        reasons.append("invalid_dual_check_source")
++
++    theorem = metadata.get("axiom_audit_theorem", metadata.get("lean_theorem_name"))
++    lean_module = metadata.get("axiom_audit_module", metadata.get("lean_module"))
++    if isinstance(theorem, str):
++        row["theorem"] = theorem
++    valid_reference = (
++        isinstance(theorem, str) and _NAME.fullmatch(theorem)
++        and isinstance(lean_module, str) and _NAME.fullmatch(lean_module)
++    )
++    if "axiom_audit_policy" in metadata and (
++        not valid_reference
++        or "axiom_audit_theorem" not in metadata or "axiom_audit_module" not in metadata
++        or not theorem.startswith(lean_module + ".")
++    ):
++        reasons.append("invalid_versioned_audit_reference")
++    kernel = _axioms(metadata.get("kernel_axioms"))
++    if kernel is None:
++        reasons.append("missing_or_invalid_kernel_axioms")
++        return row
++
++    extra = kernel - STANDARD_KERNEL_AXIOMS
++    # bv_decide relies on kernel reflection for bv64 only. The exception
++    # never covers int obligations or Lean.trustCompiler.
++    scoped = row["encoding"] == "bv64" and extra == {BV64_REFLECTION_AXIOM}
++    audit_error = metadata.get("axiom_audit") == "error" or metadata.get("raw_axiom_audit_status") == "error"
++    raw_status = "error" if audit_error else ("rejected" if extra else "passed")
++    scoped = scoped and not audit_error
++    disallowed = set() if scoped else extra
++    effective = "error" if audit_error else ("rejected" if disallowed else "passed")
++    scope_reason = BV64_ALLOWANCE_REASON if scoped else None
++    row.update(
++        kernel_axioms=sorted(kernel), extra_axioms=sorted(extra), disallowed_axioms=sorted(disallowed),
++        raw_audit_status=raw_status, effective_audit_status=effective,
++        scoped_allowance_applied=scoped, scoped_allowance_reason=scope_reason,
++    )
++    if disallowed:
++        reasons.append("disallowed_kernel_axioms")
++    if audit_error:
++        reasons.append("kernel_audit_error")
++    if metadata.get("axiom_audit") != effective or (
++        (promoted or metadata.get("status") == "lean_verified") and effective != "passed"
++    ):
++        reasons.append("producer_consumer_status_mismatch")
++
++    policy_fields = {
++        "raw_axiom_audit_status": raw_status, "scoped_allowance_applied": scoped,
++        "scoped_allowance_reason": scope_reason, "axiom_audit_policy": AXIOM_AUDIT_POLICY,
++        "encoding": row["encoding"] or "int",
++    }
++    if not _matches_fields(metadata, policy_fields, require_all="axiom_audit_policy" in metadata):
++        reasons.append("certificate_policy_metadata_mismatch")
++    if raw is not None:
++        entry = raw.get(theorem) if isinstance(theorem, str) else None
++        if not isinstance(entry, dict):
++            reasons.append("raw_audit_theorem_missing")
++        elif (
++            _axioms(entry.get("axioms")) != kernel or _axioms(entry.get("disallowed")) != extra
++            or entry.get("status") != raw_status
++            or not _matches_fields(
++                entry, {**policy_fields, "effective_audit_status": effective},
++                require_all="axiom_audit_policy" in entry,
++            )
++        ):
++            reasons.append("raw_audit_mismatch")
++    if live_audit is not None:
++        if not valid_reference:
++            reasons.append("missing_or_invalid_live_theorem_reference")
++        else:
++            result = live_audit(lean_module, theorem)
++            if result["status"] == "error":
++                reasons.append("live_audit_error")
++            elif result["status"] != raw_status or set(result["axioms"]) != kernel:
++                reasons.append("live_audit_mismatch")
++    return row
++
++
++def verify_axiom_audit(
++    cert: Path, *, raw_audit: Path | None = None, toolchain_file: Path | None = None,
++    run_lean: bool = False, repo_dir: Path | None = None,
++) -> dict:
++    """Return a JSON-serializable report; never use producer verdicts as acceptance."""
++    report = {
++        "overall_status": "fail", "policy_version": AXIOM_AUDIT_POLICY,
++        "lean_toolchain": None, "cert_sha256": None, "atoms": [], "reasons": [],
++    }
++    if raw_audit is not None:
++        report["raw_audit_sha256"] = None
++    try:
++        payload = _read_json(cert, report, "cert_sha256")
++        recorded = payload.get("lean_toolchain", payload.get("lean_version"))
++        if _nonblank_string(recorded) and recorded != "unknown":
++            report["lean_toolchain"] = recorded
++        raw = _read_json(raw_audit, report, "raw_audit_sha256") if raw_audit is not None else None
++        atoms = list(_atoms(payload))
++        if toolchain_file is not None:
++            expected = toolchain_file.read_text(encoding="utf-8").strip()
++            if not expected or expected != report["lean_toolchain"]:
++                report["reasons"].append("toolchain_file_mismatch")
++        elan = None
++        if run_lean and not report["reasons"]:
++            repo = (repo_dir or Path(__file__).resolve().parents[1]).resolve()
++            pinned = (repo / "lean-toolchain").read_text(encoding="utf-8").strip()
++            if not pinned or pinned != report["lean_toolchain"]:
++                report["reasons"].append("live_toolchain_mismatch")
++            else:
++                elan = shutil.which("elan")
++                if elan is None:
++                    report["reasons"].append("live_elan_unavailable")
++        if elan is not None:
++            with tempfile.TemporaryDirectory(prefix="consumer-axiom-audit-") as directory:
++                log = Path(directory) / "audit.log"
++
++                def live_audit(lean_module: str, theorem: str) -> dict:
++                    return run_axiom_audit(
++                        repo, [lean_module], [theorem], log, DEFAULT_AXIOM_AUDIT_TIMEOUT_S,
++                        lake_prefix=[elan, "run", pinned, "lake"],
++                    )[theorem]
++
++                report["atoms"] = [_check_atom(atom, module, raw, live_audit) for module, atom in atoms]
++        else:
++            report["atoms"] = [_check_atom(atom, module, raw, None) for module, atom in atoms]
++    except (OSError, ValueError, RecursionError) as exc:
++        report["reasons"].append(f"invalid_or_unreadable_input: {type(exc).__name__}")
++    claims = Counter(row["theorem"] for row in report["atoms"] if row["theorem"] is not None)
++    for row in report["atoms"]:
++        if claims[row["theorem"]] > 1:
++            row["reasons"].append("ambiguous_audit_theorem")
++    if not report["reasons"] and all(
++        row["effective_audit_status"] in {"passed", "not_applicable"}
++        and row["reasons"] in ([], ["no_kernel_audit"])
++        for row in report["atoms"]
++    ):
++        report["overall_status"] = "pass"
++    return report
++
++
++def build_parser() -> argparse.ArgumentParser:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--cert", required=True, type=Path, help="Path to the Lean certificate.")
++    parser.add_argument("--raw-audit", type=Path, help="Compare the producer's per-theorem audit JSON.")
++    parser.add_argument("--toolchain-file", type=Path, help="Compare the expected lean-toolchain pin.")
++    parser.add_argument("--run-lean", action="store_true", help="Re-audit in a trusted, pre-built Lake project.")
++    parser.add_argument("--repo-dir", type=Path, help="Lake project root for --run-lean.")
++    return parser
++
++
++def main(argv: list[str] | None = None) -> int:
++    args = build_parser().parse_args(argv)
++    report = verify_axiom_audit(
++        args.cert, raw_audit=args.raw_audit, toolchain_file=args.toolchain_file,
++        run_lean=args.run_lean, repo_dir=args.repo_dir,
++    )
++    print(json.dumps(report, indent=2, ensure_ascii=True))
++    return 0 if report["overall_status"] == "pass" else 1
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/tests/fixtures/consumer_axiom_audit/ConsumerAuditFixture.lean b/tests/fixtures/consumer_axiom_audit/ConsumerAuditFixture.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..610ad359eb6a0a0978ef55e9eb0e149fe2f1e7e0
+--- /dev/null
++++ b/tests/fixtures/consumer_axiom_audit/ConsumerAuditFixture.lean
+@@ -0,0 +1,11 @@
++import Lean
++
++namespace ConsumerAuditFixture
++
++theorem bv_identity (x y : BitVec 64) :
++    (x * y) &&& 1 = (x &&& 1) * (y &&& 1) := by
++  bv_decide
++
++theorem ordinary : 2 + 2 = 4 := by decide
++
++end ConsumerAuditFixture
+diff --git a/tests/fixtures/consumer_axiom_audit/synthetic-scoped.axiom_audit.json b/tests/fixtures/consumer_axiom_audit/synthetic-scoped.axiom_audit.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..13b5d544a943daf6a1b7894e5587fd2b6e15cede
+--- /dev/null
++++ b/tests/fixtures/consumer_axiom_audit/synthetic-scoped.axiom_audit.json
+@@ -0,0 +1,18 @@
++{
++  "ConsumerAuditFixture.bv_identity": {
++    "status": "rejected",
++    "axioms": [
++      "Lean.ofReduceBool",
++      "propext"
++    ],
++    "disallowed": [
++      "Lean.ofReduceBool"
++    ],
++    "effective_audit_status": "passed",
++    "raw_axiom_audit_status": "rejected",
++    "scoped_allowance_applied": true,
++    "scoped_allowance_reason": "bv64_bv_decide_kernel_reflection",
++    "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++    "encoding": "bv64"
++  }
++}
+diff --git a/tests/fixtures/consumer_axiom_audit/synthetic-scoped.lean-cert.json b/tests/fixtures/consumer_axiom_audit/synthetic-scoped.lean-cert.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7fcd28cb0228152a313dbe5e838e0134abedfcd6
+--- /dev/null
++++ b/tests/fixtures/consumer_axiom_audit/synthetic-scoped.lean-cert.json
+@@ -0,0 +1,34 @@
++{
++  "file": "synthetic_consumer.mm",
++  "lean_toolchain": "leanprover/lean4:v4.15.0",
++  "atoms": [
++    {
++      "name": "bv_identity",
++      "encoding": "bv64",
++      "z3_check_result": "lean_verified",
++      "status": "verified",
++      "lean_result_metadata": {
++        "status": "lean_verified",
++        "lean_theorem_name": "ConsumerAuditFixture.bv_identity",
++        "lean_module": "ConsumerAuditFixture",
++        "axiom_audit_theorem": "ConsumerAuditFixture.bv_identity",
++        "axiom_audit_module": "ConsumerAuditFixture",
++        "axiom_audit": "passed",
++        "kernel_axioms": [
++          "Lean.ofReduceBool",
++          "propext"
++        ],
++        "raw_axiom_audit_status": "rejected",
++        "scoped_allowance_applied": true,
++        "scoped_allowance_reason": "bv64_bv_decide_kernel_reflection",
++        "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++        "encoding": "bv64"
++      }
++    },
++    {
++      "name": "z3_only",
++      "status": "verified",
++      "z3_check_result": "unsat"
++    }
++  ]
++}
+diff --git a/tests/test_axiom_audit.py b/tests/test_axiom_audit.py
+index 0af810acd6eb15acd6630b2f7473227f20984ad7..f9eaf8953ee6e150ea03ab2ababe9c6036314fb9 100644
+--- a/tests/test_axiom_audit.py
++++ b/tests/test_axiom_audit.py
+@@ -91,6 +91,17 @@ def test_parse_axiom_output_ignores_missing_and_unrelated_lines():
+     ) == {"Generated.Math.present": ["propext"]}
+ 
+ 
++def test_parse_axiom_output_refuses_ambiguous_and_malformed_results():
++    assert axiom_audit.parse_axiom_output(
++        "'A.duplicate' depends on axioms: [sorryAx]\n"
++        "'A.duplicate' does not depend on any axioms\n"
++        "'A.trailing' depends on axioms: [propext] unexpected\n"
++        "'A.empty' depends on axioms: [,]\n"
++        "'A.truncated' depends on axioms: [\n"
++        "'A.valid\'' does not depend on any axioms\n"
++    ) == {"A.valid'": []}
++
++
+ def test_run_axiom_audit_rejects_disallowed_axioms_and_fails_missing_output(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ):
+@@ -264,7 +275,7 @@ def test_bridge_axiom_audit_controls_promotion_and_metadata(
+     else:
+         assert atom["z3_check_result"] != "lean_verified"
+     audit_json = json.loads((out_dir / "axiom_audit.json").read_text())
+-    assert audit_json[theorem] == {
++    assert {key: audit_json[theorem][key] for key in ("status", "axioms", "disallowed")} == {
+         "status": status,
+         "axioms": axioms,
+         "disallowed": disallowed,
+@@ -724,7 +735,7 @@ def test_unrenderable_theorem_is_reported_as_error_without_blocking_module(
+     assert exported["unrenderable_atom"]["z3_check_result"] != "lean_verified"
+     assert exported["renderable_atom"]["z3_check_result"] == "lean_verified"
+     audit_json = json.loads((out_dir / "axiom_audit.json").read_text())
+-    assert audit_json[unrendered_key] == {
++    assert {key: audit_json[unrendered_key][key] for key in ("status", "axioms", "disallowed")} == {
+         "status": "error",
+         "axioms": [],
+         "disallowed": [],
+@@ -820,7 +831,7 @@ def test_unrendered_atom_cannot_collide_with_rendered_theorem_name(
+     assert exported["foo-bar"]["z3_check_result"] != "lean_verified"
+     assert exported["foo_bar"]["z3_check_result"] == "lean_verified"
+     audit_json = json.loads((out_dir / "axiom_audit.json").read_text())
+-    assert audit_json[unrendered_key] == {
++    assert {key: audit_json[unrendered_key][key] for key in ("status", "axioms", "disallowed")} == {
+         "status": "error",
+         "axioms": [],
+         "disallowed": [],
+diff --git a/tests/test_cli_reference.py b/tests/test_cli_reference.py
+index 5490d58bad3062b663a3a231f3b16fee2d0c693f..c14139afdf0cf1133ca3b4d8e2a45c0970a08ff8 100644
+--- a/tests/test_cli_reference.py
++++ b/tests/test_cli_reference.py
+@@ -299,6 +299,13 @@ def test_parser_option_strings_match_golden_lists() -> None:
+             "--require-siblings",
+             "--print",
+         ],
++        "scripts/verify_axiom_audit.py": [
++            "--cert",
++            "--raw-audit",
++            "--toolchain-file",
++            "--run-lean",
++            "--repo-dir",
++        ],
+     }
+     for script_path, parser in capture_parsers():
+         option_strings = [
+diff --git a/tests/test_verify_axiom_audit.py b/tests/test_verify_axiom_audit.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..bcac48a5a16cc7193c3eadcd60f7fd55ad0a1eaa
+--- /dev/null
++++ b/tests/test_verify_axiom_audit.py
+@@ -0,0 +1,522 @@
++from __future__ import annotations
++
++import copy
++import hashlib
++import json
++import shutil
++import subprocess
++import sys
++from pathlib import Path
++
++import pytest
++
++import axiom_audit
++import bridge
++import verify_axiom_audit as consumer
++from axiom_audit import run_axiom_audit
++from verify_axiom_audit import verify_axiom_audit
++
++ROOT = Path(__file__).resolve().parents[1]
++FIXTURES = ROOT / "tests" / "fixtures" / "consumer_axiom_audit"
++CERT = FIXTURES / "synthetic-scoped.lean-cert.json"
++RAW = FIXTURES / "synthetic-scoped.axiom_audit.json"
++REFLECTION = "Lean.ofReduceBool"
++THEOREM = "ConsumerAuditFixture.bv_identity"
++
++
++def _write(path: Path, document: dict) -> Path:
++    path.write_text(json.dumps(document), encoding="utf-8")
++    return path
++
++
++def _golden() -> dict:
++    return json.loads(CERT.read_bytes())
++
++
++def test_golden_scoped_and_not_applicable():
++    report = verify_axiom_audit(CERT, raw_audit=RAW, toolchain_file=ROOT / "lean-toolchain")
++    assert report["overall_status"] == "pass"
++    assert report["policy_version"] == "mumei-lean.axiom-audit/v1"
++    assert report["lean_toolchain"] == "leanprover/lean4:v4.15.0"
++    assert report["cert_sha256"] == hashlib.sha256(CERT.read_bytes()).hexdigest()
++    assert report["raw_audit_sha256"] == hashlib.sha256(RAW.read_bytes()).hexdigest()
++    scoped, z3_only = report["atoms"]
++    assert scoped["raw_audit_status"] == "rejected"
++    assert scoped["effective_audit_status"] == "passed"
++    assert scoped["kernel_axioms"] == [REFLECTION, "propext"]
++    assert scoped["extra_axioms"] == [REFLECTION]
++    assert scoped["disallowed_axioms"] == []
++    assert scoped["scoped_allowance_applied"] is True
++    assert scoped["scoped_allowance_reason"] == "bv64_bv_decide_kernel_reflection"
++    assert scoped["reasons"] == []
++    assert z3_only["effective_audit_status"] == "not_applicable"
++    assert z3_only["reasons"] == ["no_kernel_audit"]
++
++
++@pytest.mark.parametrize("encoding", [None, "int", "bv32", "BV64", "bv64"])
++@pytest.mark.parametrize("lane", ["lean", "dual_check"])
++def test_legacy_metadata_standard_axioms_for_all_encodings(tmp_path, encoding, lane):
++    meta = {
++        "kernel_axioms": ["propext", "Classical.choice", "Quot.sound"],
++        "status": "lean_verified",
++        "axiom_audit": "passed",
++    }
++    atom = {"name": "standard", "status": "verified"}
++    if encoding is not None:
++        atom["encoding"] = encoding
++    if lane == "lean":
++        atom.update(z3_check_result="lean_verified", lean_metadata=meta)
++    else:
++        atom.update(z3_check_result="unsat", lean_dual_check=meta)
++    report = verify_axiom_audit(_write(tmp_path / "cert.json", {"atoms": [atom]}))
++    assert report["overall_status"] == "pass"
++    assert report["atoms"][0]["encoding"] == encoding
++    assert report["atoms"][0]["lane"] == lane
++    assert report["atoms"][0]["scoped_allowance_applied"] is False
++
++
++@pytest.mark.parametrize(
++    ("encoding", "axioms"),
++    [
++        (None, [REFLECTION]), ("int", [REFLECTION]), ("future", [REFLECTION]),
++        ("bv64", ["sorryAx"]), ("int", ["Lean.trustCompiler"]),
++        ("bv64", [REFLECTION, "Lean.trustCompiler"]),
++        ("bv64", [REFLECTION, "User.extra"]), ("bv64", ["User.extra"]),
++    ],
++)
++def test_reject_disallowed_axioms(tmp_path, encoding, axioms):
++    payload = _golden()
++    atom = payload["atoms"][0]
++    if encoding is None:
++        atom.pop("encoding")
++    else:
++        atom["encoding"] = encoding
++    atom["lean_result_metadata"]["kernel_axioms"] = axioms
++    report = verify_axiom_audit(_write(tmp_path / "cert.json", payload))
++    row = report["atoms"][0]
++    assert report["overall_status"] == "fail"
++    assert row["effective_audit_status"] == "rejected"
++    assert row["disallowed_axioms"] == sorted(axioms)
++    assert "producer_consumer_status_mismatch" in row["reasons"]
++    assert row["scoped_allowance_applied"] is False
++
++
++@pytest.mark.parametrize("axioms", [None, REFLECTION, {"axiom": REFLECTION}, [None], [True], [""], [" "], ["propext "]])
++def test_reject_missing_or_malformed_axiom_list(tmp_path, axioms):
++    payload = _golden()
++    metadata = payload["atoms"][0]["lean_result_metadata"]
++    if axioms is None:
++        metadata.pop("kernel_axioms")
++    else:
++        metadata["kernel_axioms"] = axioms
++    report = verify_axiom_audit(_write(tmp_path / "cert.json", payload))
++    assert report["overall_status"] == "fail"
++    assert "missing_or_invalid_kernel_axioms" in report["atoms"][0]["reasons"]
++
++
++@pytest.mark.parametrize(
++    ("field", "value", "reason"),
++    [
++        ("axiom_audit", "rejected", "producer_consumer_status_mismatch"),
++        ("raw_axiom_audit_status", "error", "kernel_audit_error"),
++        ("status", "failed", "contradictory_lean_verdict"),
++        ("scoped_allowance_applied", 1, "certificate_policy_metadata_mismatch"),
++        ("scoped_allowance_reason", None, "certificate_policy_metadata_mismatch"),
++        ("axiom_audit_policy", "future", "certificate_policy_metadata_mismatch"),
++        ("encoding", "int", "certificate_policy_metadata_mismatch"),
++    ],
++)
++def test_producer_contradictions(tmp_path, field, value, reason):
++    payload = _golden()
++    payload["atoms"][0]["lean_result_metadata"][field] = value
++    report = verify_axiom_audit(_write(tmp_path / "cert.json", payload))
++    assert report["overall_status"] == "fail"
++    assert reason in report["atoms"][0]["reasons"]
++
++
++def test_audited_but_not_promoted_is_not_skipped(tmp_path):
++    payload = _golden()
++    atom = payload["atoms"][0]
++    atom.update(z3_check_result="unknown", status="unknown")
++    atom["lean_result_metadata"].update(status="manual_lemma_required", kernel_axioms=["sorryAx"])
++    report = verify_axiom_audit(_write(tmp_path / "cert.json", payload))
++    assert report["overall_status"] == "fail"
++    assert report["atoms"][0]["effective_audit_status"] == "rejected"
++
++
++def test_metadata_copies_cannot_hide_an_audit(tmp_path):
++    payload = _golden()
++    atom = payload["atoms"][0]
++    atom["lean_metadata"] = copy.deepcopy(atom["lean_result_metadata"])
++    atom["lean_metadata"]["kernel_axioms"].reverse()
++    path = _write(tmp_path / "cert.json", payload)
++    assert verify_axiom_audit(path)["overall_status"] == "pass"
++    atom["lean_result_metadata"]["kernel_axioms"].append("sorryAx")
++    report = verify_axiom_audit(_write(path, payload))
++    assert report["overall_status"] == "fail"
++    assert "inconsistent_lean_metadata_copies" in report["atoms"][0]["reasons"]
++
++
++@pytest.mark.parametrize(
++    ("edit", "reason"),
++    [
++        ({"status": "unknown"}, "invalid_dual_check_source"),
++        ({"z3_result_class": "unknown"}, "invalid_dual_check_source"),
++        ({"escalation_reason": "spurious_candidate"}, "invalid_dual_check_source"),
++        ({"z3_check_result": "sat"}, "dual_check_requires_unsat"),
++        ({"z3_check_result": "lean_verified"}, "conflicting_lean_lanes"),
++        ({"lean_metadata": []}, "invalid_lean_metadata"),
++        ({"encoding": False}, "invalid_atom_encoding"),
++        ({"encoding": ["bv64"]}, "invalid_atom_encoding"),
++        ({"encoding": " bv64"}, "invalid_atom_encoding"),
++        ({"name": None}, "invalid_atom_name"),
++    ],
++)
++def test_reject_inconsistent_dual_source(tmp_path, edit, reason):
++    payload = _golden()
++    atom = payload["atoms"][0]
++    atom.update(z3_check_result="unsat", lean_dual_check=atom.pop("lean_result_metadata"))
++    atom.update(edit)
++    report = verify_axiom_audit(_write(tmp_path / "cert.json", payload))
++    assert report["overall_status"] == "fail"
++    assert reason in report["atoms"][0]["reasons"]
++
++
++@pytest.mark.parametrize("field", ["axiom_audit_theorem", "axiom_audit_module"])
++def test_versioned_audit_requires_canonical_reference(tmp_path, field):
++    payload = _golden()
++    metadata = payload["atoms"][0]["lean_result_metadata"]
++    metadata.pop(field)
++    report = verify_axiom_audit(_write(tmp_path / "cert.json", payload), raw_audit=RAW)
++    assert report["overall_status"] == "fail"
++    assert "invalid_versioned_audit_reference" in report["atoms"][0]["reasons"]
++
++
++def test_two_atoms_cannot_share_one_raw_theorem(tmp_path):
++    payload = _golden()
++    reused = copy.deepcopy(payload["atoms"][0])
++    reused["name"] = "different_obligation"
++    payload["atoms"].append(reused)
++    report = verify_axiom_audit(_write(tmp_path / "cert.json", payload), raw_audit=RAW)
++    assert report["overall_status"] == "fail"
++    assert [row["reasons"] for row in report["atoms"]] == [
++        ["ambiguous_audit_theorem"], ["no_kernel_audit"], ["ambiguous_audit_theorem"],
++    ]
++
++
++def test_legacy_raw_audit_may_cover_other_certificates(tmp_path):
++    raw = json.loads(RAW.read_bytes())
++    original = raw[THEOREM]
++    raw[THEOREM] = {key: original[key] for key in ("status", "axioms", "disallowed")}
++    raw["Generated.Other.theorem_correct"] = {"status": "passed", "axioms": [], "disallowed": []}
++    report = verify_axiom_audit(CERT, raw_audit=_write(tmp_path / "raw.json", raw))
++    assert report["overall_status"] == "pass"
++
++
++@pytest.mark.parametrize("dual", [False, True])
++def test_verified_or_dual_without_audit_cannot_pass(tmp_path, dual):
++    payload = _golden()
++    atom = payload["atoms"][0]
++    atom.pop("lean_result_metadata")
++    if dual:
++        atom.update(z3_check_result="unsat", lean_dual_check={"status": "failed"})
++    report = verify_axiom_audit(_write(tmp_path / "cert.json", payload))
++    assert report["overall_status"] == "fail"
++    assert report["atoms"][0]["effective_audit_status"] == "error"
++
++
++@pytest.mark.parametrize("mutation", ["theorem", "axioms", "status", "effective", "scope", "disallowed"])
++def test_raw_audit_mismatch(tmp_path, mutation):
++    raw = json.loads(RAW.read_bytes())
++    if mutation == "theorem":
++        raw["ConsumerAuditFixture.ordinary"] = raw.pop(THEOREM)
++    else:
++        key, value = {
++            "axioms": ("axioms", []), "status": ("status", "passed"),
++            "effective": ("effective_audit_status", "rejected"),
++            "scope": ("scoped_allowance_applied", False), "disallowed": ("disallowed", []),
++        }[mutation]
++        raw[THEOREM][key] = value
++    report = verify_axiom_audit(CERT, raw_audit=_write(tmp_path / "raw.json", raw))
++    assert report["overall_status"] == "fail"
++    reason = "raw_audit_theorem_missing" if mutation == "theorem" else "raw_audit_mismatch"
++    assert reason in report["atoms"][0]["reasons"]
++
++
++@pytest.mark.parametrize("envelope", ["bundle", "escalation"])
++def test_supported_envelopes(tmp_path, envelope):
++    payload = _golden()
++    toolchain = payload.pop("lean_toolchain")
++    if envelope == "bundle":
++        payload = {"modules": {"std/example": payload}}
++    else:
++        payload["candidates"] = payload.pop("atoms")
++    payload["lean_version"] = toolchain
++    report = verify_axiom_audit(_write(tmp_path / "cert.json", payload), raw_audit=RAW)
++    assert report["overall_status"] == "pass"
++    assert report["lean_toolchain"] == toolchain
++    assert len(report["atoms"]) == 2
++
++
++@pytest.mark.parametrize("content", [
++    b"broken", b'{"atoms":[],"atoms":[]}', b'{"atoms":{}}', b"[]",
++    b'{"atoms":[],"modules":{}}', b'{"atoms":[],"file":NaN}',
++    b'{"atoms":[],"file":1e999}', b'{"modules":[]}', b'{"modules":{"bad":null}}',
++    b'{"modules":{"nested":{"modules":{}}}}',
++])
++def test_invalid_json_or_envelope(tmp_path, content):
++    cert = tmp_path / "invalid.json"
++    cert.write_bytes(content)
++    report = verify_axiom_audit(cert)
++    assert report["overall_status"] == "fail"
++    assert report["cert_sha256"] == hashlib.sha256(content).hexdigest()
++
++
++def test_invalid_atom_is_not_ignored(tmp_path):
++    cert = _write(tmp_path / "cert.json", {"atoms": [False]})
++    report = verify_axiom_audit(cert)
++    assert report["overall_status"] == "fail"
++    assert report["atoms"][0]["reasons"] == ["invalid_atom"]
++
++
++@pytest.mark.parametrize("which", ["cert", "raw_audit", "toolchain_file"])
++def test_missing_evidence_files(tmp_path, which):
++    args = {"cert": CERT, "raw_audit": RAW, "toolchain_file": ROOT / "lean-toolchain"}
++    args[which] = tmp_path / "absent"
++    report = verify_axiom_audit(**args)
++    assert report["overall_status"] == "fail"
++    assert report["reasons"] == ["invalid_or_unreadable_input: FileNotFoundError"]
++
++
++def test_timeout_cannot_pass_live_audit(tmp_path, monkeypatch):
++    shutil.copy(ROOT / "lean-toolchain", tmp_path / "lean-toolchain")
++    monkeypatch.setattr(consumer.shutil, "which", lambda name: "/checked/elan")
++
++    def timeout(command, **kwargs):
++        assert command[:6] == ["/checked/elan", "run", "leanprover/lean4:v4.15.0", "lake", "env", "lean"]
++        raise subprocess.TimeoutExpired(command, kwargs["timeout"], output=b"partial")
++
++    monkeypatch.setattr(axiom_audit.subprocess, "run", timeout)
++    report = verify_axiom_audit(CERT, run_lean=True, repo_dir=tmp_path)
++    assert report["overall_status"] == "fail"
++    assert report["atoms"][0]["reasons"] == ["live_audit_error"]
++    assert list(tmp_path.glob("AxiomAudit_*.lean")) == []
++
++
++def test_live_requires_elan_without_fallback(tmp_path, monkeypatch):
++    shutil.copy(ROOT / "lean-toolchain", tmp_path / "lean-toolchain")
++    monkeypatch.setattr(consumer.shutil, "which", lambda _name: None)
++    report = verify_axiom_audit(CERT, run_lean=True, repo_dir=tmp_path)
++    assert report["overall_status"] == "fail"
++    assert report["reasons"] == ["live_elan_unavailable"]
++
++
++@pytest.mark.parametrize("theorem_suffix", ["α'", "℘", "αₓ"])
++def test_unicode_names_reach_live_audit(tmp_path, monkeypatch, theorem_suffix):
++    module = bridge._module_to_lean_namespace("δοκιμη", "Generated")
++    theorem = f"{module}.{theorem_suffix}"
++    assert module == "Generated.Δοκιμη"
++    payload = _golden()
++    metadata = payload["atoms"][0]["lean_result_metadata"]
++    metadata.update(axiom_audit_module=module, axiom_audit_theorem=theorem)
++    shutil.copy(ROOT / "lean-toolchain", tmp_path / "lean-toolchain")
++    monkeypatch.setattr(consumer.shutil, "which", lambda _name: "/checked/elan")
++
++    def audit(_repo, modules, theorems, *_args, **_kwargs):
++        assert modules == [module]
++        assert theorems == [theorem]
++        return {theorem: {"status": "rejected", "axioms": metadata["kernel_axioms"]}}
++
++    monkeypatch.setattr(consumer, "run_axiom_audit", audit)
++    path = _write(tmp_path / "unicode.lean-cert.json", payload)
++    assert verify_axiom_audit(path, run_lean=True, repo_dir=tmp_path)["overall_status"] == "pass"
++
++
++@pytest.mark.parametrize("field", ["axiom_audit_theorem", "axiom_audit_module"])
++@pytest.mark.parametrize("fragment", [";", "\n", "--", "/-", " ", '"', "\x00", "«bad»", "."])
++def test_unsafe_names_never_reach_live_audit(tmp_path, monkeypatch, field, fragment):
++    payload = _golden()
++    metadata = payload["atoms"][0]["lean_result_metadata"]
++    metadata[field] += fragment
++    shutil.copy(ROOT / "lean-toolchain", tmp_path / "lean-toolchain")
++    monkeypatch.setattr(consumer.shutil, "which", lambda _name: "/checked/elan")
++
++    def unexpected_audit(*_args, **_kwargs):
++        pytest.fail("invalid identifier reached live Lean")
++
++    monkeypatch.setattr(consumer, "run_axiom_audit", unexpected_audit)
++    path = _write(tmp_path / "unsafe.lean-cert.json", payload)
++    report = verify_axiom_audit(path, run_lean=True, repo_dir=tmp_path)
++    assert report["overall_status"] == "fail"
++    assert "missing_or_invalid_live_theorem_reference" in report["atoms"][0]["reasons"]
++
++
++def test_cli_exit_codes_and_toolchain_mismatch(tmp_path):
++    command = [
++        sys.executable, str(ROOT / "scripts" / "verify_axiom_audit.py"),
++        "--cert", str(CERT), "--raw-audit", str(RAW), "--toolchain-file",
++    ]
++    okay = subprocess.run([*command, str(ROOT / "lean-toolchain")], capture_output=True, text=True, check=False)
++    assert okay.returncode == 0
++    assert json.loads(okay.stdout)["overall_status"] == "pass"
++    different = tmp_path / "lean-toolchain"
++    different.write_text("leanprover/lean4:v4.14.0\n", encoding="utf-8")
++    bad = subprocess.run([*command, str(different)], capture_output=True, text=True, check=False)
++    assert bad.returncode == 1
++    assert json.loads(bad.stdout)["reasons"] == ["toolchain_file_mismatch"]
++
++
++@pytest.mark.parametrize("pinned", [True, False])
++def test_bridge_producer_consumer_roundtrip(tmp_path, monkeypatch, pinned):
++    shutil.copy(ROOT / "lean-toolchain", tmp_path / "lean-toolchain")
++    current_contract = {
++        "translator_version": bridge.TRANSLATOR_VERSION,
++        "bridge_lemma_hash": bridge.BRIDGE_LEMMA_HASH,
++    }
++    common = {
++        "requires": "true", "ensures": "(x * y) & 1 == (x & 1) * (y & 1)",
++        "encoding": "bv64", **current_contract,
++    }
++    source = _write(tmp_path / "source.json", {
++        "file": "consumer.mm", "lean_toolchain": "inherited-input-pin", "atoms": [
++        {**common, "name": "unknown_bv", "status": "unknown", "z3_check_result": "unknown"},
++        {
++            **common, "name": "dual_bv", "status": "verified", "z3_check_result": "unsat",
++        },
++    ]})
++
++    def fake_audit(_repo, _modules, theorems, _log, _timeout):
++        return {name: {
++            "status": "rejected", "axioms": [REFLECTION, "propext"], "disallowed": [REFLECTION],
++        } for name in theorems}
++
++    def fake_build(_repo, log):
++        log.write_text("", encoding="utf-8")
++        return 0, 0.01
++
++    pin = (ROOT / "lean-toolchain").read_text().strip()
++    monkeypatch.setattr(bridge.shutil, "which", lambda name: "/path/to/" + name if pinned or name == "lake" else None)
++    monkeypatch.setattr(bridge, "_run_lake_build", fake_build)
++    monkeypatch.setattr(bridge, "run_axiom_audit", fake_audit)
++    output = tmp_path / "generated"
++    cert = tmp_path / "producer.lean-cert.json"
++    summary = tmp_path / "summary.json"
++    assert bridge.main([
++        "--cert", str(source), "--out-dir", str(output), "--repo-dir", str(tmp_path),
++        "--lean-cert-out", str(cert), "--summary-json", str(summary),
++        "--no-tactic-search", "--dual-check", "--lean-version", pin,
++    ]) == 0
++    payload = json.loads(cert.read_bytes())
++    assert payload["lean_toolchain"] == (pin if pinned else None)
++    assert payload["lean_version"] == pin
++    exported = payload["atoms"]
++    assert exported[0]["z3_check_result"] == "lean_verified"
++    assert exported[1]["z3_check_result"] == "unsat"
++    assert exported[1]["lean_dual_check"]["status"] == "lean_verified"
++    report = verify_axiom_audit(
++        cert, raw_audit=output / "axiom_audit.json", toolchain_file=ROOT / "lean-toolchain",
++    )
++    assert report["overall_status"] == ("pass" if pinned else "fail"), report
++    assert report["reasons"] == ([] if pinned else ["toolchain_file_mismatch"])
++    assert all(row["scoped_allowance_applied"] for row in report["atoms"])
++    assert json.loads(summary.read_bytes())["axiom_audit"] == {"passed": 2, "rejected": 0, "error": 0}
++
++
++def test_bridge_cannot_reuse_theorem_across_sanitized_module_collision(tmp_path, monkeypatch):
++    shutil.copy(ROOT / "lean-toolchain", tmp_path / "lean-toolchain")
++    common = {
++        "name": "same_atom", "requires": "true", "ensures": "x == x",
++        "encoding": "bv64", "status": "unknown", "z3_check_result": "unknown",
++        "translator_version": bridge.TRANSLATOR_VERSION,
++        "bridge_lemma_hash": bridge.BRIDGE_LEMMA_HASH,
++    }
++    source = _write(tmp_path / "source.json", {"modules": {
++        "foo-bar": {"atoms": [common]}, "foo_bar": {"atoms": [common]},
++    }})
++
++    def fake_build(_repo, log):
++        log.write_text("", encoding="utf-8")
++        return 0, 0.01
++
++    def no_audit(*args):
++        pytest.fail("the ambiguous declaration must not be audited")
++
++    monkeypatch.setattr(bridge, "_lake_command_prefix", lambda _repo: ["lake"])
++    monkeypatch.setattr(bridge, "_run_lake_build", fake_build)
++    monkeypatch.setattr(bridge, "run_axiom_audit", no_audit)
++    output = tmp_path / "generated"
++    cert = tmp_path / "ambiguous.lean-cert.json"
++    assert bridge.main([
++        "--bundle", str(source), "--out-dir", str(output), "--repo-dir", str(tmp_path),
++        "--lean-cert-out", str(cert), "--no-tactic-search",
++    ]) == 0
++    exported = json.loads(cert.read_bytes())
++    assert exported["lean_toolchain"] is None
++    assert all(m["atoms"][0]["z3_check_result"] == "unknown" for m in exported["modules"].values())
++    entries = json.loads((output / "axiom_audit.json").read_bytes())
++    assert len(entries) == 2
++    assert all(row["effective_audit_status"] == "error" for row in entries.values())
++
++
++@pytest.mark.lake_available
++def test_live_lean_reaudit(lake_available, tmp_path):
++    shutil.copy(ROOT / "lean-toolchain", tmp_path / "lean-toolchain")
++    shutil.copy(FIXTURES / "ConsumerAuditFixture.lean", tmp_path)
++    (tmp_path / "Δοκιμη.lean").write_text(
++        "namespace Δοκιμη\ntheorem ℘ : True := True.intro\nend Δοκιμη\n",
++        encoding="utf-8",
++    )
++    (tmp_path / "lakefile.lean").write_text(
++        "import Lake\nopen Lake DSL\npackage consumerAudit where\n"
++        "lean_lib ConsumerAuditFixture\nlean_lib Δοκιμη\n",
++        encoding="utf-8",
++    )
++    build = subprocess.run(
++        ["lake", "build", "ConsumerAuditFixture", "Δοκιμη"], cwd=tmp_path,
++        capture_output=True, text=True, check=False, timeout=120,
++    )
++    assert build.returncode == 0, build.stdout + build.stderr
++    baseline = run_axiom_audit(
++        tmp_path, ["ConsumerAuditFixture"], [THEOREM], tmp_path / "audit.log", 60,
++    )[THEOREM]
++    assert baseline["disallowed"] == [REFLECTION]
++    payload = _golden()
++    metadata = payload["atoms"][0]["lean_result_metadata"]
++    metadata["kernel_axioms"] = baseline["axioms"]
++    path = _write(tmp_path / "live.lean-cert.json", payload)
++    report = verify_axiom_audit(path, run_lean=True, repo_dir=tmp_path)
++    assert report["overall_status"] == "pass", report
++    ordinary = "ConsumerAuditFixture.ordinary"
++    just_standard = {
++        "name": "ordinary", "status": "verified", "z3_check_result": "unsat",
++        "lean_dual_check": {
++            "status": "lean_verified", "kernel_axioms": [], "axiom_audit": "passed",
++            "lean_theorem_name": ordinary, "lean_module": "ConsumerAuditFixture",
++        },
++    }
++    payload["atoms"].append(just_standard)
++    payload["atoms"].append({
++        **just_standard, "name": "unicode",
++        "lean_dual_check": {
++            **just_standard["lean_dual_check"],
++            "lean_theorem_name": "Δοκιμη.℘", "lean_module": "Δοκιμη",
++        },
++    })
++    report = verify_axiom_audit(_write(path, payload), run_lean=True, repo_dir=tmp_path)
++    assert report["overall_status"] == "pass", report
++    assert report["atoms"][2]["kernel_axioms"] == []
++    assert report["atoms"][2]["effective_audit_status"] == "passed"
++    assert report["atoms"][3]["effective_audit_status"] == "passed"
++    for theorem, reason in [
++        ("ConsumerAuditFixture.ordinary", "live_audit_mismatch"),
++        ("ConsumerAuditFixture.missing", "live_audit_error"),
++        ("ConsumerAuditFixture.ordinary\n#check True", "missing_or_invalid_live_theorem_reference"),
++    ]:
++        metadata["axiom_audit_theorem"] = theorem
++        report = verify_axiom_audit(_write(path, payload), run_lean=True, repo_dir=tmp_path)
++        assert report["overall_status"] == "fail"
++        assert reason in report["atoms"][0]["reasons"]
++    (tmp_path / "lean-toolchain").write_text("leanprover/lean4:v4.14.0\n", encoding="utf-8")
++    report = verify_axiom_audit(path, run_lean=True, repo_dir=tmp_path)
++    assert report["overall_status"] == "fail"
++    assert report["reasons"] == ["live_toolchain_mismatch"]
