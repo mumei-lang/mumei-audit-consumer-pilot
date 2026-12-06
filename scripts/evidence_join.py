@@ -141,17 +141,27 @@ def build_rounds456_real(root=Path('.')):
     return joins
 
 def build_machine_tv_real(root=Path('.')):
-    arts=[artifact('evidence/machine-tv/producer-instruction-stream.json','other','machine-tv-producer-stream','machine-tv-instruction-stream/v0'),artifact('evidence/machine-tv/objects/f76c3bc3c2981ba7610ffb440e94f8a17b23a386f3e28bd955a9469afe2efb59.o','other','machine-tv-object-bytes','compiled-object-bytes'),artifact('evidence/machine-tv-instruction-stream-interface/v0.json','other','machine-tv-interface-record','mumei-audit-consumer-pilot.machine-tv-instruction-stream-interface/v0'),artifact('evidence/machine-tv-instruction-stream-interface/v0-validation.json','other','machine-tv-interface-validation','mumei-audit-consumer-pilot.machine-tv-instruction-stream-interface-validation/v0')]
+    return build_machine_tv_specimen(root,'','producer-instruction-stream.json','f76c3bc3c2981ba7610ffb440e94f8a17b23a386f3e28bd955a9469afe2efb59','pilot-2-add')
+
+def build_machine_tv_specimen(root,slug,filename,digest,identity):
+    prefix=f'-{slug}' if slug else ''
+    stream_path=f'evidence/machine-tv/{filename}'
+    object_path=f'evidence/machine-tv/objects/{digest}.o'
+    interface_path=f'evidence/machine-tv-instruction-stream-interface/v0{prefix}.json'
+    validation_path=f'evidence/machine-tv-instruction-stream-interface/v0{prefix}-validation.json'
+    arts=[artifact(stream_path,'other','machine-tv-producer-stream','machine-tv-instruction-stream/v0'),artifact(object_path,'other','machine-tv-object-bytes','compiled-object-bytes'),artifact(interface_path,'other','machine-tv-interface-record','mumei-audit-consumer-pilot.machine-tv-instruction-stream-interface/v0'),artifact(validation_path,'other','machine-tv-interface-validation','mumei-audit-consumer-pilot.machine-tv-instruction-stream-interface-validation/v0')]
     edges=[{"edge_id":"e-producer-interface","from_artifact":"machine-tv-producer-stream","to_artifact":"machine-tv-interface-validation","subject":"machine-tv-pilot","edge_kind":"independent_recomputation","establishment":"established","evidence":["machine-tv-producer-stream","machine-tv-object-bytes","machine-tv-interface-record","machine-tv-interface-validation"],"notes":"consumer validator recomputes artifact digest, strict schema shape, contiguous byte-window reconstruction, object-bytes digest, and boundary text from vendored bytes; byte transcription structure only","consumer_opt_in":False}]
-    unresolved=[]
-    return {"schema":"mumei-audit-consumer-pilot.evidence-join/v0","join_id":"machine-tv-instruction-stream-v0","created_at":"2026-12-06T00:00:00Z","subjects":[{"subject_id":"machine-tv-pilot","kind":"machine_tv_instruction_stream","identity":"pilot-2"}],"artifacts":arts,"edges":edges,"unresolved":unresolved,"boundary":"evidence linkage only"}
+    return {"schema":"mumei-audit-consumer-pilot.evidence-join/v0","join_id":f"machine-tv-instruction-stream{prefix}-v0","created_at":"2026-12-06T00:00:00Z","subjects":[{"subject_id":"machine-tv-pilot","kind":"machine_tv_instruction_stream","identity":identity}],"artifacts":arts,"edges":edges,"unresolved":[],"boundary":"evidence linkage only"}
+
+def build_machine_tv_multi_real(root=Path('.')):
+    return [build_machine_tv_real(root),build_machine_tv_specimen(root,'mul','producer-instruction-stream-mul.json','fbd5148357fef7961eb3f8fe89f09022cb7b07a58c419dc98759d2e24aaecb6d','pilot-2-mul'),build_machine_tv_specimen(root,'max','producer-instruction-stream-max.json','7f1f5136a6124573dd12188518f72f21af5eef8a57bc0e4d3568739ab76e61c0','pilot-2-max')]
 
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('mode',choices=['validate','build-examples']); ap.add_argument('path',nargs='?',type=Path); a=ap.parse_args()
     if a.mode=='validate': print(json.dumps(validate(json.loads(a.path.read_text()),a.path.parent),sort_keys=True))
     else:
         outdir=Path('evidence/evidence-join'); outdir.mkdir(parents=True,exist_ok=True)
-        js=build_examples()+build_round7_real()+build_rounds456_real()+[build_machine_tv_real()]
+        js=build_examples()+build_round7_real()+build_rounds456_real()+build_machine_tv_multi_real()
         for j in js: (outdir/f"{j['join_id']}.json").write_text(json.dumps(j,sort_keys=True,indent=2)+"\n")
         print(json.dumps({'written':len(js)},sort_keys=True))
 if __name__=='__main__': main()

@@ -69,7 +69,7 @@
   "schema": "mumei-audit-consumer-pilot.evidence-join/v0",
   "subjects": [
     {
-      "identity": "pilot-2",
+      "identity": "pilot-2-add",
       "kind": "machine_tv_instruction_stream",
       "subject_id": "machine-tv-pilot"
     }
