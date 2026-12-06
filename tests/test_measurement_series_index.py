@@ -29,3 +29,18 @@ def test_round7_lane_digest_enforced(tmp_path):
  r=variant(tmp_path,lambda d:d['rounds'][6]['lane_entries']['naturalistic'].update(plan_digest='z'*64));assert any('malformed digest' in x for x in r['problems'])
 def test_round7_measured_equals_adopted(tmp_path):
  r=variant(tmp_path,lambda d:d['rounds'][6]['lane_entries']['naturalistic'].update(measured_rows=59));assert any('measured rows must equal adopted' in x for x in r['problems'])
+
+def test_cross_round_links_present_and_ordered():
+ d=json.loads(INDEX.read_text());assert [(x['from_round'],x['to_round']) for x in d['cross_round_links']]==[(f'round-{i}',f'round-{i+1}') for i in range(1,7)]
+ assert d['cross_round_links'][-1]['state']=='established'
+def test_cross_round_deep_inventory_verified():
+ r=validate(INDEX);assert r['inventory']['round67_base_rows_verified']==150;assert r['inventory']['round67_defect_ids_verified']==15
+def test_cross_round_exact_keys_enforced(tmp_path):
+ r=variant(tmp_path,lambda d:d['cross_round_links'][0].update(extra=1));assert any('cross_round_links[0]: exact keys' in x for x in r['problems'])
+def test_cross_round_order_enforced(tmp_path):
+ def fn(d):d['cross_round_links'][0],d['cross_round_links'][1]=d['cross_round_links'][1],d['cross_round_links'][0]
+ r=variant(tmp_path,fn);assert any('ordered round-1' in x for x in r['problems'])
+def test_cross_round_digest_chain_enforced(tmp_path):
+ r=variant(tmp_path,lambda d:d['cross_round_links'][-1].update(successor_corpus_sha256='0'*64));assert any('corpus chain digests' in x for x in r['problems'])
+def test_missing_cross_round_evidence_fails_closed(tmp_path):
+ d=json.loads(INDEX.read_text());root=tmp_path/'series/measurement-series-index';root.mkdir(parents=True);p=root/'v0.json';p.write_text(json.dumps(d));r=validate(p);assert r['outcome']=='not_established';assert any('evidence unreadable' in x for x in r['problems'])
