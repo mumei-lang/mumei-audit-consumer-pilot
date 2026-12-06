@@ -63,6 +63,11 @@
       "sha256": "c9b549399590e26253b0fc60c8080c4a07fb623744f20c67edad62f6363cc27d"
     },
     {
+      "byte_count": 2992,
+      "path": "evidence/evidence-join/machine-tv-instruction-stream-load-v0.json",
+      "sha256": "7513d77ec7dea34a79d663afab65734a59c45b0c934765fd588fa9fe7f65bf61"
+    },
+    {
       "byte_count": 3716,
       "path": "docs/analysis/2026-12-06-weekly-first-observation-final-commitment.md",
       "sha256": "ee28cfd0f76ad0490a9210fba263388fb089f95f7f1717908704608fa4d24dc5"

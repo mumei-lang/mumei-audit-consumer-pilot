@@ -66,3 +66,8 @@ def test_machine_tv_multispecimen_joins_validate():
 def test_machine_tv_max_join_digest_mutation_fails():
  d=json.loads(Path('evidence/evidence-join/machine-tv-instruction-stream-max-v0.json').read_text());d['artifacts'][1]['sha256']='0'*64
  assert validate(d,Path('.'))['outcome']=='not_established'
+
+
+def test_machine_tv_load_join_validates():
+ p=Path('evidence/evidence-join/machine-tv-instruction-stream-load-v0.json');r=validate(json.loads(p.read_text()),Path('.'))
+ assert r['outcome']=='verified',r['problems'];assert r['inventory']['edges']==1 and r['inventory']['unresolved']==0

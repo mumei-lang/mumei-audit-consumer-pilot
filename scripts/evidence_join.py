@@ -154,7 +154,7 @@ def build_machine_tv_specimen(root,slug,filename,digest,identity):
     return {"schema":"mumei-audit-consumer-pilot.evidence-join/v0","join_id":f"machine-tv-instruction-stream{prefix}-v0","created_at":"2026-12-06T00:00:00Z","subjects":[{"subject_id":"machine-tv-pilot","kind":"machine_tv_instruction_stream","identity":identity}],"artifacts":arts,"edges":edges,"unresolved":[],"boundary":"evidence linkage only"}
 
 def build_machine_tv_multi_real(root=Path('.')):
-    return [build_machine_tv_real(root),build_machine_tv_specimen(root,'mul','producer-instruction-stream-mul.json','fbd5148357fef7961eb3f8fe89f09022cb7b07a58c419dc98759d2e24aaecb6d','pilot-2-mul'),build_machine_tv_specimen(root,'max','producer-instruction-stream-max.json','7f1f5136a6124573dd12188518f72f21af5eef8a57bc0e4d3568739ab76e61c0','pilot-2-max')]
+    return [build_machine_tv_real(root),build_machine_tv_specimen(root,'mul','producer-instruction-stream-mul.json','fbd5148357fef7961eb3f8fe89f09022cb7b07a58c419dc98759d2e24aaecb6d','pilot-2-mul'),build_machine_tv_specimen(root,'max','producer-instruction-stream-max.json','7f1f5136a6124573dd12188518f72f21af5eef8a57bc0e4d3568739ab76e61c0','pilot-2-max'),build_machine_tv_specimen(root,'load','producer-instruction-stream-load.json','3e967a51dd00969b9cd17f148874276db5275bd2e927d4c5a34d6d6f528220b5','pilot-2-load')]
 
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('mode',choices=['validate','build-examples']); ap.add_argument('path',nargs='?',type=Path); a=ap.parse_args()
