@@ -1,0 +1,179 @@
+diff --git a/docs/analysis/2026-12-06-llm-provider-fail-closed-evidence.md b/docs/analysis/2026-12-06-llm-provider-fail-closed-evidence.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e0f6a14e7b3cf42b62f54c68dadc36f070ce6d50
+--- /dev/null
++++ b/docs/analysis/2026-12-06-llm-provider-fail-closed-evidence.md
+@@ -0,0 +1,43 @@
++# LLM provider fail-closed regression evidence (2026-12-06)
++
++## Scope
++
++This note vendors the raw regression-test evidence requested for the #1684
++fail-closed behavior at source commit
++`d2dedf7901fda84b416241375f0f53faadb8c20c`. The tests were rerun on that exact
++commit with `LLM_API_KEY` and `OPENAI_API_KEY` explicitly empty. No live
++provider, credential, or secret value was used.
++
++## Reproduced regression coverage
++
++The `pytest -rA -q` invocation covered:
++
++- fake provider 403 fail-closed extraction;
++- fake provider 401/403/429/500/503 fail-closed statuses;
++- explicit no-key deterministic extraction mode;
++- split-chunk provider failure not becoming partial success;
++- audit pipeline fail-closed status and operational exit code;
++- provider 429 retaining rate-limit classification.
++
++All seven selected tests passed and the recorded process exit code was `0`.
++`pytest-stderr.txt` is an empty byte artifact.
++
++## Artifact pins
++
++| file | sha256 | bytes |
++|---|---|---:|
++| `command.txt` | `cd16521aeaf5efb03e590ded819e3d344091098dca567a6f5554b37017c0466c` | 737 |
++| `exit-code.txt` | `9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa` | 2 |
++| `pytest-stderr.txt` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` | 0 |
++| `pytest-stdout.txt` | `35d5c0d9389d5684200b75da8bd45109e0f89687bc59dbc424147de6625173ce` | 899 |
++| `source-commit.txt` | `4081198d6ee06fa15de988dcd6164e440c81107ca186e38cccdb0f6e5407e5f3` | 41 |
++
++`artifact-hashes.json` sha256
++`c375094e6ea48db7f3cf3af3762c6b6b43cdfc785e2069b34e65877f952c8101`, bytes 633.
++
++## Boundary
++
++These bytes establish only that the selected regression tests passed once on
++the pinned source commit in this environment. They are independent rerunnable
++evidence for consumer review, not correctness, adequacy, recall, coverage, or
++proof that every provider failure shape is handled.
+diff --git a/evidence/llm-provider-fail-closed/artifact-hashes.json b/evidence/llm-provider-fail-closed/artifact-hashes.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c0aff5aa1b6c2b9ea1a01b004a74227e995f9c6b
+--- /dev/null
++++ b/evidence/llm-provider-fail-closed/artifact-hashes.json
+@@ -0,0 +1,22 @@
++{
++  "command.txt": {
++    "bytes": 737,
++    "sha256": "cd16521aeaf5efb03e590ded819e3d344091098dca567a6f5554b37017c0466c"
++  },
++  "exit-code.txt": {
++    "bytes": 2,
++    "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
++  },
++  "pytest-stderr.txt": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "pytest-stdout.txt": {
++    "bytes": 899,
++    "sha256": "35d5c0d9389d5684200b75da8bd45109e0f89687bc59dbc424147de6625173ce"
++  },
++  "source-commit.txt": {
++    "bytes": 41,
++    "sha256": "4081198d6ee06fa15de988dcd6164e440c81107ca186e38cccdb0f6e5407e5f3"
++  }
++}
+diff --git a/evidence/llm-provider-fail-closed/command.txt b/evidence/llm-provider-fail-closed/command.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..de839c4cc53b6b6de29b10c5e2ada9ce599bd7f0
+--- /dev/null
++++ b/evidence/llm-provider-fail-closed/command.txt
+@@ -0,0 +1 @@
++PYTHONPATH=/home/ubuntu/repos/mumei-agent-llmtestrun LLM_API_KEY= OPENAI_API_KEY= /home/ubuntu/repos/mumei-agent/.venv/bin/python -m pytest -rA -q tests/test_code_to_spec.py::test_extract_from_file_provider_403_fails_closed tests/test_code_to_spec.py::test_extract_from_file_provider_error_statuses_fail_closed tests/test_code_to_spec.py::test_extract_from_file_without_llm_key_keeps_deterministic_mode tests/test_code_to_spec.py::test_split_extraction_provider_error_does_not_become_partial_success tests/test_audit.py::test_audit_pipeline_provider_error_is_fail_closed tests/test_audit.py::test_audit_exit_code_provider_error_is_operational_failure tests/test_audit.py::test_audit_pipeline_provider_429_keeps_rate_limit_classification
+diff --git a/evidence/llm-provider-fail-closed/exit-code.txt b/evidence/llm-provider-fail-closed/exit-code.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/evidence/llm-provider-fail-closed/exit-code.txt
+@@ -0,0 +1 @@
++0
+diff --git a/evidence/llm-provider-fail-closed/pytest-stderr.txt b/evidence/llm-provider-fail-closed/pytest-stderr.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/evidence/llm-provider-fail-closed/pytest-stdout.txt b/evidence/llm-provider-fail-closed/pytest-stdout.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..cf65b3ef4cd00cf49986172c0757fab93c4fc7aa
+--- /dev/null
++++ b/evidence/llm-provider-fail-closed/pytest-stdout.txt
+@@ -0,0 +1,11 @@
++.......                                                                  [100%]
++==================================== PASSES ====================================
++=========================== short test summary info ============================
++PASSED tests/test_code_to_spec.py::test_extract_from_file_provider_403_fails_closed
++PASSED tests/test_code_to_spec.py::test_extract_from_file_provider_error_statuses_fail_closed
++PASSED tests/test_code_to_spec.py::test_extract_from_file_without_llm_key_keeps_deterministic_mode
++PASSED tests/test_code_to_spec.py::test_split_extraction_provider_error_does_not_become_partial_success
++PASSED tests/test_audit.py::test_audit_pipeline_provider_error_is_fail_closed
++PASSED tests/test_audit.py::test_audit_exit_code_provider_error_is_operational_failure
++PASSED tests/test_audit.py::test_audit_pipeline_provider_429_keeps_rate_limit_classification
++7 passed in 2.95s
+diff --git a/evidence/llm-provider-fail-closed/source-commit.txt b/evidence/llm-provider-fail-closed/source-commit.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..3e457efd63ba3a506ec1ec418450d046aa466dfd
+--- /dev/null
++++ b/evidence/llm-provider-fail-closed/source-commit.txt
+@@ -0,0 +1 @@
++d2dedf7901fda84b416241375f0f53faadb8c20c
+diff --git a/tests/test_llm_provider_fail_closed_evidence.py b/tests/test_llm_provider_fail_closed_evidence.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..cd61bcfda17bd9e527dc7200cb1841c5c9ef38fb
+--- /dev/null
++++ b/tests/test_llm_provider_fail_closed_evidence.py
+@@ -0,0 +1,55 @@
++"""Vendored raw-output evidence for LLM provider fail-closed regressions."""
++
++import hashlib
++import json
++from pathlib import Path
++
++EVIDENCE_DIR = Path(__file__).resolve().parents[1] / "evidence" / "llm-provider-fail-closed"
++
++EXPECTED_TESTS = (
++    "tests/test_code_to_spec.py::test_extract_from_file_provider_403_fails_closed",
++    "tests/test_code_to_spec.py::test_extract_from_file_provider_error_statuses_fail_closed",
++    "tests/test_code_to_spec.py::test_extract_from_file_without_llm_key_keeps_deterministic_mode",
++    "tests/test_code_to_spec.py::test_split_extraction_provider_error_does_not_become_partial_success",
++    "tests/test_audit.py::test_audit_pipeline_provider_error_is_fail_closed",
++    "tests/test_audit.py::test_audit_exit_code_provider_error_is_operational_failure",
++    "tests/test_audit.py::test_audit_pipeline_provider_429_keeps_rate_limit_classification",
++)
++
++
++def test_llm_provider_fail_closed_artifact_hashes_recompute() -> None:
++    manifest = json.loads((EVIDENCE_DIR / "artifact-hashes.json").read_text())
++    assert sorted(manifest) == [
++        "command.txt",
++        "exit-code.txt",
++        "pytest-stderr.txt",
++        "pytest-stdout.txt",
++        "source-commit.txt",
++    ]
++    for name, metadata in manifest.items():
++        payload = (EVIDENCE_DIR / name).read_bytes()
++        assert hashlib.sha256(payload).hexdigest() == metadata["sha256"]
++        assert len(payload) == metadata["bytes"]
++
++
++def test_llm_provider_fail_closed_raw_output_shape() -> None:
++    stdout = (EVIDENCE_DIR / "pytest-stdout.txt").read_text()
++    assert (EVIDENCE_DIR / "exit-code.txt").read_text() == "0\n"
++    assert (EVIDENCE_DIR / "pytest-stderr.txt").read_bytes() == b""
++    assert "7 passed" in stdout
++    for test_name in EXPECTED_TESTS:
++        assert f"PASSED {test_name}" in stdout
++
++
++def test_llm_provider_fail_closed_evidence_has_no_secret_material() -> None:
++    for path in EVIDENCE_DIR.iterdir():
++        if path.is_file():
++            payload = path.read_text(errors="replace")
++            assert "sentinel-test-only" not in payload
++            assert "sk-" not in payload
++
++
++def test_llm_provider_fail_closed_source_commit_pin() -> None:
++    assert (EVIDENCE_DIR / "source-commit.txt").read_text() == (
++        "d2dedf7901fda84b416241375f0f53faadb8c20c\n"
++    )
