@@ -25,19 +25,19 @@ def outcome_class(t,acc,aliases,legacy):
  if t in aliases:return 'acceptance_alias',aliases[t]
  if t in legacy:return 'legacy_domain_outcome',None
  return 'unclassified_outcome',None
-def payload_entries(x,payload_keys,process_tokens,path=''):
+def payload_entries(x,payload_keys,domain_payload_keys,process_tokens,path=''):
  out=[]
  if isinstance(x,dict):
   for k in sorted(x):
    v=x[k]
    exact=k in payload_keys
-   suffixed=any(k.endswith('_'+x) for x in payload_keys)
-   if (exact or suffixed) and isinstance(v,str):
+   domain=k in domain_payload_keys
+   if (exact or domain) and isinstance(v,str):
     family='process_status' if exact and v in process_tokens else 'producer_or_domain_payload'
     out.append({'path':path+'/'+k,'key':k,'token':v,'family':family,'key_scope':'generic_payload_key' if exact else 'domain_payload_key'})
-   out.extend(payload_entries(v,payload_keys,process_tokens,path+'/'+k))
+   out.extend(payload_entries(v,payload_keys,domain_payload_keys,process_tokens,path+'/'+k))
  elif isinstance(x,list):
-  for i,v in enumerate(x):out.extend(payload_entries(v,payload_keys,process_tokens,path+f'[{i}]'))
+  for i,v in enumerate(x):out.extend(payload_entries(v,payload_keys,domain_payload_keys,process_tokens,path+f'[{i}]'))
  return out
 def demo_evidence_pack_surface(root,profile):
  missing={'status':'not_established','reason':'generated pack bytes are not yet vendored with a versioned producer pin in this audit surface'}
@@ -47,14 +47,17 @@ def demo_evidence_pack_surface(root,profile):
  try:pin=strict(pin_path)
  except Exception:
   return {'status':'not_established','reason':'pin is not strict unique-key JSON'},[PIN+': strict json unreadable']
- acc=set(profile['acceptance_tokens']);aliases=profile['aliases'];legacy=profile['legacy_domain_outcome_tokens'];payload_keys=set(profile['payload_or_process_keys']);process_tokens=set(profile['process_status_tokens'])
+ acc=set(profile['acceptance_tokens']);aliases=profile['aliases'];legacy=profile['legacy_domain_outcome_tokens'];payload_keys=set(profile['payload_or_process_keys']);domain_payload_keys=set(profile.get('domain_payload_or_process_keys',[]));process_tokens=set(profile['process_status_tokens'])
  if pin.get('schema')!='mumei-audit-consumer-pilot.demo-evidence-pack-pin/v0':problems.append(PIN+': unexpected schema')
  rows=pin.get('files')
  if not isinstance(rows,list):rows=[];problems.append(PIN+': files is not a list')
- expected={}
+ gen=pin.get('generation')
+ if not isinstance(gen,dict) or not all(isinstance(gen.get(k),str) and len(gen[k])==40 for k in ('mumei_demo_commit','mumei_commit','mumei_agent_commit')):problems.append(PIN+': generation commit pins missing or malformed')
+ expected={};seen=set()
  for row in rows:
   if not isinstance(row,dict) or not isinstance(row.get('path'),str):problems.append(PIN+': malformed file row');continue
-  expected[row['path']]=row
+  if row['path'] in seen:problems.append(PIN+': duplicate file row '+row['path'])
+  seen.add(row['path']);expected[row['path']]=row
  actual={str(p.relative_to(pack)):p for p in pack.rglob('*') if p.is_file()}
  for rel in sorted(set(expected)-set(actual)):problems.append(PIN+': missing vendored file '+rel)
  for rel in sorted(set(actual)-set(expected)):problems.append(PIN+': unpinned vendored file '+rel)
@@ -72,7 +75,7 @@ def demo_evidence_pack_surface(root,profile):
   if isinstance(d,dict) and isinstance(d.get('outcome'),str):
    t=d['outcome'];c,target=outcome_class(t,acc,aliases,legacy);counts[c]+=1;token_counts[t]=token_counts.get(t,0)+1
    if c=='unclassified_outcome':problems.append(str(Path(PACK)/rel)+': unclassified root outcome '+t)
-  payload.extend(dict(file=rel,**x) for x in payload_entries(d,payload_keys,process_tokens))
+  payload.extend(dict(file=rel,**x) for x in payload_entries(d,payload_keys,domain_payload_keys,process_tokens))
  payload_token_counts={}
  for x in payload:payload_token_counts[x['token']]=payload_token_counts.get(x['token'],0)+1
  canonical=[];companion=[];incidental=[];manifest_schema=None;generated_dir=None

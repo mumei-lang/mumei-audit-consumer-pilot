@@ -61,6 +61,6 @@ The release artifact remains `not_established` in this audit surface until its e
 | artifact | sha256 | bytes |
 |---|---|---:|
 | `metrics/acceptance-vocabulary-audit/v0.json` | `09de84407404ea72630e619e691c6b7cc4e86d8b3aa6ce721ba27a6bd507dd05` | 98672 |
-| `profiles/acceptance-vocabulary-taxonomy/v0.json` | `4f780b03e12c5eefc1cbd166adc70c115fbdb9a32058cf7928ec42e52992081e` | 1550 |
+| `profiles/acceptance-vocabulary-taxonomy/v0.json` | `7bb3aa00650bbf11921f50b378fffb7974fe9c044163a879bb3a7b26f03d8b1a` | 1700 |
 | `evidence/demo-evidence-pack/v0/PINNED_SOURCE.json` | `c819e6aef9d7d1876f89c231d97e53b9ecaf7224880117a8755f9a58f12a4360` | 5319 |
-| `scripts/validate_acceptance_vocabulary_audit.py` | `541f59a882aaa3be99cfcf9f361683e09b1bfc58131de1c99b8c2c2611069cb8` | 9851 |
+| `scripts/validate_acceptance_vocabulary_audit.py` | `b81bb02e4bf46b1ea7d5738b8fb4e86030779b23445335f44662dff7cc09d8e9` | 10347 |

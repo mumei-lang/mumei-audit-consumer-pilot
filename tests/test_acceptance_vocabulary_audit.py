@@ -33,7 +33,7 @@ def test_cli_failure_exit_code():
  with tempfile.NamedTemporaryFile('w',suffix='.json') as f:j.dump(d,f);f.flush();r=subprocess.run(['python3','scripts/validate_acceptance_vocabulary_audit.py','.',f.name],capture_output=True)
  assert r.returncode==1
 def test_workflow_trigger_covers_audit_inputs():
- t=Path('.github/workflows/consumer-semantics.yml').read_text();assert 'scripts/validate_acceptance_vocabulary_audit.py' in t and 'profiles/acceptance-vocabulary-taxonomy/**' in t and 'metrics/acceptance-vocabulary-audit/**' in t and 'evidence/demo-evidence-pack/v0/pack/**' in t
+ t=Path('.github/workflows/consumer-semantics.yml').read_text();assert 'scripts/validate_acceptance_vocabulary_audit.py' in t and 'profiles/acceptance-vocabulary-taxonomy/**' in t and 'metrics/acceptance-vocabulary-audit/**' in t and 'evidence/demo-evidence-pack/v0/pack/**' in t and 'evidence/**/*.sarif' in t
 
 def demo_surface():return load()['external_surfaces']['mumei-demo evidence pack']
 def test_demo_evidence_pack_surface_established():
@@ -59,6 +59,15 @@ def test_demo_pack_pin_detects_missing_file(tmp_path):
  import shutil
  src=Path('evidence/demo-evidence-pack/v0');dst=tmp_path/'evidence/demo-evidence-pack/v0';shutil.copytree(src,dst);(dst/'pack/manifest.json').unlink()
  profile=json.loads(Path('profiles/acceptance-vocabulary-taxonomy/v0.json').read_text());s,problems=demo_evidence_pack_surface(tmp_path,profile);assert s['status']=='not_established';assert any('missing vendored file manifest.json' in x for x in problems)
+
+def test_demo_pin_requires_generation_commits(tmp_path):
+ import shutil
+ src=Path('evidence/demo-evidence-pack/v0');dst=tmp_path/'evidence/demo-evidence-pack/v0';shutil.copytree(src,dst);pin=json.loads((dst/'PINNED_SOURCE.json').read_text());del pin['generation'];(dst/'PINNED_SOURCE.json').write_text(json.dumps(pin))
+ profile=json.loads(Path('profiles/acceptance-vocabulary-taxonomy/v0.json').read_text());s,problems=demo_evidence_pack_surface(tmp_path,profile);assert s['status']=='not_established';assert any('generation commit pins' in x for x in problems)
+def test_demo_pin_rejects_duplicate_file_rows(tmp_path):
+ import shutil
+ src=Path('evidence/demo-evidence-pack/v0');dst=tmp_path/'evidence/demo-evidence-pack/v0';shutil.copytree(src,dst);pin=json.loads((dst/'PINNED_SOURCE.json').read_text());pin['files'].append(dict(pin['files'][0]));(dst/'PINNED_SOURCE.json').write_text(json.dumps(pin))
+ profile=json.loads(Path('profiles/acceptance-vocabulary-taxonomy/v0.json').read_text());s,problems=demo_evidence_pack_surface(tmp_path,profile);assert s['status']=='not_established';assert any('duplicate file row' in x for x in problems)
 
 def test_all_pinned_pack_files_are_tracked():
  import subprocess

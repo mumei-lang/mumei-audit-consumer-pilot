@@ -54,6 +54,7 @@ on:
       - evidence/payment-decision-chain/**
       - scripts/recheck_manifest.json
       - evidence/**/PINNED_SOURCE.json
+      - evidence/**/*.sarif
       - evidence/demo-evidence-pack/v0/pack/**
       - scripts/validate_acceptance_vocabulary_audit.py
       - profiles/acceptance-vocabulary-taxonomy/**
