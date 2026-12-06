@@ -1,11 +1,13 @@
-# v1.0 productization contract scoping
+# v0.7.4 release-readiness contract scoping
+
+> Renamed from `2026-12-05-v10-productization-contract-scoping.md` on 2026-12-06 per user versioning policy: next planned tag is v0.7.4 — no v0.8.0, no v1.0. Content targets v0.7.4 readiness, not v1.0-grade productization. Rename only; no historical rewrite of substance.
 
 Date: 2026-12-05
-Status: docs-first design input only; no v1.0 tag recommendation or implementation
+Status: docs-first design input only; no release tag recommendation or implementation
 
 ## Boundary
 
-This document inventories consumer-view contract elements needed before a v1.0 productization decision. It does not implement machinery, assign a release tag, or claim correctness, adequacy, approval, production readiness, semantic equivalence, defect absence, lane reliability, productivity, or outcome quality. The tag decision remains a user decision.
+This document inventories consumer-view contract elements needed before a v0.7.4 release-readiness decision. It does not implement machinery, assign a release tag, or claim correctness, adequacy, approval, production readiness, semantic equivalence, defect absence, lane reliability, productivity, or outcome quality. The tag decision remains a user decision.
 
 ## Consumer-view contract inventory
 
@@ -27,7 +29,7 @@ This document inventories consumer-view contract elements needed before a v1.0 p
 
 ## Contract meaning
 
-For v1.0 productization, a consumer contract should mean only that artifact identity, schemas, validation behavior, evidence boundaries, versioning, and failure modes are stable enough for independent consumers to fail closed. It must not mean business adequacy, correctness, production approval, semantic equivalence, or absence of defects.
+For v0.7.4 release readiness, a consumer contract should mean only that artifact identity, schemas, validation behavior, evidence boundaries, versioning, and failure modes are stable enough for independent consumers to fail closed. It must not mean business adequacy, correctness, production approval, semantic equivalence, or absence of defects.
 
 ## Minimum contract elements before user tag decision
 
