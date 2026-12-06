@@ -99,6 +99,7 @@ SCAN_POSITIONAL_ALLOWLIST = {
     "inconsistent_control_ids": ("report.mutation_evidence",),
     "rejected": ("report.traceability_coverage.coverage_by_status",),
     "open_business_decisions": ("report",),
+    "decision_classification_coverage": ("report",),
     "unformalized_modeling_limitations": ("report",),
     "assumed_modeling_premises": ("report",),
     "spec_refinement_open_decisions": ("report.evidence_separation",),
@@ -294,9 +295,41 @@ PRODUCER_BOUNDARY = (
 PRODUCER_APPROVAL_TEXT = "none — no human review recorded; every approval_state is unreviewed mirrored metadata"
 PRODUCER_SEMANTIC_EQUIVALENCE = "not_established — finite observations never upgrade to semantic equivalence"
 VALID_CLASSIFICATIONS = {"formalized", "needs_review", "unformalized", "rejected", "assumed"}
+EVOLUTION_PROFILE_PATH = ROOT / "profiles" / "migration-readiness-evolution" / "v0.json"
 
 
-def rederive_success_report(lane, input_refs, requirements_doc, validation, candidates_doc, mutation, traceability_doc):
+def load_evolution_profile():
+    profile = json.loads(EVOLUTION_PROFILE_PATH.read_text(encoding="utf-8"))
+    if profile.get("schema") != "mumei-audit-consumer-pilot.migration-readiness-evolution-profile/v0":
+        raise ValueError("migration readiness evolution profile schema mismatch")
+    if profile.get("producer_schema") != PRODUCER_SCHEMA:
+        raise ValueError("migration readiness evolution profile producer schema mismatch")
+    return profile
+
+
+def additive_lane_inputs(bundle_root: Path, lane: str) -> dict:
+    base = Path("scenarios") / lane
+    lane_root = bundle_root / base
+    packet_dir = lane_root / "decision_packets"
+    packet_ids = sorted(p.stem for p in packet_dir.glob("*.json")) if packet_dir.is_dir() else []
+    cert_paths = sorted((lane_root / "mumei").glob("*.proof.json")) if (lane_root / "mumei").is_dir() else []
+    certs = [
+        {"path": str(base / "mumei" / p.name), "sha256": _sha256(p)}
+        for p in cert_paths
+    ]
+    vacuity_path = lane_root / "vacuity_witnesses.json"
+    vacuity = None
+    if vacuity_path.is_file():
+        vacuity = {"path": str(base / "vacuity_witnesses.json"), "sha256": _sha256(vacuity_path)}
+    return {
+        "decision_packet_ids": packet_ids,
+        "proof_certificate_artifacts": certs,
+        "vacuity_witness_artifact": vacuity,
+        "profile": load_evolution_profile(),
+    }
+
+
+def rederive_success_report(lane, input_refs, requirements_doc, validation, candidates_doc, mutation, traceability_doc, additive_inputs=None):
     """Independent consumer-side re-derivation of the entire success-form
     readiness report from the vendored input bytes. NOT a port of producer
     code — the semantics are re-implemented from the schema v0 contract: the
@@ -415,6 +448,11 @@ def rederive_success_report(lane, input_refs, requirements_doc, validation, cand
             ],
             "approval_state": (tr.get("approval") or {}).get("state"),
         }
+        if additive_inputs is not None and not clauses:
+            profile = additive_inputs["profile"]
+            entry["unlink_classification"] = profile["unlink_classification_by_status"].get(
+                tr.get("status") or "", profile["unknown_unlink_classification"]
+            )
         coverage_per_requirement.append(entry)
         bucket = coverage_by_status.setdefault(tr.get("status") or "unknown", {"count": 0, "linked": 0, "unlinked": 0})
         bucket["count"] += 1
@@ -435,6 +473,8 @@ def rederive_success_report(lane, input_refs, requirements_doc, validation, cand
             "for that requirement; this is never approval, correctness, or adequacy evidence"
         ),
     }
+    if additive_inputs is not None:
+        traceability_coverage["unlink_classification_note"] = additive_inputs["profile"]["unlink_classification_note"]
 
     separation = {
         "verified": {
@@ -470,6 +510,61 @@ def rederive_success_report(lane, input_refs, requirements_doc, validation, cand
         f"unclassified requirements present: {unclassified} — the bundle is not reviewer-ready"
     )
 
+    additive_report_keys = {}
+    if additive_inputs is not None:
+        profile = additive_inputs["profile"]
+        packet_ids = set(additive_inputs["decision_packet_ids"])
+        packet_governed = []
+        status_classified = []
+        uncovered = []
+        for req in requirements_doc.get("requirements") or []:
+            rid = req.get("id")
+            status = req.get("status")
+            if status in {"needs_review", "unformalized"} and rid in packet_ids:
+                packet_governed.append(rid)
+            elif status in VALID_CLASSIFICATIONS:
+                status_classified.append(rid)
+            else:
+                uncovered.append(rid)
+        decision_classification_coverage = {
+            "requirements_total": len(requirements_doc.get("requirements") or []),
+            "packet_governed_open_rows": sorted(packet_governed),
+            "closed_vocabulary_classified_rows": sorted(status_classified),
+            "uncovered_rows": sorted(uncovered),
+            "note": profile["decision_classification_note"],
+        }
+        cert_artifacts = additive_inputs["proof_certificate_artifacts"]
+        if cert_artifacts:
+            proof_slice = {
+                "status": "present",
+                "artifacts": cert_artifacts,
+                "note": profile["slice_evidence_notes"]["proof_certificate_present"],
+            }
+        else:
+            proof_slice = {
+                "status": "not_established",
+                "note": profile["slice_evidence_notes"]["proof_certificate_absent"],
+            }
+        vacuity_artifact = additive_inputs["vacuity_witness_artifact"]
+        if vacuity_artifact is not None:
+            vacuity_slice = {
+                "status": "present",
+                "artifacts": [vacuity_artifact],
+                "note": profile["slice_evidence_notes"]["vacuity_witnesses_present"],
+            }
+        else:
+            vacuity_slice = {
+                "status": "not_established",
+                "note": profile["slice_evidence_notes"]["vacuity_witnesses_absent"],
+            }
+        additive_report_keys = {
+            "decision_classification_coverage": decision_classification_coverage,
+            "slice_evidence": {
+                "proof_certificate": proof_slice,
+                "vacuity_witnesses": vacuity_slice,
+            },
+        }
+
     return {
         "schema": PRODUCER_SCHEMA,
         "created_at": PRODUCER_CREATED_AT,
@@ -484,6 +579,7 @@ def rederive_success_report(lane, input_refs, requirements_doc, validation, cand
         "evidence_separation": separation,
         "mutation_evidence": mutation_evidence,
         "traceability_coverage": traceability_coverage,
+        **additive_report_keys,
         "semantic_equivalence": PRODUCER_SEMANTIC_EQUIVALENCE,
         "approval": PRODUCER_APPROVAL_TEXT,
         "boundary": PRODUCER_BOUNDARY,
@@ -868,7 +964,8 @@ def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
                     independent_refs[key] = {"path": rel, "sha256": _sha256(target), "resolved": True}
                 else:
                     independent_refs[key] = {"path": rel, "sha256": None, "resolved": False}
-            expected = rederive_success_report(lane, independent_refs, requirements, validation, candidates, mutation, traceability)
+            additive_inputs = additive_lane_inputs(bundle_root, lane)
+            expected = rederive_success_report(lane, independent_refs, requirements, validation, candidates, mutation, traceability, additive_inputs)
             expected_keys = set(expected)
             report_keys = set(report)
             if report_keys != expected_keys:

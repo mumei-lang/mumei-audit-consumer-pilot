@@ -165,13 +165,18 @@ class TestReportIntegrity:
 class TestClassificationRederivation:
     def test_hidden_open_decision_fails(self, tmp_path):
         bundle = mirror_bundle(tmp_path)
+        lane2 = "real_migration_ymd2ord"
         def mut(d):
-            d["open_business_decisions"] = []
-        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+            for row in d["requirements"]:
+                if row.get("id") == "R11":
+                    row["status"] = "needs_review"
+                    row["decision"] = "synthetic regression decision"
+                    row["business_decision"] = "synthetic regression business decision"
+        mutate_json(lane_file(bundle, lane2, "requirements.json"), mut)
         repin_all(bundle)
         report = run(bundle)
         assert report["status"] == "fail"
-        assert any("open business decisions diverge" in p for p in lane_problems(report))
+        assert any("open business decisions diverge" in p for p in lane_problems(report, lane2))
 
     def test_hidden_requirement_row_fails(self, tmp_path):
         bundle = mirror_bundle(tmp_path)
@@ -336,13 +341,14 @@ class TestApprovalScan:
     def test_decision_key_deep_inside_row_fails(self, tmp_path):
         # decision is canonical only directly on visibility rows, never deeper
         bundle = mirror_bundle(tmp_path)
+        lane2 = "real_migration_ymd2ord"
         def mut(d):
-            d["open_business_decisions"][0]["nested"] = {"decision": "approved"}
-        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+            d["unformalized_modeling_limitations"][0]["nested"] = {"decision": "approved"}
+        mutate_json(lane_file(bundle, lane2, "readiness_report.json"), mut)
         repin_all(bundle)
         report = run(bundle)
         assert report["status"] == "fail"
-        assert any("decision" in p for p in lane_problems(report))
+        assert any("decision" in p for p in lane_problems(report, lane2))
 
     @pytest.mark.parametrize("mutval", [{"meta": {"approval": {}}}, {"meta": {"approval": {"state": None}}}, {"meta": {"approval": {"state": 3}}}])
     def test_stateless_or_null_approval_surface_fails(self, mutval, tmp_path):
@@ -417,13 +423,14 @@ class TestApprovalScan:
 
     def test_fabricated_decision_text_fails(self, tmp_path):
         bundle = mirror_bundle(tmp_path)
+        lane2 = "real_migration_ymd2ord"
         def mut(d):
-            d["open_business_decisions"][0]["decision"] = "the reviewer decided to accept"
-        mutate_json(lane_file(bundle, LANE, "readiness_report.json"), mut)
+            d["unformalized_modeling_limitations"][0]["decision"] = "the reviewer decided to accept"
+        mutate_json(lane_file(bundle, lane2, "readiness_report.json"), mut)
         repin_all(bundle)
         report = run(bundle)
         assert report["status"] == "fail"
-        assert any("fabricated text" in p for p in lane_problems(report))
+        assert any("fabricated text" in p for p in lane_problems(report, lane2))
 
     @pytest.mark.parametrize("label,mut,expect", [
         ("readiness flip", lambda d: d.__setitem__("readiness", "not_ready"), "'readiness' diverges"),
@@ -702,3 +709,118 @@ class TestPinLayer:
         report = run(bundle)
         assert report["status"] == "fail"
         assert any("schema" in p for p in lane_problems(report))
+
+
+class TestAdditiveSchemaEvolution:
+    YMD = "real_migration_ymd2ord"
+
+    def test_additive_honest_shape_and_vocabulary(self):
+        report = json.loads(lane_file(BUNDLE, self.YMD, "readiness_report.json").read_text())
+        assert set(report["slice_evidence"]) == {"proof_certificate", "vacuity_witnesses"}
+        assert report["slice_evidence"]["proof_certificate"]["status"] == "present"
+        assert report["slice_evidence"]["vacuity_witnesses"]["status"] == "present"
+        coverage = report["decision_classification_coverage"]
+        assert coverage["uncovered_rows"] == []
+        assert coverage["packet_governed_open_rows"] == ["R10", "R7"]
+        assert len(coverage["closed_vocabulary_classified_rows"]) + len(coverage["packet_governed_open_rows"]) == coverage["requirements_total"]
+        classes = {r.get("unlink_classification") for r in report["traceability_coverage"]["per_requirement"] if r["linked_clause_count"] == 0}
+        assert classes <= {"rejected_out_of_scope_by_design", "modeling_premise_no_clause_locus", "open_decision_packet_governed", "formalized_residual_linkage_gap"}
+
+    def test_easter3_slice_absence_is_honest_not_established(self):
+        report = json.loads(lane_file(BUNDLE, LANE, "readiness_report.json").read_text())
+        assert report["slice_evidence"]["proof_certificate"]["status"] == "not_established"
+        assert report["slice_evidence"]["vacuity_witnesses"]["status"] == "not_established"
+
+    @pytest.mark.parametrize("key", ["decision_classification_coverage", "slice_evidence"])
+    def test_missing_additive_top_level_key_fails(self, key, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d.pop(key, None)
+        mutate_json(lane_file(bundle, self.YMD, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("key set diverges" in p or "diverges" in p for p in lane_problems(report, self.YMD))
+
+    def test_wrong_unlink_classification_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            for row in d["traceability_coverage"]["per_requirement"]:
+                if row["linked_clause_count"] == 0:
+                    row["unlink_classification"] = "open_decision_packet_governed"
+                    break
+        mutate_json(lane_file(bundle, self.YMD, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("traceability_coverage" in p for p in lane_problems(report, self.YMD))
+
+    def test_unknown_unlink_classification_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            for row in d["traceability_coverage"]["per_requirement"]:
+                if row["linked_clause_count"] == 0:
+                    row["unlink_classification"] = "silently_resolved"
+                    break
+        mutate_json(lane_file(bundle, self.YMD, "readiness_report.json"), mut)
+        repin_all(bundle)
+        assert run(bundle)["status"] == "fail"
+
+    def test_linked_row_with_unlink_classification_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            for row in d["traceability_coverage"]["per_requirement"]:
+                if row["linked_clause_count"] > 0:
+                    row["unlink_classification"] = "formalized_residual_linkage_gap"
+                    break
+        mutate_json(lane_file(bundle, self.YMD, "readiness_report.json"), mut)
+        repin_all(bundle)
+        assert run(bundle)["status"] == "fail"
+
+    def test_decision_coverage_row_move_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            cov = d["decision_classification_coverage"]
+            moved = cov["packet_governed_open_rows"].pop(0)
+            cov["uncovered_rows"].append(moved)
+        mutate_json(lane_file(bundle, self.YMD, "readiness_report.json"), mut)
+        repin_all(bundle)
+        assert run(bundle)["status"] == "fail"
+
+    def test_decision_packet_removal_fails(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        (bundle / "scenarios" / self.YMD / "decision_packets" / "R7.json").unlink()
+        repin_all(bundle)
+        assert run(bundle)["status"] == "fail"
+
+    @pytest.mark.parametrize("artifact", ["mumei/ymd2ord.proof.json", "vacuity_witnesses.json"])
+    def test_slice_artifact_removal_fails(self, artifact, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        (bundle / "scenarios" / self.YMD / artifact).unlink()
+        repin_all(bundle)
+        assert run(bundle)["status"] == "fail"
+
+    @pytest.mark.parametrize("section", ["proof_certificate", "vacuity_witnesses"])
+    def test_slice_digest_tamper_fails(self, section, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d["slice_evidence"][section]["artifacts"][0]["sha256"] = "0" * 64
+        mutate_json(lane_file(bundle, self.YMD, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("slice_evidence" in p for p in lane_problems(report, self.YMD))
+
+    def test_prior_exact_form_regression_fails_closed(self, tmp_path):
+        bundle = mirror_bundle(tmp_path)
+        def mut(d):
+            d.pop("decision_classification_coverage", None)
+            d.pop("slice_evidence", None)
+            d["traceability_coverage"].pop("unlink_classification_note", None)
+            for row in d["traceability_coverage"]["per_requirement"]:
+                row.pop("unlink_classification", None)
+        mutate_json(lane_file(bundle, self.YMD, "readiness_report.json"), mut)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any("key set diverges" in p or "traceability_coverage" in p for p in lane_problems(report, self.YMD))

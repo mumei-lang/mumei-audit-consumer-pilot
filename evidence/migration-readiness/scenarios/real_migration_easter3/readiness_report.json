@@ -25,6 +25,26 @@
   ],
   "boundary": "readiness packaging only \u2014 ready_for_human_review means required evidence inputs resolve and every unresolved item is explicitly classified; it is never approval, correctness, production adequacy, business adequacy, or semantic equivalence. Open business decisions remain open and reviewer-visible. Finite host observations are bounded evidence, never host semantic equivalence.",
   "created_at": "2026-12-04",
+  "decision_classification_coverage": {
+    "closed_vocabulary_classified_rows": [
+      "R1",
+      "R10",
+      "R11",
+      "R12",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9"
+    ],
+    "note": "every requirement carries either a decision packet (open rows) or a closed-vocabulary status classification \u2014 vacuous classifications prohibited; uncovered rows are never hidden. Coverage accounting only, never approval, correctness, or adequacy evidence",
+    "packet_governed_open_rows": [],
+    "requirements_total": 12,
+    "uncovered_rows": []
+  },
   "evidence_separation": {
     "assumed_finite_observation": {
       "note": "finite host observations are bounded input-output evidence over enumerated cases \u2014 never host semantic equivalence, which remains unestablished",
@@ -36,7 +56,7 @@
     },
     "spec_refinement_open_decisions": {
       "assumed_modeling_premise_count": 3,
-      "open_decision_count": 1,
+      "open_decision_count": 0,
       "refinement_candidates": {
         "candidate_count": 1,
         "note": "empty candidate list is explicit absence of evidence-backed signals, not proof no issues exist; candidates are unreviewed review prompts",
@@ -64,22 +84,22 @@
     "refinement_candidates": {
       "path": "scenarios/real_migration_easter3/spec_refinement_candidates.json",
       "resolved": true,
-      "sha256": "11d2df73517a149ad52b1e0095a4eb5f6e794738f375a9c6b4d9f00cccf29c6b"
+      "sha256": "98f089d6a575d9de7eec62ec4e500376469793cea0254c2cc8a66a5e6393dbe1"
     },
     "requirements": {
       "path": "scenarios/real_migration_easter3/requirements.json",
       "resolved": true,
-      "sha256": "f65df67bdc98ba87d20f60caf879d079167fbdb8f2ac4ed55fe7128605729563"
+      "sha256": "0a39aa2dddbc982764f0474aa5f4bf37a1fdc53586d2df37407fd20132bb2e44"
     },
     "traceability": {
       "path": "scenarios/real_migration_easter3/agent_traceability.json",
       "resolved": true,
-      "sha256": "def1b822267ec27a79554cb4681dc9ca7d4acb93d6fb7e7fe8731b25d5c790b8"
+      "sha256": "2172dc9c69c9eda0589fa5ccc3901110f7541b53d34091a2821ad1c4fad51aec"
     },
     "validation_reqlinked": {
       "path": "scenarios/real_migration_easter3/spec_validation_current_reqlinked.json",
       "resolved": true,
-      "sha256": "6c209c783b50f93453291a7cb00124769d7359c2240a891c85fdd1310cac11cc"
+      "sha256": "c36963eb885216029cb7b12bb4dcd50e643f00cca84db43f2a533f1ce93253f5"
     }
   },
   "lane": "real_migration_easter3",
@@ -97,17 +117,7 @@
     "total_controls": 7,
     "unclassified_controls": 0
   },
-  "open_business_decisions": [
-    {
-      "business_decision": null,
-      "classification": "needs_review",
-      "decision": null,
-      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
-      "rationale": "docstring-documented, not host-enforced; formalizing as requires is a modeling decision",
-      "requirement": "year is within the documented validity range 1583..4099 for method 3",
-      "requirement_id": "R2"
-    }
-  ],
+  "open_business_decisions": [],
   "readiness": "ready_for_human_review",
   "readiness_note": "all required evidence inputs resolve digest-exact and every atomic requirement carries an explicit classification \u2014 the bundle is complete enough for a human reviewer to inspect the open decisions and trust boundaries. This is reviewer-ready packaging only, never approval.",
   "requirements": [
@@ -120,7 +130,7 @@
     },
     {
       "approval_state": "unreviewed",
-      "classification": "needs_review",
+      "classification": "formalized",
       "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
       "requirement": "year is within the documented validity range 1583..4099 for method 3",
       "requirement_id": "R2"
@@ -198,6 +208,16 @@
   ],
   "schema": "mumei-demo.migration-readiness/v0",
   "semantic_equivalence": "not_established \u2014 finite observations never upgrade to semantic equivalence",
+  "slice_evidence": {
+    "proof_certificate": {
+      "note": "no proof-certificate artifact in this lane \u2014 honest absence, never fabricated coverage",
+      "status": "not_established"
+    },
+    "vacuity_witnesses": {
+      "note": "no vacuity witness artifact in this lane \u2014 honest absence, never fabricated coverage",
+      "status": "not_established"
+    }
+  },
   "traceability_coverage": {
     "coverage_by_status": {
       "assumed": {
@@ -206,14 +226,9 @@
         "unlinked": 3
       },
       "formalized": {
-        "count": 4,
-        "linked": 2,
+        "count": 5,
+        "linked": 3,
         "unlinked": 2
-      },
-      "needs_review": {
-        "count": 1,
-        "linked": 1,
-        "unlinked": 0
       },
       "rejected": {
         "count": 4,
@@ -228,7 +243,8 @@
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-R1",
-        "status": "assumed"
+        "status": "assumed",
+        "unlink_classification": "modeling_premise_no_clause_locus"
       },
       {
         "approval_state": "unreviewed",
@@ -240,21 +256,23 @@
           }
         ],
         "requirement_id": "REQ-R2",
-        "status": "needs_review"
+        "status": "formalized"
       },
       {
         "approval_state": "unreviewed",
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-R3",
-        "status": "assumed"
+        "status": "assumed",
+        "unlink_classification": "modeling_premise_no_clause_locus"
       },
       {
         "approval_state": "unreviewed",
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-R4",
-        "status": "formalized"
+        "status": "formalized",
+        "unlink_classification": "formalized_residual_linkage_gap"
       },
       {
         "approval_state": "unreviewed",
@@ -289,44 +307,51 @@
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-R7",
-        "status": "assumed"
+        "status": "assumed",
+        "unlink_classification": "modeling_premise_no_clause_locus"
       },
       {
         "approval_state": "unreviewed",
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-R8",
-        "status": "rejected"
+        "status": "rejected",
+        "unlink_classification": "rejected_out_of_scope_by_design"
       },
       {
         "approval_state": "unreviewed",
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-R9",
-        "status": "rejected"
+        "status": "rejected",
+        "unlink_classification": "rejected_out_of_scope_by_design"
       },
       {
         "approval_state": "unreviewed",
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-R10",
-        "status": "rejected"
+        "status": "rejected",
+        "unlink_classification": "rejected_out_of_scope_by_design"
       },
       {
         "approval_state": "unreviewed",
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-R11",
-        "status": "formalized"
+        "status": "formalized",
+        "unlink_classification": "formalized_residual_linkage_gap"
       },
       {
         "approval_state": "unreviewed",
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-R12",
-        "status": "rejected"
+        "status": "rejected",
+        "unlink_classification": "rejected_out_of_scope_by_design"
       }
     ],
+    "unlink_classification_note": "every zero-link row carries an explicit unlink_classification from a closed vocabulary: rejected_out_of_scope_by_design (linkage meaningless for rejected rows), modeling_premise_no_clause_locus (assumptions about the host domain are never contract clauses), open_decision_packet_governed (open rows are governed by their decision packets), formalized_residual_linkage_gap (a formalized row whose linkage curation is decision-machinery-gated and not yet applied \u2014 a recorded residual gap, never hidden, never correctness evidence)",
     "unlinked_open_or_unformalized": [],
     "unlinked_open_or_unformalized_count": 0
   },
