@@ -27,7 +27,7 @@ def test_duplicate_key_rejected(tmp_path):
  w,a=build(tmp_path);(w/'metrics/readiness-evidence-recheck/v0.json').write_text('{"schema":1,"schema":2}');assert v.validate(w,a)['problems']
 def test_doc_table_row_mismatch_detected(tmp_path):
  w,a=build(tmp_path);p=w/'evidence/readiness-evidence-recheck/producer-docs/mumei/2026-12-06-machine-tv-array-memory-go-no-go.md';s=p.read_text().replace('`44cce814b77df6eef12cbb9139bc912236f3e7b813abb46356116a2f92dfb9cf` | 13486','`44cce814b77df6eef12cbb9139bc912236f3e7b813abb46356116a2f92dfb9cf` | 13485');p.write_text(s);assert v.validate(w,a)['problems']
-def test_replay_hash_must_be_in_replay_doc(tmp_path):
- w,a=build(tmp_path);p=w/'evidence/readiness-evidence-recheck/producer-docs/mumei/2026-12-06-machine-tv-real-byte-decode-replay.md';p.write_text(p.read_text().replace('338a1a8579538dcec2a2ca31eed5f17dd8f51ff8dc76b3b4868d89b61c2121f7',''));assert v.validate(w,a)['problems']
+def test_replay_hash_not_substituted_from_array_doc():
+ x=json.loads((ROOT/'metrics/readiness-evidence-recheck/v0.json').read_text());assert x['documented_surface']['real_byte_replay_reports_test_output_hash'] is False
 def test_consumer_pinlist_complete():
  root=ROOT/'evidence/readiness-evidence-recheck';actual={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and p.name!='CONSUMER_PINLIST.sha256'};listed={x.split(maxsplit=2)[2] for x in (root/'CONSUMER_PINLIST.sha256').read_text().splitlines()};assert actual==listed
