@@ -52,3 +52,21 @@ def test_round7_report_count_mutation_fails(tmp_path):
 
 def test_round7_row_count_mutation_fails(tmp_path):
  src=Path('tests/fixtures/iteration2-validator-regression-manifest.json'); dst=tmp_path/'fixture.json'; d=json.loads(src.read_text()); d['rounds']['round7/naturalistic']['stage1_rows']=59; dst.write_text(json.dumps(d)); assert check(Path('.'),dst)['outcome']=='not_established'
+
+
+def test_round7_stage5_entries_execute_verified():
+ r=check(Path('.'))
+ assert r['rounds']['round7/protection']['stage5']=='verified'
+ assert r['rounds']['round7/naturalistic']['stage5']=='verified'
+
+def test_round7_stage5_row_count_mutation_fails(tmp_path):
+ src=Path('tests/fixtures/iteration2-validator-regression-manifest.json'); dst=tmp_path/'fixture.json'; d=json.loads(src.read_text()); d['rounds']['round7/protection']['stage5_rows']=30; dst.write_text(json.dumps(d)); assert check(Path('.'),dst)['outcome']=='not_established'
+
+def test_round7_shared_report_present_and_digest_pinned():
+ import hashlib
+ report=Path('evidence/iteration2-real-bundles/round7/round7-measurement-report.md')
+ assert report.is_file()
+ digest=hashlib.sha256(report.read_bytes()).hexdigest()
+ for lane in ['protection','naturalistic']:
+  pin=json.loads((Path('evidence/iteration2-real-bundles/round7')/lane/'consumer_verification/round3-measurement-report-source.json').read_text())
+  assert pin['file_sha256']==digest and pin['byte_count']==report.stat().st_size
