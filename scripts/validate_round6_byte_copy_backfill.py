@@ -28,6 +28,15 @@ def measured(repo):
   for r in json.loads(p.read_text()).get('rows',[]):
    k=r.get('cohort_key') or {};rows.append((f"{k.get('id')}/run{k.get('run')}",cohort,r))
  return rows
+def generation_chain(repo):
+ try:
+  d=json.loads((repo/'evidence/iteration2-real-bundles/round6/generation_evidence.json').read_text())
+  out={}
+  for x in d.get('row_artifact_chain',[]):
+   k=x.get('cohort_key') or {};out[f"{k.get('id')}/run{k.get('run')}"]=x
+  return out
+ except Exception:return {}
+
 def validate(repo,p):
  pr=[]
  try:d=strict(p)
@@ -35,7 +44,7 @@ def validate(repo,p):
  if set(d)!=ROOT_KEYS:pr.append('exact root keys violation')
  if d.get('schema')!=S:pr.append('schema mismatch')
  if d.get('policy')!='byte_expression_identity_only':pr.append('byte-expression-only policy required')
- exp=measured(repo)
+ exp=measured(repo);chain=generation_chain(repo)
  xs=d.get('rows',[])
  if not isinstance(xs,list):pr.append('rows list required');xs=[]
  if sorted(x.get('row_id') for x in xs if isinstance(x,dict))!=sorted(x[0] for x in exp):pr.append('row coverage mismatch')
@@ -55,7 +64,9 @@ def validate(repo,p):
    key=report_row.get('cohort_key') or {}
    if meta.get('id')!=key.get('id') or meta.get('run')!=key.get('run') or cand.get('atom')!=meta.get('function'):raise ValueError('row metadata mismatch')
    ref=(report_row.get('candidate_artifact') or {}).get('sha256')
-   if ref and ref!=x['candidate']['sha256']:raise ValueError('candidate pin does not match report')
+   if not ref or ref!=x['candidate']['sha256']:raise ValueError('candidate pin does not match report')
+   cx=chain.get(rid)
+   if not cx or cx.get('candidate_sha256')!=x['candidate']['sha256'] or cx.get('prompt_sha256')!=x['prompt']['sha256']:raise ValueError('generation-evidence artifact chain mismatch')
    got=cand.get('ensures','').encode('utf-8')==meta.get('ensures','').encode('utf-8')
   except Exception as e:pr.append(f'{label}: independent recomputation failed: {e.__class__.__name__}');continue
   if x['byte_copy'] is not got:pr.append(f'{label}: byte_copy mismatch recomputed={got}')
