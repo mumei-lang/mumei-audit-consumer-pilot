@@ -26,7 +26,10 @@ def validate(repo,p):
  if ic.get('closed_comparison_outcomes')!=OUTCOMES:pr.append('comparison outcome vocabulary mismatch')
  if ic.get('producer_code_execution')!='prohibited':pr.append('producer code execution must be prohibited')
  if ic.get('semantics_comparison')!='outside_initial_scope':pr.append('semantics comparison must remain outside initial scope')
- path=pa.get('path');exists=isinstance(path,str) and (repo/path).is_file()
+ path=pa.get('path')
+ safe=isinstance(path,str) and path and not Path(path).is_absolute() and '..' not in Path(path).parts
+ if not safe:pr.append('producer artifact path unsafe')
+ exists=bool(safe and (repo/path).is_file())
  if pa.get('expected_schema')!='machine-tv-instruction-stream/v0':pr.append('expected producer schema mismatch')
  if not exists:
   if pa.get('state')!='not_established' or 'absent' not in pa.get('reason',''):pr.append('absent producer artifact must be explicit not_established')
