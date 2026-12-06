@@ -1,0 +1,31 @@
+{
+  "schema": "mumei-audit-consumer-pilot.migration-readiness-evolution-profile/v0",
+  "profile_id": "migration-readiness-additive-slice-evidence/v0",
+  "producer_schema": "mumei-demo.migration-readiness/v0",
+  "evolution_kind": "additive_exact_rederivation",
+  "prior_form_regression": "exact-form baseline retained; removing additive keys from the evolved form fails closed, and pre-evolution fixtures remain governed by their historical pins rather than rewritten",
+  "added_top_level_keys": [
+    "decision_classification_coverage",
+    "slice_evidence"
+  ],
+  "added_traceability_row_keys": [
+    "unlink_classification"
+  ],
+  "unlink_classification_by_status": {
+    "rejected": "rejected_out_of_scope_by_design",
+    "assumed": "modeling_premise_no_clause_locus",
+    "needs_review": "open_decision_packet_governed",
+    "unformalized": "open_decision_packet_governed",
+    "formalized": "formalized_residual_linkage_gap"
+  },
+  "unknown_unlink_classification": "unclassified_unlink_state",
+  "unlink_classification_note": "every zero-link row carries an explicit unlink_classification from a closed vocabulary: rejected_out_of_scope_by_design (linkage meaningless for rejected rows), modeling_premise_no_clause_locus (assumptions about the host domain are never contract clauses), open_decision_packet_governed (open rows are governed by their decision packets), formalized_residual_linkage_gap (a formalized row whose linkage curation is decision-machinery-gated and not yet applied — a recorded residual gap, never hidden, never correctness evidence)",
+  "decision_classification_note": "every requirement carries either a decision packet (open rows) or a closed-vocabulary status classification — vacuous classifications prohibited; uncovered rows are never hidden. Coverage accounting only, never approval, correctness, or adequacy evidence",
+  "slice_evidence_notes": {
+    "proof_certificate_present": "digest-binding packaging only — certificate verification is consumer re-check evidence, never producer re-verification or correctness",
+    "proof_certificate_absent": "no proof-certificate artifact in this lane — honest absence, never fabricated coverage",
+    "vacuity_witnesses_present": "digest-binding packaging only — witness re-evaluation is consumer re-check evidence; finite non-vacuity indication, never correctness",
+    "vacuity_witnesses_absent": "no vacuity witness artifact in this lane — honest absence, never fabricated coverage"
+  },
+  "boundary": "consumer-owned compatibility metadata for exact re-derivation only; never producer correctness, approval, semantic equivalence, production adequacy, or outcome-quality evidence"
+}
