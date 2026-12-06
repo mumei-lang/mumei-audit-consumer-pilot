@@ -101,7 +101,8 @@ def release_artifact_surface(root,profile):
  try:pin=strict(pin_path)
  except Exception:return {'status':'not_established','reason':'pin is not strict unique-key JSON'},[REL_PIN+': strict json unreadable']
  if pin.get('schema')!='mumei-audit-consumer-pilot.release-artifact-pin/v0':problems.append(REL_PIN+': unexpected schema')
- if pin.get('release')!='v0.7.3' or pin.get('asset')!='mumei-x86_64-unknown-linux-gnu.tar.gz' or not isinstance(pin.get('asset_sha256'),str):problems.append(REL_PIN+': release asset pin missing or malformed')
+ asset_sha=pin.get('asset_sha256');asset_size=pin.get('asset_byte_count')
+ if pin.get('release')!='v0.7.3' or pin.get('asset')!='mumei-x86_64-unknown-linux-gnu.tar.gz' or not isinstance(asset_sha,str) or len(asset_sha)!=64 or any(c not in '0123456789abcdef' for c in asset_sha) or not isinstance(asset_size,int) or isinstance(asset_size,bool) or asset_size<=0:problems.append(REL_PIN+': release asset pin missing or malformed')
  rows=pin.get('files')
  if not isinstance(rows,list):rows=[];problems.append(REL_PIN+': files is not a list')
  expected={};seen=set()

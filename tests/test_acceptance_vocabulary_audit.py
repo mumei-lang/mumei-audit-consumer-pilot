@@ -80,6 +80,12 @@ def test_release_surface_status_mutation_fails():
  d=load();d['external_surfaces']['release artifact']['status']='not_established';assert mutate(d)['outcome']=='not_established'
 def test_release_payload_count_mutation_fails():
  d=load();d['external_surfaces']['release artifact']['payload_or_process_summary']['token_counts']['verified']=699;assert mutate(d)['outcome']=='not_established'
+def test_release_pin_requires_asset_digest_and_size(tmp_path):
+ import shutil
+ src=Path('evidence/release-artifact-v0.7.3');dst=tmp_path/'evidence/release-artifact-v0.7.3';shutil.copytree(src,dst);pin=json.loads((dst/'PINNED_SOURCE.json').read_text());pin['asset_sha256']='';pin['asset_byte_count']=0;(dst/'PINNED_SOURCE.json').write_text(json.dumps(pin))
+ from scripts.validate_acceptance_vocabulary_audit import release_artifact_surface
+ profile=json.loads(Path('profiles/acceptance-vocabulary-taxonomy/v0.json').read_text());s,problems=release_artifact_surface(tmp_path,profile);assert s['status']=='not_established';assert any('release asset pin missing or malformed' in x for x in problems)
+
 def test_all_pinned_release_files_are_tracked():
  import subprocess
  pin=json.loads(Path('evidence/release-artifact-v0.7.3/PINNED_SOURCE.json').read_text());tracked=set(subprocess.check_output(['git','ls-files','evidence/release-artifact-v0.7.3/extracted-json'],text=True).splitlines());missing=[row['path'] for row in pin['files'] if 'evidence/release-artifact-v0.7.3/extracted-json/'+row['path'] not in tracked];assert not missing,missing

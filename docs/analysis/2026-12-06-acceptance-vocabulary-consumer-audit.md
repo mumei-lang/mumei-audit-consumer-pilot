@@ -70,4 +70,4 @@ The release artifact therefore structurally preserves the acceptance/payload sep
 | `profiles/acceptance-vocabulary-taxonomy/v0.json` | `7bb3aa00650bbf11921f50b378fffb7974fe9c044163a879bb3a7b26f03d8b1a` | 1700 |
 | `evidence/demo-evidence-pack/v0/PINNED_SOURCE.json` | `c819e6aef9d7d1876f89c231d97e53b9ecaf7224880117a8755f9a58f12a4360` | 5319 |
 | `evidence/release-artifact-v0.7.3/PINNED_SOURCE.json` | `3ab2cb27595bbd04199a8e57f9f6678ec30b934a6e5ddafae46c52868ae48a9a` | 16560 |
-| `scripts/validate_acceptance_vocabulary_audit.py` | `80b94934bc34d2c70164ce746e8815165d2626cfd9e31952d6f86687072e608d` | 14594 |
+| `scripts/validate_acceptance_vocabulary_audit.py` | `4a5ff83aae7acdc6583aeadc1a0ae121c582e3d16c9d4fea1f873d3359613bbe` | 14813 |
