@@ -1,0 +1,6 @@
+7f344d5baa5b8b7de4f523197368a5576109a153addb69aaf16f1ffe703b9c11  3823  2026-12-06-callee-precondition-discharge-check.md
+4b8569ce95aa829f1bef71364d694c12c4aba456122cb43d7fe8a1e23385566a  1786  2026-12-06-correction-discharge-coverage.md
+b69145630f1a710f4ebb667c2928165c2701571fc341a6c796b122b6a966dc49  6724  callee-precondition-applicability.json
+7ff6cb9cbdfd1441443b2764728c24cebd9cf142a11de7b68b0eaef557e6ae61  180774  callee-precondition-discharge-replay.json
+efb51ceee9b5558158730ea85bd0d9538d9250da0ed16df5f3008ce306ae822c  230441  demo-787.patch
+de8f5e371198bf53f73d34985c5b5486494f295cc34f37fac8334f32b77c77e6  9693  demo-788.patch
