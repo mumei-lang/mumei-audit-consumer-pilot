@@ -73,6 +73,7 @@ on:
       - scripts/validate_write_trace_recheck.py
       - scripts/validate_antecedent_correction_recheck.py
       - scripts/validate_fresh_consumer_recheck.py
+      - scripts/validate_lane_c_round4_prereg_recheck.py
       - scripts/validate_machine_tv_evidence_recheck.py
       - scripts/validate_machine_tv_extended_recheck.py
       - scripts/validate_machine_tv_clippy_regenerated_recheck.py
@@ -120,6 +121,9 @@ on:
       - evidence/fresh-consumer-recheck/**
       - metrics/fresh-consumer-recheck/**
       - docs/analysis/2026-12-06-fresh-consumer-consumer-recheck.md
+      - evidence/lane-c-round4-prereg-recheck/**
+      - metrics/lane-c-round4-prereg-recheck/**
+      - docs/analysis/2026-12-06-lane-c-round4-prereg-consumer-recheck.md
       - evidence/machine-tv-evidence-recheck/**
       - metrics/machine-tv-evidence-recheck/**
       - docs/analysis/2026-12-06-machine-tv-evidence-consumer-recheck.md
@@ -270,6 +274,7 @@ jobs:
           tests/test_write_trace_recheck.py
           tests/test_antecedent_correction_recheck.py
           tests/test_fresh_consumer_recheck.py
+          tests/test_lane_c_round4_prereg_recheck.py
           tests/test_machine_tv_evidence_recheck.py
           tests/test_machine_tv_extended_recheck.py
           tests/test_machine_tv_clippy_regenerated_recheck.py
