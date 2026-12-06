@@ -1,0 +1,31 @@
+{
+  "baseline_distribution": {
+    "artifacts": [
+      {
+        "byte_count": 6172,
+        "path": "metrics/adoption-noise-longitudinal/v0.json",
+        "sha256": "1700ff513b1bbf9da9a7bdae3af7c61b792f0f7e6afb157755a24505ed6be94b"
+      }
+    ],
+    "frozen": true
+  },
+  "boundary": "threshold pre-registration structure only; no numeric threshold is set, no evaluation pass/fail is enabled, and never correctness, adequacy, adoption success, productivity, semantic equivalence, lane reliability, or outcome-quality evidence",
+  "created_before_evaluation_use": true,
+  "evaluation_exclusion": {
+    "baseline_observations": [
+      "round1",
+      "round2",
+      "round3",
+      "round4",
+      "round5",
+      "round6",
+      "round7-protection",
+      "round7-naturalistic"
+    ],
+    "disjointness_rule": "baseline and evaluation observation identifiers must have empty intersection",
+    "evaluation_observations": []
+  },
+  "metric_thresholds": [],
+  "modification_policy": "any threshold change requires a new versioned artifact and never edits the historical artifact",
+  "schema": "mumei-audit-consumer-pilot.adoption-noise-threshold-preregistration/v0"
+}
