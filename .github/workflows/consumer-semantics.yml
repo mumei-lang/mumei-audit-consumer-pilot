@@ -85,6 +85,7 @@ jobs:
           tests/test_instrumentation_events.py
           tests/test_measurement_series_index.py
           tests/test_schema_registry_crosscheck.py
+          tests/test_schema_registry_crosscheck_tracking.py
           tests/test_spec_exit_metrics.py
           tests/test_machine_tv_instruction_stream_interface.py
           tests/test_round6_byte_copy_backfill.py
