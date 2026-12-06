@@ -30,11 +30,13 @@
   "surface": "mumei-agent human audit lane wiring",
   "wiring_evidence": {
     "doc_acknowledges_old_pin": true,
+    "doc_git_blob_match": true,
     "doc_output_surface_boundary": true,
     "fingerprint_assertion": true,
     "hypothesis_count_assertion": true,
     "production_finalize_path": true,
     "production_human_format_path": true,
+    "test_git_blob_match": true,
     "test_name_present": true,
     "verified_count_assertion": true
   }
