@@ -16,7 +16,9 @@
       "fully_established": true
     },
     "first_success_only_selection_disclosure": {
-      "fully_established": true
+      "fully_established": false,
+      "partially_established": true,
+      "reason": "the vendored log records no post-success invocations, but early measurement invocations predate the log, so measurement-wide first-success-only behavior is not byte-established"
     },
     "retry_counts_independently_verifiable": {
       "fully_established": false,
@@ -38,9 +40,9 @@
   },
   "schema": "mumei-audit-consumer-pilot.lane-c-runner-log-recheck/v0",
   "selection_effect": {
-    "exactly_one_success_rows": 16,
-    "first_success_only_enforced": true,
-    "not_measured_rows_without_success": 5
+    "exactly_one_success_rows_in_vendored_log": 16,
+    "no_post_success_invocations_in_vendored_log": true,
+    "not_measured_rows_without_success_in_vendored_log": 5
   },
   "specimen_count": 21,
   "specimens": [

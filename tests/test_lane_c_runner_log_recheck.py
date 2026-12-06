@@ -47,3 +47,7 @@ def test_final_success_does_not_assume_attempt_number_across_batches():
  raw=v.parse_status('py-01-expense-tracker fail attempt1 rc=1\npy-01-expense-tracker ok attempt1\n',['py-01-expense-tracker'])
  assert raw['py-01-expense-tracker']['success_attempt_numbers']==[1]
  assert raw['py-01-expense-tracker']['post_success_invocations']==0
+
+def test_first_success_claim_is_partial_not_measurement_wide():
+ x=load();claim=x['producer_claim_assessment']['first_success_only_selection_disclosure'];assert claim['fully_established'] is False;assert claim['partially_established'] is True;assert 'predate the log' in claim['reason']
+ assert x['selection_effect']['no_post_success_invocations_in_vendored_log'] is True
