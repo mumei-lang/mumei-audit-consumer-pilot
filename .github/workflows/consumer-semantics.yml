@@ -58,6 +58,10 @@ on:
       - evidence/demo-evidence-pack/v0/pack/**
       - evidence/release-artifact-v0.7.3/extracted-json/**
       - scripts/validate_acceptance_vocabulary_audit.py
+      - scripts/validate_lane_c_runner_log_recheck.py
+      - evidence/lane-c-runner-log-recheck/**
+      - metrics/lane-c-runner-log-recheck/**
+      - docs/analysis/2026-12-06-lane-c-runner-log-consumer-recheck.md
       - profiles/acceptance-vocabulary-taxonomy/**
       - metrics/acceptance-vocabulary-audit/**
       - docs/analysis/2026-12-06-acceptance-vocabulary-consumer-audit.md
@@ -83,6 +87,7 @@ jobs:
           tests/test_acceptance_vocabulary_mapping.py
           tests/test_acceptance_vocabulary_canonicalization.py
           tests/test_acceptance_vocabulary_audit.py
+          tests/test_lane_c_runner_log_recheck.py
           tests/test_adoption_noise_gate.py
           tests/test_adoption_noise_longitudinal.py
           tests/test_adoption_noise_threshold_preregistration.py
