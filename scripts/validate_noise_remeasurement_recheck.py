@@ -15,7 +15,9 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def compute(repo):
  root=repo/R;problems=[];pin={}
  for line in (root/'CONSUMER_PINLIST.sha256').read_text().splitlines():
-  h,b,n=line.split(maxsplit=2);p=root/'producer-docs'/n;ok=p.is_file() and sha(p)==h and len(p.read_bytes())==int(b);pin[n]={'sha256':sha(p) if p.is_file() else None,'expected_sha256':h,'bytes':len(p.read_bytes()) if p.is_file() else 0,'expected_bytes':int(b),'match':ok}
+  h,b,n=line.split(maxsplit=2)
+  if n in pin:problems.append('duplicate consumer pinlist entry '+n)
+  p=root/'producer-docs'/n;ok=p.is_file() and sha(p)==h and len(p.read_bytes())==int(b);pin[n]={'sha256':sha(p) if p.is_file() else None,'expected_sha256':h,'bytes':len(p.read_bytes()) if p.is_file() else 0,'expected_bytes':int(b),'match':ok}
   if not ok:problems.append('producer doc pin mismatch '+n)
  texts={n:(root/'producer-docs'/n).read_text() for n in DOCS}
  hexes=re.findall(r'`([0-9a-f]{64})`',texts['2026-12-06-post-noise-batch-remeasurement.md']+texts['2026-12-06-type-context-remeasurement.md'])

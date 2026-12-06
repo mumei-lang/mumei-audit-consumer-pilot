@@ -22,3 +22,7 @@ def test_inventory():
  r=v.validate(ROOT,ART);assert r['inventory']['producer_docs']==3;assert r['inventory']['raw_bytes_available'] is False;assert r['inventory']['not_established_rechecks']==3
 def test_boundary():
  x=json.loads(ART.read_text());assert 'never correctness' in x['boundary'] and 'false-alarm-zero' in x['boundary']
+
+def test_duplicate_pinlist_entry_rejected(tmp_path):
+ import shutil
+ w=tmp_path/'repo';shutil.copytree(ROOT/'evidence/noise-remeasurement-recheck',w/'evidence/noise-remeasurement-recheck');p=w/'evidence/noise-remeasurement-recheck/CONSUMER_PINLIST.sha256';first=p.read_text().splitlines()[0];p.write_text(first+'\n'+p.read_text());assert v.validate(w,ART)['outcome']=='not_established'
