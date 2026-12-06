@@ -39,3 +39,11 @@ def test_duplicate_table_rows_fail_closed():
  import scripts.validate_lane_c_runner_log_recheck as v
  rows,dups=v.parse_table('| py-01-expense-tracker | 1 | 1 | |\n| py-01-expense-tracker | 2 | final | |\n')
  assert dups==['py-01-expense-tracker'] and rows['py-01-expense-tracker']['counted_attempts']==1
+
+def test_final_success_does_not_assume_attempt_number_across_batches():
+ import scripts.validate_lane_c_runner_log_recheck as v
+ # Batch-local attempt counters reset to 1; a final-phase first-attempt success
+ # is not evidence of selection by itself and must not be rejected mechanically.
+ raw=v.parse_status('py-01-expense-tracker fail attempt1 rc=1\npy-01-expense-tracker ok attempt1\n',['py-01-expense-tracker'])
+ assert raw['py-01-expense-tracker']['success_attempt_numbers']==[1]
+ assert raw['py-01-expense-tracker']['post_success_invocations']==0

@@ -102,7 +102,7 @@ def scan(root):
    if r.get('post_success_invocations')!=0:success_consistent=False;problems.append(spec+': invocation after first success')
    nums=r.get('success_attempt_numbers',[])
    if success_text=='1' and nums!=[1]:success_consistent=False;problems.append(spec+': first-attempt success mismatch')
-   if success_text=='final' and (not nums or nums[0]<=1 or not r.get('event_sequence','').endswith('O')):success_consistent=False;problems.append(spec+': final-success shape mismatch')
+   if success_text=='final' and not r.get('event_sequence','').endswith('O'):success_consistent=False;problems.append(spec+': final-success shape mismatch')
   elif r.get('success_events')!=0:problems.append(spec+': not_measured row has success event')
   specimens.append({'specimen':spec,'table_counted_attempts':t['counted_attempts'],'minimum_only':plus,'raw_log_invocations':r.get('raw_invocations'),'count_relation':count_relation,'successful_attempt_text':success_text,'success_attempt_numbers':r.get('success_attempt_numbers'),'not_measured':is_not,'not_measured_markers':r.get('not_measured_markers'),'post_success_invocations':r.get('post_success_invocations'),'event_sequence':r.get('event_sequence'),'notes':t['notes']})
  if measured!=16 or len(not_measured)!=5:problems.append('table completion split mismatch')
