@@ -44,13 +44,16 @@ def scan_file(path,profile):
  problems=[];doc=strict(path,problems)
  if doc is None:return {"file":str(path),"problems":problems,"canonical":0,"aliases":{},"unmapped":[]}
  vals=[];walk(doc,"",vals)
- canonical=0;aliases={};unmapped=[]
+ canonical=0;aliases={};unmapped=[];actions=[]
+ lower={x.lower():x for x in profile["canonical_tokens"]}
  for p,v in vals:
   if v in profile["canonical_tokens"]:canonical+=1
-  elif v in profile["aliases"]:aliases[v]=aliases.get(v,0)+1
-  elif v.lower() in {x.lower() for x in profile["canonical_tokens"]}:unmapped.append({"path":p,"token":v,"reason":"case drift"})
+  elif v in profile["aliases"]:
+   aliases[v]=aliases.get(v,0)+1;actions.append({"path":p,"from":v,"to":profile["aliases"][v],"action":"report_only_canonicalize"})
+  elif v.lower() in lower:
+   unmapped.append({"path":p,"token":v,"reason":"case drift"});actions.append({"path":p,"from":v,"to":lower[v.lower()],"action":"report_only_case_canonicalize"})
   else:unmapped.append({"path":p,"token":v,"reason":"unmapped token"})
- return {"file":str(path),"problems":problems,"canonical":canonical,"aliases":aliases,"unmapped":unmapped,"status_tokens":len(vals)}
+ return {"file":str(path),"problems":problems,"canonical":canonical,"aliases":aliases,"unmapped":unmapped,"migration_actions":actions,"status_tokens":len(vals)}
 def validate(profile_path):
  problems=[];doc=strict(profile_path,problems)
  if doc is not None:problems.extend(validate_profile(doc))
