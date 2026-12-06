@@ -84,6 +84,7 @@ jobs:
           tests/test_fresh_adopter_path.py
           tests/test_suppression_provenance.py
           tests/test_instrumentation_events.py
+          tests/test_b5_instrumentation_coverage.py
           tests/test_measurement_series_index.py
           tests/test_schema_registry_crosscheck.py
           tests/test_schema_registry_crosscheck_tracking.py

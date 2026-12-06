@@ -94,9 +94,11 @@
     {
       "element": "b5_instrumentation",
       "evidence_references": [
-        "scripts/instrumentation_events.py"
+        "scripts/instrumentation_events.py",
+        "metrics/b5-instrumentation-coverage/v0.json",
+        "scripts/validate_b5_instrumentation_coverage.py"
       ],
-      "reason": "phase-1 event machinery exists; full pipeline coverage not established",
+      "reason": "consumer re-check span is instrumented; producer/pre-consumer spans are explicitly inventoried as uninstrumented because consumer-pilot lacks execution event bytes for those stages",
       "state": "partial"
     },
     {
