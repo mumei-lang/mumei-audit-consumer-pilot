@@ -1,0 +1,93 @@
+{
+  "producer_claim_assessment": {
+    "boundary": "structural evidence-chain consistency only; replay outcome narratives remain unverified where machine-readable reports are absent; never correctness, adequacy, defect-detection quality, approval, semantic equivalence, or outcome-quality evidence",
+    "producer_escalation_required": true,
+    "reconstruction_reports_committed": false,
+    "replay_outcome_counts_independently_verifiable": false,
+    "ts01_d07_run2_consumer_observation": {
+      "artifact_row_reference": "rows[id=TS01-D07,run=2]",
+      "buggy_outcome": "inconclusive",
+      "fixed_outcome": "inconclusive",
+      "is_correct_behavior": false,
+      "is_false_acceptance": false
+    },
+    "ts01_d07_run2_false_acceptance_claim_supported": false,
+    "ts03_d09_false_acceptance_labels_supported": true
+  },
+  "rounds": {
+    "round4": {
+      "executor_pin_matches": true,
+      "measured_rows": 41,
+      "port_count": 41,
+      "port_count_expected": 41,
+      "producer_claimed_replay": {
+        "diverged": 3,
+        "not_established": 0,
+        "reproduced": 31,
+        "rows_replayed": 34
+      },
+      "replay_outcome_counts_independently_verifiable": false,
+      "replay_outcome_counts_not_verifiable_reason": "machine-readable reconstruction reports are not committed in the producer repository or vendored evidence; narrative counts cannot be byte-verified",
+      "report_row_count": 34,
+      "report_row_count_expected": 34,
+      "report_row_keys_unique": true,
+      "report_rows_subset_of_ports": true,
+      "ts01_d07_run2_recorded": null,
+      "ts03_d09_recorded_false_acceptance_count": 3,
+      "z3_libz3_sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4",
+      "z3_pin_matches": true
+    },
+    "round5": {
+      "executor_pin_matches": true,
+      "measured_rows": 41,
+      "port_count": 41,
+      "port_count_expected": 41,
+      "producer_claimed_replay": {
+        "diverged": 3,
+        "not_established": 0,
+        "reproduced": 28,
+        "rows_replayed": 31
+      },
+      "replay_outcome_counts_independently_verifiable": false,
+      "replay_outcome_counts_not_verifiable_reason": "machine-readable reconstruction reports are not committed in the producer repository or vendored evidence; narrative counts cannot be byte-verified",
+      "report_row_count": 31,
+      "report_row_count_expected": 31,
+      "report_row_keys_unique": true,
+      "report_rows_subset_of_ports": true,
+      "ts01_d07_run2_recorded": null,
+      "ts03_d09_recorded_false_acceptance_count": 3,
+      "z3_libz3_sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4",
+      "z3_pin_matches": true
+    },
+    "round6": {
+      "executor_pin_matches": true,
+      "measured_rows": 75,
+      "port_count": 75,
+      "port_count_expected": 75,
+      "producer_claimed_replay": {
+        "diverged": 6,
+        "not_established": 0,
+        "reproduced": 25,
+        "rows_replayed": 31
+      },
+      "replay_outcome_counts_independently_verifiable": false,
+      "replay_outcome_counts_not_verifiable_reason": "machine-readable reconstruction reports are not committed in the producer repository or vendored evidence; narrative counts cannot be byte-verified",
+      "report_row_count": 31,
+      "report_row_count_expected": 31,
+      "report_row_keys_unique": true,
+      "report_rows_subset_of_ports": true,
+      "ts01_d07_run2_recorded": {
+        "artifact_row_reference": "rows[id=TS01-D07,run=2]",
+        "buggy_outcome": "inconclusive",
+        "fixed_outcome": "inconclusive",
+        "is_correct_behavior": false,
+        "is_false_acceptance": false
+      },
+      "ts03_d09_recorded_false_acceptance_count": 5,
+      "z3_libz3_sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4",
+      "z3_pin_matches": true
+    }
+  },
+  "schema": "mumei-audit-consumer-pilot.replay-sidecar-recheck/v0",
+  "surface": "replay sidecar reconstruction evidence"
+}
