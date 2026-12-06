@@ -1,0 +1,106 @@
+{
+  "boundary": "independent byte and aggregate correction recomputation only; never lint correctness, detection adequacy, guardrail approval, defect truth, implementation correctness, productivity, or outcome-quality evidence",
+  "checks": {
+    "artifact_count_20": true,
+    "both_right_range_exact": true,
+    "case_count_71": true,
+    "doc_bytes": true,
+    "doc_corrected_claims_present": true,
+    "doc_digest": true,
+    "matrix_bytes": true,
+    "matrix_digest": true,
+    "matrix_exact_rederivation": true,
+    "matrix_pin_in_doc": true,
+    "matrix_schema": true,
+    "matrix_source": true,
+    "original_evaluation_bytes": true,
+    "original_evaluation_digest": true,
+    "patch_bytes": true,
+    "patch_digest": true,
+    "py03_correction_exact": true,
+    "py03_round3_absent": true,
+    "py04_12of12_detected": true,
+    "sol03_correction_exact": true
+  },
+  "corrected_statistics": {
+    "both_right_max": {
+      "artifact": "initial/round1-armA",
+      "fired": 16,
+      "rows": 51
+    },
+    "both_right_min": {
+      "artifact": "initial/round2-armB",
+      "fired": 10,
+      "rows": 49
+    },
+    "py03": {
+      "clean": [
+        "initial/round1-armA",
+        "initial/round2-armA",
+        "initial/round3-armA",
+        "initial/round3-armB",
+        "initial/round4-armA",
+        "initial/round4-armB",
+        "initial/round5-armA",
+        "replication/round1-armA",
+        "replication/round1-armB",
+        "replication/round2-armA",
+        "replication/round2-armB",
+        "replication/round3-armA",
+        "replication/round3-armB",
+        "replication/round4-armA",
+        "replication/round4-armB",
+        "replication/round5-armA"
+      ],
+      "detected": [
+        "initial/round1-armB",
+        "initial/round5-armB",
+        "replication/round5-armB"
+      ],
+      "fa_total": 19,
+      "rounds": [
+        1,
+        5
+      ]
+    },
+    "py04_detected_fraction": "12/12",
+    "sol03": {
+      "clean": [
+        "initial/round1-armA",
+        "initial/round1-armB",
+        "initial/round4-armA",
+        "replication/round4-armA",
+        "replication/round4-armB"
+      ],
+      "detected": [
+        "initial/round2-armA",
+        "initial/round3-armB",
+        "initial/round4-armB",
+        "replication/round1-armA",
+        "replication/round2-armA",
+        "replication/round3-armA",
+        "replication/round3-armB",
+        "replication/round5-armA",
+        "replication/round5-armB"
+      ],
+      "fa_total": 14,
+      "rounds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  },
+  "inventory": {
+    "artifact_count": 20,
+    "case_count": 71
+  },
+  "producer_patch": {
+    "bytes": 178833,
+    "merge_commit": "f1076be247e3f774a70491ada70d0956a5b1e134",
+    "sha256": "234993815ad72b648e3a40225fa8e99d7dd25fb1e0d5ebd7ccf4aef280f99a6d"
+  },
+  "schema": "mumei-audit-consumer-pilot.antecedent-correction-recheck/v0"
+}
