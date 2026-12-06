@@ -1,0 +1,12 @@
+{
+  "divide": {
+    "proof_hash": "37d8a57f212e012f568c3930e8c7b734d38e80e00e101ca65f17fae140aad325",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796547186s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  }
+}

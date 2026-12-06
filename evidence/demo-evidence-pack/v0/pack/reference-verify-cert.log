@@ -1,0 +1,11 @@
+🔍 Mumei verify-cert: checking '/home/ubuntu/repos/mumei-demo-main-clean/reports/ci_evidence_pack/20261206T085303Z/evidence-pack/reference.proof.json' against '/home/ubuntu/repos/mumei-demo-main-clean/scenarios/ci_evidence_pack/reference/safe_divide.mm'...
+  ✅ divide: proven
+      proof_hash: e5e7dccc342c8449cbc9493f59b25f0c0b800b7b0df34309a22814be29b734e4
+      requires: count != 0
+      ensures: true
+
+Certificate: /home/ubuntu/repos/mumei-demo-main-clean/reports/ci_evidence_pack/20261206T085303Z/evidence-pack/reference.proof.json (generated 2026-12-06T08:53:06Z by mumei v0.7.3)
+Certificate hash: ef89d3480639ca24259c083d574ff8da71d0b7bc3ec1ea140004fba42148df1f
+  ✅ certificate_hash recomputed: match
+All verified: true
+Results: 1 proven, 0 trusted (body not checked), 0 changed, 0 dependency_changed, 0 dependency_unchecked, 0 unproven, 0 axiom_rejected, 0 missing

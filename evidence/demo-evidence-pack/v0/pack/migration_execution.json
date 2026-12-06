@@ -1,0 +1,189 @@
+{
+  "artifact_paths": {
+    "generated_artifacts": "/home/ubuntu/repos/mumei-demo-main-clean/reports/ci_evidence_pack/20261206T085303Z/evidence-pack/migration_execution.migration-execution",
+    "migration_execution": "/home/ubuntu/repos/mumei-demo-main-clean/reports/ci_evidence_pack/20261206T085303Z/evidence-pack/migration_execution.json"
+  },
+  "audit": {
+    "finding_counts": {
+      "code": 1,
+      "confirmed": 0,
+      "errors": 0,
+      "model_limitations": 0,
+      "spec": 0
+    },
+    "migration_candidate_count": 1,
+    "success": false,
+    "verification_status": "refuted"
+  },
+  "candidates": [
+    {
+      "contract_erosion": {
+        "atom_count": 0,
+        "atoms": [],
+        "checked": false,
+        "eroded_atom_count": 0,
+        "reason": "contract text is unchanged",
+        "source": "migration_execution_core_recheck",
+        "status": "skipped_no_change",
+        "summary": null
+      },
+      "contract_provenance": {
+        "content_changed": false,
+        "contract_clauses_changed": false,
+        "ensures_delta": {
+          "added": [],
+          "removed": []
+        },
+        "final_ensures": [
+          "true"
+        ],
+        "final_requires": [
+          "count != 0"
+        ],
+        "final_sha256": "7556e08c184eca3ac4560fa8b8f545297f8a60777c1fc908333fa760381aa173",
+        "original_ensures": [
+          "true"
+        ],
+        "original_requires": [
+          "count != 0"
+        ],
+        "original_skeleton_sha256": "7556e08c184eca3ac4560fa8b8f545297f8a60777c1fc908333fa760381aa173",
+        "requires_delta": {
+          "added": [],
+          "removed": []
+        }
+      },
+      "evidence_blockers": [],
+      "execution_state": "ready_for_human_review",
+      "extracted_contract": {
+        "ensures": [
+          "true"
+        ],
+        "generated_contract_sha256": "7556e08c184eca3ac4560fa8b8f545297f8a60777c1fc908333fa760381aa173",
+        "requires": [
+          "count != 0"
+        ],
+        "string_literals_present": false,
+        "string_literals_redacted": false,
+        "trusted_atom_declarations": [],
+        "weak_true_contract": false
+      },
+      "function_name": "divide",
+      "generated_mm": {
+        "healed_source_path": "/home/ubuntu/repos/mumei-demo-main-clean/scenarios/ci_evidence_pack/src/divide-1caaf181f69d.mm",
+        "origin": "healed_file",
+        "path": "/home/ubuntu/repos/mumei-demo-main-clean/reports/ci_evidence_pack/20261206T085303Z/evidence-pack/migration_execution.migration-execution/divide-7556e08c184e.mm",
+        "sha256": "7556e08c184eca3ac4560fa8b8f545297f8a60777c1fc908333fa760381aa173"
+      },
+      "heal": {
+        "attempted": true,
+        "errors": [],
+        "healed_file": "/home/ubuntu/repos/mumei-demo-main-clean/scenarios/ci_evidence_pack/src/divide-1caaf181f69d.mm"
+      },
+      "operational_errors": [],
+      "review_required": true,
+      "selection": {
+        "reason": "Python function `divide` can divide by `count` without a non-zero contract (Z3 counterexample: count=0)",
+        "selected": true
+      },
+      "source_provenance": {
+        "audit_priority": "high",
+        "language": "python",
+        "migration_hint_index": 0,
+        "path": "/home/ubuntu/repos/mumei-demo-main-clean/scenarios/ci_evidence_pack/src/ledger.py",
+        "sha256": "e3faa0964e35e638ec5d11eb835e278a95c6653c130171aae66538a7846e4c6d"
+      },
+      "unbound_audit_diagnostics": {
+        "binding": {
+          "generated_mm_sha256": null,
+          "reason": "entries come from host-code audit lanes, not execution of the generated/healed .mm artifact",
+          "status": "not_bound_to_generated_mm"
+        },
+        "entries": [],
+        "reason": "audit did not produce native-replay or body-port diagnostics for this function",
+        "semantics": "diagnostic evidence only; not semantic-equivalence proof",
+        "status": "not_available"
+      },
+      "verification": {
+        "attempted": true,
+        "contract_proved": true,
+        "diagnostics": [
+          "success",
+          "Verified safe."
+        ],
+        "operational_error": null,
+        "proof_certificate": {
+          "path": "/home/ubuntu/repos/mumei-demo-main-clean/reports/ci_evidence_pack/20261206T085303Z/evidence-pack/migration_execution.migration-execution/divide-7556e08c184e.proof.json",
+          "sha256": "339c4aac2a9131384996b284597966f5961c6476b6b778ccb0e7d2066e2a487a",
+          "written": true
+        },
+        "sarif": {
+          "path": "/home/ubuntu/repos/mumei-demo-main-clean/reports/ci_evidence_pack/20261206T085303Z/evidence-pack/migration_execution.migration-execution/divide-7556e08c184e/report.sarif",
+          "sha256": "d8c525da11f85acb4c356a85f7e977ddc5fca20097511e53d267ea1fb16166f6",
+          "written": true
+        },
+        "status": "success",
+        "success": true
+      }
+    }
+  ],
+  "edge_classification": {
+    "edges": [
+      {
+        "basis": "digest pins the exact input bytes; identity only, never semantic content",
+        "class": "content_identity",
+        "edge": "source_digest_binding",
+        "endpoints": "host source file -> recorded source.sha256"
+      },
+      {
+        "basis": "joined by function name and source span by construction; not proven",
+        "class": "assumed_correspondence",
+        "edge": "extraction_linkage",
+        "endpoints": "host function -> extracted spec / migration hint"
+      },
+      {
+        "basis": "skeleton is producer-generated from the extracted spec; correspondence to host behavior is not established",
+        "class": "assumed_correspondence",
+        "edge": "migration_output_linkage",
+        "endpoints": "migration hint -> generated .mm skeleton artifact"
+      },
+      {
+        "basis": "the verdict is the producer verifier's own descriptor for the skeleton as written, digest-bound but not independently recomputed here",
+        "class": "producer_declared",
+        "edge": "skeleton_verification_verdict",
+        "endpoints": "generated .mm skeleton -> verification verdict recorded per candidate"
+      }
+    ],
+    "metadata_provenance": "producer_declared",
+    "note": "producer_classification metadata is producer_declared input, additive and optional. It never upgrades or replaces consumer-pinned edge classifications: absence means not_established, unknown vocabulary fails closed consumer-side, and no value here is evidence of host semantic equivalence, business adequacy, approval, or whole-file migration readiness.",
+    "taxonomy_source": "mumei-demo/scripts/evidence_edges.py",
+    "taxonomy_version": "consumer-taxonomy-sha256:3778e500a69f2047"
+  },
+  "evidence_boundary": [
+    "A verified generated .mm skeleton proves only the skeleton contract as written; it is not proof that host-language code implements the same behavior.",
+    "Behavioral replay, native execution, and body-port entries are diagnostic evidence only and are not semantic-equivalence proof or formal verdicts.",
+    "Weak true/true contracts and trusted atom declarations remain blockers for human review even when verification succeeds.",
+    "Credential-like comparison/assignment literals, known token formats, and environment secret values are redacted in recorded contract clauses and block generated .mm artifact copying; non-secret string literals remain diagnostic contract content."
+  ],
+  "generated_at": "2026-12-06T08:53:06Z",
+  "operational_errors": [],
+  "schema": "mumei.migration-execution/v1",
+  "selection": {
+    "basis": "all audit migration_hints candidates",
+    "missing_requested_functions": [],
+    "requested_functions": []
+  },
+  "source": {
+    "kind": "file",
+    "language": "python",
+    "path": "/home/ubuntu/repos/mumei-demo-main-clean/scenarios/ci_evidence_pack/src/ledger.py",
+    "sha256": "e3faa0964e35e638ec5d11eb835e278a95c6653c130171aae66538a7846e4c6d"
+  },
+  "summary": {
+    "blocked": 0,
+    "candidate_count": 1,
+    "operational_error": 0,
+    "ready_for_human_review": 1,
+    "review_required": true
+  }
+}
