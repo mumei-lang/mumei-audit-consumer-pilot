@@ -1,0 +1,973 @@
+{
+  "assumed_correspondence_policy": {
+    "accepted_without_consumer_opt_in": false,
+    "assumed_edges_in_scope": 0
+  },
+  "boundary": "trust stratification inventory only; post-hoc chain linkage resolution is not original capture; independent recomputation is finite structural evidence, never correctness, semantic equivalence, translation correctness, approval, production readiness, or outcome-quality evidence",
+  "final_state_evidence": {
+    "execution_log_chain_recheck": {
+      "byte_count": 7943,
+      "path": "metrics/execution-log-chain-recheck/v0.json",
+      "sha256": "d21ad1b988740a6e6183442a7a7b971bf29b66970fb193c2a606eed077aa634d"
+    },
+    "replay_sidecar_recheck": {
+      "byte_count": 9157,
+      "path": "metrics/replay-sidecar-recheck/v0.json",
+      "sha256": "2bda8b9f177ec6409953daf9fbb6e286a3cea3fd7f0d6d689c80a25aa839c981"
+    },
+    "round7_byte_import_recheck": {
+      "byte_count": 4065,
+      "path": "metrics/round7-byte-import-recheck/v0.json",
+      "sha256": "e61229821ef66d99f4b47392386393ac8c2418720d999140d0fb3b99b0a2349d"
+    }
+  },
+  "final_state_inventory": {
+    "current_gap_count": 5,
+    "fully_closed_without_residual_boundary": 0,
+    "insufficient_support_gap_remains": 0,
+    "narrowed_but_gap_remains": 5,
+    "original_links_not_established": 10,
+    "resolved_at_posthoc_chain_linkage_level": 5
+  },
+  "independent_recomputation": [
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-plan-manifest",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "plan",
+        "candidates-manifest",
+        "stage1-result"
+      ],
+      "from_artifact": "plan",
+      "join_id": "round4-real-v0",
+      "subject": "round",
+      "taxonomy": "finite_observation",
+      "to_artifact": "candidates-manifest"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-generation-manifest",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "generation-evidence",
+        "candidates-manifest",
+        "stage1-result"
+      ],
+      "from_artifact": "generation-evidence",
+      "join_id": "round4-real-v0",
+      "subject": "round",
+      "taxonomy": "finite_observation",
+      "to_artifact": "candidates-manifest"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-training",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-training",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "join_id": "round4-real-v0",
+      "subject": "round",
+      "taxonomy": "finite_observation",
+      "to_artifact": "report-training"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-held_out",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-held_out",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "join_id": "round4-real-v0",
+      "subject": "round",
+      "taxonomy": "finite_observation",
+      "to_artifact": "report-held_out"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-auxiliary",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-auxiliary",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "join_id": "round4-real-v0",
+      "subject": "round",
+      "taxonomy": "finite_observation",
+      "to_artifact": "report-auxiliary"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-confirmatory",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-confirmatory",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "join_id": "round4-real-v0",
+      "subject": "round",
+      "taxonomy": "finite_observation",
+      "to_artifact": "report-confirmatory"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-plan-manifest",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "plan",
+        "candidates-manifest",
+        "stage1-result"
+      ],
+      "from_artifact": "plan",
+      "join_id": "round5-real-v0",
+      "subject": "round",
+      "taxonomy": "finite_observation",
+      "to_artifact": "candidates-manifest"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-generation-manifest",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "generation-evidence",
+        "candidates-manifest",
+        "stage1-result"
+      ],
+      "from_artifact": "generation-evidence",
+      "join_id": "round5-real-v0",
+      "subject": "round",
+      "taxonomy": "finite_observation",
+      "to_artifact": "candidates-manifest"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-training",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-training",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "join_id": "round5-real-v0",
+      "subject": "round",
+      "taxonomy": "finite_observation",
+      "to_artifact": "report-training"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-held_out",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-held_out",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "join_id": "round5-real-v0",
+      "subject": "round",
+      "taxonomy": "finite_observation",
+      "to_artifact": "report-held_out"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-auxiliary",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-auxiliary",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "join_id": "round5-real-v0",
+      "subject": "round",
+      "taxonomy": "finite_observation",
+      "to_artifact": "report-auxiliary"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-confirmatory",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-confirmatory",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "join_id": "round5-real-v0",
+      "subject": "round",
+      "taxonomy": "finite_observation",
+      "to_artifact": "report-confirmatory"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-plan-manifest",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "plan",
+        "candidates-manifest",
+        "stage1-result"
+      ],
+      "from_artifact": "plan",
+      "join_id": "round6-real-v0",
+      "subject": "round",
+      "taxonomy": "finite_observation",
+      "to_artifact": "candidates-manifest"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-generation-manifest",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "generation-evidence",
+        "candidates-manifest",
+        "stage1-result"
+      ],
+      "from_artifact": "generation-evidence",
+      "join_id": "round6-real-v0",
+      "subject": "round",
+      "taxonomy": "finite_observation",
+      "to_artifact": "candidates-manifest"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-training",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-training",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "join_id": "round6-real-v0",
+      "subject": "round",
+      "taxonomy": "finite_observation",
+      "to_artifact": "report-training"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-held_out",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-held_out",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "join_id": "round6-real-v0",
+      "subject": "round",
+      "taxonomy": "finite_observation",
+      "to_artifact": "report-held_out"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-plan-manifest",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "plan",
+        "candidates-manifest",
+        "stage1-result"
+      ],
+      "from_artifact": "plan",
+      "join_id": "round7-protection-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "candidates-manifest"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-generation-manifest",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "generation-evidence",
+        "candidates-manifest",
+        "stage1-result"
+      ],
+      "from_artifact": "generation-evidence",
+      "join_id": "round7-protection-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "candidates-manifest"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-training",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-training",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "join_id": "round7-protection-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "report-training"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-training-shared-report",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "report-training",
+        "shared-measurement-report",
+        "stage5-result"
+      ],
+      "from_artifact": "report-training",
+      "join_id": "round7-protection-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "shared-measurement-report"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-held_out",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-held_out",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "join_id": "round7-protection-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "report-held_out"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-held_out-shared-report",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "report-held_out",
+        "shared-measurement-report",
+        "stage5-result"
+      ],
+      "from_artifact": "report-held_out",
+      "join_id": "round7-protection-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "shared-measurement-report"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-auxiliary",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-auxiliary",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "join_id": "round7-protection-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "report-auxiliary"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-auxiliary-shared-report",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "report-auxiliary",
+        "shared-measurement-report",
+        "stage5-result"
+      ],
+      "from_artifact": "report-auxiliary",
+      "join_id": "round7-protection-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "shared-measurement-report"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-plan-manifest",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "plan",
+        "candidates-manifest",
+        "stage1-result"
+      ],
+      "from_artifact": "plan",
+      "join_id": "round7-naturalistic-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "candidates-manifest"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-generation-manifest",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "generation-evidence",
+        "candidates-manifest",
+        "stage1-result"
+      ],
+      "from_artifact": "generation-evidence",
+      "join_id": "round7-naturalistic-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "candidates-manifest"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-training",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-training",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "join_id": "round7-naturalistic-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "report-training"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-training-shared-report",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "report-training",
+        "shared-measurement-report",
+        "stage5-result"
+      ],
+      "from_artifact": "report-training",
+      "join_id": "round7-naturalistic-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "shared-measurement-report"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-held_out",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-held_out",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "join_id": "round7-naturalistic-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "report-held_out"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-held_out-shared-report",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "report-held_out",
+        "shared-measurement-report",
+        "stage5-result"
+      ],
+      "from_artifact": "report-held_out",
+      "join_id": "round7-naturalistic-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "shared-measurement-report"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-auxiliary",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-auxiliary",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "join_id": "round7-naturalistic-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "report-auxiliary"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-auxiliary-shared-report",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "report-auxiliary",
+        "shared-measurement-report",
+        "stage5-result"
+      ],
+      "from_artifact": "report-auxiliary",
+      "join_id": "round7-naturalistic-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "shared-measurement-report"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-confirmatory",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-confirmatory",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "join_id": "round7-naturalistic-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "report-confirmatory"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-confirmatory-shared-report",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "report-confirmatory",
+        "shared-measurement-report",
+        "stage5-result"
+      ],
+      "from_artifact": "report-confirmatory",
+      "join_id": "round7-naturalistic-real-v0",
+      "subject": "lane",
+      "taxonomy": "finite_observation",
+      "to_artifact": "shared-measurement-report"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-producer-interface",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "machine-tv-producer-stream",
+        "machine-tv-object-bytes",
+        "machine-tv-interface-record",
+        "machine-tv-interface-validation"
+      ],
+      "from_artifact": "machine-tv-producer-stream",
+      "join_id": "machine-tv-instruction-stream-v0",
+      "subject": "machine-tv-pilot",
+      "taxonomy": "finite_observation",
+      "to_artifact": "machine-tv-interface-validation"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-producer-interface",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "machine-tv-producer-stream",
+        "machine-tv-object-bytes",
+        "machine-tv-interface-record",
+        "machine-tv-interface-validation"
+      ],
+      "from_artifact": "machine-tv-producer-stream",
+      "join_id": "machine-tv-instruction-stream-mul-v0",
+      "subject": "machine-tv-pilot",
+      "taxonomy": "finite_observation",
+      "to_artifact": "machine-tv-interface-validation"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-producer-interface",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "machine-tv-producer-stream",
+        "machine-tv-object-bytes",
+        "machine-tv-interface-record",
+        "machine-tv-interface-validation"
+      ],
+      "from_artifact": "machine-tv-producer-stream",
+      "join_id": "machine-tv-instruction-stream-max-v0",
+      "subject": "machine-tv-pilot",
+      "taxonomy": "finite_observation",
+      "to_artifact": "machine-tv-interface-validation"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-producer-interface",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "machine-tv-producer-stream",
+        "machine-tv-object-bytes",
+        "machine-tv-interface-record",
+        "machine-tv-interface-validation"
+      ],
+      "from_artifact": "machine-tv-producer-stream",
+      "join_id": "machine-tv-instruction-stream-load-v0",
+      "subject": "machine-tv-pilot",
+      "taxonomy": "finite_observation",
+      "to_artifact": "machine-tv-interface-validation"
+    }
+  ],
+  "inventory": {
+    "independent_recomputation": 38,
+    "join_count": 9,
+    "links_not_established": 10,
+    "not_established": 0,
+    "producer_declaration": 0
+  },
+  "links_not_established": [
+    {
+      "artifact_pair": [
+        "candidates-manifest",
+        "exact-executor-replay-result"
+      ],
+      "blocking": true,
+      "join_id": "round4-real-v0",
+      "link_id": "round4-real-v0:0c65b349c70f9822",
+      "reason": "fresh exact-executor replay cannot be re-executed from consumer-vendored bytes because complete replay sidecar/executor environment is absent; round-5/6 use reconstructed or post-fix pins where present rather than rewritten history",
+      "required_evidence": [
+        "complete replay sidecar bytes",
+        "executor bytes",
+        "digest-pinned invocation environment"
+      ],
+      "subject": "round"
+    },
+    {
+      "artifact_pair": [
+        "generation-evidence",
+        "report-training"
+      ],
+      "blocking": true,
+      "join_id": "round4-real-v0",
+      "link_id": "round4-real-v0:a35d12eebe706ab4",
+      "reason": "no execution-log stream joins generation/measurement artifacts as a complete causal evidence chain",
+      "required_evidence": [
+        "execution log bytes",
+        "explicit event-to-artifact join keys"
+      ],
+      "subject": "round"
+    },
+    {
+      "artifact_pair": [
+        "candidates-manifest",
+        "exact-executor-replay-result"
+      ],
+      "blocking": true,
+      "join_id": "round5-real-v0",
+      "link_id": "round5-real-v0:389d3856d4776c1a",
+      "reason": "fresh exact-executor replay cannot be re-executed from consumer-vendored bytes because complete replay sidecar/executor environment is absent; round-5/6 use reconstructed or post-fix pins where present rather than rewritten history",
+      "required_evidence": [
+        "complete replay sidecar bytes",
+        "executor bytes",
+        "digest-pinned invocation environment"
+      ],
+      "subject": "round"
+    },
+    {
+      "artifact_pair": [
+        "generation-evidence",
+        "report-training"
+      ],
+      "blocking": true,
+      "join_id": "round5-real-v0",
+      "link_id": "round5-real-v0:aa010025afcb3f3d",
+      "reason": "no execution-log stream joins generation/measurement artifacts as a complete causal evidence chain",
+      "required_evidence": [
+        "execution log bytes",
+        "explicit event-to-artifact join keys"
+      ],
+      "subject": "round"
+    },
+    {
+      "artifact_pair": [
+        "candidates-manifest",
+        "exact-executor-replay-result"
+      ],
+      "blocking": true,
+      "join_id": "round6-real-v0",
+      "link_id": "round6-real-v0:ac007506e9f1d8b7",
+      "reason": "fresh exact-executor replay cannot be re-executed from consumer-vendored bytes because complete replay sidecar/executor environment is absent; round-5/6 use reconstructed or post-fix pins where present rather than rewritten history",
+      "required_evidence": [
+        "complete replay sidecar bytes",
+        "executor bytes",
+        "digest-pinned invocation environment"
+      ],
+      "subject": "round"
+    },
+    {
+      "artifact_pair": [
+        "generation-evidence",
+        "report-training"
+      ],
+      "blocking": true,
+      "join_id": "round6-real-v0",
+      "link_id": "round6-real-v0:ce4b53be63fb6819",
+      "reason": "no execution-log stream joins generation/measurement artifacts as a complete causal evidence chain",
+      "required_evidence": [
+        "execution log bytes",
+        "explicit event-to-artifact join keys"
+      ],
+      "subject": "round"
+    },
+    {
+      "artifact_pair": [
+        "candidates-manifest",
+        "exact-executor-replay-result"
+      ],
+      "blocking": true,
+      "join_id": "round7-protection-real-v0",
+      "link_id": "round7-protection-real-v0:8383534785310357",
+      "reason": "fresh exact-executor replay cannot be re-executed from consumer-vendored bytes because replay sidecar and executor bytes are absent",
+      "required_evidence": [
+        "replay sidecar bytes",
+        "executor bytes",
+        "digest-pinned invocation environment"
+      ],
+      "subject": "lane"
+    },
+    {
+      "artifact_pair": [
+        "generation-evidence",
+        "shared-measurement-report"
+      ],
+      "blocking": true,
+      "join_id": "round7-protection-real-v0",
+      "link_id": "round7-protection-real-v0:d5ae74ead8563dc5",
+      "reason": "no execution-log stream joins generation/measurement artifacts as a complete causal evidence chain",
+      "required_evidence": [
+        "execution log bytes",
+        "explicit event-to-artifact join keys"
+      ],
+      "subject": "lane"
+    },
+    {
+      "artifact_pair": [
+        "candidates-manifest",
+        "exact-executor-replay-result"
+      ],
+      "blocking": true,
+      "join_id": "round7-naturalistic-real-v0",
+      "link_id": "round7-naturalistic-real-v0:078e0b40f47c200b",
+      "reason": "fresh exact-executor replay cannot be re-executed from consumer-vendored bytes because replay sidecar and executor bytes are absent",
+      "required_evidence": [
+        "replay sidecar bytes",
+        "executor bytes",
+        "digest-pinned invocation environment"
+      ],
+      "subject": "lane"
+    },
+    {
+      "artifact_pair": [
+        "generation-evidence",
+        "shared-measurement-report"
+      ],
+      "blocking": true,
+      "join_id": "round7-naturalistic-real-v0",
+      "link_id": "round7-naturalistic-real-v0:eea19ca8dc79f769",
+      "reason": "no execution-log stream joins generation/measurement artifacts as a complete causal evidence chain",
+      "required_evidence": [
+        "execution log bytes",
+        "explicit event-to-artifact join keys"
+      ],
+      "subject": "lane"
+    }
+  ],
+  "links_not_established_final_state": [
+    {
+      "counts_as_current_gap": true,
+      "join_id": "round4-real-v0",
+      "link_class": "exact-executor replay environment",
+      "link_id": "round4-real-v0:0c65b349c70f9822",
+      "remaining_required_evidence": [
+        "complete replay sidecar bytes",
+        "executor bytes",
+        "digest-pinned invocation environment"
+      ],
+      "residual_boundary": "replay counts or byte-complete inputs are independently narrowed where cited, but fresh exact-executor re-execution is still not established because complete sidecar bytes, executor bytes, and a digest-pinned invocation environment are absent",
+      "resolution_state": "narrowed_but_gap_remains",
+      "supporting_evidence": [
+        "replay reconstruction reports consumer re-check"
+      ]
+    },
+    {
+      "counts_as_current_gap": false,
+      "join_id": "round4-real-v0",
+      "link_class": "execution-log causal chain",
+      "link_id": "round4-real-v0:a35d12eebe706ab4",
+      "remaining_required_evidence": [
+        "original capture fields that were never recorded, if a future policy requires original-capture provenance"
+      ],
+      "residual_boundary": "resolution is limited to normalized post-hoc chain-of-custody linkage; it is not original raw execution-log capture, and llm_request_id remains never captured/unrecoverable",
+      "resolution_state": "resolved_at_posthoc_chain_linkage_level",
+      "supporting_evidence": [
+        "execution-log chain consumer re-check"
+      ]
+    },
+    {
+      "counts_as_current_gap": true,
+      "join_id": "round5-real-v0",
+      "link_class": "exact-executor replay environment",
+      "link_id": "round5-real-v0:389d3856d4776c1a",
+      "remaining_required_evidence": [
+        "complete replay sidecar bytes",
+        "executor bytes",
+        "digest-pinned invocation environment"
+      ],
+      "residual_boundary": "replay counts or byte-complete inputs are independently narrowed where cited, but fresh exact-executor re-execution is still not established because complete sidecar bytes, executor bytes, and a digest-pinned invocation environment are absent",
+      "resolution_state": "narrowed_but_gap_remains",
+      "supporting_evidence": [
+        "replay reconstruction reports consumer re-check"
+      ]
+    },
+    {
+      "counts_as_current_gap": false,
+      "join_id": "round5-real-v0",
+      "link_class": "execution-log causal chain",
+      "link_id": "round5-real-v0:aa010025afcb3f3d",
+      "remaining_required_evidence": [
+        "original capture fields that were never recorded, if a future policy requires original-capture provenance"
+      ],
+      "residual_boundary": "resolution is limited to normalized post-hoc chain-of-custody linkage; it is not original raw execution-log capture, and llm_request_id remains never captured/unrecoverable",
+      "resolution_state": "resolved_at_posthoc_chain_linkage_level",
+      "supporting_evidence": [
+        "execution-log chain consumer re-check"
+      ]
+    },
+    {
+      "counts_as_current_gap": true,
+      "join_id": "round6-real-v0",
+      "link_class": "exact-executor replay environment",
+      "link_id": "round6-real-v0:ac007506e9f1d8b7",
+      "remaining_required_evidence": [
+        "complete replay sidecar bytes",
+        "executor bytes",
+        "digest-pinned invocation environment"
+      ],
+      "residual_boundary": "replay counts or byte-complete inputs are independently narrowed where cited, but fresh exact-executor re-execution is still not established because complete sidecar bytes, executor bytes, and a digest-pinned invocation environment are absent",
+      "resolution_state": "narrowed_but_gap_remains",
+      "supporting_evidence": [
+        "replay reconstruction reports consumer re-check"
+      ]
+    },
+    {
+      "counts_as_current_gap": false,
+      "join_id": "round6-real-v0",
+      "link_class": "execution-log causal chain",
+      "link_id": "round6-real-v0:ce4b53be63fb6819",
+      "remaining_required_evidence": [
+        "original capture fields that were never recorded, if a future policy requires original-capture provenance"
+      ],
+      "residual_boundary": "resolution is limited to normalized post-hoc chain-of-custody linkage; it is not original raw execution-log capture, and llm_request_id remains never captured/unrecoverable",
+      "resolution_state": "resolved_at_posthoc_chain_linkage_level",
+      "supporting_evidence": [
+        "execution-log chain consumer re-check"
+      ]
+    },
+    {
+      "counts_as_current_gap": true,
+      "join_id": "round7-protection-real-v0",
+      "link_class": "exact-executor replay environment",
+      "link_id": "round7-protection-real-v0:8383534785310357",
+      "remaining_required_evidence": [
+        "complete replay sidecar bytes",
+        "executor bytes",
+        "digest-pinned invocation environment"
+      ],
+      "residual_boundary": "replay counts or byte-complete inputs are independently narrowed where cited, but fresh exact-executor re-execution is still not established because complete sidecar bytes, executor bytes, and a digest-pinned invocation environment are absent",
+      "resolution_state": "narrowed_but_gap_remains",
+      "supporting_evidence": [
+        "round7 byte-import consumer re-check"
+      ]
+    },
+    {
+      "counts_as_current_gap": false,
+      "join_id": "round7-protection-real-v0",
+      "link_class": "execution-log causal chain",
+      "link_id": "round7-protection-real-v0:d5ae74ead8563dc5",
+      "remaining_required_evidence": [
+        "original capture fields that were never recorded, if a future policy requires original-capture provenance"
+      ],
+      "residual_boundary": "resolution is limited to normalized post-hoc chain-of-custody linkage; it is not original raw execution-log capture, and llm_request_id remains never captured/unrecoverable",
+      "resolution_state": "resolved_at_posthoc_chain_linkage_level",
+      "supporting_evidence": [
+        "execution-log chain consumer re-check",
+        "round7 byte-import consumer re-check"
+      ]
+    },
+    {
+      "counts_as_current_gap": true,
+      "join_id": "round7-naturalistic-real-v0",
+      "link_class": "exact-executor replay environment",
+      "link_id": "round7-naturalistic-real-v0:078e0b40f47c200b",
+      "remaining_required_evidence": [
+        "complete replay sidecar bytes",
+        "executor bytes",
+        "digest-pinned invocation environment"
+      ],
+      "residual_boundary": "replay counts or byte-complete inputs are independently narrowed where cited, but fresh exact-executor re-execution is still not established because complete sidecar bytes, executor bytes, and a digest-pinned invocation environment are absent",
+      "resolution_state": "narrowed_but_gap_remains",
+      "supporting_evidence": [
+        "round7 byte-import consumer re-check"
+      ]
+    },
+    {
+      "counts_as_current_gap": false,
+      "join_id": "round7-naturalistic-real-v0",
+      "link_class": "execution-log causal chain",
+      "link_id": "round7-naturalistic-real-v0:eea19ca8dc79f769",
+      "remaining_required_evidence": [
+        "original capture fields that were never recorded, if a future policy requires original-capture provenance"
+      ],
+      "residual_boundary": "resolution is limited to normalized post-hoc chain-of-custody linkage; it is not original raw execution-log capture, and llm_request_id remains never captured/unrecoverable",
+      "resolution_state": "resolved_at_posthoc_chain_linkage_level",
+      "supporting_evidence": [
+        "execution-log chain consumer re-check",
+        "round7 byte-import consumer re-check"
+      ]
+    }
+  ],
+  "not_established": [],
+  "producer_declaration": [],
+  "schema": "mumei-audit-consumer-pilot.consumer-trust-report/v1",
+  "source_matrix": {
+    "byte_count": 3444,
+    "path": "metrics/evidence-join-longitudinal/v0.json",
+    "sha256": "0b5678da2abb7dab497e72407f62627023abd3dcb42fb7fb189bd5c600c025b6"
+  },
+  "target_scope": "rounds 4-7 and machine-tv evidence joins"
+}

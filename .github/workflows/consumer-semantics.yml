@@ -84,6 +84,10 @@ on:
       - docs/analysis/2026-12-06-lane-c-runner-log-consumer-recheck.md
       - profiles/acceptance-vocabulary-taxonomy/**
       - metrics/acceptance-vocabulary-audit/**
+      - scripts/build_consumer_trust_report_v1.py
+      - scripts/validate_consumer_trust_report_v1.py
+      - metrics/consumer-trust-report/v1.json
+      - docs/analysis/2026-12-06-links-not-established-final-state.md
       - docs/analysis/2026-12-06-acceptance-vocabulary-consumer-audit.md
       - tests/**
   workflow_dispatch:
@@ -141,6 +145,7 @@ jobs:
           tests/test_evidence_join.py
           tests/test_evidence_join_longitudinal_matrix.py
           tests/test_consumer_trust_report.py
+          tests/test_consumer_trust_report_v1.py
           tests/test_migration_readiness_evolution_profile.py
           tests/test_llm_contract_remeasurement_recheck.py
           tests/test_benchmark_baseline_precheck.py
