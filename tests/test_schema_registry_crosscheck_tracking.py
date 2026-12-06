@@ -3,7 +3,7 @@ from pathlib import Path
 from scripts.validate_schema_registry_crosscheck_tracking import validate
 R=Path(__file__).resolve().parents[1];M=R/'metrics/schema-registry-crosscheck-tracking/v0.json'
 def test_committed():
- x=validate(R,M);assert x['outcome']=='verified',x;assert x['inventory']['transition_state']=='unchanged_not_established';assert x['inventory']['current_gaps']==3
+ x=validate(R,M);assert x['outcome']=='verified',x;assert x['inventory']['transition_state']=='resolved';assert x['inventory']['current_gaps']==0;assert len(x['inventory']['resolved'])==3
 def var(tmp_path,fn):
  d=json.loads(M.read_text());fn(d);p=tmp_path/'x.json';p.write_text(json.dumps(d));return validate(R,p)
 def test_exact_keys(tmp_path):assert var(tmp_path,lambda d:d.update(extra=1))['outcome']=='not_established'

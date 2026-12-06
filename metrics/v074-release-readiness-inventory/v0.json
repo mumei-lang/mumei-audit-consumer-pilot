@@ -5,10 +5,11 @@
       "element": "schema_registry_completeness",
       "evidence_references": [
         "profiles/schema-registry-crosscheck/v0.json",
-        "docs/analysis/2026-12-06-schema-registry-gap-cause-analysis.md"
+        "metrics/schema-registry-crosscheck-tracking/v0.json",
+        "scripts/validate_schema_registry_crosscheck_tracking.py"
       ],
-      "reason": "schema registry + consumer crosscheck exist; 3 integration gaps remain not_established",
-      "state": "partial"
+      "reason": "consumer schema literals are registered in the digest-pinned producer registry refresh; transition tracking recomputes all three baseline gaps as resolved",
+      "state": "established"
     },
     {
       "element": "acceptance_vocabulary",

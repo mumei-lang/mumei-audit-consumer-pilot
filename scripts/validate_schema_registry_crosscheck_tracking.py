@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-import argparse,json
+import argparse,json,sys
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from scripts.validate_schema_registry_crosscheck import validate as validate_crosscheck
 S='mumei-audit-consumer-pilot.schema-registry-crosscheck-tracking/v0';OUT='mumei-audit-consumer-pilot.schema-registry-crosscheck-tracking-validation/v0'
 KEYS={'schema','tracking_id','crosscheck_profile','baseline','transition_vocabulary','boundary'};BASE={'producer_commit','integration_state','gap_literals'}

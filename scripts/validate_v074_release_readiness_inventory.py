@@ -2,7 +2,7 @@
 import argparse,json
 from pathlib import Path
 S='mumei-audit-consumer-pilot.v074-release-readiness-inventory/v0';T={'schema','entries','boundary'};E={'element','state','reason','evidence_references'};STATES={'established','partial','gap','not_established','out_of_scope'}
-EXPECTED={'schema_registry_completeness':'partial','acceptance_vocabulary':'established','evidence_join_bridge':'partial','weekly_lane_evidence_accumulation':'gap','measurement_series_exit_criteria':'partial','adoption_noise_model':'partial','digest_reporting_discipline':'established','ci_lane_coverage':'established','t7_consumer_journey_evidence':'partial','semantic_copy_consumer_validation':'established','suppression_provenance':'partial','b5_instrumentation':'partial','clean_journey_fixtures':'partial'}
+EXPECTED={'schema_registry_completeness':'established','acceptance_vocabulary':'established','evidence_join_bridge':'partial','weekly_lane_evidence_accumulation':'gap','measurement_series_exit_criteria':'partial','adoption_noise_model':'partial','digest_reporting_discipline':'established','ci_lane_coverage':'established','t7_consumer_journey_evidence':'partial','semantic_copy_consumer_validation':'established','suppression_provenance':'partial','b5_instrumentation':'partial','clean_journey_fixtures':'partial'}
 def validate(repo,p):
  pr=[]
  try:d=json.loads(p.read_text())

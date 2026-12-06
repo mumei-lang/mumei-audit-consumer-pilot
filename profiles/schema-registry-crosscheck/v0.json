@@ -1,15 +1,31 @@
 {
-  "schema": "mumei-audit-consumer-pilot.schema-registry-crosscheck/v0",
-  "profile_version": "v0",
-  "producer_repository": "mumei-lang/mumei-demo",
-  "producer_commit": "77b7e9b05223d72b31e1adeeb253be4c3567ab7c",
-  "producer_registry_path": "schemas/registry.json",
-  "vendored_registry": "evidence/schema-registry/mumei-demo-registry-77b7e9b05223d72b31e1adeeb253be4c3567ab7c.json",
-  "vendored_registry_sha256": "c12368d7d7074a29e4b1458b6d95675d9cc1a32e78d35aa2b173be10e39a5dc3",
-  "vendored_registry_byte_count": 32727,
-  "scan_roots": ["scripts", "tests", "docs", "schemas", "fixtures", "profiles", "metrics", "series"],
-  "scan_suffixes": [".py", ".md", ".json", ".jsonl", ".yaml", ".yml"],
-  "test_surface_policy": "unregistered literals occurring only under tests/ are enumerated as test_surface_only_not_integration_gap because mutation/negative tests intentionally use future or invented schemas",
+  "boundary": "schema-registry cross-reference inventory only; never schema correctness, producer registry completeness, consumer correctness, adequacy, approval, semantic equivalence, measurement truth, or outcome-quality evidence",
   "missing_entry_policy": "integration gaps are recorded as not_established integration state, never hidden and never treated as producer or consumer correctness failure",
-  "boundary": "schema-registry cross-reference inventory only; never schema correctness, producer registry completeness, consumer correctness, adequacy, approval, semantic equivalence, measurement truth, or outcome-quality evidence"
+  "producer_commit": "a1e5f5f4fd79266552591b2b29ab2b57f47d482f",
+  "producer_registry_path": "schemas/registry.json",
+  "producer_repository": "mumei-lang/mumei-demo",
+  "profile_version": "v0",
+  "scan_roots": [
+    "scripts",
+    "tests",
+    "docs",
+    "schemas",
+    "fixtures",
+    "profiles",
+    "metrics",
+    "series"
+  ],
+  "scan_suffixes": [
+    ".py",
+    ".md",
+    ".json",
+    ".jsonl",
+    ".yaml",
+    ".yml"
+  ],
+  "schema": "mumei-audit-consumer-pilot.schema-registry-crosscheck/v0",
+  "test_surface_policy": "unregistered literals occurring only under tests/ are enumerated as test_surface_only_not_integration_gap because mutation/negative tests intentionally use future or invented schemas",
+  "vendored_registry": "evidence/schema-registry/mumei-demo-registry-a1e5f5f4fd79266552591b2b29ab2b57f47d482f.json",
+  "vendored_registry_byte_count": 42099,
+  "vendored_registry_sha256": "1cb3e310c6a275a1b0d652fb8fdd6c4790eb3ef982540d124d1902cc73ad1403"
 }
