@@ -194,3 +194,6 @@ def test_null_scoring_fails_final_validation_even_when_manifested(tmp_path):
  fixture(tmp_path);(tmp_path/'scoring.json').write_text('null\n');refresh_manifest_file(tmp_path,'scoring.json');r=validate(tmp_path);assert r['outcome']=='not_established';assert 'scoring: object required' in r['problems']
 def test_pre_scoring_pre_registration_manifest_id_mismatch_rejected(tmp_path):
  fixture(tmp_path);remove_scoring(tmp_path);man=json.loads((tmp_path/'capture-manifest.json').read_text());man['observation_id']='other';write(tmp_path,'capture-manifest.json',man);r=validate(tmp_path,pre_scoring=True);assert 'pre-registration/manifest observation id mismatch' in r['problems']
+
+def test_first_observation_evidence_lane_registered():
+ workflow=Path('.github/workflows/consumer-semantics.yml').read_text();assert 'evidence/weekly-lane-observations/**' in workflow and 'tests/test_weekly_lane_observation.py' in workflow and 'scripts/validate_weekly_lane_observation.py' in workflow
