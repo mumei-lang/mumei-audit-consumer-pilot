@@ -180,6 +180,7 @@ jobs:
           tests/test_digest_pin_recheck_744.py
           tests/test_lane_c_llm_remeasurement_recheck.py
           tests/test_lane_c_round2_recheck.py
+          tests/test_lane_c_round2_doc_pins.py
           tests/test_prompt_strengthening_recheck.py
           tests/test_noise_remeasurement_recheck.py
           tests/test_lane_c_round3_void_recheck.py
