@@ -1,0 +1,1220 @@
+diff --git a/docs/analysis/2026-12-06-machine-tv-store-write-trace-oracle.md b/docs/analysis/2026-12-06-machine-tv-store-write-trace-oracle.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..613600897fb4cc6cf1839d5a7aa33f70950060aa
+--- /dev/null
++++ b/docs/analysis/2026-12-06-machine-tv-store-write-trace-oracle.md
+@@ -0,0 +1,28 @@
++# Machine-TV test-only store write trace oracle
++
++This checks the restored-write risk in the [store-lift decision inputs](2026-12-06-machine-tv-store-lift-decision-inputs.md). A comparison of final bytes can accept even when an earlier write violated the allowed footprint. A separate trace check must account for each write, including writes that make no lasting change.
++
++## Fixture and independent checks
++
++Replay the pinned [#1701 call-boundary bytes](2026-12-06-machine-tv-call-boundary-frame-replay.md) to get callee entry RSP `0xff8`, caller buffer `[0x2000,0x2018)`, and protected frame `[0xf78,0x1000)`. Treat that caller interval as writable **only for this test**. The #1701 callee itself remains read-only.
++
++Decode separate fixed x86-64 byte streams in test code: only `89 /r` with a signed displacement byte off RSI, sources EAX/ECX (four bytes) or RAX/RCX with REX.W (eight bytes), and a terminal RET. The oracle reads the opcode and records each store's instruction offset, effective address and width in execution order. It also updates sparse little-endian bytes by shifting the concrete register value. Neither this decoding nor the byte updates use the lifter or the #1697 reference. Effective-address overflow fails before a trace is returned; a wrapping store footprint is recorded for the negative control but never accepted.
++
++Compare the trace with separately specified expectations, then check every half-open store interval for non-wrap, containment in the caller buffer, and disjointness from the protected frame. Compare the accepted traces and exact final bytes with the [#1697 byte-memory oracle](2026-12-06-machine-tv-write-effect-frame-oracle.md) using independently supplied write spans and values.
++
++| Control | Check |
++| --- | --- |
++| Mixed-width in-bounds overlap, both orders | Accepted by both oracles; final bytes agree, and reversing store order changes the overlapping bytes. |
++| Ends exactly at buffer end; no stores | Accepted; outside bytes are preserved. |
++| Write past the end, then restore the old value | The intermediate state differs, but final bytes are identical and #1697's final-state-only check accepts. The trace rejects the first store. |
++| One-byte straddle at either caller boundary or into the protected frame | Rejected: checking only the starting address would miss the upper-bound straddle. The frame and wrap controls inject RSI values outside the #1701 descriptor rather than claiming the read-only callee can reach them. |
++| Claimed four-byte store for eight actual bytes, and vice versa | Rejected even though the actual stores preserve all outside bytes. |
++| Wrong address, reordered stores, or omitted store | Rejected even with no outside byte modified. |
++| 64-bit wrap | Rejected: the synthetic store touches both `u64::MAX` and zero. |
++| Real caller-store bytes in the existing lifter | The test-only oracle accepts the in-bounds trace; production still returns `OutsideProfile`. |
++
++## Scope and evidence
++
++The straight-line byte interpreter does not model branches, loops, calls, stack writes, other register/addressing forms, other widths, atomics, concurrency, memory faults or ABI execution. It does not prove target reachability, pointer validity, alignment, writability, or equality of source, IR, and lifted machine post-states on all paths. Unsupported or truncated byte streams do not yield a trace. The oracle never runs the store instructions on the host.
++
++The [evidence manifest](../evidence/machine-tv/2026-12-06-write-trace/MANIFEST.md) pins the full test and Clippy captures and the trace replay JSON. This is test-only evidence, not a production store model or a decision to lift stores. Admission is unchanged and PY02-D05 remains principled non-acceptance.
+diff --git a/docs/evidence/machine-tv/2026-12-06-write-trace/.gitattributes b/docs/evidence/machine-tv/2026-12-06-write-trace/.gitattributes
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa1385d99a319b43c06f5309d1aae9fdd3adea46
+--- /dev/null
++++ b/docs/evidence/machine-tv/2026-12-06-write-trace/.gitattributes
+@@ -0,0 +1 @@
++* -text
+diff --git a/docs/evidence/machine-tv/2026-12-06-write-trace/MANIFEST.md b/docs/evidence/machine-tv/2026-12-06-write-trace/MANIFEST.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..83252d508cac1b8cd0c8f678332cfa0bb069cde4
+--- /dev/null
++++ b/docs/evidence/machine-tv/2026-12-06-write-trace/MANIFEST.md
+@@ -0,0 +1,13 @@
++# Machine-TV store write-trace evidence
++
++These artifacts record the [test-only store write-trace oracle](../../../analysis/2026-12-06-machine-tv-store-write-trace-oracle.md) at pre-merge source commit `f964c1b483a22a7700e19ec847a628954a6ebf40`. The evidence publication commit follows that source commit.
++
++Logs contain combined stdout and stderr, the command, toolchain versions, and the actual exit code. The replay JSON is derived from the passing test output; it is not a production Machine-TV result. No log was redacted or edited. Local `.gitattributes` disables checkout line-ending conversion. For gzip files, use `gzip -dc FILE` to recover the raw bytes; both raw and stored pins are in `manifest.json`.
++
++| File | Status | Raw SHA-256 | Raw bytes | Command or generation recipe |
++| --- | --- | --- | ---: | --- |
++| [`machine-tv.log.gz`](machine-tv.log.gz) | `original` | `6826e2bd9210a627af7c1734d7cd3b3c59b6d68f1fe13e29ba0058d32ba7bcda` | 83354 | `cargo test -p mumei-emit-llvm --lib machine_tv -- --show-output` |
++| [`clippy.log`](clippy.log) | `original` | `6325a081a8b848fba4028855aef0bed88ee39c1ff8b73de01280d7fdbe453eb4` | 872 | `cargo clippy --all-targets -- -D warnings` |
++| [`store-write-trace-replay.json`](store-write-trace-replay.json) | `original` | `39ca249ba891bcdd704601fd8709ecd6066816f4218d5bd21df8a7eda07355a4` | 6513 | `Extract store_trace_replay JSON records from machine-tv.log and sort by case.` |
++
++This evidence does not establish production store semantics, prove writability, or change admission.
+diff --git a/docs/evidence/machine-tv/2026-12-06-write-trace/clippy.log b/docs/evidence/machine-tv/2026-12-06-write-trace/clippy.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..98e9e803775de73a1938afd6fef9ca9d2fe43ee3
+--- /dev/null
++++ b/docs/evidence/machine-tv/2026-12-06-write-trace/clippy.log
+@@ -0,0 +1,22 @@
++Commit: f964c1b483a22a7700e19ec847a628954a6ebf40
++Toolchain: rustc 1.100.1 (20ddd0171 2026-11-25)
++Toolchain: cargo 1.100.1 (3acc79c0c 2026-11-05)
++Toolchain: clippy 0.1.100 (20ddd01716 2026-11-25)
++Toolchain: LLVM 17.0.6
++Toolchain: Z3 version 4.14.1 - 64 bit
++Command: cargo clippy --all-targets -- -D warnings
++
++warning: `package.homepage` is redundant with `package.repository`
++  --> Cargo.toml:12:12
++   |
++11 | repository = "https://github.com/mumei-lang/mumei"
++   |              -------------------------------------
++12 | homepage = "https://github.com/mumei-lang/mumei"
++   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++   |
++   = note: `cargo::redundant_homepage` is set to `warn` by default
++help: consider removing `package.homepage`
++warning: `mumei` (manifest) generated 1 warning
++    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.99s
++
++Exit code: 0
+diff --git a/docs/evidence/machine-tv/2026-12-06-write-trace/machine-tv.log.gz b/docs/evidence/machine-tv/2026-12-06-write-trace/machine-tv.log.gz
+new file mode 100644
+index 0000000000000000000000000000000000000000..b8bc35f5f20c3cf953e9a9b2e29a185f0dbbc9e9
+GIT binary patch
+literal 12427
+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
+Jr;nON0RSiQEU5qh
+
+literal 0
+HcmV?d00001
+
+diff --git a/docs/evidence/machine-tv/2026-12-06-write-trace/manifest.json b/docs/evidence/machine-tv/2026-12-06-write-trace/manifest.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..02add6d70a8b4d2bbc0be6c41fe93d593492a6c9
+--- /dev/null
++++ b/docs/evidence/machine-tv/2026-12-06-write-trace/manifest.json
+@@ -0,0 +1,51 @@
++{
++  "schema_version": 1,
++  "source_commit": "f964c1b483a22a7700e19ec847a628954a6ebf40",
++  "artifact_digest_scope": "Exact decompressed evidence bytes (or file bytes for encoding raw).",
++  "artifacts": [
++    {
++      "artifact": "machine-tv.log",
++      "file": "machine-tv.log.gz",
++      "status": "original",
++      "sha256": "6826e2bd9210a627af7c1734d7cd3b3c59b6d68f1fe13e29ba0058d32ba7bcda",
++      "bytes": 83354,
++      "reported_sha256": "6826e2bd9210a627af7c1734d7cd3b3c59b6d68f1fe13e29ba0058d32ba7bcda",
++      "source_docs": [
++        "docs/analysis/2026-12-06-machine-tv-store-write-trace-oracle.md"
++      ],
++      "source_commit": "f964c1b483a22a7700e19ec847a628954a6ebf40",
++      "command": "cargo test -p mumei-emit-llvm --lib machine_tv -- --show-output",
++      "encoding": "gzip",
++      "stored_sha256": "0cba1959b4bc2e8d45482697d71e09a281d09e7e5eaa98e9aa3d1e145811adfd",
++      "stored_bytes": 12427
++    },
++    {
++      "artifact": "clippy.log",
++      "file": "clippy.log",
++      "status": "original",
++      "sha256": "6325a081a8b848fba4028855aef0bed88ee39c1ff8b73de01280d7fdbe453eb4",
++      "bytes": 872,
++      "reported_sha256": "6325a081a8b848fba4028855aef0bed88ee39c1ff8b73de01280d7fdbe453eb4",
++      "source_docs": [
++        "docs/analysis/2026-12-06-machine-tv-store-write-trace-oracle.md"
++      ],
++      "source_commit": "f964c1b483a22a7700e19ec847a628954a6ebf40",
++      "command": "cargo clippy --all-targets -- -D warnings",
++      "encoding": "raw"
++    },
++    {
++      "artifact": "store-write-trace-replay.json",
++      "file": "store-write-trace-replay.json",
++      "status": "original",
++      "sha256": "39ca249ba891bcdd704601fd8709ecd6066816f4218d5bd21df8a7eda07355a4",
++      "bytes": 6513,
++      "reported_sha256": "39ca249ba891bcdd704601fd8709ecd6066816f4218d5bd21df8a7eda07355a4",
++      "source_docs": [
++        "docs/analysis/2026-12-06-machine-tv-store-write-trace-oracle.md"
++      ],
++      "source_commit": "f964c1b483a22a7700e19ec847a628954a6ebf40",
++      "command": "Extract store_trace_replay JSON records from machine-tv.log and sort by case.",
++      "encoding": "raw"
++    }
++  ]
++}
+diff --git a/docs/evidence/machine-tv/2026-12-06-write-trace/store-write-trace-replay.json b/docs/evidence/machine-tv/2026-12-06-write-trace/store-write-trace-replay.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b158535b48469623843b385d6f216f5739a301d
+--- /dev/null
++++ b/docs/evidence/machine-tv/2026-12-06-write-trace/store-write-trace-replay.json
+@@ -0,0 +1,458 @@
++{
++  "schema_version": 1,
++  "event_fields": [
++    "instruction_offset",
++    "address",
++    "width_bytes"
++  ],
++  "cases": [
++    {
++      "case": "empty",
++      "code": [
++        195
++      ],
++      "observed": [],
++      "claimed": [],
++      "trace_verdict": "Ok(())",
++      "outside_unchanged": true
++    },
++    {
++      "case": "end_adjacent",
++      "code": [
++        72,
++        137,
++        70,
++        16,
++        195
++      ],
++      "observed": [
++        [
++          0,
++          8208,
++          8
++        ]
++      ],
++      "claimed": [
++        [
++          0,
++          8208,
++          8
++        ]
++      ],
++      "trace_verdict": "Ok(())",
++      "outside_unchanged": true
++    },
++    {
++      "case": "end_straddle",
++      "code": [
++        72,
++        137,
++        70,
++        17,
++        195
++      ],
++      "observed": [
++        [
++          0,
++          8209,
++          8
++        ]
++      ],
++      "claimed": [
++        [
++          0,
++          8209,
++          8
++        ]
++      ],
++      "trace_verdict": "Err(OutsideBuffer)",
++      "outside_unchanged": false
++    },
++    {
++      "case": "forward",
++      "code": [
++        72,
++        137,
++        70,
++        0,
++        137,
++        78,
++        4,
++        195
++      ],
++      "observed": [
++        [
++          0,
++          8192,
++          8
++        ],
++        [
++          4,
++          8196,
++          4
++        ]
++      ],
++      "claimed": [
++        [
++          0,
++          8192,
++          8
++        ],
++        [
++          4,
++          8196,
++          4
++        ]
++      ],
++      "trace_verdict": "Ok(())",
++      "outside_unchanged": true
++    },
++    {
++      "case": "missing_store",
++      "code": [
++        72,
++        137,
++        70,
++        0,
++        137,
++        78,
++        4,
++        195
++      ],
++      "observed": [
++        [
++          0,
++          8192,
++          8
++        ],
++        [
++          4,
++          8196,
++          4
++        ]
++      ],
++      "claimed": [
++        [
++          0,
++          8192,
++          8
++        ]
++      ],
++      "trace_verdict": "Err(TraceMismatch)",
++      "outside_unchanged": true
++    },
++    {
++      "case": "protected_frame",
++      "code": [
++        72,
++        137,
++        70,
++        0,
++        195
++      ],
++      "observed": [
++        [
++          0,
++          4095,
++          8
++        ]
++      ],
++      "claimed": [
++        [
++          0,
++          4095,
++          8
++        ]
++      ],
++      "trace_verdict": "Err(ProtectedFrame)",
++      "outside_unchanged": false
++    },
++    {
++      "case": "reordered",
++      "code": [
++        72,
++        137,
++        70,
++        0,
++        137,
++        78,
++        4,
++        195
++      ],
++      "observed": [
++        [
++          0,
++          8192,
++          8
++        ],
++        [
++          4,
++          8196,
++          4
++        ]
++      ],
++      "claimed": [
++        [
++          4,
++          8196,
++          4
++        ],
++        [
++          0,
++          8192,
++          8
++        ]
++      ],
++      "trace_verdict": "Err(TraceMismatch)",
++      "outside_unchanged": true
++    },
++    {
++      "case": "reverse",
++      "code": [
++        137,
++        78,
++        4,
++        72,
++        137,
++        70,
++        0,
++        195
++      ],
++      "observed": [
++        [
++          0,
++          8196,
++          4
++        ],
++        [
++          3,
++          8192,
++          8
++        ]
++      ],
++      "claimed": [
++        [
++          0,
++          8196,
++          4
++        ],
++        [
++          3,
++          8192,
++          8
++        ]
++      ],
++      "trace_verdict": "Ok(())",
++      "outside_unchanged": true
++    },
++    {
++      "case": "start_straddle",
++      "code": [
++        72,
++        137,
++        70,
++        255,
++        195
++      ],
++      "observed": [
++        [
++          0,
++          8191,
++          8
++        ]
++      ],
++      "claimed": [
++        [
++          0,
++          8191,
++          8
++        ]
++      ],
++      "trace_verdict": "Err(OutsideBuffer)",
++      "outside_unchanged": false
++    },
++    {
++      "case": "too_narrow",
++      "code": [
++        72,
++        137,
++        70,
++        0,
++        137,
++        78,
++        4,
++        195
++      ],
++      "observed": [
++        [
++          0,
++          8192,
++          8
++        ],
++        [
++          4,
++          8196,
++          4
++        ]
++      ],
++      "claimed": [
++        [
++          0,
++          8192,
++          4
++        ],
++        [
++          4,
++          8196,
++          4
++        ]
++      ],
++      "trace_verdict": "Err(TraceMismatch)",
++      "outside_unchanged": true
++    },
++    {
++      "case": "too_wide",
++      "code": [
++        72,
++        137,
++        70,
++        0,
++        137,
++        78,
++        4,
++        195
++      ],
++      "observed": [
++        [
++          0,
++          8192,
++          8
++        ],
++        [
++          4,
++          8196,
++          4
++        ]
++      ],
++      "claimed": [
++        [
++          0,
++          8192,
++          8
++        ],
++        [
++          4,
++          8196,
++          8
++        ]
++      ],
++      "trace_verdict": "Err(TraceMismatch)",
++      "outside_unchanged": true
++    },
++    {
++      "case": "transient_restore",
++      "code": [
++        72,
++        137,
++        70,
++        24,
++        72,
++        137,
++        78,
++        24,
++        195
++      ],
++      "observed": [
++        [
++          0,
++          8216,
++          8
++        ],
++        [
++          4,
++          8216,
++          8
++        ]
++      ],
++      "claimed": [
++        [
++          0,
++          8216,
++          8
++        ],
++        [
++          4,
++          8216,
++          8
++        ]
++      ],
++      "trace_verdict": "Err(OutsideBuffer)",
++      "outside_unchanged": true
++    },
++    {
++      "case": "wrap",
++      "code": [
++        72,
++        137,
++        70,
++        0,
++        195
++      ],
++      "observed": [
++        [
++          0,
++          18446744073709551612,
++          8
++        ]
++      ],
++      "claimed": [
++        [
++          0,
++          18446744073709551612,
++          8
++        ]
++      ],
++      "trace_verdict": "Err(Wrap)",
++      "outside_unchanged": false
++    },
++    {
++      "case": "wrong_address",
++      "code": [
++        72,
++        137,
++        70,
++        0,
++        137,
++        78,
++        4,
++        195
++      ],
++      "observed": [
++        [
++          0,
++          8192,
++          8
++        ],
++        [
++          4,
++          8196,
++          4
++        ]
++      ],
++      "claimed": [
++        [
++          0,
++          8193,
++          8
++        ],
++        [
++          4,
++          8196,
++          4
++        ]
++      ],
++      "trace_verdict": "Err(TraceMismatch)",
++      "outside_unchanged": true
++    }
++  ]
++}
+diff --git a/mumei-emit-llvm/src/machine_tv_byte_alias_oracle.rs b/mumei-emit-llvm/src/machine_tv_byte_alias_oracle.rs
+index 2436945f245284cf9387f2971cc30447f930cf3f..85ea3afe4ad83ae99890b91ce848f49ce3198621 100644
+--- a/mumei-emit-llvm/src/machine_tv_byte_alias_oracle.rs
++++ b/mumei-emit-llvm/src/machine_tv_byte_alias_oracle.rs
+@@ -4,6 +4,9 @@ use super::{
+ };
+ use std::collections::BTreeMap;
+ 
++#[path = "machine_tv_store_write_trace_oracle.rs"]
++mod store_write_trace_oracle;
++
+ #[derive(Clone, Copy)]
+ struct Span {
+     start: u64,
+diff --git a/mumei-emit-llvm/src/machine_tv_call_boundary_frame_replay.rs b/mumei-emit-llvm/src/machine_tv_call_boundary_frame_replay.rs
+index 4a66fa6397b6f004af45dcae646b4125f411eccb..40e8384786c3f3541388e8ef4927391ed69817f4 100644
+--- a/mumei-emit-llvm/src/machine_tv_call_boundary_frame_replay.rs
++++ b/mumei-emit-llvm/src/machine_tv_call_boundary_frame_replay.rs
+@@ -170,6 +170,15 @@ fn replay(shape: &CallShape, wrapper_rsp: u64, wrapper_args: [u64; 3]) -> Option
+     })
+ }
+ 
++pub(super) fn caller_write_trace_fixture() -> (u64, std::ops::Range<u64>, std::ops::Range<u64>) {
++    let boundary = replay(&extract(&CODE).unwrap(), WRAPPER_ENTRY, [0x2000, 3, 2]).unwrap();
++    (
++        boundary.entry_rsp,
++        boundary.buffer.base..boundary.buffer.end().unwrap(),
++        boundary.frame.base..boundary.frame.end().unwrap(),
++    )
++}
++
+ #[test]
+ fn machine_tv_call_boundary_byte_replay_extracts_call_and_both_memory_kinds() {
+     let shape = extract(&CODE).unwrap();
+diff --git a/mumei-emit-llvm/src/machine_tv_store_write_trace_oracle.rs b/mumei-emit-llvm/src/machine_tv_store_write_trace_oracle.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0ebc82c2cc9afbe8974fa854d6bfe4912c8a2c9b
+--- /dev/null
++++ b/mumei-emit-llvm/src/machine_tv_store_write_trace_oracle.rs
+@@ -0,0 +1,322 @@
++use super::{
++    array_fixture_model, disassemble, lift, ByteMemory, Config, Context, FunctionOutcome, Span,
++};
++use crate::machine_tv::call_boundary_frame_replay::caller_write_trace_fixture;
++use std::collections::BTreeMap;
++use std::ops::Range;
++
++type Bytes = BTreeMap<u64, u8>;
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++struct Store {
++    offset: usize,
++    address: u64,
++    width: u8,
++}
++
++impl Store {
++    fn new(offset: usize, address: u64, width: u8) -> Self {
++        Self {
++            offset,
++            address,
++            width,
++        }
++    }
++}
++
++fn replay(
++    mut code: &[u8],
++    rsi: u64,
++    rax: u64,
++    rcx: u64,
++    mut memory: Bytes,
++) -> Option<(Vec<Store>, Bytes)> {
++    let mut offset = 0;
++    let mut trace = Vec::new();
++    while code != [0xc3] {
++        let (prefix, width, operands) = match code.strip_prefix(&[0x48]) {
++            Some(rest) => (1, 8, rest),
++            None => (0, 4, code),
++        };
++        let [0x89, mode, displacement, rest @ ..] = operands else {
++            return None;
++        };
++        let value = match mode {
++            0x46 => rax,
++            0x4e => rcx,
++            _ => return None,
++        };
++        let address = rsi.checked_add_signed(i64::from(*displacement as i8))?;
++        trace.push(Store::new(offset, address, width));
++        for index in 0..width {
++            let byte = (value >> (8 * index)) as u8;
++            memory.insert(address.wrapping_add(u64::from(index)), byte);
++        }
++        code = rest;
++        offset += prefix + 3;
++    }
++    Some((trace, memory))
++}
++
++#[derive(Debug, PartialEq, Eq)]
++enum Rejection {
++    TraceMismatch,
++    Wrap,
++    ProtectedFrame,
++    OutsideBuffer,
++}
++
++fn compare(
++    observed: &[Store],
++    claimed: &[Store],
++    caller: &Range<u64>,
++    frame: &Range<u64>,
++) -> Result<(), Rejection> {
++    if observed != claimed {
++        return Err(Rejection::TraceMismatch);
++    }
++    for store in observed {
++        let end = store
++            .address
++            .checked_add(u64::from(store.width))
++            .ok_or(Rejection::Wrap)?;
++        if store.address < frame.end && frame.start < end {
++            return Err(Rejection::ProtectedFrame);
++        }
++        if store.address < caller.start || end > caller.end {
++            return Err(Rejection::OutsideBuffer);
++        }
++    }
++    Ok(())
++}
++
++fn fixture() -> (Range<u64>, Range<u64>) {
++    let (rsp, caller, frame) = caller_write_trace_fixture();
++    assert_eq!(
++        (rsp, &caller, &frame),
++        (0xff8, &(0x2000..0x2018), &(0xf78..0x1000))
++    );
++    (caller, frame)
++}
++
++fn record_case(
++    name: &str,
++    code: &[u8],
++    observed: &[Store],
++    claimed: &[Store],
++    verdict: &Result<(), Rejection>,
++    outside_unchanged: bool,
++) {
++    let events = |stores: &[Store]| {
++        stores
++            .iter()
++            .map(|s| [s.offset as u64, s.address, u64::from(s.width)])
++            .collect::<Vec<_>>()
++    };
++    println!(
++        "store_trace_replay {{\"case\":{name:?},\"code\":{code:?},\"observed\":{:?},\"claimed\":{:?},\"trace_verdict\":{:?},\"outside_unchanged\":{outside_unchanged}}}",
++        events(observed), events(claimed), format!("{verdict:?}")
++    );
++}
++
++#[test]
++fn in_bounds_trace_and_final_bytes_agree_with_write_effect_oracle() {
++    const FORWARD: &[u8] = &[0x48, 0x89, 0x46, 0x00, 0x89, 0x4e, 0x04, 0xc3];
++    const REVERSE: &[u8] = &[0x89, 0x4e, 0x04, 0x48, 0x89, 0x46, 0x00, 0xc3];
++    const END: &[u8] = &[0x48, 0x89, 0x46, 0x10, 0xc3];
++    let (caller, frame) = fixture();
++    let rax = 0x8877_6655_4433_2211;
++    let rcx = 0xaabb_ccdd_1020_3040;
++    let qword = (Span::new(caller.start, 8), rax);
++    let dword = (Span::new(caller.start + 4, 4), rcx);
++    let allowed = Span::new(caller.start, 24);
++    let mut before = ByteMemory::default();
++    before.write_le(Span::new(frame.end - 1, 1), 0x5a);
++    before.write_le(Span::new(caller.end, 1), 0xa5);
++    for (name, code, gold, reference, readback) in [
++        (
++            "forward",
++            FORWARD,
++            vec![Store::new(0, 0x2000, 8), Store::new(4, 0x2004, 4)],
++            vec![qword, dword],
++            0x1020_3040_4433_2211,
++        ),
++        (
++            "reverse",
++            REVERSE,
++            vec![Store::new(0, 0x2004, 4), Store::new(3, 0x2000, 8)],
++            vec![dword, qword],
++            rax,
++        ),
++        (
++            "end_adjacent",
++            END,
++            vec![Store::new(0, 0x2010, 8)],
++            vec![(Span::new(0x2010, 8), rax)],
++            0,
++        ),
++        ("empty", &[0xc3], vec![], vec![], 0),
++    ] {
++        let (trace, post) = replay(code, caller.start, rax, rcx, before.0.clone()).unwrap();
++        let verdict = compare(&trace, &gold, &caller, &frame);
++        assert_eq!(verdict, Ok(()));
++        let mut expected = before.clone();
++        assert_eq!(expected.write_trace_in_frame(allowed, &reference), Ok(()));
++        assert_eq!(post, expected.0);
++        assert_eq!(expected.read_le(qword.0), readback);
++        let unchanged = before.unchanged_outside(&ByteMemory(post), allowed);
++        assert!(unchanged);
++        record_case(name, code, &trace, &gold, &verdict, unchanged);
++    }
++}
++
++#[test]
++fn transient_forbidden_store_and_restore_has_identical_final_state() {
++    const CODE: &[u8] = &[0x48, 0x89, 0x46, 0x18, 0x48, 0x89, 0x4e, 0x18, 0xc3];
++    let (caller, frame) = fixture();
++    let original = 0x8877_6655_4433_2211;
++    let outside = Span::new(caller.end, 8);
++    let mut before = ByteMemory::default();
++    before.write_le(outside, original);
++    let (_, intermediate) = replay(
++        &[0x48, 0x89, 0x46, 0x18, 0xc3],
++        caller.start,
++        0,
++        original,
++        before.0.clone(),
++    )
++    .unwrap();
++    let allowed = Span::new(caller.start, 24);
++    assert!(!before.unchanged_outside(&ByteMemory(intermediate), allowed));
++    let (trace, post) = replay(CODE, caller.start, 0, original, before.0.clone()).unwrap();
++    assert_eq!(before.0, post);
++    let unchanged = before.unchanged_outside(&ByteMemory(post), allowed);
++    assert!(unchanged);
++    let gold = [Store::new(0, 0x2018, 8), Store::new(4, 0x2018, 8)];
++    let verdict = compare(&trace, &gold, &caller, &frame);
++    assert_eq!(verdict, Err(Rejection::OutsideBuffer));
++    record_case(
++        "transient_restore",
++        CODE,
++        &trace,
++        &gold,
++        &verdict,
++        unchanged,
++    );
++}
++
++#[test]
++fn trace_rejects_one_byte_straddles_protected_frame_and_wrap() {
++    let (caller, frame) = fixture();
++    for (name, rsi, displacement, address, error) in [
++        (
++            "start_straddle",
++            caller.start,
++            0xff,
++            0x1fff,
++            Rejection::OutsideBuffer,
++        ),
++        (
++            "end_straddle",
++            caller.start,
++            0x11,
++            0x2011,
++            Rejection::OutsideBuffer,
++        ),
++        (
++            "protected_frame",
++            frame.end - 1,
++            0x00,
++            0x0fff,
++            Rejection::ProtectedFrame,
++        ),
++        ("wrap", u64::MAX - 3, 0x00, u64::MAX - 3, Rejection::Wrap),
++    ] {
++        let code = [0x48, 0x89, 0x46, displacement, 0xc3];
++        let before = ByteMemory::default();
++        let (trace, post) = replay(&code, rsi, u64::MAX, 0, before.0.clone()).unwrap();
++        let gold = [Store::new(0, address, 8)];
++        let verdict = compare(&trace, &gold, &caller, &frame);
++        if error == Rejection::Wrap {
++            assert_eq!(post.get(&u64::MAX), Some(&0xff));
++            assert_eq!(post.get(&0), Some(&0xff));
++        }
++        let unchanged = before.unchanged_outside(&ByteMemory(post), Span::new(caller.start, 24));
++        assert!(!unchanged);
++        assert_eq!(verdict, Err(error));
++        record_case(name, &code, &trace, &gold, &verdict, unchanged);
++    }
++}
++
++#[test]
++fn trace_rejects_wrong_width_address_order_and_missing_store() {
++    const CODE: &[u8] = &[0x48, 0x89, 0x46, 0x00, 0x89, 0x4e, 0x04, 0xc3];
++    let (caller, frame) = fixture();
++    let before = ByteMemory::default();
++    let (trace, post) = replay(CODE, caller.start, u64::MAX, 0, before.0.clone()).unwrap();
++    let wide = Store::new(0, 0x2000, 8);
++    let narrow = Store::new(4, 0x2004, 4);
++    assert_eq!(compare(&trace, &[wide, narrow], &caller, &frame), Ok(()));
++    let unchanged = before.unchanged_outside(&ByteMemory(post), Span::new(caller.start, 24));
++    assert!(unchanged);
++    for (name, wrong) in [
++        ("too_narrow", vec![Store { width: 4, ..wide }, narrow]),
++        ("too_wide", vec![wide, Store { width: 8, ..narrow }]),
++        (
++            "wrong_address",
++            vec![
++                Store {
++                    address: 0x2001,
++                    ..wide
++                },
++                narrow,
++            ],
++        ),
++        ("reordered", vec![narrow, wide]),
++        ("missing_store", vec![wide]),
++    ] {
++        let verdict = compare(&trace, &wrong, &caller, &frame);
++        assert_eq!(verdict, Err(Rejection::TraceMismatch));
++        record_case(name, CODE, &trace, &wrong, &verdict, unchanged);
++    }
++}
++
++#[test]
++fn unsupported_or_incomplete_streams_do_not_yield_a_trace() {
++    for code in [
++        &[][..],
++        &[0x48, 0x89, 0x46],
++        &[0x48, 0x89, 0x47, 0, 0xc3],
++        &[0x66, 0x89, 0x46, 0, 0xc3],
++        &[0xc3, 0xc3],
++    ] {
++        assert!(replay(code, 0x2000, 0, 0, BTreeMap::new()).is_none());
++    }
++    assert!(replay(&[0x89, 0x46, 0xff, 0xc3], 0, 0, 0, Bytes::new()).is_none());
++    assert!(replay(&[0x89, 0x46, 0x01, 0xc3], u64::MAX, 0, 0, Bytes::new()).is_none());
++}
++
++#[test]
++fn independently_replayed_caller_store_stays_outside_production_profile() {
++    const CODE: &[u8] = &[0x48, 0x89, 0x4e, 0x00, 0xc3];
++    let (caller, frame) = fixture();
++    let (trace, _) = replay(CODE, caller.start, 0, 0x55, BTreeMap::new()).unwrap();
++    assert_eq!(
++        compare(&trace, &[Store::new(0, 0x2000, 8)], &caller, &frame),
++        Ok(())
++    );
++    let context = Context::new(&Config::new());
++    let decoded = disassemble(CODE, 0).unwrap();
++    assert_eq!(decoded.len(), 2);
++    assert_eq!(decoded[0].mnemonic, "movq");
++    assert!(matches!(
++        lift(
++            &decoded,
++            CODE.len() as u64,
++            &array_fixture_model(&context),
++            &BTreeMap::new(),
++            &context
++        ),
++        Err(FunctionOutcome::OutsideProfile(_))
++    ));
++}

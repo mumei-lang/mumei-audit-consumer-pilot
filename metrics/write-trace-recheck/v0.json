@@ -1,0 +1,55 @@
+{
+  "boundary": "independent byte and replay-record recomputation only; test-only trace oracle evidence is never production store tracing, writable-object/FFI guarantee, all-path effect proof, implementation correctness, admission sufficiency, or outcome-quality evidence",
+  "checks": {
+    "archive_exact_file_set": true,
+    "archive_no_duplicate_names": true,
+    "artifact_count_3": true,
+    "artifact_raw_pins_match": true,
+    "clippy_completion": true,
+    "decision_doc_digest": true,
+    "gitattributes_binary": true,
+    "machine_log_test_summary": true,
+    "manifest_digest": true,
+    "manifest_source_commit": true,
+    "oracle_doc_digest": true,
+    "patch1706_bytes": true,
+    "patch1706_digest": true,
+    "patch1707_bytes": true,
+    "patch1707_digest": true,
+    "replay_bytes": true,
+    "replay_cases_14": true,
+    "replay_digest": true,
+    "replay_matches_log_records": true,
+    "transient_restore_rejected": true,
+    "verdict_distribution_exact": true
+  },
+  "inventory": {
+    "artifact_count": 3,
+    "extracted_records": 14,
+    "file_count": 6,
+    "transient_restore": {
+      "outside_unchanged": true,
+      "trace_verdict": "Err(OutsideBuffer)"
+    },
+    "verdict_distribution": {
+      "Err(OutsideBuffer)": 3,
+      "Err(ProtectedFrame)": 1,
+      "Err(TraceMismatch)": 5,
+      "Err(Wrap)": 1,
+      "Ok(())": 4
+    }
+  },
+  "producer_patches": {
+    "1706": {
+      "bytes": 46292,
+      "merge_commit": "00dc647d9d512ddb03769d174e032dbbdea42172",
+      "sha256": "554eec71d32a2a56c4eb2255ba831017d8b9deb02f1f1321b98f83846600f0c5"
+    },
+    "1707": {
+      "bytes": 2830,
+      "merge_commit": "36968929eb506da039715e7031e84aac6d9ea13f",
+      "sha256": "98f560471cb73994ce8a3cb621c008839cf2428585a7136d4cd1507abf62deef"
+    }
+  },
+  "schema": "mumei-audit-consumer-pilot.write-trace-recheck/v0"
+}
