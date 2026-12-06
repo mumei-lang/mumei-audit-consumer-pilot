@@ -60,6 +60,10 @@ on:
       - scripts/validate_acceptance_vocabulary_audit.py
       - scripts/validate_lane_c_runner_log_recheck.py
       - scripts/validate_lane_c_round2_recheck.py
+      - scripts/validate_prompt_strengthening_recheck.py
+      - evidence/prompt-strengthening-recheck/**
+      - metrics/prompt-strengthening-recheck/**
+      - docs/analysis/2026-12-06-prompt-strengthening-consumer-recheck.md
       - evidence/lane-c-round2-recheck/**
       - metrics/lane-c-round2-recheck/**
       - docs/analysis/2026-12-06-lane-c-round2-consumer-recheck.md
@@ -156,6 +160,7 @@ jobs:
           tests/test_digest_pin_recheck_744.py
           tests/test_lane_c_llm_remeasurement_recheck.py
           tests/test_lane_c_round2_recheck.py
+          tests/test_prompt_strengthening_recheck.py
           tests/test_trust_t7_preparation_doc.py
           tests/test_series_closure_aggregation_skeleton.py
           tests/test_evidence_menu_checklist.py
