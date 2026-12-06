@@ -8,7 +8,7 @@ Machine artifact: `metrics/replay-sidecar-recheck/v0.json`.
 
 | artifact | sha256 | bytes |
 |---|---:|---:|
-| `metrics/replay-sidecar-recheck/v0.json` | `8892f7fdb0d4489bea18c70cf45484d2d051b9b769a911e6578a60f4ec865f39` | 8128 |
+| `metrics/replay-sidecar-recheck/v0.json` | `2bda8b9f177ec6409953daf9fbb6e286a3cea3fd7f0d6d689c80a25aa839c981` | 9157 |
 | `evidence/replay-sidecar-recheck/PINNED_SOURCE.json` | `34e508fdada08f276d17f2885911288433f6f81ed0b9c3463c1e216e8ec1e48f` | 2044 |
 | reconstruction `MANIFEST.json` | `e1e9faa853c0021b5100014aacd3337719dfab30e91e6025458c493d34d63df1` | 1217 |
 | round4 replay report | `a3d6f844d400755fed0cd968b095b6cfbf62b0ec35566c5a4e9f4880b00f31df` | 44888 |
