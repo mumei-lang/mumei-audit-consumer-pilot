@@ -12,8 +12,11 @@ MANIFEST_KEYS={"schema","observation_id","captured_at","files"}
 FILE_KEYS={"path","sha256","byte_count"}
 ARTIFACT_INVENTORY_KEYS={"artifacts","note"}
 ARTIFACT_BASE_KEYS={"id","name","size_in_bytes","expired"}
+LOG_CAPTURE_KEYS={"schema","run_id","captured_at","sha256","byte_count"}
+ZIP_INVENTORY_KEYS={"schema","artifact_path","classification","valid","problems","entries"}
+ZIP_ENTRY_KEYS={"name","compressed_size","uncompressed_size","crc32","sha256","byte_count","problems"}
 WORKFLOW_RUN_KEYS={"repository","run_id","workflow_id","run_number","run_attempt","name","path","head_sha","event","status","conclusion","created_at","updated_at","html_url"}
-REQUIRED_CAPTURE_FILES={"pre-registration.json","scoring.json","workflow-run.json","jobs.json","artifact-inventory.json","workflow.yml"}
+REQUIRED_CAPTURE_FILES={"pre-registration.json","scoring.json","workflow-run.json","jobs.json","artifact-inventory.json","workflow.yml","logs.zip","logs-capture.json"}
 
 def load(p,problems,label):
     try: return json.loads(p.read_text())
@@ -65,6 +68,15 @@ def validate(root:Path):
             if workflow_run.get("path")!=pre.get("workflow_path"): problems.append("workflow-run workflow path does not match pre-registration")
             start=parse_time(pre.get("scheduled_window_start")); end=parse_time(pre.get("scheduled_window_end"))
             if created is not None and start is not None and end is not None and not (start<=created<end): problems.append("workflow-run created outside pre-registered schedule window")
+    logs_capture=load(root/"logs-capture.json",problems,"logs-capture")
+    if exact(logs_capture,LOG_CAPTURE_KEYS,"logs-capture",problems):
+        if logs_capture["schema"]!="mumei-audit-consumer-pilot.weekly-log-capture/v0": problems.append("logs-capture schema mismatch")
+        lp=root/"logs.zip"
+        if not lp.is_file(): problems.append("logs.zip missing")
+        else:
+            h,n=digest(lp)
+            if h!=logs_capture["sha256"] or n!=logs_capture["byte_count"]: problems.append("logs.zip digest or byte count mismatch")
+        if isinstance(workflow_run,dict) and logs_capture.get("run_id")!=workflow_run.get("run_id"): problems.append("logs-capture run_id mismatch")
     if exact(artifact_inventory,ARTIFACT_INVENTORY_KEYS,"artifact-inventory",problems):
         if not isinstance(artifact_inventory["artifacts"],list): problems.append("artifact-inventory artifacts: list required")
         else:
@@ -78,7 +90,7 @@ def validate(root:Path):
                     continue
                 if "download_error" in extra:
                     problems.append(f"{label}: non-expired artifact is not digest-pinned"); continue
-                if extra!={"path","sha256","byte_count"}: problems.append(f"{label}: non-expired artifact digest fields required"); continue
+                if extra!={"path","sha256","byte_count","inventory_path"}: problems.append(f"{label}: non-expired artifact digest fields required"); continue
                 rel=a["path"]
                 if not isinstance(rel,str) or Path(rel).is_absolute() or ".." in Path(rel).parts: problems.append(f"{label}: unsafe artifact path"); continue
                 target=(root/rel).resolve()
@@ -87,6 +99,15 @@ def validate(root:Path):
                 if not target.is_file(): problems.append(f"{label}: artifact bytes missing"); continue
                 h,n=digest(target)
                 if h!=a["sha256"] or n!=a["byte_count"]: problems.append(f"{label}: artifact digest or byte count mismatch")
+                zinv=load(root/a.get("inventory_path",""),problems,f"{label}.inventory")
+                if exact(zinv,ZIP_INVENTORY_KEYS,f"{label}.inventory",problems):
+                    if zinv["schema"]!="mumei-audit-consumer-pilot.weekly-artifact-zip-inventory/v0": problems.append(f"{label}.inventory schema mismatch")
+                    if zinv["artifact_path"]!=rel or zinv["classification"]!="structural_inventory_only": problems.append(f"{label}.inventory binding mismatch")
+                    if zinv["valid"] is not True or zinv["problems"]!=[]: problems.append(f"{label}.inventory structural rejection")
+                    if not isinstance(zinv["entries"],list): problems.append(f"{label}.inventory entries malformed")
+                    else:
+                        for j,e in enumerate(zinv["entries"]):
+                            if not isinstance(e,dict) or set(e)!=ZIP_ENTRY_KEYS: problems.append(f"{label}.inventory entries[{j}] exact keys violation")
     if exact(manifest,MANIFEST_KEYS,"capture-manifest",problems):
         if manifest["schema"]!="mumei-audit-consumer-pilot.weekly-observation-capture/v0": problems.append("capture schema mismatch")
         if not isinstance(manifest["files"],list) or not manifest["files"]: problems.append("manifest files: non-empty list required")
