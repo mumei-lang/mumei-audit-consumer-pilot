@@ -107,6 +107,7 @@ jobs:
           tests/test_llm_contract_remeasurement_recheck.py
           tests/test_benchmark_baseline_precheck.py
           tests/test_digest_pin_recheck_744.py
+          tests/test_lane_c_llm_remeasurement_recheck.py
           tests/test_trust_t7_preparation_doc.py
           tests/test_series_closure_aggregation_skeleton.py
           tests/test_evidence_menu_checklist.py

@@ -1,0 +1,144 @@
+{
+  "baseline_reference_commit": "d05c3aef435171a49c25c5f0fc43f0c597e1be7a",
+  "boundary": "bytes copied by consumer from the exact producer merge commit; never producer execution or correctness evidence",
+  "files": [
+    {
+      "byte_count": 8372,
+      "path": "consumer-inputs/rs01-DEFECTS-baseline-reference.json",
+      "sha256": "ff623005ae0d3686beb468b85c26446ece9f4c1d42be7ef3e90409fe636bf889"
+    },
+    {
+      "byte_count": 8321,
+      "path": "consumer-inputs/rs01-DEFECTS-merge.json",
+      "sha256": "bdd4a46dd3f43f2408683aacb1f59efc6f896e31e39933cf18697b6b069871e6"
+    },
+    {
+      "byte_count": 3624,
+      "path": "consumer-inputs/specimen-non-audit-diff.json",
+      "sha256": "8ff3d42ebb25d76cf64ccac411977be8632c75bfdd07b3ad0556fc0dad45497b"
+    },
+    {
+      "byte_count": 1996,
+      "path": "producer-artifacts/docs/analysis/evidence/extraction-repro-2026-12-06.json",
+      "sha256": "218c2824f16aff006762525174118676c81ff8b2cab6b59ddd3c2680c579f669"
+    },
+    {
+      "byte_count": 18735,
+      "path": "producer-artifacts/specimens/go/go-01-inventory-api/audit/with-llm/coverage.json",
+      "sha256": "200971eee8a95e661ecfcb9fe90a4d3b07ef0b3f8be49899c01fd01a5bc48538"
+    },
+    {
+      "byte_count": 16645,
+      "path": "producer-artifacts/specimens/go/go-02-logscan-cli/audit/with-llm/coverage.json",
+      "sha256": "afced5e3be2cfe8c2fb29e1d05f8a666eecbd911113fcd5b185e6b21052450f7"
+    },
+    {
+      "byte_count": 16973,
+      "path": "producer-artifacts/specimens/go/go-03-auth-gateway/audit/with-llm/coverage.json",
+      "sha256": "1881fa78912911298f9d6db6e98ad30de463bd6077e2b743e31b4bb902e313c2"
+    },
+    {
+      "byte_count": 21602,
+      "path": "producer-artifacts/specimens/python/py-01-expense-tracker/audit/with-llm/coverage.json",
+      "sha256": "96d0ea16cb3550eede53b4caf2d266eef850a08eccb78511eaaa16d9264e134e"
+    },
+    {
+      "byte_count": 11472,
+      "path": "producer-artifacts/specimens/python/py-02-report-cli/audit/with-llm/coverage.json",
+      "sha256": "323e51820d4bbd3377fee7502dc64033ea3a9989f1dad612f3b60f6a6d1c543d"
+    },
+    {
+      "byte_count": 19549,
+      "path": "producer-artifacts/specimens/python/py-03-ledger-api/audit/with-llm/coverage.json",
+      "sha256": "f68ead9cc0cc3e2c9f2b5baac9433b57279c93f213e23f631fee01d10d12d39d"
+    },
+    {
+      "byte_count": 18626,
+      "path": "producer-artifacts/specimens/python/py-04-doc-vault/audit/with-llm/coverage.json",
+      "sha256": "04877fb02eced8ee35e874714ce5b67cbb8eb0826e5588cf5655e5738140cdfa"
+    },
+    {
+      "byte_count": 1496,
+      "path": "producer-artifacts/specimens/python/py-05-intutils/audit/with-llm/coverage.json",
+      "sha256": "328edb8bdfe491a2f59ddeadca866b051f2e8145e23a321b24266d1210b84490"
+    },
+    {
+      "byte_count": 1505,
+      "path": "producer-artifacts/specimens/python/py-06-payment-posting/audit/with-llm/coverage.json",
+      "sha256": "a9c95975e04a6677092e08be525209741136530f0a0a047821c1ba1381f19993"
+    },
+    {
+      "byte_count": 2451,
+      "path": "producer-artifacts/specimens/python/py-07-seq-posting/audit/with-llm/coverage.json",
+      "sha256": "d713af0cfcbb66e97d659fcef4b2cdd02c4d37873f80c066e58bbc51748cb0b4"
+    },
+    {
+      "byte_count": 1503,
+      "path": "producer-artifacts/specimens/python/py-08-payout-split/audit/with-llm/coverage.json",
+      "sha256": "6a74a9f2165626f7e5afe8c055dac029c0deb193d501e84292505ea167728f71"
+    },
+    {
+      "byte_count": 11446,
+      "path": "producer-artifacts/specimens/rust/rs-01-bank-core/audit/with-llm/coverage.json",
+      "sha256": "ef053ccf6186e1a779ad82a6627485f49ce5f0145e7d667044f98ad59c86c232"
+    },
+    {
+      "byte_count": 19099,
+      "path": "producer-artifacts/specimens/rust/rs-02-kv-server/audit/with-llm/coverage.json",
+      "sha256": "9aa144453f3b60bb41efde73feaee27235314b7ccadbd3c402ac28fb769c29dd"
+    },
+    {
+      "byte_count": 12902,
+      "path": "producer-artifacts/specimens/rust/rs-03-matrix-tool/audit/with-llm/coverage.json",
+      "sha256": "ff7811c7ed606acec7b8ad8f81381a2196fda77117ffbf31e530b150b0570e21"
+    },
+    {
+      "byte_count": 35202,
+      "path": "producer-artifacts/specimens/solidity/sol-01-token-vault/audit/with-llm/coverage.json",
+      "sha256": "07dd879862b219b639578fa9a38ae4d5f624adc4d78299b880951215a198130d"
+    },
+    {
+      "byte_count": 38645,
+      "path": "producer-artifacts/specimens/solidity/sol-02-auction/audit/with-llm/coverage.json",
+      "sha256": "f7cb3afa6e395a6ea91a8121cd76ec3f2afbd7a50cb925e66dec5f505ae4aeae"
+    },
+    {
+      "byte_count": 39501,
+      "path": "producer-artifacts/specimens/solidity/sol-03-staking-rewards/audit/with-llm/coverage.json",
+      "sha256": "867a9f39cdb9d1d3127efad72eed709173483d292d84172fad39836586a02577"
+    },
+    {
+      "byte_count": 41277,
+      "path": "producer-artifacts/specimens/typescript/ts-01-task-board/audit/with-llm/coverage.json",
+      "sha256": "7ef4dce8fff64b1ece207676bcfb79c099c6059612e5a839ddccedb2c1867e67"
+    },
+    {
+      "byte_count": 32458,
+      "path": "producer-artifacts/specimens/typescript/ts-02-url-shortener/audit/with-llm/coverage.json",
+      "sha256": "00623b42614010292b220872213b78aa0d96d9df34f4c4c512d22aea3427b99b"
+    },
+    {
+      "byte_count": 16241,
+      "path": "producer-artifacts/specimens/typescript/ts-03-invoice-cli/audit/with-llm/coverage.json",
+      "sha256": "bc164b5ed51b520fcc3650e43479c9e2690ad714912b01d9e91b1e452eab0b2f"
+    },
+    {
+      "byte_count": 2449,
+      "path": "producer-artifacts/specimens/typescript/ts-04-invoice-discount/audit/with-llm/coverage.json",
+      "sha256": "0fd974f3b5b3f0083490ec7abb7b219d02de57c49a23a931831a95b081e2a6b4"
+    },
+    {
+      "byte_count": 18498,
+      "path": "producer-docs/2026-12-06-lane-c-llm-remeasurement.md",
+      "sha256": "18173a889e4356ac9d7049062aff9812dfd2f664c0660a27035778bf5efd5127"
+    },
+    {
+      "byte_count": 29184,
+      "path": "producer-docs/BENCHMARKS.md",
+      "sha256": "df25f0fa738fc4563d1534255cf14d37e90bdbae8a0e9f77ee20e39e5a4c79d1"
+    }
+  ],
+  "producer_commit": "412032fa06dfaa96e576f85e516040a9f67023ea",
+  "producer_repo": "mumei-lang/mumei-demo",
+  "schema": "consumer-pinned-source/v0"
+}

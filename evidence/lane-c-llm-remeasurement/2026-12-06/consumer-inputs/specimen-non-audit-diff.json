@@ -1,0 +1,150 @@
+{
+  "baseline_cohort_changes": [
+    {
+      "path": "specimens/rust/rs-01-bank-core/DEFECTS.json",
+      "status": "M"
+    }
+  ],
+  "method": "git diff --name-status old new -- specimens; excluded audit,llm_only,baselines,scoreboard generated/review surfaces",
+  "new_commit": "412032fa06dfaa96e576f85e516040a9f67023ea",
+  "non_generated_changes": [
+    {
+      "path": "specimens/ADJUDICATION_WORKSHEET.md",
+      "status": "A"
+    },
+    {
+      "path": "specimens/AUDIT_SUMMARY.md",
+      "status": "M"
+    },
+    {
+      "path": "specimens/AUDIT_SUMMARY_WITH_LLM.md",
+      "status": "A"
+    },
+    {
+      "path": "specimens/BASELINES.md",
+      "status": "M"
+    },
+    {
+      "path": "specimens/COMPARISON.md",
+      "status": "A"
+    },
+    {
+      "path": "specimens/DEFECTS.schema.json",
+      "status": "M"
+    },
+    {
+      "path": "specimens/LLM_ONLY.md",
+      "status": "M"
+    },
+    {
+      "path": "specimens/README.md",
+      "status": "M"
+    },
+    {
+      "path": "specimens/python/py-05-intutils/DEFECTS.json",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-05-intutils/README.md",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-05-intutils/intutils.py",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-05-intutils/repro.sh",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-05-intutils/run.sh",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-06-payment-posting/DEFECTS.json",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-06-payment-posting/README.md",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-06-payment-posting/posting.py",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-06-payment-posting/repro.sh",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-06-payment-posting/run.sh",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-07-seq-posting/DEFECTS.json",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-07-seq-posting/README.md",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-07-seq-posting/posting_seq.py",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-07-seq-posting/repro.sh",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-07-seq-posting/run.sh",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-08-payout-split/DEFECTS.json",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-08-payout-split/README.md",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-08-payout-split/payout.py",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-08-payout-split/repro.sh",
+      "status": "A"
+    },
+    {
+      "path": "specimens/python/py-08-payout-split/run.sh",
+      "status": "A"
+    },
+    {
+      "path": "specimens/rust/rs-01-bank-core/DEFECTS.json",
+      "status": "M"
+    },
+    {
+      "path": "specimens/typescript/ts-04-invoice-discount/DEFECTS.json",
+      "status": "A"
+    },
+    {
+      "path": "specimens/typescript/ts-04-invoice-discount/README.md",
+      "status": "A"
+    },
+    {
+      "path": "specimens/typescript/ts-04-invoice-discount/discount.ts",
+      "status": "A"
+    },
+    {
+      "path": "specimens/typescript/ts-04-invoice-discount/repro.sh",
+      "status": "A"
+    },
+    {
+      "path": "specimens/typescript/ts-04-invoice-discount/run.sh",
+      "status": "A"
+    }
+  ],
+  "old_commit": "d05c3aef435171a49c25c5f0fc43f0c597e1be7a",
+  "schema": "consumer-generated.specimen-non-audit-diff/v0"
+}
