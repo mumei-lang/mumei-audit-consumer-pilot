@@ -1,0 +1,420 @@
+{
+  "archive": {
+    "bytes": 65350,
+    "sha256": "071374a22839dc8c6e2548c5c9c24411dd4edf67d03476a0124757ae8d1a3032"
+  },
+  "boundary": "independent byte and manifest recomputation only; regenerated evidence is never laundered into original capture; no correctness, adequacy, approval, productivity, or outcome-quality verdict",
+  "inventory": {
+    "artifacts": 29,
+    "digest_mismatches": [],
+    "manifest_sha256_match": true,
+    "original": 28,
+    "original_exact": true,
+    "regenerated": 1,
+    "regenerated_exactly_clippy_1688": true
+  },
+  "not_established": [
+    "#1701 llvm-objdump/cargo-test/clippy raw logs are only digest-reported in the analysis document and are not vendored in #1703; their pinned outputs cannot be byte-rechecked here",
+    "semantic correctness, translation correctness, ISA adequacy and implementation correctness remain outside this byte/aggregate validation"
+  ],
+  "producer_patch": {
+    "bytes": 142838,
+    "merge_commit": "9e865b4f6cf6c24153e3d90b29a3590986cfa42b",
+    "sha256": "f333d37e44b8ff174225c8fc77811342859bcf3fc4a50c2284113a34463012e4"
+  },
+  "read_at_replay_keys": [
+    "build_id",
+    "checks_not_performed",
+    "checks_performed",
+    "functions",
+    "input_domain",
+    "object_translation",
+    "register_convention_assumed",
+    "schema_version",
+    "scope",
+    "source_machine_tv"
+  ],
+  "rows": [
+    {
+      "artifact": "1688-clippy.log",
+      "bytes_match": true,
+      "encoding": "raw",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1688
+      ],
+      "status": "regenerated",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1688-decoder-probes.log",
+      "bytes_match": true,
+      "encoding": "raw",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1688
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1688-machine-tv.log",
+      "bytes_match": true,
+      "encoding": "gzip",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1688
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1689-clippy.log",
+      "bytes_match": true,
+      "encoding": "raw",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1689
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1689-machine-tv.log",
+      "bytes_match": true,
+      "encoding": "gzip",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1689,
+        1690,
+        1691
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1692-clippy.log",
+      "bytes_match": true,
+      "encoding": "raw",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1692
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1692-gnu-objdump.log",
+      "bytes_match": true,
+      "encoding": "gzip",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1692
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1692-llvm-mc-probes.log",
+      "bytes_match": true,
+      "encoding": "raw",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1692
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1692-llvm-objdump.log",
+      "bytes_match": true,
+      "encoding": "raw",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1692
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1692-machine-tv.log",
+      "bytes_match": true,
+      "encoding": "gzip",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1692
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1692-objdump-crosscheck.log",
+      "bytes_match": true,
+      "encoding": "raw",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1692
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1694-clippy.log",
+      "bytes_match": true,
+      "encoding": "raw",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1694
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1694-machine-tv.log",
+      "bytes_match": true,
+      "encoding": "gzip",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1694
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1694-native-bundle.log",
+      "bytes_match": true,
+      "encoding": "gzip",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1694
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1695-clippy.log",
+      "bytes_match": true,
+      "encoding": "raw",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1695
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1695-machine-tv.log",
+      "bytes_match": true,
+      "encoding": "gzip",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1695
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1696-clippy.log",
+      "bytes_match": true,
+      "encoding": "raw",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1696
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1696-native-bundle.log",
+      "bytes_match": true,
+      "encoding": "gzip",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1696
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1696-z3-replay.log",
+      "bytes_match": true,
+      "encoding": "raw",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1696
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1697-clippy.log",
+      "bytes_match": true,
+      "encoding": "raw",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1697
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1697-machine-tv.log",
+      "bytes_match": true,
+      "encoding": "gzip",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1697
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1698-read-at-ir.log",
+      "bytes_match": true,
+      "encoding": "raw",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1698
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1698-read-at-machine-tv.json",
+      "bytes_match": true,
+      "encoding": "raw",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1698,
+        1700
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1698-read-at-objdump.log",
+      "bytes_match": true,
+      "encoding": "raw",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1698
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1699-clippy.log",
+      "bytes_match": true,
+      "encoding": "raw",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1699
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1699-machine-tv.log",
+      "bytes_match": true,
+      "encoding": "gzip",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1699
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1699-native-bundle.log",
+      "bytes_match": true,
+      "encoding": "gzip",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1699
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1700-clippy.log",
+      "bytes_match": true,
+      "encoding": "raw",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1700
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    },
+    {
+      "artifact": "1700-machine-tv.log",
+      "bytes_match": true,
+      "encoding": "gzip",
+      "reported_pin_match": true,
+      "sha256_match": true,
+      "source_prs": [
+        1700
+      ],
+      "status": "original",
+      "stored_bytes_match": true,
+      "stored_sha256_match": true
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.machine-tv-evidence-recheck/v0"
+}
