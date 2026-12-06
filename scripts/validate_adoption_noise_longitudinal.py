@@ -2,6 +2,41 @@
 import argparse,json
 from pathlib import Path
 S='mumei-audit-consumer-pilot.adoption-noise-longitudinal/v0';T={'schema','policy','executions','measurement_series_signals','boundary'};E={'execution','freshness_gate','ordering_deviation_count','trigger_fallback_used','source_root'}
+
+def _rows_total(plan):
+ return sum(len(((plan.get('cohorts') or {}).get(c) or {}).get('keys') or []) for c in ('training','held_out','auxiliary','confirmatory'))
+
+def _outcome_counts(base):
+ total=ne=0
+ for c in ('training','held_out','auxiliary','confirmatory'):
+  rp=base/f'report.{c}.json'
+  if rp.exists():
+   rows=json.loads(rp.read_text()).get('rows',[]);total+=len(rows);ne+=sum(1 for r in rows if r.get('classification')=='not_established')
+ return ne,total
+
+def check_real_series(repo,d,pr):
+ ss=d.get('measurement_series_signals',[])
+ if not isinstance(ss,list) or len(ss)!=3:return
+ try:
+  r6=repo/'evidence/iteration2-real-bundles/round6'
+  p6=json.loads((r6/'plan.json').read_text());ref6=len((p6.get('candidate_generation') or {}).get('refused_rows') or []);den6=_rows_total(p6);ne6,tot6=_outcome_counts(r6)
+  x=ss[0]
+  for f,n,den in [('refusal_rate',ref6,den6),('not_established_rate',ne6,tot6)]:
+   v=x.get(f) or {}
+   if v.get('numerator')!=n or v.get('denominator')!=den or v.get('rate')!=n/den:pr.append(f'round-6 {f} does not recompute')
+  import re
+  text=(repo/'evidence/iteration2-real-bundles/round7/round7-measurement-report.md').read_text()
+  m=re.search(r'^\| baseline-copy-byte-identical \| (\d+) \| (\d+) \|$',text,re.M)
+  if not m:pr.append('round-7 byte-copy table row missing');return
+  copies={'protection':int(m.group(1)),'naturalistic':int(m.group(2))}
+  for x in ss[1:]:
+   lane=x.get('lane');base=repo/'evidence/iteration2-real-bundles/round7'/lane
+   plan=json.loads((base/'plan.json').read_text());ref=len((plan.get('candidate_generation') or {}).get('refused_rows') or []);den=_rows_total(plan);ne,tot=_outcome_counts(base)
+   for f,n,dd in [('refusal_rate',ref,den),('not_established_rate',ne,tot),('byte_copy_rate',copies[lane],tot)]:
+    v=x.get(f) or {}
+    if v.get('numerator')!=n or v.get('denominator')!=dd or v.get('rate')!=n/dd:pr.append(f'round-7 {lane} {f} does not recompute')
+ except Exception as e:pr.append(f'real series evidence unreadable: {e.__class__.__name__}')
+
 def validate(repo,p):
  pr=[]
  try:d=json.loads(p.read_text())
@@ -33,6 +68,7 @@ def validate(repo,p):
   if [x.get('round_id') for x in ss]!=['round-6','round-7','round-7'] or sorted(x.get('lane') for x in ss[1:])!=['naturalistic','protection']:pr.append('signal round/lane coverage mismatch')
   if ss[0].get('byte_copy_rate',{}).get('state')!='not_established':pr.append('round-6 byte copy must remain not_established without machine-pinned bytes')
  if 'no thresholds' not in d.get('boundary','') or 'never correctness' not in d.get('boundary','') or 'byte-tier only' not in d.get('boundary',''):pr.append('boundary insufficient')
+ if not pr:check_real_series(repo,d,pr)
  return out(pr)
 def out(pr):return {'schema':'mumei-audit-consumer-pilot.adoption-noise-longitudinal-validation/v0','outcome':'verified' if not pr else 'not_established','problems':pr,'boundary':'longitudinal structure only; never correctness, adequacy, approval, productivity, or outcome-quality evidence'}
 def main():

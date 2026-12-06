@@ -22,3 +22,10 @@ def test_real_data_signals_present():
 
 def test_copy_era_upgrade_fails(tmp_path):
  assert 'verified'!=var(tmp_path,lambda d:d['measurement_series_signals'][0]['byte_copy_rate'].update(state='established',rate=0.032))['outcome']
+
+
+def test_refusal_value_mutation_fails(tmp_path):
+ assert 'verified'!=var(tmp_path,lambda d:d['measurement_series_signals'][1]['refusal_rate'].update(numerator=1))['outcome']
+
+def test_not_established_value_mutation_fails(tmp_path):
+ assert 'verified'!=var(tmp_path,lambda d:d['measurement_series_signals'][2]['not_established_rate'].update(rate=0.5))['outcome']
