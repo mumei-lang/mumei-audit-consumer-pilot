@@ -1,0 +1,125 @@
+{
+  "boundary": "independent byte recomputation of correction rows and evidence availability only; never measurement correctness, prompt adequacy, semantic equivalence, approval, productivity, or outcome-quality evidence",
+  "correction_table_matches": {
+    "first_run/bucket": true,
+    "first_run/defect_acceptance": true,
+    "replication/bucket": true,
+    "replication/defect_acceptance": true
+  },
+  "domain_lint_evidence_surviving": {
+    "correction_documented": true,
+    "evidence_surviving_mean": "not_established: original input artifact bytes are unpinned and were overwritten; correction marks the value non-byte-verifiable",
+    "original_input_sha256_present": false
+  },
+  "independent_recomputation": {
+    "first_run": {
+      "bucket": {
+        "bootstrap_interval_seed0": [
+          0.4,
+          2.8
+        ],
+        "faA": [
+          2,
+          4,
+          3,
+          4,
+          3
+        ],
+        "faB": [
+          2,
+          0,
+          2,
+          3,
+          2
+        ],
+        "mean_difference": 1.4,
+        "mean_faA": 3.2,
+        "mean_faB": 1.8
+      },
+      "defect_acceptance": {
+        "bootstrap_interval_seed0": [
+          -0.2,
+          2.8
+        ],
+        "faA": [
+          2,
+          4,
+          3,
+          4,
+          3
+        ],
+        "faB": [
+          3,
+          0,
+          2,
+          3,
+          2
+        ],
+        "mean_difference": 1.2,
+        "mean_faA": 3.2,
+        "mean_faB": 2.0
+      }
+    },
+    "replication": {
+      "bucket": {
+        "bootstrap_interval_seed0": [
+          1.2,
+          2.4
+        ],
+        "faA": [
+          2,
+          4,
+          5,
+          4,
+          4
+        ],
+        "faB": [
+          1,
+          1,
+          3,
+          2,
+          3
+        ],
+        "mean_difference": 1.8,
+        "mean_faA": 3.8,
+        "mean_faB": 2.0
+      },
+      "defect_acceptance": {
+        "bootstrap_interval_seed0": [
+          1.2,
+          2.4
+        ],
+        "faA": [
+          2,
+          4,
+          5,
+          4,
+          4
+        ],
+        "faB": [
+          1,
+          1,
+          3,
+          2,
+          3
+        ],
+        "mean_difference": 1.8,
+        "mean_faA": 3.8,
+        "mean_faB": 2.0
+      }
+    }
+  },
+  "producer_correction": {
+    "additive_not_rewrite": true,
+    "definitional_ambiguity_disclosed": true,
+    "mixed_verdict_unchanged": true,
+    "patch": {
+      "bytes": 4983,
+      "git_blob_sha": "a25e286f1118fac1565ce8dfeb4a32583981acab",
+      "merge_commit": "3da38d96",
+      "producer_digest_match": true,
+      "sha256": "e2ea01a820067314e87af4aaac220d9eb2b4ecb80e71b4d862be915da0105e59"
+    }
+  },
+  "schema": "mumei-audit-consumer-pilot.fa-correction-recheck/v0"
+}
