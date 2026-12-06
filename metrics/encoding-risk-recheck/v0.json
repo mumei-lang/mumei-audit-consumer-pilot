@@ -1,6 +1,11 @@
 {
   "arms": {
     "first-A": {
+      "all_rows_fixed_counts": {
+        "inconclusive": 26,
+        "proven": 272,
+        "refuted": 57
+      },
       "fixed_counts": {
         "inconclusive": 4,
         "proven": 41,
@@ -25,6 +30,11 @@
       ]
     },
     "first-B": {
+      "all_rows_fixed_counts": {
+        "inconclusive": 21,
+        "proven": 258,
+        "refuted": 76
+      },
       "fixed_counts": {
         "inconclusive": 2,
         "proven": 33,
@@ -51,6 +61,11 @@
       ]
     },
     "rep-A": {
+      "all_rows_fixed_counts": {
+        "inconclusive": 27,
+        "proven": 275,
+        "refuted": 53
+      },
       "fixed_counts": {
         "inconclusive": 3,
         "proven": 43,
@@ -75,6 +90,11 @@
       ]
     },
     "rep-B": {
+      "all_rows_fixed_counts": {
+        "inconclusive": 21,
+        "proven": 254,
+        "refuted": 80
+      },
       "fixed_counts": {
         "inconclusive": 1,
         "proven": 31,
@@ -118,10 +138,11 @@
     "verdicts_total": true
   },
   "producer_claim_assessment": {
+    "all_rows_fixed_inconclusive_rows": 95,
     "checker_unevaluated_rows_zero": true,
-    "fixed_inconclusive_rows_present": 10,
     "note": "fixed=inconclusive is a fixed-side proof outcome, not an unevaluated checker row",
-    "rep_b_claim_consistent": true
+    "rep_b_claim_consistent": true,
+    "risk_fixed_inconclusive_rows": 10
   },
   "producer_patch": {
     "bytes": 230647,

@@ -11,7 +11,7 @@ def test_inventory():x=v.validate(ROOT,ROOT/'metrics/encoding-risk-recheck/v0.js
 def test_rep_b_counts():x=json.loads((ROOT/'metrics/encoding-risk-recheck/v0.json').read_text());assert x['arms']['rep-B']['risk_rows']==53 and x['arms']['rep-B']['fixed_counts']=={'refuted':21,'proven':31,'inconclusive':1}
 def test_target_rounds_exact():x=json.loads((ROOT/'metrics/encoding-risk-recheck/v0.json').read_text());assert x['arms']['rep-B']['target_rounds']['TS02-D05']==[1,4] and x['arms']['first-B']['target_rounds']['TS02-D05']==[4] and x['arms']['rep-B']['target_rounds']['RS03-D01']==[1,2,3,4,5]
 def test_ts02_absent_in_a():x=json.loads((ROOT/'metrics/encoding-risk-recheck/v0.json').read_text());assert not x['arms']['rep-A']['target_rounds']['TS02-D05'] and not x['arms']['first-A']['target_rounds']['TS02-D05']
-def test_inconclusive_boundary():x=json.loads((ROOT/'metrics/encoding-risk-recheck/v0.json').read_text());assert x['producer_claim_assessment']['fixed_inconclusive_rows_present']>0 and 'not an unevaluated checker row' in x['producer_claim_assessment']['note']
+def test_inconclusive_boundary():x=json.loads((ROOT/'metrics/encoding-risk-recheck/v0.json').read_text());assert x['producer_claim_assessment']['risk_fixed_inconclusive_rows']==10 and x['producer_claim_assessment']['all_rows_fixed_inconclusive_rows']==95 and 'not an unevaluated checker row' in x['producer_claim_assessment']['note']
 def test_mutation(tmp_path):
  def m(x):x['checks']['rep_b_counts_exact']=False
  w,a=build(tmp_path,m);assert v.validate(w,a)['problems']
