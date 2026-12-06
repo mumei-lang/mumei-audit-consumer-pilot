@@ -170,3 +170,16 @@ def test_v1_script_digest_mismatch_rejected(tmp_path):
 
 def test_v1_exact_keys_rejected(tmp_path):
  repo,root=v1_repo_fixture(tmp_path); p=json.loads((root/'pre-registration.json').read_text()); p['extra']=1; write(root,'pre-registration.json',p); assert any('pre-registration: exact keys violation' in x for x in validate(root,repo)['problems'])
+
+def remove_scoring(root):
+ (root/'scoring.json').unlink()
+ man=json.loads((root/'capture-manifest.json').read_text());man['files']=[x for x in man['files'] if x['path']!='scoring.json'];write(root,'capture-manifest.json',man)
+
+def test_pre_scoring_capture_validates_without_scoring(tmp_path):
+ fixture(tmp_path);remove_scoring(tmp_path);r=validate(tmp_path,pre_scoring=True);assert r['outcome']=='verified',r;assert r['inventory']['pre_scoring'] is True
+
+def test_missing_scoring_still_fails_final_validation(tmp_path):
+ fixture(tmp_path);remove_scoring(tmp_path);r=validate(tmp_path);assert r['outcome']=='not_established';assert 'scoring: unreadable json' in r['problems'] or 'manifest missing scoring.json' in r['problems']
+
+def test_pre_scoring_still_rejects_digest_mismatch(tmp_path):
+ fixture(tmp_path);remove_scoring(tmp_path);(tmp_path/'logs.zip').write_bytes(b'other');assert validate(tmp_path,pre_scoring=True)['outcome']=='not_established'

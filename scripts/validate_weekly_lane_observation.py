@@ -46,10 +46,14 @@ def script_digest(repo_root:Path,rel):
     if not p.is_file(): return None
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
-def validate(root:Path,repo_root:Path|None=None):
+def validate(root:Path,repo_root:Path|None=None,pre_scoring:bool=False):
     problems=[]; inventory={}
     pre=load(root/"pre-registration.json",problems,"pre-registration")
-    scoring=load(root/"scoring.json",problems,"scoring")
+    scoring_path=root/"scoring.json"
+    if pre_scoring and not scoring_path.is_file():
+        scoring=None
+    else:
+        scoring=load(scoring_path,problems,"scoring")
     manifest=load(root/"capture-manifest.json",problems,"capture-manifest")
     workflow_run=load(root/"workflow-run.json",problems,"workflow-run")
     artifact_inventory=load(root/"artifact-inventory.json",problems,"artifact-inventory")
@@ -85,7 +89,7 @@ def validate(root:Path,repo_root:Path|None=None):
                 val=script_digest(repo_root,"scripts/validate_weekly_lane_observation.py")
                 if cap!=pre["capture_script_sha256"]: problems.append("capture script digest mismatch")
                 if val!=pre["validation_script_sha256"]: problems.append("validation script digest mismatch")
-    if exact(scoring,SCORING_KEYS,"scoring",problems):
+    if scoring is not None and exact(scoring,SCORING_KEYS,"scoring",problems):
         if scoring["schema"]!="mumei-audit-consumer-pilot.weekly-observation-scoring/v0": problems.append("scoring schema mismatch")
         if not isinstance(scoring["lane_results"],list) or not scoring["lane_results"]: problems.append("lane_results: non-empty list required")
         else:
@@ -161,17 +165,19 @@ def validate(root:Path,repo_root:Path|None=None):
                     h,n=digest(target)
                     if h!=f["sha256"] or n!=f["byte_count"]: problems.append(f"files[{i}]: digest or byte count mismatch")
             inventory["manifested_files"]=len(names)
-            for required in sorted(REQUIRED_CAPTURE_FILES):
+            required_files=REQUIRED_CAPTURE_FILES-{"scoring.json"} if pre_scoring else REQUIRED_CAPTURE_FILES
+            for required in sorted(required_files):
                 if required not in names: problems.append(f"manifest missing {required}")
     if isinstance(pre,dict) and isinstance(scoring,dict) and pre.get("observation_id")!=scoring.get("observation_id"): problems.append("observation id mismatch")
     if isinstance(manifest,dict) and isinstance(scoring,dict) and manifest.get("observation_id")!=scoring.get("observation_id"): problems.append("manifest/scoring observation id mismatch")
+    inventory["pre_scoring"]=pre_scoring
     return {"schema":"mumei-audit-consumer-pilot.weekly-observation-validation/v0","outcome":"verified" if not problems else "not_established","problems":problems,"inventory":inventory,"boundary":"observation artifact structure only; never lane correctness, reliability, adequacy, detection, or operational success evidence"}
 
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument("repo_or_root",type=Path); ap.add_argument("capture_root",type=Path,nargs="?"); a=ap.parse_args()
+    ap=argparse.ArgumentParser(); ap.add_argument("repo_or_root",type=Path); ap.add_argument("capture_root",type=Path,nargs="?"); ap.add_argument("--pre-scoring",action="store_true"); a=ap.parse_args()
     if a.capture_root is None:
-        print(json.dumps(validate(a.repo_or_root),sort_keys=True))
+        print(json.dumps(validate(a.repo_or_root,pre_scoring=a.pre_scoring),sort_keys=True))
     else:
-        print(json.dumps(validate(a.capture_root,a.repo_or_root),sort_keys=True))
+        print(json.dumps(validate(a.capture_root,a.repo_or_root,pre_scoring=a.pre_scoring),sort_keys=True))
 
 if __name__=="__main__": main()

@@ -53,10 +53,10 @@ Run:
 
 ```bash
 python3 scripts/validate_weekly_lane_observation.py \
-  . evidence/weekly-lane-observations/2026-12-07-execution-chain-first
+  --pre-scoring . evidence/weekly-lane-observations/2026-12-07-execution-chain-first
 ```
 
-If outcome is not `verified`, stop interpretation and preserve the validator output. Do not patch artifacts by hand. Capture friction is evidence; it is not to be hidden.
+If outcome is not `verified`, stop interpretation and preserve the validator output. Do not patch artifacts by hand. Capture friction is evidence; it is not to be hidden. This pre-scoring validation intentionally does not require `scoring.json`; final validation after scoring and manifest regeneration does require it and uses the same command without `--pre-scoring`.
 
 ## Step 5 — persist results
 
