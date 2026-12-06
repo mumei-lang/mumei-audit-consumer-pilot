@@ -69,6 +69,10 @@ on:
       - evidence/round7-byte-import-recheck/**
       - metrics/round7-byte-import-recheck/**
       - docs/analysis/2026-12-06-round7-byte-import-consumer-recheck.md
+      - scripts/validate_human_lane_wiring_recheck.py
+      - evidence/human-lane-wiring-recheck/**
+      - metrics/human-lane-wiring-recheck/**
+      - docs/analysis/2026-12-06-human-lane-wiring-consumer-recheck.md
       - evidence/replay-sidecar-recheck/**
       - metrics/replay-sidecar-recheck/**
       - docs/analysis/2026-12-06-replay-sidecar-consumer-recheck.md
@@ -108,6 +112,7 @@ jobs:
           tests/test_replay_sidecar_recheck.py
           tests/test_execution_log_chain_recheck.py
           tests/test_round7_byte_import_recheck.py
+          tests/test_human_lane_wiring_recheck.py
           tests/test_adoption_noise_gate.py
           tests/test_adoption_noise_longitudinal.py
           tests/test_adoption_noise_threshold_preregistration.py

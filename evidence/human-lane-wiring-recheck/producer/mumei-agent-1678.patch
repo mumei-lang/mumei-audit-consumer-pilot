@@ -1,0 +1,75 @@
+diff --git a/docs/analysis/2026-12-06-human-lane-separation-wiring.md b/docs/analysis/2026-12-06-human-lane-separation-wiring.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4065bc3f5bc0a84011120e3de22c1bc2f8b6b2a7
+--- /dev/null
++++ b/docs/analysis/2026-12-06-human-lane-separation-wiring.md
+@@ -0,0 +1,33 @@
++# Default human audit lane separation wiring (2026-12-06)
++
++## Scope
++
++consumer-pilot#318 independently re-verified mumei-demo#760 and confirmed that
++its published deterministic/LLM human captures were byte-identical. Those
++captures were produced with Agent pin `3aae5c059e071ebd`, which predates the
++lane-separation formatter work merged in mumei-agent#1672.
++
++The current production formatter already renders the evidence-lane section when
++finalized audit findings exist. A direct current-develop no-LLM probe of the
++published `tiny_ledger.py` input produced `verified defect evidence lane` count
++1 and `LLM hypothesis lane` count 0 in default human output. The remaining gap
++was therefore regression coverage of the production wiring, not a missing JSON,
++SARIF, or gate behavior.
++
++## Implemented regression coverage
++
++The new regression test builds a finalized `AuditResult`, renders it through
++the same `_format_result(result, "human")` production path used by the CLI
++harness, and asserts:
++
++- verified lane count is 1;
++- hypothesis lane count is 0;
++- the presentational boundary text remains explicit;
++- the finding fingerprint preview is rendered.
++
++## Output-surface boundary
++
++No JSON schema, SARIF projection, tier metadata, fingerprint, fail-on policy,
++or gate behavior changes. Human lane separation remains presentational only:
++an LLM hypothesis never becomes verified without independent verifier-backed
++evidence, and lane counts are not a measured false-alarm-zero claim.
+diff --git a/tests/test_report_formatter.py b/tests/test_report_formatter.py
+index 38f58a5f493b5d4c0481734d27d57f578fc4dd62..2d606b0f3f02bbb1be12aff01eeb025b6a5f2514 100644
+--- a/tests/test_report_formatter.py
++++ b/tests/test_report_formatter.py
+@@ -315,6 +315,31 @@ def test_scan_and_fix_nested_audit_findings_feed_lane_separation() -> None:
+     assert "**LLM hypothesis lane (report-only)**: `1`" in report
+ 
+ 
++def test_default_human_audit_output_contains_lane_counts_from_finalized_result() -> None:
++    result = AuditResult(
++        success=False,
++        source_file="payment.py",
++        language="python",
++        spec_extracted=True,
++        verification_violations=[
++            "Python function `split_cents` can divide by `recipients` without a non-zero contract "
++            "(Z3 counterexample: recipients=0)"
++        ],
++    )
++    from agent.audit_reporting import _finalize_audit_result
++
++    result = _finalize_audit_result(result)
++
++    report = _format_result(result, "human")
++    verified_line = next(line for line in report.splitlines() if "verified defect evidence lane" in line)
++    hypothesis_line = next(line for line in report.splitlines() if "LLM hypothesis lane" in line)
++
++    assert verified_line.endswith("`1`")
++    assert hypothesis_line.endswith("`0`")
++    assert "false alarm" in report
++    assert result.findings[0]["fingerprint"][:12] in report
++
++
+ def test_audit_text_report_contains_lane_counts_without_zero_claim() -> None:
+     result = AuditResult(
+         success=False,

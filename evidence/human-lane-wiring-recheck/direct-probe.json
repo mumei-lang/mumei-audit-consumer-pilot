@@ -1,0 +1,11 @@
+{
+  "boundary": "consumer-executed probe of the pinned production test path at the exact merge commit; environmental dependency, not a reproducible byte-identity proof",
+  "captured_at": "2026-12-06T10:45:00Z",
+  "command": "PYTHONPATH=<producer-checkout> <test-venv-python> -m pytest -q tests/test_report_formatter.py::test_default_human_audit_output_contains_lane_counts_from_finalized_result",
+  "exit_code": 0,
+  "producer_commit": "88b124fd769f4aa5a078437dcd8e6ed7c95b389d",
+  "producer_repo": "mumei-lang/mumei-agent",
+  "schema": "mumei-audit-consumer-pilot.human-lane-wiring-direct-probe/v0",
+  "stderr": "",
+  "stdout": ".                                                                        [100%]\n1 passed in 0.88s\n"
+}

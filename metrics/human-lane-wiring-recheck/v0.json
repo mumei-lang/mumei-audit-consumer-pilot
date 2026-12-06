@@ -1,0 +1,43 @@
+{
+  "change_scope": {
+    "changed_files": [
+      "docs/analysis/2026-12-06-human-lane-separation-wiring.md",
+      "tests/test_report_formatter.py"
+    ],
+    "exact_test_and_doc_only": true,
+    "json_sarif_gate_files_changed": []
+  },
+  "direct_probe": {
+    "command_exact": true,
+    "environmental_boundary": true,
+    "exact_commit_pin": true,
+    "exit_code": 0,
+    "no_failures": true,
+    "one_passed": true
+  },
+  "patch": {
+    "byte_count": 3382,
+    "git_blob_sha": "c51cc195b0d0eab1b20c2d911a5fbb1c15a3b320",
+    "producer_report_match": true,
+    "sha256": "2a68e1bc2d5c7bf24a13f23d5060be438056fcf455d16cd04bc5747829081444"
+  },
+  "producer_claim_assessment": {
+    "boundary": "production wiring evidence only; no correctness, adequacy, false-alarm-zero, semantic-equivalence, approval, or outcome-quality claim",
+    "independent_probe": "consumer executed the exact pinned regression test at merge commit and recorded exit 0 / 1 passed; this is an environmental direct probe, not a byte-reproducible CI artifact",
+    "stale_gap_resolution": "the #318 byte-identical captures are confirmed as pre-#1672-pin evidence; #1678 adds current-production wiring regression coverage rather than changing behavior"
+  },
+  "schema": "mumei-audit-consumer-pilot.human-lane-wiring-recheck/v0",
+  "surface": "mumei-agent human audit lane wiring",
+  "wiring_evidence": {
+    "doc_acknowledges_old_pin": true,
+    "doc_git_blob_match": true,
+    "doc_output_surface_boundary": true,
+    "fingerprint_assertion": true,
+    "hypothesis_count_assertion": true,
+    "production_finalize_path": true,
+    "production_human_format_path": true,
+    "test_git_blob_match": true,
+    "test_name_present": true,
+    "verified_count_assertion": true
+  }
+}
