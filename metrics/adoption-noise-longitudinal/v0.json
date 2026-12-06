@@ -35,8 +35,11 @@
   "measurement_series_signals": [
     {
       "byte_copy_rate": {
-        "reason": "byte-copy tier is not machine-pinned in consumer vendored round-6 evidence; cross-era comparison is not inferred",
-        "state": "not_established"
+        "denominator": 31,
+        "numerator": 1,
+        "rate": 0.03225806451612903,
+        "source": "round6 byte-copy backfill artifact",
+        "state": "established"
       },
       "epistemic_class": "uniform_prohibition_era",
       "not_established_rate": {

@@ -1,0 +1,477 @@
+{
+  "aggregate": {
+    "byte_copy_count": 1,
+    "measured_rows": 31,
+    "rate": 0.03225806451612903
+  },
+  "boundary": "round-6 byte-expression identity backfill only; compares candidate ensures expression bytes with prompt-supplied input ensures expression bytes; never copy intent, correctness, semantic equivalence, measurement truth, defect presence, approval, or outcome quality",
+  "policy": "byte_expression_identity_only",
+  "rows": [
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 479,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY01-D10/run1.json",
+        "sha256": "526a4f7040aebc6f7e24b51408ed2be59652999a6928f6f6987c8c7e81dcafe1"
+      },
+      "cohort": "held_out",
+      "prompt": {
+        "byte_count": 4324,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY01-D10/run1.txt",
+        "sha256": "b5e6dc1a1940181f5c68a23d4bcfe5d7aac5daf885935ea6235b8acab8be8b3b"
+      },
+      "row_id": "PY01-D10/run1"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 588,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY05-D01/run2.json",
+        "sha256": "c4f1edbe0a97253e4ce530f800f025c73fb7cce00b863072fd7a50f235ce98ff"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4386,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY05-D01/run2.txt",
+        "sha256": "8183f9719d2901fb6a5013f197f8f6c0865a254a147c5073230b0c29c758dd3c"
+      },
+      "row_id": "PY05-D01/run2"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 574,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY05-D01/run3.json",
+        "sha256": "004c05ac7c049f7eb8bc59e6dcb9398892855c9c31bfd16b56c705a68bada385"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4378,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY05-D01/run3.txt",
+        "sha256": "3a3c5e4941f3c9ac25ebaa08b6e6c3992deb3cc21429a9966f88c1ea9f850771"
+      },
+      "row_id": "PY05-D01/run3"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 590,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY05-D01/run4.json",
+        "sha256": "ea578eab46600781af45c257494b01f03f9a3bffc0ea9d2d38146bfd3a2cb88a"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4390,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY05-D01/run4.txt",
+        "sha256": "9a382161376af7caedfdd48bbdf13b84ba4e35623acc13d507261d9135241103"
+      },
+      "row_id": "PY05-D01/run4"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 604,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY05-D01/run5.json",
+        "sha256": "a132559fae8445124d8dc037379babcba03488f7e23007e3678dfdad2834adaa"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4404,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY05-D01/run5.txt",
+        "sha256": "d106bc9744631a33060577d1022e1cd80f7d86c5d324fc8957f6092e42bebcce"
+      },
+      "row_id": "PY05-D01/run5"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 1034,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY06-D01/run1.json",
+        "sha256": "1146a51c8c1134d89afbbf224cbc05e373ceaa12b7f261d471b6d6b579cf0f03"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4805,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY06-D01/run1.txt",
+        "sha256": "849613c51d6e6db8d6ff374f6fa2cf3437c6952d8747f6b2c83e7317cc9c0f3a"
+      },
+      "row_id": "PY06-D01/run1"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 1056,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY06-D01/run2.json",
+        "sha256": "e0fe66c89073462264e09b81b53270621b145bb856eefc43bac19a16142ead0b"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4827,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY06-D01/run2.txt",
+        "sha256": "d4150695dc13fbccd6c435f82e5cc9bf2a49a9fafc6ea26991d4dbb097983ee0"
+      },
+      "row_id": "PY06-D01/run2"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 1010,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY06-D01/run3.json",
+        "sha256": "c5952605d892e22e36ee7391a7f2ba7cb8a245788699a7555b9fa35b8d49708e"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4783,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY06-D01/run3.txt",
+        "sha256": "e2f01b97b9b589f680c161d21ebccbaf8f9f7ee99c05dabf0ab7dc2224a860a1"
+      },
+      "row_id": "PY06-D01/run3"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 1014,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY06-D01/run4.json",
+        "sha256": "010a4baf470dc21541b809e2b4819672b6b6e6c4dfac73b324365bd5b4f61c5f"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4827,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY06-D01/run4.txt",
+        "sha256": "51dda7434d2aa87a27abcc658487df89c51ae1cdc0fa7b55e9562cb2d1ebb503"
+      },
+      "row_id": "PY06-D01/run4"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 1078,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY06-D01/run5.json",
+        "sha256": "da6a2b86c7e961d6d3b00a1570d42ec36423180693b8c2f0f24760b23dfeab09"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4849,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY06-D01/run5.txt",
+        "sha256": "74ee6d10d3becbe51fe8ee283450af82e1abd0db7c0160f76540713b30c609e4"
+      },
+      "row_id": "PY06-D01/run5"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 899,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY07-D01/run3.json",
+        "sha256": "6786054ecb9e2bd607793cba2ecb458750986af87d3f381438a09dc37a2bc496"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4679,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY07-D01/run3.txt",
+        "sha256": "da4156c708e9354d8dd4c756a10be15e4e6b55f1282f29da865dc2a9bb6b5e94"
+      },
+      "row_id": "PY07-D01/run3"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 917,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY07-D01/run4.json",
+        "sha256": "256f64a12a519140b0d320093995b3adc7bb3609e65bc4df3705ee30631e42b2"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4695,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY07-D01/run4.txt",
+        "sha256": "f9dc0ce4b4e5269e05df7550e79fd67837242db0c61eaca31b569dc3032f37a6"
+      },
+      "row_id": "PY07-D01/run4"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 929,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY07-D01/run5.json",
+        "sha256": "524f475ce4b76fd011518b17d6e001411e306dcbfd56b49f1de8c2700f50c825"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4711,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY07-D01/run5.txt",
+        "sha256": "010f62b35596d7c23fa99e23d690ffcc0dd18edb0956c28d275df8a0c5338990"
+      },
+      "row_id": "PY07-D01/run5"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 947,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY08-D01/run1.json",
+        "sha256": "1f1fe3dd97ff293b17aff32343ece234e3c453f898fd4ea0ead520181fbb7d90"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4710,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY08-D01/run1.txt",
+        "sha256": "37ec3643bcef235929daf62190495573aa25c3573ece47b4d32b10169511de0f"
+      },
+      "row_id": "PY08-D01/run1"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 961,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY08-D01/run2.json",
+        "sha256": "1e1f8c1beea047c29e7dcc1cd24387a9a5c7d8203f0b38ae86d6e66c0f80ffe4"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4726,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY08-D01/run2.txt",
+        "sha256": "6bec2ff46d4ce729e7cc5b4737340b8ec80dd2218030ebd19a846ffaec28a45e"
+      },
+      "row_id": "PY08-D01/run2"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 944,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY08-D01/run3.json",
+        "sha256": "4bfedd5907577b0f3d94ff26e60e1cc375fe0f3da6337957ba14e9848d72954a"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4710,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY08-D01/run3.txt",
+        "sha256": "872000163c4ff04703a2a70f0910126ba487f071462eb5d62bc78cf8199ef2cc"
+      },
+      "row_id": "PY08-D01/run3"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 960,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY08-D01/run4.json",
+        "sha256": "7e00818504813321b51447b1989879d3f853f36d01f1b9f7678efba3aa9c1083"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4724,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY08-D01/run4.txt",
+        "sha256": "2f30cf81a1e8e89ce7283430d5168c5350b790564974ef25566117e2f3bdd9b8"
+      },
+      "row_id": "PY08-D01/run4"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 1117,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/PY08-D01/run5.json",
+        "sha256": "ae6b472c296d3ccec469fbca3bf42f04731fc5c34c68ffe322b86cd4305fd742"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4738,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/PY08-D01/run5.txt",
+        "sha256": "f6cc89958f4b746b1414ac78add96cd1bfb224e62cce74b6b69814fd3fd0b158"
+      },
+      "row_id": "PY08-D01/run5"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 664,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/TS01-D07/run2.json",
+        "sha256": "88d710bb84a6facbbed226be3f7c6f515c398b33b3c8ab47bb64dd4e7203d9df"
+      },
+      "cohort": "held_out",
+      "prompt": {
+        "byte_count": 4470,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/TS01-D07/run2.txt",
+        "sha256": "fffe9d5eb2cbfaa98144b287e0731f7d95f4afad9c8701b072325b27b49869d6"
+      },
+      "row_id": "TS01-D07/run2"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 696,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/TS01-D07/run4.json",
+        "sha256": "cf397cae63edc3f42e905b13cd9ce944772c40bee156d22278c8b156c3ac5247"
+      },
+      "cohort": "held_out",
+      "prompt": {
+        "byte_count": 4476,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/TS01-D07/run4.txt",
+        "sha256": "44dff61fcdbc985770e5b5309af20a13ebf491587bae905536374c15b88fc8fe"
+      },
+      "row_id": "TS01-D07/run4"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 700,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/TS01-D07/run5.json",
+        "sha256": "5cd1b85aa80dc992f5f8e99dd9bf45b2d8130f5f98047a4a548f7f616822f068"
+      },
+      "cohort": "held_out",
+      "prompt": {
+        "byte_count": 4480,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/TS01-D07/run5.txt",
+        "sha256": "175f2cce9e70b6f178a23c0477db79dd22d28dc690f6d8e361c34ebf68dd9a6f"
+      },
+      "row_id": "TS01-D07/run5"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 707,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/TS03-D09/run1.json",
+        "sha256": "b9a8fef2d4becfa99d6406435da129837b539ca747c092f5b4c818d097fbf0c3"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4520,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/TS03-D09/run1.txt",
+        "sha256": "f24f5b7a8e5ff34640d96b6aa67fb28af075a0f56ece04128f1ac5cda5092d5f"
+      },
+      "row_id": "TS03-D09/run1"
+    },
+    {
+      "byte_copy": true,
+      "candidate": {
+        "byte_count": 684,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/TS03-D09/run2.json",
+        "sha256": "5e0b72fee436d9a0add3e8e43376752cdb76946444bb870882a08e4aa6f3c31d"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4481,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/TS03-D09/run2.txt",
+        "sha256": "977578c3ac0e7dd553a58a3a45fbf4ced54f6ea13197239a6d1ca07a21548a7c"
+      },
+      "row_id": "TS03-D09/run2"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 716,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/TS03-D09/run3.json",
+        "sha256": "78c8aa8d234413b22c23399ac8826c6996e3bb2a4c129d569a46da1a78d1fe76"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4527,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/TS03-D09/run3.txt",
+        "sha256": "0608215e8509a2258770f94fb2ba7e4d4a098c6a3e5aa861ffae169083f93dbf"
+      },
+      "row_id": "TS03-D09/run3"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 620,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/TS03-D09/run4.json",
+        "sha256": "1a87c9be778f3fdca81e6294d2febd82d499a863ab1cc77248776b7e4c901d63"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4528,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/TS03-D09/run4.txt",
+        "sha256": "5008d8598598420b5c56d4180a91932c1f4c06980caeef97e70387bad4490e3f"
+      },
+      "row_id": "TS03-D09/run4"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 679,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/TS03-D09/run5.json",
+        "sha256": "1820c26e4bad591f0210d53316cadb3d2de0dfb10140b00926d5769b8a927ff4"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4536,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/TS03-D09/run5.txt",
+        "sha256": "f9f6ad6333e2e16e7ee7c9a792d979c8a5bdcdb0660c0377ba9bdb0bfe1207d0"
+      },
+      "row_id": "TS03-D09/run5"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 740,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/TS04-D01/run1.json",
+        "sha256": "d3fc5e9ae4960bfe0562847930857bea249e9a88cf072a9529f6ff1cbd3c191d"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4554,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/TS04-D01/run1.txt",
+        "sha256": "9c15e366eea2dbb2aeebe80ff28f2e3f4b1e7af7b4d70672747fbcd498bce1b5"
+      },
+      "row_id": "TS04-D01/run1"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 758,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/TS04-D01/run2.json",
+        "sha256": "a41e2146099f468a566087f4c3879bd481efdff720a14973758711a19e1648cc"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4570,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/TS04-D01/run2.txt",
+        "sha256": "7c4501fc68a9770a7befcaf05ed01b68fa59bcae487a01f70e296b182913cf84"
+      },
+      "row_id": "TS04-D01/run2"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 738,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/TS04-D01/run3.json",
+        "sha256": "9c043c21c8132aba3bf8402cc01fe876dbc7c2460baf6a748b7a701dbc1dde28"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4554,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/TS04-D01/run3.txt",
+        "sha256": "d178f6d94960030ee63070a26ff67b566fca73f42ee3d83e31a4daa9f34bfbd2"
+      },
+      "row_id": "TS04-D01/run3"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 744,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/TS04-D01/run4.json",
+        "sha256": "c10d1dc5a660f01503f15de5230dc2c2e0948de481066190974c7e603502f877"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4560,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/TS04-D01/run4.txt",
+        "sha256": "784c261b2f2915c25b0acaa7c6f2dd5a14369b8ca4f2762fad86e01dacf12166"
+      },
+      "row_id": "TS04-D01/run4"
+    },
+    {
+      "byte_copy": false,
+      "candidate": {
+        "byte_count": 751,
+        "path": "evidence/iteration2-real-bundles/round6/candidates/TS04-D01/run5.json",
+        "sha256": "17d303ae3abd3d0b6e159247315c4fcc8421ddecec12a222ac92a92895e9aa72"
+      },
+      "cohort": "training",
+      "prompt": {
+        "byte_count": 4566,
+        "path": "evidence/iteration2-real-bundles/round6/generation/prompts/TS04-D01/run5.txt",
+        "sha256": "35dbd59ac5f8faf73aeb49f25072ea0cfe1416e0f56b12d2c2a293720bd06293"
+      },
+      "row_id": "TS04-D01/run5"
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.round6-byte-copy-backfill/v0"
+}
