@@ -1,0 +1,75 @@
+{
+  "boundary": "instrumentation coverage inventory only; missing emission is explicit not_established scope state; never correctness, adequacy, approval, measurement quality, semantic equivalence, generation quality, defect absence, productivity, or outcome-quality evidence",
+  "coverage_summary": {
+    "consumer_owned_instrumented": 1,
+    "full_pipeline_coverage": "not_established",
+    "producer_or_preconsumer_uninstrumented": 8,
+    "spans_total": 9
+  },
+  "schema": "mumei-audit-consumer-pilot.b5-instrumentation-coverage/v0",
+  "span_inventory": [
+    {
+      "consumer_pipeline_stage": "producer-or-preconsumer-stage",
+      "event_emission": "not_instrumented",
+      "evidence_reference": null,
+      "honest_gap_reason": "stage is outside the consumer-pilot replay pipeline or has no consumer-vendored execution event bytes; absence is inventory state, not hidden coverage",
+      "span": "freeze/pre-registration"
+    },
+    {
+      "consumer_pipeline_stage": "producer-or-preconsumer-stage",
+      "event_emission": "not_instrumented",
+      "evidence_reference": null,
+      "honest_gap_reason": "stage is outside the consumer-pilot replay pipeline or has no consumer-vendored execution event bytes; absence is inventory state, not hidden coverage",
+      "span": "generation/batching intake"
+    },
+    {
+      "consumer_pipeline_stage": "producer-or-preconsumer-stage",
+      "event_emission": "not_instrumented",
+      "evidence_reference": null,
+      "honest_gap_reason": "stage is outside the consumer-pilot replay pipeline or has no consumer-vendored execution event bytes; absence is inventory state, not hidden coverage",
+      "span": "model invocation"
+    },
+    {
+      "consumer_pipeline_stage": "producer-or-preconsumer-stage",
+      "event_emission": "not_instrumented",
+      "evidence_reference": null,
+      "honest_gap_reason": "stage is outside the consumer-pilot replay pipeline or has no consumer-vendored execution event bytes; absence is inventory state, not hidden coverage",
+      "span": "candidate persistence"
+    },
+    {
+      "consumer_pipeline_stage": "producer-or-preconsumer-stage",
+      "event_emission": "not_instrumented",
+      "evidence_reference": null,
+      "honest_gap_reason": "stage is outside the consumer-pilot replay pipeline or has no consumer-vendored execution event bytes; absence is inventory state, not hidden coverage",
+      "span": "verification/measurement"
+    },
+    {
+      "consumer_pipeline_stage": "producer-or-preconsumer-stage",
+      "event_emission": "not_instrumented",
+      "evidence_reference": null,
+      "honest_gap_reason": "stage is outside the consumer-pilot replay pipeline or has no consumer-vendored execution event bytes; absence is inventory state, not hidden coverage",
+      "span": "vacuity/retention/sidecar packaging"
+    },
+    {
+      "consumer_pipeline_stage": "producer-or-preconsumer-stage",
+      "event_emission": "not_instrumented",
+      "evidence_reference": null,
+      "honest_gap_reason": "stage is outside the consumer-pilot replay pipeline or has no consumer-vendored execution event bytes; absence is inventory state, not hidden coverage",
+      "span": "report composition"
+    },
+    {
+      "consumer_pipeline_stage": "consumer-owned",
+      "event_emission": "instrumented",
+      "evidence_reference": "scripts/replay_iteration2_measurement_stage01.py",
+      "honest_gap_reason": null,
+      "span": "consumer re-check"
+    },
+    {
+      "consumer_pipeline_stage": "producer-or-preconsumer-stage",
+      "event_emission": "not_instrumented",
+      "evidence_reference": null,
+      "honest_gap_reason": "stage is outside the consumer-pilot replay pipeline or has no consumer-vendored execution event bytes; absence is inventory state, not hidden coverage",
+      "span": "supersession/correction"
+    }
+  ]
+}
