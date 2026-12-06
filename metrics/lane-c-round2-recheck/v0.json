@@ -1,7 +1,7 @@
 {
   "analysis_doc": {
     "cohort_c_prime_disclosed": true,
-    "false_alarm_caveat": false,
+    "false_alarm_caveat": true,
     "headline_values": true,
     "merge_digest_pinned": true,
     "sampling_variance_caveat": true,
