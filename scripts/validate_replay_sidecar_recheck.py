@@ -46,7 +46,9 @@ def scan(root):
  for n in (4,5,6):
   name=f'round{n}';claim=claims[name];pc=claim['port_count'];rc=claim['rows_replayed'];rep=claim['reproduced'];div=claim['diverged'];ne=claim['not_established']
   m=js(base/'manifests'/f'{name}.json');rr_path=base/'reconstruction-reports'/f'{name}.replay-report.json';rr=js(rr_path);rows=[];report_files=sorted((root/B/name).glob('report*.json'))
-  bundle_pin=js(root/B/name/'PINNED_SOURCE.json');bundle_pm={x['path']:x.get('sha256') for x in bundle_pin.get('files',[])};report_pin_checks={}
+  bundle_pin=js(root/B/name/'PINNED_SOURCE.json');bundle_paths=[x['path'] for x in bundle_pin.get('files',[])]
+  if len(bundle_paths)!=len(set(bundle_paths)):problems.append('duplicate pinned source path')
+  bundle_pm={x['path']:x.get('sha256') for x in bundle_pin.get('files',[])};report_pin_checks={}
   for f in report_files:
    x=js(f);rows+=x['rows'];rel=f.name;report_pin_checks[rel]=bundle_pm.get(rel)==sha(f)
   report_pin={'checked_files':sorted(report_pin_checks),'matches':sum(report_pin_checks.values()),'total':len(report_pin_checks),'complete':bool(report_pin_checks) and all(report_pin_checks.values())}

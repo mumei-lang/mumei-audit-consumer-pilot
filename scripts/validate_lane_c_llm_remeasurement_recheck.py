@@ -41,6 +41,8 @@ def agg(rows,names):
  return {k:sum(c[k] for c in sel) for k in ['total','detected','function_flagged','missed']}
 def compute(repo):
  root=repo/BASE;problems=[];pin=strict(root/'PINNED_SOURCE.json')
+ pin_paths=[x['path'] for x in pin['files']]
+ if len(pin_paths)!=len(set(pin_paths)):problems.append('duplicate pinned source path')
  for x in pin['files']:
   p=root/x['path'];b=p.read_bytes() if p.is_file() else b''
   if not p.is_file():problems.append('missing '+x['path'])
