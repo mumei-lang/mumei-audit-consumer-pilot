@@ -74,6 +74,7 @@ jobs:
       - run: >-
           python3 -m pytest
           tests/test_acceptance_vocabulary_mapping.py
+          tests/test_acceptance_vocabulary_canonicalization.py
           tests/test_adoption_noise_gate.py
           tests/test_ci_lane_coverage.py
           tests/test_clean_journey_fixture.py
