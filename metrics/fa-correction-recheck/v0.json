@@ -109,6 +109,32 @@
       }
     }
   },
+  "measurement_artifact_pins": {
+    "first_run": {
+      "round1-armA": true,
+      "round1-armB": true,
+      "round2-armA": true,
+      "round2-armB": true,
+      "round3-armA": true,
+      "round3-armB": true,
+      "round4-armA": true,
+      "round4-armB": true,
+      "round5-armA": true,
+      "round5-armB": true
+    },
+    "replication": {
+      "round1-armA": true,
+      "round1-armB": true,
+      "round2-armA": true,
+      "round2-armB": true,
+      "round3-armA": true,
+      "round3-armB": true,
+      "round4-armA": true,
+      "round4-armB": true,
+      "round5-armA": true,
+      "round5-armB": true
+    }
+  },
   "producer_correction": {
     "additive_not_rewrite": true,
     "definitional_ambiguity_disclosed": true,

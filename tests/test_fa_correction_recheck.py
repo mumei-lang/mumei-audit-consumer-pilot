@@ -22,6 +22,12 @@ def test_not_established_mutation(tmp_path):
  w,a=build(tmp_path,m);assert v.validate(w,a)['problems']
 def test_missing_patch(tmp_path):
  w,a=build(tmp_path);(w/'evidence/fa-correction-recheck/demo-782.patch').unlink();assert v.validate(w,a)['problems']
+def test_measurement_byte_mutation_detected(tmp_path):
+ w,a=build(tmp_path);p=w/'evidence/prompt-strengthening-recheck/producer/multiround/round1-armB.json';x=json.loads(p.read_text());x['rows_replaced_for_mutation']=True;p.write_text(json.dumps(x));assert v.validate(w,a)['problems']
+def test_correction_document_digest_detected(tmp_path):
+ w,a=build(tmp_path);p=w/'evidence/fa-correction-recheck/correction.md';p.write_text(p.read_text().replace('[−0.2, 2.8]','[0.0, 2.8]'));assert v.validate(w,a)['problems']
+def test_any_sha256_pin_detected(tmp_path):
+ w,a=build(tmp_path);p=w/'evidence/fa-correction-recheck/domain-lint-remeasurement.md';p.write_text(p.read_text()+'\ninput sha256: '+'a'*64+'\n');assert v.validate(w,a)['problems']
 def test_duplicate_key_rejected(tmp_path):
  w,a=build(tmp_path);(w/'metrics/fa-correction-recheck/v0.json').write_text('{"schema":1,"schema":2}');assert v.validate(w,a)['problems']
 def test_pinlist_complete():
