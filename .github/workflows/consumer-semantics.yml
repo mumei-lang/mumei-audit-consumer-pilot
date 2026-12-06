@@ -65,6 +65,10 @@ on:
       - evidence/execution-log-chain-recheck/**
       - metrics/execution-log-chain-recheck/**
       - docs/analysis/2026-12-06-execution-log-chain-consumer-recheck.md
+      - scripts/validate_round7_byte_import_recheck.py
+      - evidence/round7-byte-import-recheck/**
+      - metrics/round7-byte-import-recheck/**
+      - docs/analysis/2026-12-06-round7-byte-import-consumer-recheck.md
       - evidence/replay-sidecar-recheck/**
       - metrics/replay-sidecar-recheck/**
       - docs/analysis/2026-12-06-replay-sidecar-consumer-recheck.md

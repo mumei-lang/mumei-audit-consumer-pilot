@@ -11,6 +11,6 @@ def test_mutation():
 def test_invalid():
  p=Path('/tmp/r7bad.json');p.write_text('{');assert v.validate(Path('.'),p)['outcome']=='not_established'
 def test_lane_registered():
- assert 'test_round7_byte_import_recheck.py' in Path('.github/workflows/consumer-semantics.yml').read_text()
+ t=Path('.github/workflows/consumer-semantics.yml').read_text();assert 'test_round7_byte_import_recheck.py' in t and 'scripts/validate_round7_byte_import_recheck.py' in t and 'evidence/round7-byte-import-recheck/**' in t and 'metrics/round7-byte-import-recheck/**' in t
 def test_boundary():
  d=json.loads(A.read_text());assert 'never correctness' in d['producer_claim_assessment']['boundary'] and 'post-hoc' in d['producer_claim_assessment']['post_hoc_boundary']
