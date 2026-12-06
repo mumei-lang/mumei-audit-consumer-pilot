@@ -140,12 +140,18 @@ def build_rounds456_real(root=Path('.')):
         joins.append({"schema":"mumei-audit-consumer-pilot.evidence-join/v0","join_id":f"round{rnd}-real-v0","created_at":"2026-12-06T00:00:00Z","subjects":[{"subject_id":"round","kind":"measurement_round","identity":f"round-{rnd}"}],"artifacts":arts,"edges":edges,"unresolved":unresolved,"boundary":"evidence linkage only"})
     return joins
 
+def build_machine_tv_real(root=Path('.')):
+    arts=[artifact('evidence/machine-tv/producer-instruction-stream.json','other','machine-tv-producer-stream','machine-tv-instruction-stream/v0'),artifact('evidence/machine-tv-instruction-stream-interface/v0.json','other','machine-tv-interface-record','mumei-audit-consumer-pilot.machine-tv-instruction-stream-interface/v0'),artifact('evidence/machine-tv-instruction-stream-interface/v0-validation.json','other','machine-tv-interface-validation','mumei-audit-consumer-pilot.machine-tv-instruction-stream-interface-validation/v0')]
+    edges=[{"edge_id":"e-producer-interface","from_artifact":"machine-tv-producer-stream","to_artifact":"machine-tv-interface-validation","subject":"machine-tv-pilot","edge_kind":"independent_recomputation","establishment":"established","evidence":["machine-tv-producer-stream","machine-tv-interface-record","machine-tv-interface-validation"],"notes":"consumer validator recomputes artifact digest, strict schema shape, contiguous byte-window reconstruction, and boundary text from vendored bytes; byte transcription structure only","consumer_opt_in":False}]
+    unresolved=[{"subject":"machine-tv-pilot","artifact_pair":["machine-tv-producer-stream","machine-tv-interface-validation"],"reason":"object_digest cannot be independently recomputed because compiled object bytes and toolchain invocation environment are absent","required_evidence":["compiled object bytes","digest-pinned toolchain invocation","object digest recomputation evidence"],"blocking":True}]
+    return {"schema":"mumei-audit-consumer-pilot.evidence-join/v0","join_id":"machine-tv-instruction-stream-v0","created_at":"2026-12-06T00:00:00Z","subjects":[{"subject_id":"machine-tv-pilot","kind":"machine_tv_instruction_stream","identity":"pilot-1"}],"artifacts":arts,"edges":edges,"unresolved":unresolved,"boundary":"evidence linkage only"}
+
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('mode',choices=['validate','build-examples']); ap.add_argument('path',nargs='?',type=Path); a=ap.parse_args()
     if a.mode=='validate': print(json.dumps(validate(json.loads(a.path.read_text()),a.path.parent),sort_keys=True))
     else:
         outdir=Path('evidence/evidence-join'); outdir.mkdir(parents=True,exist_ok=True)
-        js=build_examples()+build_round7_real()+build_rounds456_real()
+        js=build_examples()+build_round7_real()+build_rounds456_real()+[build_machine_tv_real()]
         for j in js: (outdir/f"{j['join_id']}.json").write_text(json.dumps(j,sort_keys=True,indent=2)+"\n")
         print(json.dumps({'written':len(js)},sort_keys=True))
 if __name__=='__main__': main()
