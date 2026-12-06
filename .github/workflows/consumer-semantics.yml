@@ -103,7 +103,7 @@ jobs:
           tests/test_audit_lane_ux_recheck.py
           tests/test_replay_sidecar_recheck.py
           tests/test_execution_log_chain_recheck.py \
-          tests/test_round7_byte_import_recheck.py
+          tests/test_round7_byte_import_recheck.py \
           tests/test_adoption_noise_gate.py
           tests/test_adoption_noise_longitudinal.py
           tests/test_adoption_noise_threshold_preregistration.py
