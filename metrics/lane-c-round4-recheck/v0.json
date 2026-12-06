@@ -325,6 +325,16 @@
     "comparison_input_mismatches": [],
     "comparison_inputs": 58,
     "consumer_pinlist_entries": 223,
+    "core_pin_checks": {
+      "manifest_bytes": true,
+      "manifest_sha256": true,
+      "report_bytes": true,
+      "report_sha256": true,
+      "run_bytes": true,
+      "run_sha256": true,
+      "summary_bytes": true,
+      "summary_sha256": true
+    },
     "manifest_exact": true,
     "producer_manifest_bytes": 21136,
     "producer_manifest_entries": 160,
@@ -430,9 +440,11 @@
     "total": 431,
     "unreviewed": 377
   },
+  "planted_finding_counts_match": true,
   "preflight_http200": "producer_reported_not_independently_byte_established",
   "producer_patch": {
     "bytes": 4535228,
+    "matches_expected": true,
     "merge_commit": "dfafcf3fbb736d58081aafc60963f59e5b5b0e92",
     "present": true,
     "sha256": "4dc283a4b87470ebdce8183135f801e3d6b01bfa6c5b0f183c5b865e4b9c2f97"

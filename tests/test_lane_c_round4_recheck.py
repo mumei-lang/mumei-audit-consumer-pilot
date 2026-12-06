@@ -26,6 +26,12 @@ def test_planted_finding_counts_mutation(tmp_path):assert mismatch(tmp_path,lamb
 def test_summary_rows_mutation(tmp_path):assert mismatch(tmp_path,lambda x:x['summary_rows'].__setitem__('exact',False))
 def test_operator_mutation(tmp_path):assert mismatch(tmp_path,lambda x:x['operator_rule'].__setitem__('created_before_run',False))
 def test_analysis_doc_mutation(tmp_path):assert mismatch(tmp_path,lambda x:x['analysis_doc'].__setitem__('temperature_confound_disclosed',False))
+def test_missing_patch_fails(tmp_path):
+ w,a=build(tmp_path);(w/'evidence/lane-c-round4-recheck/demo-792.patch').unlink();assert v.validate(w,a)['problems']
+def test_patch_mutation_fails(tmp_path):
+ w,a=build(tmp_path);p=w/'evidence/lane-c-round4-recheck/demo-792.patch';p.write_bytes(p.read_bytes()+b'x');assert v.validate(w,a)['problems']
+def test_core_report_mutation_fails(tmp_path):
+ w,a=build(tmp_path);p=w/'evidence/lane-c-round4-recheck/producer/core/2026-12-06-lane-c-round4-remeasurement.md';p.write_bytes(p.read_bytes()+b' ');assert v.validate(w,a)['problems']
 def test_duplicate_key_rejected(tmp_path):
  p=tmp_path/'dup.json';p.write_text('{"schema":1,"schema":2}');assert v.validate(ROOT,p)['outcome']=='not_established'
 def test_round4_coverage_mutation(tmp_path):

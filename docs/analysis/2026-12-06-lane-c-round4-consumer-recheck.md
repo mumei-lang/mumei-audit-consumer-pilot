@@ -34,8 +34,8 @@ Date: 2026-12-06. Consumer-pilot independently rechecks the merged mumei-demo#79
 
 | artifact | sha256 | bytes |
 |---|---|---:|
-| `metrics/lane-c-round4-recheck/v0.json` | `317253a124d1873674ca39a4888bc3258df56f73b5560a7af345836eec9d8a37` | 12924 |
-| `scripts/validate_lane_c_round4_recheck.py` | `f9e5bd0654668a4e8e566492307712ce6f759130ce33cd9d4d8c0640e0580a0c` | 20891 |
+| `metrics/lane-c-round4-recheck/v0.json` | `75cf631eedba8c00820a867afd2c80098e4871466070695f284adedbcf2f0c7c` | 13253 |
+| `scripts/validate_lane_c_round4_recheck.py` | `e4c94746a334e554ab76ef3b37546196adb02104602b2da225d652f27e2c233d` | 22308 |
 | `evidence/lane-c-round4-recheck/demo-792.patch` | `4dc283a4b87470ebdce8183135f801e3d6b01bfa6c5b0f183c5b865e4b9c2f97` | 4535228 |
 | `evidence/lane-c-round4-recheck/producer/core/MANIFEST.sha256` | `558f97aee9623ab0b03f4a950c3688062ecd63d821ae0605a7842c890aa3fbda` | 21136 |
 | `evidence/lane-c-round4-recheck/producer/core/summary.json` | `a023b2283dd1b9ab18dc0f2ab70d9207090a8e8b7e0ca02f8dbf6ed0296433e1` | 52401 |
