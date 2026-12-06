@@ -60,5 +60,9 @@ def test_demo_pack_pin_detects_missing_file(tmp_path):
  src=Path('evidence/demo-evidence-pack/v0');dst=tmp_path/'evidence/demo-evidence-pack/v0';shutil.copytree(src,dst);(dst/'pack/manifest.json').unlink()
  profile=json.loads(Path('profiles/acceptance-vocabulary-taxonomy/v0.json').read_text());s,problems=demo_evidence_pack_surface(tmp_path,profile);assert s['status']=='not_established';assert any('missing vendored file manifest.json' in x for x in problems)
 
+def test_all_pinned_pack_files_are_tracked():
+ import subprocess
+ pin=json.loads(Path('evidence/demo-evidence-pack/v0/PINNED_SOURCE.json').read_text());tracked=set(subprocess.check_output(['git','ls-files','evidence/demo-evidence-pack/v0/pack'],text=True).splitlines());missing=[row['path'] for row in pin['files'] if 'evidence/demo-evidence-pack/v0/pack/'+row['path'] not in tracked];assert not missing,missing
+
 def test_report_preserves_scope_boundary():
  t=Path('docs/analysis/2026-12-06-acceptance-vocabulary-consumer-audit.md').read_text();assert 'payload/process statuses are not acceptance verdicts' in t and 'not semantic equivalence' in t

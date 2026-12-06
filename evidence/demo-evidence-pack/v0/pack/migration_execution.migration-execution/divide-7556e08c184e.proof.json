@@ -1,0 +1,104 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T08:53:06Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "/home/ubuntu/repos/mumei-demo-main-clean/reports/ci_evidence_pack/20261206T085303Z/evidence-pack/migration_execution.migration-execution/divide-7556e08c184e.mm",
+  "atoms": [
+    {
+      "name": "divide",
+      "z3_check_result": "unsat",
+      "content_hash": "e9472e1c690a009800e7e4c286e058dbe2a18cb821136b3d15e96100ea9ce888",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "/home/ubuntu/repos/mumei-demo-main-clean/reports/ci_evidence_pack/20261206T085303Z/evidence-pack/migration_execution.migration-execution/divide-7556e08c184e.mm"
+        },
+        "traceability_hash": "e8fe396716e4eef61b88502107a7a31d7b647a35abc602b8bae5e1a6f73ace5c",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 0,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "37d8a57f212e012f568c3930e8c7b734d38e80e00e101ca65f17fae140aad325",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "count != 0",
+      "ensures": "true",
+      "forall_constraints": [],
+      "body_expr": "{ 0 }",
+      "body_summary": "{ 0 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "count": "count",
+        "result": "result",
+        "total": "total"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "total",
+            "lean_name": "total",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "count",
+            "lean_name": "count",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(count != 0) -> (true)",
+        "provenance_span": {
+          "file": "/home/ubuntu/repos/mumei-demo-main-clean/reports/ci_evidence_pack/20261206T085303Z/evidence-pack/migration_execution.migration-execution/divide-7556e08c184e.mm",
+          "line": 1,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "eb14ac6cdbc72412833636b5e152e154c9db17763b1b57e184fedebf816be4a3",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T08:53:06Z"
+      }
+    }
+  ],
+  "certificate_hash": "bb04e5f474bff6e8d4303da4c19bdcb1b4a78685d9a5f51746963c5d743a2b8f",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}
