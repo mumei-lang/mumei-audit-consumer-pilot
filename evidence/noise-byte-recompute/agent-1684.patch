@@ -1,0 +1,304 @@
+diff --git a/agent/audit.py b/agent/audit.py
+index 34e89253b54bfa5ca5ad054c4f56b9c231becdc1..86dabf21fa7a40a73e0e625dee6767a6d9d1ffd8 100644
+--- a/agent/audit.py
++++ b/agent/audit.py
+@@ -2413,6 +2413,7 @@ def main(args: argparse.Namespace | None = None) -> AuditResult | AuditDirectory
+ 
+ _RATE_LIMIT_MARKERS = (
+     "error code: 429",
++    "status 429",
+     "rate limit",
+     "rate_limit",
+     "tokens per min",
+diff --git a/agent/code_to_spec.py b/agent/code_to_spec.py
+index 8e8fe0d56948014e58b37251c445a43b7ae844de..1e807a79e02582c2731984b573e3395961a91021 100644
+--- a/agent/code_to_spec.py
++++ b/agent/code_to_spec.py
+@@ -11,7 +11,7 @@ from pathlib import Path
+ from typing import Literal, Protocol
+ 
+ import chardet
+-from openai import OpenAI
++from openai import APIConnectionError, APIError, OpenAI
+ 
+ from agent import telemetry
+ from agent.config import AgentConfig
+@@ -32,7 +32,10 @@ logger = logging.getLogger(__name__)
+ 
+ #: Bump when the extraction prompt or spec-alignment logic changes so stale
+ #: cache entries are not mistaken for current output.
+-_SPEC_CACHE_SCHEMA_VERSION = 2
++# Version 3 invalidates entries produced before provider failures became
++# fail-closed: older partial chunk extractions are indistinguishable from
++# complete cached specs and must not be reused as successful LLM evidence.
++_SPEC_CACHE_SCHEMA_VERSION = 3
+ 
+ 
+ def _spec_cache_key(
+@@ -483,6 +486,16 @@ def _align_llm_spec_with_source(
+     return forge_task_spec
+ 
+ 
++def _llm_provider_error_detail(exc: Exception) -> str | None:
++    """Stable, secret-free provider-error description for fail-closed extraction."""
++    status_code = getattr(exc, "status_code", None)
++    is_status_error = isinstance(status_code, int) and 400 <= status_code < 600
++    if not isinstance(exc, (APIError, APIConnectionError)) and not is_status_error:
++        return None
++    status = f"status {status_code}" if is_status_error else type(exc).__name__
++    return f"LLM provider error ({status}); requested LLM extraction did not run"
++
++
+ class CodeToSpecExtractor:
+     """Extract natural language specifications from existing code."""
+ 
+@@ -745,6 +758,8 @@ class CodeToSpecExtractor:
+                             client, chunk, detected_language
+                         ).strip()
+                     except Exception as exc:  # keep other chunks' results
++                        if _llm_provider_error_detail(exc) is not None:
++                            raise
+                         logger.debug("spec split chunk extraction failed: %s", exc)
+                         return "", None
+                     try:
+@@ -763,6 +778,8 @@ class CodeToSpecExtractor:
+                             else None
+                         )
+                     except Exception as exc:
++                        if _llm_provider_error_detail(exc) is not None:
++                            raise
+                         logger.debug("spec split chunk forge extraction failed: %s", exc)
+                         spec = None
+                     return nl, spec
+@@ -828,6 +845,16 @@ class CodeToSpecExtractor:
+                 errors=[],
+             )
+         except Exception as exc:
++            provider_error = _llm_provider_error_detail(exc)
++            if provider_error is not None:
++                return CodeToSpecResult(
++                    success=False,
++                    natural_language_spec="",
++                    forge_task_spec=None,
++                    detected_language=detected_language,
++                    warnings=warnings,
++                    errors=[provider_error],
++                )
+             if deterministic.success:
+                 warnings.extend(deterministic.warnings)
+                 warnings.append(f"LLM extraction failed; used deterministic code parser: {exc}")
+diff --git a/tests/test_audit.py b/tests/test_audit.py
+index a76d3ab46e01f3042884f917aa7c3b555527a047..38a68ef77103b6a36159860beec131b47dc21e20 100644
+--- a/tests/test_audit.py
++++ b/tests/test_audit.py
+@@ -7286,3 +7286,81 @@ def test_directory_audit_propagates_lane_c_partial_extraction_to_machine_artifac
+     assert file_payloads[str(good)]["extraction_status"] == "full"
+     assert file_payloads[str(partial)]["extraction_status"] == "partial"
+     assert file_payloads[str(partial)]["spec_extraction_gaps"][0]["action"] == "clause_not_extracted"
++
++
++def test_audit_pipeline_provider_error_is_fail_closed(tmp_path: Path, capsys) -> None:
++    source = tmp_path / "payment.py"
++    source.write_text("def withdraw(x: int) -> int:\n    return x\n", encoding="utf-8")
++
++    class Provider403(Exception):
++        status_code = 403
++
++    client = MagicMock()
++    client.chat.completions.create.side_effect = Provider403("quota exceeded")
++    foreign_verifier = MagicMock()
++    cache_dir = tmp_path / "audit-spec-cache"
++    pipeline = AuditPipeline(
++        AgentConfig(api_key="sentinel-test-only", spec_cache_dir=str(cache_dir)),
++        foreign_code_verifier=foreign_verifier,
++        cross_validator=MagicMock(),
++        mumei_client=MagicMock(),
++        client=client,
++    )
++
++    result = pipeline.audit_file(source, "python")
++
++    assert result.success is False
++    assert result.verification_status == "unverifiable"
++    assert result.verification_status != "verified"
++    assert result.errors == ["LLM provider error (status 403); requested LLM extraction did not run"]
++    foreign_verifier.verify.assert_not_called()
++    captured = capsys.readouterr()
++    assert "sentinel-test-only" not in str(result.errors)
++    assert "sentinel-test-only" not in captured.out
++    assert "sentinel-test-only" not in captured.err
++    assert not cache_dir.exists() or not list(cache_dir.iterdir())
++
++
++def test_audit_exit_code_provider_error_is_operational_failure(tmp_path: Path) -> None:
++    source = tmp_path / "payment.py"
++    source.write_text("def withdraw(x: int) -> int:\n    return x\n", encoding="utf-8")
++
++    class Provider403(Exception):
++        status_code = 403
++
++    client = MagicMock()
++    client.chat.completions.create.side_effect = Provider403("quota exceeded")
++    pipeline = AuditPipeline(
++        AgentConfig(api_key="sentinel-test-only"),
++        foreign_code_verifier=MagicMock(),
++        cross_validator=MagicMock(),
++        mumei_client=MagicMock(),
++        client=client,
++    )
++
++    result = pipeline.audit_file(source, "python")
++
++    from agent.audit_sarif import audit_exit_code
++
++    assert audit_exit_code(result) == 2
++
++
++def test_audit_pipeline_provider_429_keeps_rate_limit_classification(tmp_path: Path) -> None:
++    source = tmp_path / "payment.py"
++    source.write_text("def withdraw(x: int) -> int:\n    return x\n", encoding="utf-8")
++
++    class Provider429(Exception):
++        status_code = 429
++
++    client = MagicMock()
++    client.chat.completions.create.side_effect = Provider429("quota exhausted")
++    result = AuditPipeline(
++        AgentConfig(api_key="sentinel-test-only"),
++        foreign_code_verifier=MagicMock(),
++        cross_validator=MagicMock(),
++        mumei_client=MagicMock(),
++        client=client,
++    ).audit_file(source, "python")
++
++    assert result.success is False
++    assert result.skipped_rate_limited is True
+diff --git a/tests/test_code_to_spec.py b/tests/test_code_to_spec.py
+index a17c4ab1ccff24cc1cd75cfa4ffe31afbcbd0b22..644ce792b3ac97c57019f2ddb45e92edfd561045 100644
+--- a/tests/test_code_to_spec.py
++++ b/tests/test_code_to_spec.py
+@@ -631,3 +631,124 @@ def test_extract_from_file_cache_misses_when_temperature_changes(tmp_path: Path)
+     assert extract.call_count == 2
+     assert not any("served from cache" in w for w in pinned_run.warnings)
+     assert any("served from cache" in w for w in pinned_again.warnings)
++
++
++class FakeProviderError(Exception):
++    def __init__(self, status_code: int):
++        super().__init__("provider rejected request")
++        self.status_code = status_code
++
++
++def test_extract_from_file_provider_403_fails_closed(tmp_path: Path, capsys) -> None:
++    source = tmp_path / "simple_add.py"
++    source.write_text("def simple_add(a: int, b: int) -> int:\n    return a + b\n", encoding="utf-8")
++    client = MagicMock()
++    client.chat.completions.create.side_effect = FakeProviderError(403)
++    cache_dir = tmp_path / "spec-cache"
++    config = AgentConfig(api_key="sentinel-test-only", model="test-model", spec_cache_dir=str(cache_dir))
++    extractor = CodeToSpecExtractor(config, client=client)
++
++    result = extractor.extract_from_file(source)
++
++    assert result.success is False
++    assert result.forge_task_spec is None
++    assert result.errors == ["LLM provider error (status 403); requested LLM extraction did not run"]
++    assert "used deterministic code parser" not in " ".join(result.warnings)
++    captured = capsys.readouterr()
++    assert "sentinel-test-only" not in json.dumps(result.__dict__)
++    assert "sentinel-test-only" not in captured.out
++    assert "sentinel-test-only" not in captured.err
++    assert not cache_dir.exists() or not list(cache_dir.iterdir())
++
++
++def test_extract_from_file_provider_error_statuses_fail_closed(tmp_path: Path) -> None:
++    for status in (401, 403, 429, 500, 503):
++        source = tmp_path / f"simple_add_{status}.py"
++        source.write_text("def simple_add(a: int, b: int) -> int:\n    return a + b\n", encoding="utf-8")
++        client = MagicMock()
++        client.chat.completions.create.side_effect = FakeProviderError(status)
++        result = CodeToSpecExtractor(
++            AgentConfig(api_key="sentinel-test-only"), client=client
++        ).extract_from_file(source)
++        assert result.success is False
++        assert f"status {status}" in result.errors[0]
++
++
++def test_extract_from_file_without_llm_key_keeps_deterministic_mode(tmp_path: Path) -> None:
++    source = tmp_path / "simple_add.py"
++    source.write_text("def simple_add(a: int, b: int) -> int:\n    return a + b\n", encoding="utf-8")
++
++    result = CodeToSpecExtractor(AgentConfig(api_key=None)).extract_from_file(source)
++
++    assert result.success is True
++    assert result.forge_task_spec is not None
++    assert any("LLM extraction skipped" in warning for warning in result.warnings)
++
++
++def test_extract_from_file_non_provider_llm_failure_still_uses_deterministic_fallback(tmp_path: Path) -> None:
++    source = tmp_path / "simple_add.py"
++    source.write_text("def simple_add(a: int, b: int) -> int:\n    return a + b\n", encoding="utf-8")
++    client = MagicMock()
++    client.chat.completions.create.side_effect = RuntimeError("malformed local transport")
++
++    result = CodeToSpecExtractor(
++        AgentConfig(api_key="sentinel-test-only"), client=client
++    ).extract_from_file(source)
++
++    assert result.success is True
++    assert result.forge_task_spec is not None
++    assert any("used deterministic code parser" in warning for warning in result.warnings)
++
++
++def test_split_extraction_provider_error_does_not_become_partial_success(tmp_path: Path) -> None:
++    source = tmp_path / "split.py"
++    source.write_text(
++        "def first(a: int) -> int:\n    return a + 1\n\n"
++        "def second(b: int) -> int:\n    return b + 2\n",
++        encoding="utf-8",
++    )
++    client = MagicMock()
++    client.chat.completions.create.side_effect = FakeProviderError(403)
++    config = AgentConfig(api_key="sentinel-test-only", spec_split_chars=40)
++
++    result = CodeToSpecExtractor(config, client=client).extract_from_file(source)
++
++    assert result.success is False
++    assert result.errors == ["LLM provider error (status 403); requested LLM extraction did not run"]
++
++
++def test_spec_cache_schema_invalidates_pre_fail_closed_entries() -> None:
++    import agent.code_to_spec as code_to_spec
++
++    assert code_to_spec._SPEC_CACHE_SCHEMA_VERSION >= 3
++
++
++def test_stale_schema_cache_entry_is_not_reused(tmp_path: Path) -> None:
++    source = tmp_path / "simple_add.py"
++    source.write_text("def simple_add(a: int, b: int) -> int:\n    return a + b\n", encoding="utf-8")
++    cache_dir = tmp_path / "cache"
++    cache_dir.mkdir()
++    import agent.code_to_spec as code_to_spec
++
++    # Construct the version-2 key directly: stale entries must not satisfy a
++    # version-3 lookup even though their payload shape is otherwise valid.
++    import hashlib
++
++    digest = hashlib.sha256()
++    for part in ("2", "test-model", "python", "", source.read_text()):
++        digest.update(str(part).encode())
++        digest.update(b"\x00")
++    old_key = digest.hexdigest()
++    (cache_dir / f"{old_key}.json").write_text(json.dumps({
++        "natural_language_spec": "partial stale spec",
++        "forge_task_spec": {"atoms": []},
++    }))
++    client = MagicMock()
++    client.chat.completions.create.side_effect = FakeProviderError(403)
++    config = AgentConfig(api_key="sentinel-test-only", model="test-model", spec_cache_dir=str(cache_dir))
++
++    result = CodeToSpecExtractor(config, client=client).extract_from_file(source)
++
++    assert result.success is False
++    assert result.natural_language_spec != "partial stale spec"
++    assert result.errors[0].startswith("LLM provider error (status 403)")
