@@ -1,0 +1,73 @@
+{
+  "archive": {
+    "bytes": 164446,
+    "digest_mismatches": [],
+    "sha256": "0547d1417ad9c9237d13ffbce2b685e7d728a1a8db3d825038a8a1c5a49d4f9e",
+    "sha256sums_entries": 127,
+    "unexpected_entries": []
+  },
+  "boundary": "independent byte and aggregate recomputation only; never semantic correctness, proof adequacy, scanner exhaustiveness, correctness, approval, productivity, or outcome-quality evidence",
+  "producer_patch": {
+    "bytes": 1878593,
+    "merge_commit": "5df3cfb04a4c73e474fa3ebc15dd0af9802eb41a",
+    "sha256": "52f1f7fe2a4fe5698e6f9ed21e273bad800531f2147ebbc49c9bf75200457426"
+  },
+  "scan_totals": {
+    "atoms": 356,
+    "manifest_totals_match": true,
+    "module_mismatches": [],
+    "modules": 59,
+    "statuses": {
+      "skipped": 3,
+      "unknown": 3,
+      "verified": 350
+    },
+    "z3_results": {
+      "skipped": 3,
+      "unknown": 3,
+      "unsat": 350
+    }
+  },
+  "schema": "mumei-audit-consumer-pilot.lean-phase4-scan-recheck/v0",
+  "structural_axiom_audit": {
+    "live": {
+      "all_axioms_empty": false,
+      "all_axioms_propext": true,
+      "disallowed_empty": true,
+      "entries": 8,
+      "names": [
+        "MumeiLean.StructuralLemmas.Boolean.renderA_injective",
+        "MumeiLean.StructuralLemmas.Boolean.renderB_injective",
+        "MumeiLean.StructuralLemmas.Boolean.render_add_compositional",
+        "MumeiLean.StructuralLemmas.Boolean.render_if_injective",
+        "MumeiLean.StructuralLemmas.Boolean.render_mul_compositional",
+        "MumeiLean.StructuralLemmas.Boolean.subst_bool_congr",
+        "MumeiLean.StructuralLemmas.Boolean.subst_eval_bool_invariant",
+        "MumeiLean.StructuralLemmas.Boolean.subst_eval_if_invariant"
+      ],
+      "passed": 8,
+      "problems": []
+    },
+    "live_exact_8_propext": true,
+    "negative_control": {
+      "all_axioms_empty": true,
+      "all_axioms_propext": false,
+      "disallowed_empty": true,
+      "entries": 8,
+      "names": [
+        "MumeiLean.StructuralLemmas.Boolean.renderA_injective",
+        "MumeiLean.StructuralLemmas.Boolean.renderB_injective",
+        "MumeiLean.StructuralLemmas.Boolean.render_add_compositional",
+        "MumeiLean.StructuralLemmas.Boolean.render_if_injective",
+        "MumeiLean.StructuralLemmas.Boolean.render_mul_compositional",
+        "MumeiLean.StructuralLemmas.Boolean.subst_bool_congr",
+        "MumeiLean.StructuralLemmas.Boolean.subst_eval_bool_invariant",
+        "MumeiLean.StructuralLemmas.Boolean.subst_eval_if_invariant"
+      ],
+      "passed": 8,
+      "problems": []
+    },
+    "negative_exact_8_empty": true,
+    "separation": true
+  }
+}
