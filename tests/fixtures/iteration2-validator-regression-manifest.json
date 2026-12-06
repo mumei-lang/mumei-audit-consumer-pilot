@@ -60,6 +60,20 @@
       "stage3_reports": 4,
       "stage3_rows": 31
     },
+    "round6": {
+      "persisted_verified": [
+        "stage0-result.json",
+        "stage1-result.json",
+        "stage2-result.json",
+        "stage3-result.json",
+        "stage5-result.json"
+      ],
+      "stage1_rows": 31,
+      "stage3_reports": 2,
+      "stage3_rows": 31,
+      "stage5_refused_rows": 44,
+      "stage5_rows": 31
+    },
     "round7/naturalistic": {
       "persisted_verified": [
         "stage0-result.json",

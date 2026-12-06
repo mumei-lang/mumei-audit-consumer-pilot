@@ -6,13 +6,13 @@ from check_iteration2_validator_regression import check
 def test_current_rounds_regression_verified():
  r=check(Path('.')); assert r['outcome']=='verified',r['problems']
 
-def test_all_five_rounds_present():
- r=check(Path('.')); assert sorted(r['rounds'])==[f'round{i}' for i in range(1,6)]+['round7/naturalistic','round7/protection']
+def test_all_seven_rounds_present():
+ r=check(Path('.')); assert sorted(r['rounds'])==[f'round{i}' for i in range(1,7)]+['round7/naturalistic','round7/protection']
 
 def test_stage_rows_match_fixture():
  m=json.loads(Path('tests/fixtures/iteration2-validator-regression-manifest.json').read_text())
- assert [m['rounds'][f'round{i}']['stage1_rows'] for i in range(1,6)]==[26,20,26,34,31]
- assert [m['rounds'][f'round{i}']['stage3_rows'] for i in range(1,6)]==[26,20,26,34,31]
+ assert [m['rounds'][f'round{i}']['stage1_rows'] for i in range(1,7)]==[26,20,26,34,31,31]
+ assert [m['rounds'][f'round{i}']['stage3_rows'] for i in range(1,7)]==[26,20,26,34,31,31]
  assert m['rounds']['round7/protection']['stage1_rows']==29
  assert m['rounds']['round7/naturalistic']['stage1_rows']==60
  assert m['rounds']['round7/protection']['stage3_reports']==3
