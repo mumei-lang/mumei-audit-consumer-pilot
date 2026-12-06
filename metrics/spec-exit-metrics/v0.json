@@ -1,0 +1,127 @@
+{
+  "schema": "mumei-audit-consumer-pilot.spec-exit-metrics/v0",
+  "source_series_index": "series/measurement-series-index/v0.json",
+  "metrics": [
+    {
+      "round_id": "round-1",
+      "resolution_rate": {
+        "state": "not_established",
+        "reason": "series index does not pin resolution outcomes"
+      },
+      "copy_tier_distribution": {
+        "state": "not_established",
+        "reason": "series index does not pin copy-tier counts"
+      },
+      "refusal_rate": {
+        "state": "not_established",
+        "reason": "series index does not pin refusal counts"
+      }
+    },
+    {
+      "round_id": "round-2",
+      "resolution_rate": {
+        "state": "not_established",
+        "reason": "series index does not pin resolution outcomes"
+      },
+      "copy_tier_distribution": {
+        "state": "not_established",
+        "reason": "series index does not pin copy-tier counts"
+      },
+      "refusal_rate": {
+        "state": "not_established",
+        "reason": "series index does not pin refusal counts"
+      }
+    },
+    {
+      "round_id": "round-3",
+      "resolution_rate": {
+        "state": "not_established",
+        "reason": "series index does not pin resolution outcomes"
+      },
+      "copy_tier_distribution": {
+        "state": "not_established",
+        "reason": "series index does not pin copy-tier counts"
+      },
+      "refusal_rate": {
+        "state": "not_established",
+        "reason": "series index does not pin refusal counts"
+      }
+    },
+    {
+      "round_id": "round-4",
+      "resolution_rate": {
+        "state": "not_established",
+        "reason": "series index does not pin resolution outcomes"
+      },
+      "copy_tier_distribution": {
+        "state": "not_established",
+        "reason": "series index does not pin copy-tier counts"
+      },
+      "refusal_rate": {
+        "state": "not_established",
+        "reason": "series index does not pin refusal counts"
+      }
+    },
+    {
+      "round_id": "round-5",
+      "resolution_rate": {
+        "state": "not_established",
+        "reason": "series index does not pin resolution outcomes"
+      },
+      "copy_tier_distribution": {
+        "state": "not_established",
+        "reason": "series index does not pin copy-tier counts"
+      },
+      "refusal_rate": {
+        "state": "not_established",
+        "reason": "series index does not pin refusal counts"
+      }
+    },
+    {
+      "round_id": "round-6",
+      "resolution_rate": {
+        "state": "not_established",
+        "reason": "series index does not pin resolution outcomes"
+      },
+      "copy_tier_distribution": {
+        "state": "not_established",
+        "reason": "series index does not pin copy-tier counts"
+      },
+      "refusal_rate": {
+        "state": "established",
+        "generation_refused_rows": 44,
+        "frozen_rows": 75,
+        "rate": 0.5866666666666667,
+        "basis": "round-6 plan structural metadata in series index"
+      }
+    },
+    {
+      "round_id": "round-7",
+      "resolution_rate": {
+        "state": "not_established",
+        "reason": "series index does not pin resolution outcomes"
+      },
+      "copy_tier_distribution": {
+        "state": "not_established",
+        "reason": "series index does not pin copy-tier counts"
+      },
+      "refusal_rate": {
+        "state": "established",
+        "lanes": {
+          "protection": {
+            "generation_refused_rows": 58,
+            "frozen_rows": 87,
+            "rate": 0.6666666666666666
+          },
+          "naturalistic": {
+            "generation_refused_rows": 27,
+            "frozen_rows": 87,
+            "rate": 0.3103448275862069
+          }
+        },
+        "basis": "round-7 lane entries in series index"
+      }
+    }
+  ],
+  "boundary": "quantitative measurement-power/process aggregation only; absent outcome inputs remain not_established and this artifact never correctness, adequacy, approval, specification quality, measurement truth, semantic equivalence, copy intent, defect resolution truth, productivity, or outcome-quality evidence"
+}
