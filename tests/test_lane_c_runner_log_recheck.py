@@ -34,3 +34,8 @@ def test_cli_failure_exit_code():
  assert r.returncode==1
 def test_workflow_lane_registered():
  t=Path('.github/workflows/consumer-semantics.yml').read_text();assert 'tests/test_lane_c_runner_log_recheck.py' in t and 'scripts/validate_lane_c_runner_log_recheck.py' in t and 'evidence/lane-c-runner-log-recheck/**' in t
+
+def test_duplicate_table_rows_fail_closed():
+ import scripts.validate_lane_c_runner_log_recheck as v
+ rows,dups=v.parse_table('| py-01-expense-tracker | 1 | 1 | |\n| py-01-expense-tracker | 2 | final | |\n')
+ assert dups==['py-01-expense-tracker'] and rows['py-01-expense-tracker']['counted_attempts']==1

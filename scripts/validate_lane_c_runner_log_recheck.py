@@ -39,13 +39,14 @@ def check_pin(root):
   if row.get('byte_count')!=len(b):problems.append('pin byte count mismatch '+rel)
  return problems
 def parse_table(doc):
- rows={}
+ rows={};duplicates=[]
  for line in doc.splitlines():
   m=re.match(r'\| ((?:py|rs|ts|sol|go)-\d\d-[^ |]+) \| (\d+\+?) \| ([^ |]+) \|([^|]*)\|',line)
   if m:
    spec,count,success,notes=m.groups()
-   rows[spec]={'counted_attempts_text':count,'counted_attempts':int(count.rstrip('+')),'minimum_only':count.endswith('+'),'successful_attempt_text':success,'notes':notes.strip()}
- return rows
+   if spec in rows:duplicates.append(spec)
+   else:rows[spec]={'counted_attempts_text':count,'counted_attempts':int(count.rstrip('+')),'minimum_only':count.endswith('+'),'successful_attempt_text':success,'notes':notes.strip()}
+ return rows,duplicates
 def parse_status(log,specs):
  out={}
  for spec in specs:
@@ -80,8 +81,9 @@ def scan(root):
   if row.get('bytes')!=len(p.read_bytes()):problems.append('runner manifest byte mismatch '+rel)
  try:status=(logs/'lanec-status.txt').read_text()
  except Exception:status='';problems.append('lanec-status unreadable')
- table=parse_table(doc)
+ table,duplicate_specs=parse_table(doc)
  if len(table)!=21:problems.append('retry table row count mismatch')
+ for spec in duplicate_specs:problems.append(spec+': duplicate retry table row')
  raw=parse_status(status,table)
  specimens=[];exact_matches=0;documented_unverified=[];plus_rows=0;measured=0;not_measured=[]
  for spec in sorted(table):
