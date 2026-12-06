@@ -88,6 +88,7 @@ on:
       - scripts/validate_error_swallow_recheck.py
       - scripts/validate_solidity_division_recheck.py
       - scripts/validate_resource_lifecycle_recheck.py
+      - scripts/validate_go_loop_deferred_close_recheck.py
       - scripts/validate_machine_tv_evidence_recheck.py
       - scripts/validate_machine_tv_extended_recheck.py
       - scripts/validate_machine_tv_clippy_regenerated_recheck.py
@@ -165,6 +166,9 @@ on:
       - evidence/resource-lifecycle-recheck/**
       - metrics/resource-lifecycle-recheck/**
       - docs/analysis/2026-12-07-resource-lifecycle-consumer-recheck.md
+      - evidence/go-loop-deferred-close-recheck/**
+      - metrics/go-loop-deferred-close-recheck/**
+      - docs/analysis/2026-12-07-go-loop-deferred-close-consumer-recheck.md
       - evidence/machine-tv-evidence-recheck/**
       - metrics/machine-tv-evidence-recheck/**
       - docs/analysis/2026-12-06-machine-tv-evidence-consumer-recheck.md
@@ -330,6 +334,7 @@ jobs:
           tests/test_error_swallow_recheck.py
           tests/test_solidity_division_recheck.py
           tests/test_resource_lifecycle_recheck.py
+          tests/test_go_loop_deferred_close_recheck.py
           tests/test_machine_tv_evidence_recheck.py
           tests/test_machine_tv_extended_recheck.py
           tests/test_machine_tv_clippy_regenerated_recheck.py
