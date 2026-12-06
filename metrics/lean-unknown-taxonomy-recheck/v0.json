@@ -1,0 +1,26 @@
+{
+  "boundary": "independent byte/document consistency only; never proof correctness, translation semantics, adequacy, lane applicability truth, approval, or outcome quality",
+  "checks": {
+    "bundle_input_digest": true,
+    "cert_input_digest": true,
+    "doc_bytes": true,
+    "doc_digest": true,
+    "generated_lean_pin_documented": true,
+    "no_implementation_decision": true,
+    "patch_bytes": true,
+    "patch_digest": true,
+    "unknown_atoms_named": true,
+    "vm_local_replay_disclosed": true
+  },
+  "established": "taxonomy document bytes, producer patch bytes, and pinned #180 input byte identity",
+  "live_replay_claims": {
+    "reason": "replay outputs are documented as VM-local and are not vendored as byte-addressable evidence",
+    "status": "producer_declared_not_byte_established"
+  },
+  "producer_patch": {
+    "bytes": 11010,
+    "merge_commit": "8fc06db656e2b0c3f4f8963ec7ab321153dfe179",
+    "sha256": "e18c14b2cae5ef395677b49dff2e4a36bdc6790c9c16a2063b192eaf5f7c5fae"
+  },
+  "schema": "mumei-audit-consumer-pilot.lean-unknown-taxonomy-recheck/v0"
+}
