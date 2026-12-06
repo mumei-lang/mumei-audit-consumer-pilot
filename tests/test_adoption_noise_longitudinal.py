@@ -16,9 +16,9 @@ def test_boundary(tmp_path):assert var(tmp_path,lambda d:d.update(boundary='x'))
 def test_real_data_signals_present():
  import json
  d=json.loads((R/'metrics/adoption-noise-longitudinal/v0.json').read_text())
- ss=d['measurement_series_signals'];assert len(ss)==3
- assert ss[1]['refusal_rate']['numerator'] in {27,58}
- assert ss[0]['byte_copy_rate']['state']=='established';assert ss[0]['byte_copy_rate']['numerator']==1;assert ss[0]['byte_copy_rate']['denominator']==31
+ ss=d['measurement_series_signals'];assert len(ss)==8
+ assert ss[6]['refusal_rate']['numerator'] in {27,58}
+ assert ss[5]['byte_copy_rate']['state']=='established';assert ss[5]['byte_copy_rate']['numerator']==1;assert ss[5]['byte_copy_rate']['denominator']==31;assert ss[0]['refusal_rate']['state']=='established';assert ss[0]['byte_copy_rate']['state']=='not_established'
 
 def test_copy_era_upgrade_fails(tmp_path):
  assert 'verified'!=var(tmp_path,lambda d:d['measurement_series_signals'][0]['byte_copy_rate'].update(state='established',rate=0.032))['outcome']

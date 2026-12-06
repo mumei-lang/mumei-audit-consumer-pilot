@@ -35,6 +35,106 @@
   "measurement_series_signals": [
     {
       "byte_copy_rate": {
+        "reason": "vendored round evidence does not pin byte-expression or copy-tier labels; cross-era comparison prohibited",
+        "state": "not_established"
+      },
+      "epistemic_class": "pre_split_lane_era",
+      "not_established_rate": {
+        "denominator": 26,
+        "numerator": 4,
+        "rate": 0.15384615384615385,
+        "state": "established"
+      },
+      "refusal_rate": {
+        "denominator": 26,
+        "numerator": 0,
+        "rate": 0.0,
+        "state": "established"
+      },
+      "round_id": "round-1"
+    },
+    {
+      "byte_copy_rate": {
+        "reason": "vendored round evidence does not pin byte-expression or copy-tier labels; cross-era comparison prohibited",
+        "state": "not_established"
+      },
+      "epistemic_class": "pre_split_lane_era",
+      "not_established_rate": {
+        "denominator": 20,
+        "numerator": 4,
+        "rate": 0.2,
+        "state": "established"
+      },
+      "refusal_rate": {
+        "denominator": 29,
+        "numerator": 9,
+        "rate": 0.3103448275862069,
+        "state": "established"
+      },
+      "round_id": "round-2"
+    },
+    {
+      "byte_copy_rate": {
+        "reason": "vendored round evidence does not pin byte-expression or copy-tier labels; cross-era comparison prohibited",
+        "state": "not_established"
+      },
+      "epistemic_class": "pre_split_lane_era",
+      "not_established_rate": {
+        "denominator": 26,
+        "numerator": 3,
+        "rate": 0.11538461538461539,
+        "state": "established"
+      },
+      "refusal_rate": {
+        "denominator": 32,
+        "numerator": 6,
+        "rate": 0.1875,
+        "state": "established"
+      },
+      "round_id": "round-3"
+    },
+    {
+      "byte_copy_rate": {
+        "reason": "vendored round evidence does not pin byte-expression or copy-tier labels; cross-era comparison prohibited",
+        "state": "not_established"
+      },
+      "epistemic_class": "pre_split_lane_era",
+      "not_established_rate": {
+        "denominator": 34,
+        "numerator": 3,
+        "rate": 0.08823529411764706,
+        "state": "established"
+      },
+      "refusal_rate": {
+        "denominator": 41,
+        "numerator": 7,
+        "rate": 0.17073170731707318,
+        "state": "established"
+      },
+      "round_id": "round-4"
+    },
+    {
+      "byte_copy_rate": {
+        "reason": "vendored round evidence does not pin byte-expression or copy-tier labels; cross-era comparison prohibited",
+        "state": "not_established"
+      },
+      "epistemic_class": "pre_split_lane_era",
+      "not_established_rate": {
+        "denominator": 31,
+        "numerator": 1,
+        "rate": 0.03225806451612903,
+        "state": "established"
+      },
+      "refusal_rate": {
+        "denominator": 41,
+        "numerator": 10,
+        "rate": 0.24390243902439024,
+        "state": "established"
+      },
+      "round_id": "round-5"
+    },
+    {
+      "byte_copy_rate": {
         "denominator": 31,
         "numerator": 1,
         "rate": 0.03225806451612903,

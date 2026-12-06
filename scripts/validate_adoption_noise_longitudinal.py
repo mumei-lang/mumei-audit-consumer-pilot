@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-import argparse,json
+import argparse,json,sys
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 S='mumei-audit-consumer-pilot.adoption-noise-longitudinal/v0';T={'schema','policy','executions','measurement_series_signals','boundary'};E={'execution','freshness_gate','ordering_deviation_count','trigger_fallback_used','source_root'}
 
 def _rows_total(plan):
@@ -16,11 +17,17 @@ def _outcome_counts(base):
 
 def check_real_series(repo,d,pr):
  ss=d.get('measurement_series_signals',[])
- if not isinstance(ss,list) or len(ss)!=3:return
+ if not isinstance(ss,list) or len(ss)!=8:return
  try:
   r6=repo/'evidence/iteration2-real-bundles/round6'
   p6=json.loads((r6/'plan.json').read_text());ref6=len((p6.get('candidate_generation') or {}).get('refused_rows') or []);den6=_rows_total(p6);ne6,tot6=_outcome_counts(r6)
-  x=ss[0]
+  for j in range(1,6):
+   base=repo/f'evidence/iteration2-real-bundles/round{j}';plan=json.loads((base/'plan.json').read_text());ref=len((plan.get('candidate_generation') or {}).get('refused_rows') or []);den=_rows_total(plan);ne,tot=_outcome_counts(base);x=ss[j-1]
+   for f,n,dd in [('refusal_rate',ref,den),('not_established_rate',ne,tot)]:
+    v=x.get(f) or {}
+    if v.get('numerator')!=n or v.get('denominator')!=dd or v.get('rate')!=n/dd:pr.append(f'round-{j} {f} does not recompute')
+   if (x.get('byte_copy_rate') or {}).get('state')!='not_established':pr.append(f'round-{j} byte-copy must remain not_established')
+  x=ss[5]
   for f,n,den in [('refusal_rate',ref6,den6),('not_established_rate',ne6,tot6)]:
    v=x.get(f) or {}
    if v.get('numerator')!=n or v.get('denominator')!=den or v.get('rate')!=n/den:pr.append(f'round-6 {f} does not recompute')
@@ -35,7 +42,7 @@ def check_real_series(repo,d,pr):
    inv=bv.get('inventory') or {};v=x.get('byte_copy_rate') or {}
    if bv.get('outcome')!='verified' or v.get('numerator')!=inv.get('byte_copy_count') or v.get('denominator')!=inv.get('measured_rows') or v.get('rate')!=inv.get('rate'):pr.append('round-6 byte_copy_rate does not recompute from backfill')
   except Exception as e:pr.append(f'round-6 byte-copy backfill unreadable: {e.__class__.__name__}')
-  for x in ss[1:]:
+  for x in ss[6:]:
    lane=x.get('lane');base=repo/'evidence/iteration2-real-bundles/round7'/lane
    plan=json.loads((base/'plan.json').read_text());ref=len((plan.get('candidate_generation') or {}).get('refused_rows') or []);den=_rows_total(plan);ne,tot=_outcome_counts(base)
    for f,n,dd in [('refusal_rate',ref,den),('not_established_rate',ne,tot),('byte_copy_rate',copies[lane],tot)]:
@@ -63,7 +70,7 @@ def validate(repo,p):
    if fg.get('state')=='established' and fg.get('outcome') not in {'verified','not_established'}:pr.append(f'executions[{i}] freshness outcome invalid')
    if not (repo/x['source_root']).is_dir():pr.append(f'executions[{i}] source root missing')
  ss=d.get('measurement_series_signals',[])
- if not isinstance(ss,list) or len(ss)!=3:pr.append('measurement series signals must cover round-6 and two round-7 lanes')
+ if not isinstance(ss,list) or len(ss)!=8:pr.append('measurement series signals must cover rounds 1-6 and two round-7 lanes')
  else:
   for i,x in enumerate(ss):
    if not isinstance(x,dict):pr.append(f'signals[{i}] object required');continue
@@ -71,8 +78,8 @@ def validate(repo,p):
     v=x.get(f)
     if not isinstance(v,dict) or v.get('state') not in {'established','not_established'}:pr.append(f'signals[{i}].{f} invalid')
     elif v['state']=='established' and (not isinstance(v.get('rate'),(int,float)) or not 0<=v['rate']<=1):pr.append(f'signals[{i}].{f} rate invalid')
-  if [x.get('round_id') for x in ss]!=['round-6','round-7','round-7'] or sorted(x.get('lane') for x in ss[1:])!=['naturalistic','protection']:pr.append('signal round/lane coverage mismatch')
-  if ss[0].get('byte_copy_rate',{}).get('state')!='established':pr.append('round-6 byte copy must be established from machine-pinned backfill')
+  if [x.get('round_id') for x in ss]!=[f'round-{i}' for i in range(1,7)]+['round-7','round-7'] or sorted(x.get('lane') for x in ss[6:])!=['naturalistic','protection']:pr.append('signal round/lane coverage mismatch')
+  if ss[5].get('byte_copy_rate',{}).get('state')!='established':pr.append('round-6 byte copy must be established from machine-pinned backfill')
  if 'no thresholds' not in d.get('boundary','') or 'never correctness' not in d.get('boundary','') or 'byte-tier only' not in d.get('boundary',''):pr.append('boundary insufficient')
  if not pr:check_real_series(repo,d,pr)
  return out(pr)
