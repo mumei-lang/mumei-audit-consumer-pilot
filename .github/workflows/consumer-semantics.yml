@@ -108,7 +108,6 @@ jobs:
           tests/test_benchmark_baseline_precheck.py
           tests/test_digest_pin_recheck_744.py
           tests/test_trust_t7_preparation_doc.py
-||||||| 5f0d4ad
           tests/test_series_closure_aggregation_skeleton.py
           tests/test_evidence_menu_checklist.py
           tests/test_executor_environment_control.py
