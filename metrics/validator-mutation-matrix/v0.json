@@ -1,0 +1,13 @@
+{
+  "schema": "mumei-audit-consumer-pilot.validator-mutation-matrix/v0",
+  "entries": [
+    {"stage":"stage0","validator_surface":"scripts/replay_iteration2_measurement_stage01.py","mutation_test_file":"tests/test_iteration2_measurement_replay_stage01.py","mutation_test_count":10,"coverage_state":"covered","notes":"bundle/sidecar/file-pin/intermediate-loss mutations"},
+    {"stage":"stage1","validator_surface":"scripts/replay_iteration2_measurement_stage01.py","mutation_test_file":"tests/test_iteration2_measurement_replay_stage01.py","mutation_test_count":14,"coverage_state":"covered","notes":"classification/transcript/vacuity/retention/baseline/aggregation/duplicate-row mutations"},
+    {"stage":"stage2","validator_surface":"scripts/replay_iteration2_measurement_stage2.py","mutation_test_file":"tests/test_iteration2_measurement_replay_stage2.py","mutation_test_count":8,"coverage_state":"covered","notes":"witness/port-byte/requires/order/report-retention/vacuity/missing-file mutations"},
+    {"stage":"stage3","validator_surface":"scripts/replay_iteration2_measurement_stage3.py","mutation_test_file":"tests/test_iteration2_measurement_replay_stage3.py","mutation_test_count":10,"coverage_state":"covered","notes":"classification/transcript/digest-chain/row-order/manifest/plan-digest mutations"},
+    {"stage":"stage4","validator_surface":null,"mutation_test_file":null,"mutation_test_count":0,"coverage_state":"not_applicable_no_stage4_validator","notes":"iteration2 consumer replay suite has no stage4 validator surface; absence is structural, not hidden coverage"},
+    {"stage":"stage5","validator_surface":"scripts/replay_iteration2_measurement_stage5.py","mutation_test_file":"tests/test_iteration2_measurement_replay_stage5.py","mutation_test_count":11,"coverage_state":"covered","notes":"distribution/identifier/classification/refusal/retention/copy-digest/source-pin mutations"}
+  ],
+  "summary":{"stages_total":6,"covered":5,"not_applicable":1,"uncovered":0,"matrix_state":"complete_for_existing_validator_surfaces"},
+  "boundary":"mutation coverage inventory only; mutation-test presence is fail-closed machinery coverage, never correctness, adequacy, approval, detection completeness, measurement truth, semantic equivalence, or outcome-quality evidence"
+}
