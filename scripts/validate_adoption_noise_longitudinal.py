@@ -29,6 +29,12 @@ def check_real_series(repo,d,pr):
   m=re.search(r'^\| baseline-copy-byte-identical \| (\d+) \| (\d+) \|$',text,re.M)
   if not m:pr.append('round-7 byte-copy table row missing');return
   copies={'protection':int(m.group(1)),'naturalistic':int(m.group(2))}
+  try:
+   from scripts.validate_round6_byte_copy_backfill import validate as validate_backfill
+   bv=validate_backfill(repo,repo/'evidence/semantic-copy-round6-byte-copy-backfill/v0.json')
+   inv=bv.get('inventory') or {};v=x.get('byte_copy_rate') or {}
+   if bv.get('outcome')!='verified' or v.get('numerator')!=inv.get('byte_copy_count') or v.get('denominator')!=inv.get('measured_rows') or v.get('rate')!=inv.get('rate'):pr.append('round-6 byte_copy_rate does not recompute from backfill')
+  except Exception as e:pr.append(f'round-6 byte-copy backfill unreadable: {e.__class__.__name__}')
   for x in ss[1:]:
    lane=x.get('lane');base=repo/'evidence/iteration2-real-bundles/round7'/lane
    plan=json.loads((base/'plan.json').read_text());ref=len((plan.get('candidate_generation') or {}).get('refused_rows') or []);den=_rows_total(plan);ne,tot=_outcome_counts(base)
@@ -66,7 +72,7 @@ def validate(repo,p):
     if not isinstance(v,dict) or v.get('state') not in {'established','not_established'}:pr.append(f'signals[{i}].{f} invalid')
     elif v['state']=='established' and (not isinstance(v.get('rate'),(int,float)) or not 0<=v['rate']<=1):pr.append(f'signals[{i}].{f} rate invalid')
   if [x.get('round_id') for x in ss]!=['round-6','round-7','round-7'] or sorted(x.get('lane') for x in ss[1:])!=['naturalistic','protection']:pr.append('signal round/lane coverage mismatch')
-  if ss[0].get('byte_copy_rate',{}).get('state')!='not_established':pr.append('round-6 byte copy must remain not_established without machine-pinned bytes')
+  if ss[0].get('byte_copy_rate',{}).get('state')!='established':pr.append('round-6 byte copy must be established from machine-pinned backfill')
  if 'no thresholds' not in d.get('boundary','') or 'never correctness' not in d.get('boundary','') or 'byte-tier only' not in d.get('boundary',''):pr.append('boundary insufficient')
  if not pr:check_real_series(repo,d,pr)
  return out(pr)
