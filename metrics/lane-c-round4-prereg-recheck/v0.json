@@ -1,0 +1,28 @@
+{
+  "boundary": "independent byte/pin/preregistration-text recomputation only; registration existence is never measurement execution, LLM behavior, implementation correctness, lane reliability, coverage adequacy, approval, productivity, or outcome-quality evidence",
+  "checks": {
+    "confounds_disclosed": true,
+    "doc_bytes": true,
+    "doc_digest": true,
+    "evidence_dir_preregistered": true,
+    "llm_call_gate_exact": true,
+    "no_historical_rewrite": true,
+    "no_measurement_claim": true,
+    "patch_bytes": true,
+    "patch_digest": true,
+    "pins_exact": true,
+    "preflight_not_attempt": true,
+    "provider_void_explicit": true,
+    "round2_symmetric_round3_excluded": true,
+    "temperature_zero_exact": true
+  },
+  "inventory": {
+    "checks": 14
+  },
+  "producer_patch": {
+    "bytes": 9056,
+    "merge_commit": "abeeccb0c46b46d44e8569accb87493b3f6b926d",
+    "sha256": "9832a3db5df8724c9882d17ac754d1ad44d19da5218df3d8f59e252df5264bd0"
+  },
+  "schema": "mumei-audit-consumer-pilot.lane-c-round4-prereg-recheck/v0"
+}
