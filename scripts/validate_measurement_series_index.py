@@ -3,9 +3,10 @@
 import argparse,json
 from pathlib import Path
 SCHEMA="mumei-audit-consumer-pilot.measurement-series-index/v0"
-TOP={"schema","index_version","rounds","boundary"}
+TOP={"schema","index_version","rounds","cross_round_links","boundary"}
 ROW={"round_id","lane_structure","defect_population","cohort_composition","guidance_versions","machinery_revisions","corpus","structural_notes","source_references"}
 LANE_ENTRY={"state","lane","plan_digest","guidance_sha256","adopted_rows","generation_refused_rows","measured_rows","cohorts_measured"}
+LINK={"from_round","to_round","state","defect_population_relation","corpus_chain_state","predecessor_corpus_sha256","successor_corpus_sha256","reason","evidence_references"}
 ROUNDS={"round-1","round-2","round-3","round-4","round-5","round-6","round-7"}
 def strict(path,problems):
  def hook(pairs):
@@ -17,6 +18,55 @@ def strict(path,problems):
  try:return json.loads(path.read_text(),object_pairs_hook=hook)
  except Exception:problems.append("index unreadable strict json");return None
 def sha(v):return isinstance(v,str) and len(v)==64 and all(c in "0123456789abcdef" for c in v)
+def load_json(path):
+ def hook(pairs):
+  out={}
+  for k,v in pairs:
+   if k in out:raise ValueError("duplicate")
+   out[k]=v
+  return out
+ try:return json.loads(path.read_text(),object_pairs_hook=hook)
+ except Exception:return None
+def infer_repo(path):
+ try:
+  if path.parent.name=="measurement-series-index" and path.parent.parent.name=="series":return path.parent.parent.parent
+ except Exception:pass
+ return None
+def rowmap(rows):return {(x.get("id"),x.get("run")):x for x in rows if isinstance(x,dict)}
+def deep_round67(repo,doc,problems,inv):
+ rounds={r.get("round_id"):r for r in doc.get("rounds",[]) if isinstance(r,dict)}
+ r6=load_json(repo/"evidence/iteration2-real-bundles/round6/inputs/baseline_report_round6.json")
+ p6=load_json(repo/"evidence/iteration2-real-bundles/round6/plan.json")
+ lanes={x:load_json(repo/f"evidence/iteration2-real-bundles/round7/{x}/iteration1.json") for x in ("protection","naturalistic")}
+ plans={x:load_json(repo/f"evidence/iteration2-real-bundles/round7/{x}/plan.json") for x in ("protection","naturalistic")}
+ if not all(isinstance(x,dict) for x in [r6,p6,*lanes.values(),*plans.values()]):problems.append("round-6/7 cross-round evidence unreadable");return
+ rows6=rowmap(r6.get("rows",[]))
+ if len(rows6)!=75:problems.append("round-6 cross-round evidence must contain exactly 75 unique rows")
+ defects6={k[0] for k in rows6}
+ if len(defects6)!=15:problems.append("round-6 defect population must contain exactly 15 defect ids")
+ idx6=rounds.get("round-6",{});idx7=rounds.get("round-7",{})
+ pin6=r6.get("pins",{}).get("vendored_inputs",{}).get("llm_contract_benchmark_round6_v2.json",{}).get("sha256")
+ if pin6!=idx6.get("corpus",{}).get("sha256"):problems.append("round-6 corpus digest does not match freeze-input pin")
+ if p6.get("plan_digest")!=idx6.get("defect_population",{}).get("plan_digest"):problems.append("round-6 plan digest does not match index")
+ for lane,artifact in lanes.items():
+  rows7=rowmap(artifact.get("rows",[]));plan=plans[lane]
+  if len(rows7)!=87:problems.append(f"round-7 {lane}: cross-round evidence must contain exactly 87 unique rows")
+  if {k[0] for k in rows7}!=defects6:problems.append(f"round-7 {lane}: defect population differs from round-6")
+  missing=[k for k in rows6 if k not in rows7]
+  changed=[k for k in rows6 if k in rows7 and rows6[k]!=rows7[k]]
+  if missing or changed:problems.append(f"round-7 {lane}: round-6 base row objects are not preserved exactly")
+  ext=[k for k in rows7 if k not in rows6]
+  if len(ext)!=12 or any(k[1] not in {6,7} for k in ext):problems.append(f"round-7 {lane}: extension rows must be exactly 12 run-6/7 rows")
+  pin=artifact.get("pins",{}).get("vendored_inputs",{}).get("llm_contract_benchmark_round7_v3.json",{}).get("sha256")
+  if pin!=idx7.get("corpus",{}).get("sha256"):problems.append(f"round-7 {lane}: corpus digest does not match freeze-input pin")
+  if plan.get("plan_digest")!=idx7.get("lane_entries",{}).get(lane,{}).get("plan_digest"):problems.append(f"round-7 {lane}: plan digest does not match index")
+  cohorts=plan.get("cohorts",{})
+  for cname,expected in {"training":30,"confirmatory":21,"held_out":15,"auxiliary":21}.items():
+   if cohorts.get(cname,{}).get("denominators",{}).get("rows")!=expected:problems.append(f"round-7 {lane}: {cname} row count mismatch")
+  stable=[x for cname in ("training","held_out") for x in cohorts.get(cname,{}).get("keys",[])]
+  if any(isinstance(x,dict) and x.get("run") not in {1,2,3,4,5} for x in stable):problems.append(f"round-7 {lane}: training/held_out contain extension runs")
+  inv["round67_base_rows_verified"]=inv.get("round67_base_rows_verified",0)+sum(1 for k in rows6 if rows6.get(k)==rows7.get(k))
+ inv["round67_defect_ids_verified"]=len(defects6)
 def validate(path:Path):
  problems=[]; inv={"rounds":0,"established_fields":0,"partial_fields":0,"not_established_fields":0}
  doc=strict(path,problems)
@@ -58,6 +108,31 @@ def validate(path:Path):
    if not isinstance(r["structural_notes"],list) or any(not isinstance(x,str) or not x for x in r["structural_notes"]):problems.append(f"{lab}: structural_notes malformed")
    if not isinstance(r["source_references"],list):problems.append(f"{lab}: source_references list required")
   if set(ids)!=ROUNDS or len(ids)!=len(set(ids)):problems.append("round ids must be round-1 through round-7 exactly once")
+ links=doc.get("cross_round_links")
+ expected=[("round-1","round-2"),("round-2","round-3"),("round-3","round-4"),("round-4","round-5"),("round-5","round-6"),("round-6","round-7")]
+ if not isinstance(links,list) or len(links)!=6:problems.append("cross_round_links must contain exactly six consecutive links")
+ else:
+  seen=[]
+  for i,link in enumerate(links):
+   lab=f"cross_round_links[{i}]"
+   if not isinstance(link,dict) or set(link)!=LINK:problems.append(f"{lab}: exact keys violation");continue
+   pair=(link["from_round"],link["to_round"]);seen.append(pair)
+   if pair not in expected:problems.append(f"{lab}: non-consecutive round pair")
+   if link["state"] not in {"established","partial","not_established"}:problems.append(f"{lab}: unknown state")
+   if link["defect_population_relation"] not in {"not_established","expansion_declared","same_defect_population_extended_runs"}:problems.append(f"{lab}: unknown defect population relation")
+   if link["corpus_chain_state"] not in {"established","partial","not_established"}:problems.append(f"{lab}: unknown corpus chain state")
+   for key in ("predecessor_corpus_sha256","successor_corpus_sha256"):
+    if link[key] is not None and not sha(link[key]):problems.append(f"{lab}.{key}: malformed sha256")
+   if not isinstance(link["reason"],str) or not link["reason"]:problems.append(f"{lab}: reason required")
+   if not isinstance(link["evidence_references"],list):problems.append(f"{lab}: evidence_references list required")
+  if seen!=expected:problems.append("cross_round_links must be ordered round-1→2 through round-6→7")
+  r67=links[-1]
+  if r67.get("state")!="established" or r67.get("defect_population_relation")!="same_defect_population_extended_runs" or r67.get("corpus_chain_state")!="established":problems.append("round-6→7 link must be established same-population extended-runs chain")
+  r6=next((r for r in rows if isinstance(r,dict) and r.get("round_id")=="round-6"),{}) if isinstance(rows,list) else {}
+  r7=next((r for r in rows if isinstance(r,dict) and r.get("round_id")=="round-7"),{}) if isinstance(rows,list) else {}
+  if r67.get("predecessor_corpus_sha256")!=r6.get("corpus",{}).get("sha256") or r67.get("successor_corpus_sha256")!=r7.get("corpus",{}).get("sha256"):problems.append("round-6→7 corpus chain digests do not match index")
+  repo=infer_repo(path)
+  if repo is not None and not problems:deep_round67(repo,doc,problems,inv)
  inv["rounds"]=len(rows) if isinstance(rows,list) else 0
  if "correctness" not in doc.get("boundary","") or "not_established" not in doc.get("boundary",""):problems.append("boundary insufficient")
  return out(not problems,problems,inv)
