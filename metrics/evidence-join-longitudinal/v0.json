@@ -1,0 +1,86 @@
+{
+  "boundary": "longitudinal evidence-join aggregate only; no interpretation, quality judgment, correctness, semantic equivalence, measurement truth, lane reliability, or outcome-quality evidence",
+  "rows": [
+    {
+      "blocking_unresolved": 2,
+      "byte_count": 10107,
+      "edge_count": 6,
+      "established_edges": 6,
+      "join_id": "round4-real-v0",
+      "path": "evidence/evidence-join/round4-real-v0.json",
+      "sha256": "3665a6d2d95e5fbd7dcecddc0f2b00d47652bbe1d7ea87d1fb2c85afb4abac74",
+      "unresolved": 2
+    },
+    {
+      "blocking_unresolved": 2,
+      "byte_count": 11038,
+      "edge_count": 6,
+      "established_edges": 6,
+      "join_id": "round5-real-v0",
+      "path": "evidence/evidence-join/round5-real-v0.json",
+      "sha256": "191c430ae1094441ea61399a3d9ae48d1ce394b9551024ceab03369a7b015b5c",
+      "unresolved": 2
+    },
+    {
+      "blocking_unresolved": 2,
+      "byte_count": 8594,
+      "edge_count": 4,
+      "established_edges": 4,
+      "join_id": "round6-real-v0",
+      "path": "evidence/evidence-join/round6-real-v0.json",
+      "sha256": "8dd4345ddcd3f434f7c1d9b5f5412335ce9bc5260a297f256d73a165642926f9",
+      "unresolved": 2
+    },
+    {
+      "blocking_unresolved": 2,
+      "byte_count": 11098,
+      "edge_count": 8,
+      "established_edges": 8,
+      "join_id": "round7-protection-real-v0",
+      "path": "evidence/evidence-join/round7-protection-real-v0.json",
+      "sha256": "426d65bb57d971d5e7de3360df69b70573ca8446e86b533f5ecf33eda8e32216",
+      "unresolved": 2
+    },
+    {
+      "blocking_unresolved": 2,
+      "byte_count": 12620,
+      "edge_count": 10,
+      "established_edges": 10,
+      "join_id": "round7-naturalistic-real-v0",
+      "path": "evidence/evidence-join/round7-naturalistic-real-v0.json",
+      "sha256": "e955d3d8ba330d5b796f9a6cda97db3063620e158068d119264b1d8ddf6c4f4f",
+      "unresolved": 2
+    },
+    {
+      "blocking_unresolved": 0,
+      "byte_count": 2971,
+      "edge_count": 1,
+      "established_edges": 1,
+      "join_id": "machine-tv-instruction-stream-v0",
+      "path": "evidence/evidence-join/machine-tv-instruction-stream-v0.json",
+      "sha256": "eb1e3b2ccb57c4e12f23b84a0f39f8780874bb89c19f100a69d7254809f42d1b",
+      "unresolved": 0
+    },
+    {
+      "blocking_unresolved": 0,
+      "byte_count": 2987,
+      "edge_count": 1,
+      "established_edges": 1,
+      "join_id": "machine-tv-instruction-stream-mul-v0",
+      "path": "evidence/evidence-join/machine-tv-instruction-stream-mul-v0.json",
+      "sha256": "48d214aeec3686d795c21f149062b6e8d484c9282db5732d0a34e85c0ee91f9d",
+      "unresolved": 0
+    },
+    {
+      "blocking_unresolved": 0,
+      "byte_count": 2987,
+      "edge_count": 1,
+      "established_edges": 1,
+      "join_id": "machine-tv-instruction-stream-max-v0",
+      "path": "evidence/evidence-join/machine-tv-instruction-stream-max-v0.json",
+      "sha256": "c9b549399590e26253b0fc60c8080c4a07fb623744f20c67edad62f6363cc27d",
+      "unresolved": 0
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.evidence-join-longitudinal-matrix/v0"
+}

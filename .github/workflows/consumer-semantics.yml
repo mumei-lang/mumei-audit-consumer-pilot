@@ -100,6 +100,7 @@ jobs:
           tests/test_decision_evidence_validation.py
           tests/test_defer_decision_consumer_recheck.py
           tests/test_evidence_join.py
+          tests/test_evidence_join_longitudinal_matrix.py
           tests/test_evidence_menu_checklist.py
           tests/test_executor_environment_control.py
           tests/test_execution_certificate_native_join.py
