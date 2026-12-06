@@ -1,37 +1,107 @@
 {
-  "schema": "mumei-audit-consumer-pilot.adoption-noise-longitudinal/v0",
-  "policy": "threshold_free_longitudinal_reporting",
+  "boundary": "longitudinal process aggregation only; no thresholds and never correctness, adequacy, approval, adoption success, productivity, semantic equivalence, lane reliability, operational success, or outcome-quality evidence; measurement-series signals compare byte-tier only across eras and never mix epistemic classes",
   "executions": [
     {
       "execution": "t7-third",
       "freshness_gate": {
-        "state": "not_established",
-        "reason": "freshness validation missing"
+        "reason": "freshness validation missing",
+        "state": "not_established"
       },
       "ordering_deviation_count": 0,
-      "trigger_fallback_used": false,
-      "source_root": "evidence/t7-third-execution/raw"
+      "source_root": "evidence/t7-third-execution/raw",
+      "trigger_fallback_used": false
     },
     {
       "execution": "t7-fourth",
       "freshness_gate": {
-        "state": "not_established",
-        "reason": "freshness validation missing"
+        "reason": "freshness validation missing",
+        "state": "not_established"
       },
       "ordering_deviation_count": 0,
-      "trigger_fallback_used": false,
-      "source_root": "evidence/t7-fourth-execution/raw"
+      "source_root": "evidence/t7-fourth-execution/raw",
+      "trigger_fallback_used": false
     },
     {
       "execution": "t7-fifth",
       "freshness_gate": {
-        "state": "established",
-        "outcome": "verified"
+        "outcome": "verified",
+        "state": "established"
       },
       "ordering_deviation_count": 1,
-      "trigger_fallback_used": true,
-      "source_root": "evidence/t7-fifth-execution/raw"
+      "source_root": "evidence/t7-fifth-execution/raw",
+      "trigger_fallback_used": true
     }
   ],
-  "boundary": "longitudinal process aggregation only; no thresholds and never correctness, adequacy, approval, adoption success, productivity, semantic equivalence, lane reliability, operational success, or outcome-quality evidence"
+  "measurement_series_signals": [
+    {
+      "byte_copy_rate": {
+        "reason": "byte-copy tier is not machine-pinned in consumer vendored round-6 evidence; cross-era comparison is not inferred",
+        "state": "not_established"
+      },
+      "epistemic_class": "uniform_prohibition_era",
+      "not_established_rate": {
+        "denominator": 31,
+        "numerator": 4,
+        "rate": 0.12903225806451613,
+        "state": "established"
+      },
+      "refusal_rate": {
+        "denominator": 75,
+        "numerator": 44,
+        "rate": 0.5866666666666667,
+        "state": "established"
+      },
+      "round_id": "round-6"
+    },
+    {
+      "byte_copy_rate": {
+        "denominator": 29,
+        "numerator": 0,
+        "rate": 0.0,
+        "state": "established",
+        "tier": "baseline-copy-byte-identical"
+      },
+      "epistemic_class": "split_lane_era",
+      "lane": "protection",
+      "not_established_rate": {
+        "denominator": 29,
+        "numerator": 4,
+        "rate": 0.13793103448275862,
+        "state": "established"
+      },
+      "refusal_rate": {
+        "denominator": 87,
+        "numerator": 58,
+        "rate": 0.6666666666666666,
+        "state": "established"
+      },
+      "round_id": "round-7"
+    },
+    {
+      "byte_copy_rate": {
+        "denominator": 60,
+        "numerator": 23,
+        "rate": 0.38333333333333336,
+        "state": "established",
+        "tier": "baseline-copy-byte-identical"
+      },
+      "epistemic_class": "split_lane_era",
+      "lane": "naturalistic",
+      "not_established_rate": {
+        "denominator": 60,
+        "numerator": 5,
+        "rate": 0.08333333333333333,
+        "state": "established"
+      },
+      "refusal_rate": {
+        "denominator": 87,
+        "numerator": 27,
+        "rate": 0.3103448275862069,
+        "state": "established"
+      },
+      "round_id": "round-7"
+    }
+  ],
+  "policy": "threshold_free_longitudinal_reporting",
+  "schema": "mumei-audit-consumer-pilot.adoption-noise-longitudinal/v0"
 }
