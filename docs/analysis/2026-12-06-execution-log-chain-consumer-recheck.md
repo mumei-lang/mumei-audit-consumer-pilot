@@ -10,7 +10,7 @@ Chain-of-custody linkage evidence only. This report does not claim original-capt
 
 | artifact | sha256 | bytes |
 |---|---:|---:|
-| `metrics/execution-log-chain-recheck/v0.json` | `0cbaa5547de8b1ce34510bcd4a14f15a825a5914093bc90c05b0d4f4fdcb7b1b` | 6318 |
+| `metrics/execution-log-chain-recheck/v0.json` | `d21ad1b988740a6e6183442a7a7b971bf29b66970fb193c2a606eed077aa634d` | 7943 |
 | `evidence/execution-log-chain-recheck/PINNED_SOURCE.json` | `0b144c73bb0a3ccea024c3aac5cd9d706af6de12a2289f293fd407fdd3a24f8a` | 869 |
 | producer assembly script (vendored) | `8fc8116dad54f7c883a293b40ab440a8e3379953572de30bf27354b7ba9a6bba` | 8144 |
 | producer analysis doc (vendored) | `a42b1e83a7b97313624df0eb174a7cd05c52dd55d7c27f1f2d95636c3c5b9b0a` | 3090 |
