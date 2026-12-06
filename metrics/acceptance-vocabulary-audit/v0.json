@@ -3,7 +3,7 @@
   "counts": {
     "acceptance_alias": 0,
     "acceptance_canonical": 86,
-    "files_scanned": 1723,
+    "files_scanned": 1726,
     "files_with_root_vocabulary": 206,
     "legacy_domain_outcome": 3,
     "non_json_fixture_files": 12,
