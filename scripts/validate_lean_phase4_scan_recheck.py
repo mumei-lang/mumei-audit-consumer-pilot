@@ -40,14 +40,16 @@ def compute(repo):
  covered=set(sums)|{'SHA256SUMS','README.md','manifest.json','scan.log','structural-audit/structural_axiom_audit.json','structural-audit/MumeiLean_StructuralLemmas_Boolean.audit.log','structural-audit/MumeiLean_StructuralLemmas_Boolean.build.log','structural-negative-control/structural_axiom_audit.json'}
  for rel in files:
   if rel not in covered:extra.append(rel)
- if mism or extra or len(sums)!=127:problems.append('raw evidence digest inventory mismatch')
+ required_meta={"SHA256SUMS","README.md","manifest.json","scan.log","structural-audit/structural_axiom_audit.json","structural-audit/MumeiLean_StructuralLemmas_Boolean.audit.log","structural-audit/MumeiLean_StructuralLemmas_Boolean.build.log","structural-negative-control/structural_axiom_audit.json"}
+ missing_meta=sorted(required_meta-set(files))
+ if missing_meta or mism or extra or len(sums)!=127:problems.append('raw evidence digest inventory mismatch')
  man=strict_bytes(files['manifest.json']);mods=man['modules'];aggregate={'modules':len(mods),'atoms':0,'statuses':collections.Counter(),'z3_results':collections.Counter(),'module_mismatches':[]}
  for m in mods:
   rel=m['cert'];b=files.get(rel);cert=None
   if b is not None:
    try:cert=strict_bytes(b)
    except Exception:cert=None
-  if b is None or cert is None or sha(b)!=m['cert_pins']['sha256'] or len(b)!=m['cert_pins']['bytes']:
+  if b is None or cert is None or cert.get('file')!=m['module'] or sha(b)!=m['cert_pins']['sha256'] or len(b)!=m['cert_pins']['bytes']:
    aggregate['module_mismatches'].append(m['module']+':cert-pin');continue
   st=collections.Counter(a.get('status') for a in cert.get('atoms',[]));z3=collections.Counter(a.get('z3_check_result') for a in cert.get('atoms',[]))
   aggregate['atoms']+=len(cert.get('atoms',[]));aggregate['statuses'].update(st);aggregate['z3_results'].update(z3)
