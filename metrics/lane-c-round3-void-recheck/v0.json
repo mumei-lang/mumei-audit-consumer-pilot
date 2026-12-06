@@ -1,0 +1,219 @@
+{
+  "boundary": "independent byte/call-count recomputation and void-decision evidence consistency only; never Lane C measurement correctness, defect detection quality, implementation correctness, approval, productivity, or outcome-quality evidence",
+  "derived_failure_shape": {
+    "expected_all_reported": 5,
+    "expected_no_llm": 14,
+    "specimens_with_llm_calls_in_every_report": 5,
+    "specimens_with_no_llm_call": 14
+  },
+  "evidence_integrity": {
+    "consumer_pinlist_entries": 164,
+    "manifest_exact": true,
+    "producer_manifest_bytes": 21109,
+    "producer_manifest_entries": 160,
+    "producer_manifest_sha256": "1f1672b5361c3298fdd3b118adfe0e5e70882a503a56d4c3114ecfff66e7be2f"
+  },
+  "llm_call_table": {
+    "specimens/go/go-01-inventory-api": {
+      "fixed_calls": 6,
+      "has_fixed": true,
+      "planted_calls": 9,
+      "planted_llm_usage_null": false,
+      "planted_status": "refuted"
+    },
+    "specimens/go/go-02-logscan-cli": {
+      "fixed_calls": 2,
+      "has_fixed": true,
+      "planted_calls": 3,
+      "planted_llm_usage_null": false,
+      "planted_status": "refuted"
+    },
+    "specimens/go/go-03-auth-gateway": {
+      "fixed_calls": 6,
+      "has_fixed": true,
+      "planted_calls": 6,
+      "planted_llm_usage_null": false,
+      "planted_status": "unverifiable"
+    },
+    "specimens/python/py-01-expense-tracker": {
+      "fixed_calls": 6,
+      "has_fixed": true,
+      "planted_calls": 6,
+      "planted_llm_usage_null": false,
+      "planted_status": "refuted"
+    },
+    "specimens/python/py-02-report-cli": {
+      "fixed_calls": 4,
+      "has_fixed": true,
+      "planted_calls": 5,
+      "planted_llm_usage_null": false,
+      "planted_status": "refuted"
+    },
+    "specimens/python/py-03-ledger-api": {
+      "fixed_calls": 0,
+      "has_fixed": true,
+      "planted_calls": 3,
+      "planted_llm_usage_null": false,
+      "planted_status": "unverifiable"
+    },
+    "specimens/python/py-04-doc-vault": {
+      "fixed_calls": 0,
+      "has_fixed": true,
+      "planted_calls": 3,
+      "planted_llm_usage_null": false,
+      "planted_status": "unverifiable"
+    },
+    "specimens/python/py-05-intutils": {
+      "fixed_calls": null,
+      "has_fixed": false,
+      "planted_calls": 0,
+      "planted_llm_usage_null": true,
+      "planted_status": "verified"
+    },
+    "specimens/python/py-06-payment-posting": {
+      "fixed_calls": null,
+      "has_fixed": false,
+      "planted_calls": 0,
+      "planted_llm_usage_null": true,
+      "planted_status": "verified"
+    },
+    "specimens/python/py-07-seq-posting": {
+      "fixed_calls": null,
+      "has_fixed": false,
+      "planted_calls": 0,
+      "planted_llm_usage_null": true,
+      "planted_status": "verified"
+    },
+    "specimens/python/py-08-payout-split": {
+      "fixed_calls": null,
+      "has_fixed": false,
+      "planted_calls": 0,
+      "planted_llm_usage_null": true,
+      "planted_status": "verified"
+    },
+    "specimens/rust/rs-01-bank-core": {
+      "fixed_calls": 0,
+      "has_fixed": true,
+      "planted_calls": 0,
+      "planted_llm_usage_null": true,
+      "planted_status": "refuted"
+    },
+    "specimens/rust/rs-02-kv-server": {
+      "fixed_calls": 0,
+      "has_fixed": true,
+      "planted_calls": 0,
+      "planted_llm_usage_null": true,
+      "planted_status": "verified"
+    },
+    "specimens/rust/rs-03-matrix-tool": {
+      "fixed_calls": 0,
+      "has_fixed": true,
+      "planted_calls": 0,
+      "planted_llm_usage_null": true,
+      "planted_status": "verified"
+    },
+    "specimens/solidity/sol-01-token-vault": {
+      "fixed_calls": 0,
+      "has_fixed": true,
+      "planted_calls": 0,
+      "planted_llm_usage_null": true,
+      "planted_status": "verified"
+    },
+    "specimens/solidity/sol-02-auction": {
+      "fixed_calls": 0,
+      "has_fixed": true,
+      "planted_calls": 0,
+      "planted_llm_usage_null": true,
+      "planted_status": "refuted"
+    },
+    "specimens/solidity/sol-03-staking-rewards": {
+      "fixed_calls": 0,
+      "has_fixed": true,
+      "planted_calls": 0,
+      "planted_llm_usage_null": true,
+      "planted_status": "refuted"
+    },
+    "specimens/typescript/ts-01-task-board": {
+      "fixed_calls": 0,
+      "has_fixed": true,
+      "planted_calls": 0,
+      "planted_llm_usage_null": true,
+      "planted_status": "verified"
+    },
+    "specimens/typescript/ts-02-url-shortener": {
+      "fixed_calls": 0,
+      "has_fixed": true,
+      "planted_calls": 0,
+      "planted_llm_usage_null": true,
+      "planted_status": "verified"
+    },
+    "specimens/typescript/ts-03-invoice-cli": {
+      "fixed_calls": 0,
+      "has_fixed": true,
+      "planted_calls": 0,
+      "planted_llm_usage_null": true,
+      "planted_status": "verified"
+    },
+    "specimens/typescript/ts-04-invoice-discount": {
+      "fixed_calls": null,
+      "has_fixed": false,
+      "planted_calls": 0,
+      "planted_llm_usage_null": true,
+      "planted_status": "verified"
+    }
+  },
+  "producer_patch": {
+    "bytes": 2721891,
+    "merge_commit": "f648b64b",
+    "sha256": "3b754835770bd1022ec76bac7fdfb9945fba8d9119a5e2a221f56896b43d9bc5"
+  },
+  "run": {
+    "ended_at": "2026-12-06T11:14:11Z",
+    "llm_temperature": 0.0,
+    "mumei_agent_commit": "f971acceda5001676d0084606ad6fd69eb337786",
+    "mumei_demo_commit": "59f3d5d442a2996344772ba30d1d38c0cfc7975f",
+    "openai_api_key_set": false,
+    "specimens": 21,
+    "started_at": "2026-12-06T11:07:56Z"
+  },
+  "schema": "mumei-audit-consumer-pilot.lane-c-round3-void-recheck/v0",
+  "summary_raw_not_result": {
+    "attempts_total": 21,
+    "status_counts": {
+      "incomplete": 0,
+      "measured": 21,
+      "not_measured": 0
+    }
+  },
+  "table_matches_documented_rows": {
+    "specimens/go/go-01-inventory-api": true,
+    "specimens/go/go-02-logscan-cli": true,
+    "specimens/go/go-03-auth-gateway": true,
+    "specimens/python/py-01-expense-tracker": true,
+    "specimens/python/py-02-report-cli": true,
+    "specimens/python/py-03-ledger-api": true,
+    "specimens/python/py-04-doc-vault": true,
+    "specimens/python/py-05-intutils": true,
+    "specimens/python/py-06-payment-posting": true,
+    "specimens/python/py-07-seq-posting": true,
+    "specimens/python/py-08-payout-split": true,
+    "specimens/rust/rs-01-bank-core": true,
+    "specimens/rust/rs-02-kv-server": true,
+    "specimens/rust/rs-03-matrix-tool": true,
+    "specimens/solidity/sol-01-token-vault": true,
+    "specimens/solidity/sol-02-auction": true,
+    "specimens/solidity/sol-03-staking-rewards": true,
+    "specimens/typescript/ts-01-task-board": true,
+    "specimens/typescript/ts-02-url-shortener": true,
+    "specimens/typescript/ts-03-invoice-cli": true,
+    "specimens/typescript/ts-04-invoice-discount": true
+  },
+  "void_decision_support": {
+    "counts_not_used": true,
+    "not_resumed_or_rerun": true,
+    "prereg_provider_wide_void_rule": true,
+    "report_declares_void": true,
+    "selection_effect_disclosed": true,
+    "silent_fallback_disclosed": true
+  }
+}
