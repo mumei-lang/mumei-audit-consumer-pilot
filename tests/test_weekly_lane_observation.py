@@ -123,3 +123,20 @@ def test_log_digest_mismatch_rejected(tmp_path):
 
 def test_log_run_id_mismatch_rejected(tmp_path):
  fixture(tmp_path); x=json.loads((tmp_path/"logs-capture.json").read_text()); x["run_id"]=999; write(tmp_path,"logs-capture.json",x); assert "logs-capture run_id mismatch" in validate(tmp_path)["problems"]
+
+def test_weekly_capture_preflight_committed():
+ from scripts.preflight_weekly_capture import preflight
+ r=preflight(Path('.'),tool_lookup=lambda x:True)
+ assert r['outcome']=='verified',r['problems']
+
+def test_weekly_capture_preflight_tool_failure():
+ from scripts.preflight_weekly_capture import preflight
+ r=preflight(Path('.'),tool_lookup=lambda x:None)
+ assert r['outcome']=='not_established'
+
+def test_weekly_capture_preflight_digest_failure(tmp_path):
+ import json
+ from scripts.preflight_weekly_capture import preflight
+ d=json.loads(Path('profiles/weekly-capture-preflight/v0.json').read_text());d['pins'][0]['sha256']='0'*64
+ p=tmp_path/'p.json';p.write_text(json.dumps(d))
+ assert preflight(Path('.'),p,lambda x:True)['outcome']=='not_established'

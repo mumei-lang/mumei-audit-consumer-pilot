@@ -1,0 +1,26 @@
+{
+  "boundary": "weekly capture pre-flight structural gate only; never capture success, lane correctness, reliability, productivity, or outcome-quality evidence",
+  "evidence_root": "evidence/weekly-lane-observations",
+  "pins": [
+    {
+      "byte_count": 7082,
+      "path": "scripts/capture_weekly_lane_observation.py",
+      "sha256": "2e1bc5530bc7506b084b25fb203b033ab2f115ccdcb6809f40f24d409029dde8"
+    },
+    {
+      "byte_count": 10962,
+      "path": "scripts/validate_weekly_lane_observation.py",
+      "sha256": "3a156e0c9948943d843ee55db16475977a7f23c173f3c7db80d059409a9176bd"
+    },
+    {
+      "byte_count": 3363,
+      "path": "docs/analysis/2026-12-06-weekly-capture-final-execution-runbook.md",
+      "sha256": "63946ff2eb46800159db5b3a41aaa76a1c3383c3ecb0c2057ae531295d26776f"
+    }
+  ],
+  "required_tools": [
+    "python3",
+    "gh"
+  ],
+  "schema": "mumei-audit-consumer-pilot.weekly-capture-preflight-pins/v0"
+}
