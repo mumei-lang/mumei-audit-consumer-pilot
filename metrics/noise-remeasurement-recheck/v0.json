@@ -14,7 +14,7 @@
     "post_noise_before_after_equal_digest_pairs": 5,
     "post_noise_hash_entries": 12,
     "target_rows": {
-      "post_noise_targets": 10,
+      "post_noise_targets": 5,
       "type_context_targets": 5
     },
     "type_context_hash_entries": 10

@@ -15,6 +15,7 @@ def test_availability_mutation(tmp_path):assert bad(tmp_path,lambda x:x['artifac
 def test_recheck_mutation(tmp_path):assert bad(tmp_path,lambda x:x['independent_recheck'].__setitem__('type_context_row_reduction','verified'))
 def test_doc_count_mutation(tmp_path):assert bad(tmp_path,lambda x:x['documented_evidence_surface']['target_rows'].__setitem__('post_noise_targets',4))
 def test_required_evidence_mutation(tmp_path):assert bad(tmp_path,lambda x:x['required_evidence' if False else 'required_producer_evidence'].pop())
+def test_bool_count_type_mutation(tmp_path):assert bad(tmp_path,lambda x:x['artifact_availability'].__setitem__('committed_audit_json_files',False))
 def test_duplicate_key_rejected(tmp_path):
  p=tmp_path/'d.json';p.write_text('{"a":1,"a":2}');assert v.validate(ROOT,p)['outcome']=='not_established'
 def test_inventory():
