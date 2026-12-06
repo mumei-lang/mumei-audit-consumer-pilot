@@ -1,0 +1,24 @@
+{
+  "files": [
+    {
+      "byte_count": 6712,
+      "path": "2026-12-06-llm-contract-arm-remeasurement.md",
+      "sha256": "90370f2298f7eed802eee32a25844cc058a076f32d0d39b80001d14f7266ebf5",
+      "source_path": "docs/analysis/2026-12-06-llm-contract-arm-remeasurement.md"
+    },
+    {
+      "byte_count": 22984,
+      "path": "defect-directed-sensitivity.json",
+      "sha256": "88faf727ad6e1cfc1e27d04e0d488b9204061796462e3f0307123cae88a7fd58",
+      "source_path": "proofs/mutation-survival/defect-directed-sensitivity.json"
+    },
+    {
+      "byte_count": 10573,
+      "path": "llm-contract-survival.json",
+      "sha256": "0d4eed5550e2e1f8ccc411c1d8d56f689a8cadbc32a35272ad2b1e51d781e6b4",
+      "source_path": "proofs/mutation-survival/llm-contract-survival.json"
+    }
+  ],
+  "producer_commit": "964132202448029dae1cc6b54264b0ef5fa66b04",
+  "schema": "mumei-audit-consumer-pilot.digest-pin-recheck-pin/v0"
+}
