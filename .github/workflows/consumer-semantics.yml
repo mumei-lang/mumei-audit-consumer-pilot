@@ -106,6 +106,8 @@ jobs:
           tests/test_migration_readiness_evolution_profile.py
           tests/test_llm_contract_remeasurement_recheck.py
           tests/test_benchmark_baseline_precheck.py
+          tests/test_trust_t7_preparation_doc.py
+||||||| 5f0d4ad
           tests/test_series_closure_aggregation_skeleton.py
           tests/test_evidence_menu_checklist.py
           tests/test_executor_environment_control.py
