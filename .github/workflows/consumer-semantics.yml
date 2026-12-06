@@ -54,6 +54,10 @@ on:
       - evidence/payment-decision-chain/**
       - scripts/recheck_manifest.json
       - evidence/**/PINNED_SOURCE.json
+      - scripts/validate_acceptance_vocabulary_audit.py
+      - profiles/acceptance-vocabulary-taxonomy/**
+      - metrics/acceptance-vocabulary-audit/**
+      - docs/analysis/2026-12-06-acceptance-vocabulary-consumer-audit.md
       - tests/**
   workflow_dispatch:
 

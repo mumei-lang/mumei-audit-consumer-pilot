@@ -23,7 +23,7 @@ def scan(root):
  rows=[];problems=[];non_json=[]
  files=sorted(list((root/'metrics').rglob('*.json'))+list((root/'evidence').rglob('*.json'))+list((root/'profiles').rglob('*.json')))
  for p in files:
-  rel=str(p)
+  rel=str(p.relative_to(root))
   try:d=strict(p)
   except Exception:
    if any(rel.startswith(x) for x in profile['non_json_fixture_prefixes']):non_json.append(rel)
@@ -57,8 +57,8 @@ def validate(repo,artifact):
  try:e,ip=scan(repo)
  except Exception as x:return {'outcome':'not_established','problems':['scan failed: '+type(x).__name__]}
  problems.extend(ip)
- if d!=e:problems.append('independent audit recomputation mismatch')
+ if json.dumps(d,sort_keys=True,separators=(',',':'))!=json.dumps(e,sort_keys=True,separators=(',',':')):problems.append('independent audit recomputation mismatch')
  return {'schema':'mumei-audit-consumer-pilot.acceptance-vocabulary-audit-validation/v0','outcome':'verified' if not problems else 'not_established','problems':problems,'inventory':e['counts'],'boundary':e['boundary']}
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('repo',type=Path);ap.add_argument('artifact',type=Path);a=ap.parse_args();print(json.dumps(validate(a.repo,a.artifact),sort_keys=True))
-if __name__=='__main__':main()
+ ap=argparse.ArgumentParser();ap.add_argument('repo',type=Path);ap.add_argument('artifact',type=Path);a=ap.parse_args();r=validate(a.repo,a.artifact);print(json.dumps(r,sort_keys=True));return 1 if r['problems'] else 0
+if __name__=='__main__':raise SystemExit(main())
