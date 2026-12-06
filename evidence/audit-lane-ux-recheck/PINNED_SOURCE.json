@@ -1,0 +1,118 @@
+{
+  "boundary": "byte-vendored UX evidence for independent consistency re-check only; never defect truth, correctness, adequacy, approval, operational success, or outcome-quality evidence",
+  "files": [
+    {
+      "byte_count": 7501,
+      "path": "capture/deterministic/audit.json",
+      "sha256": "755348dba624267ad948f2048fdb0f7005c5f8cc2308c659752de8f4906ecf91"
+    },
+    {
+      "byte_count": 3004,
+      "path": "capture/deterministic/audit.sarif",
+      "sha256": "69e765a8ca2b14e6bbc6d203fa698b764b8f8d5876986ce069688853c654c900"
+    },
+    {
+      "byte_count": 0,
+      "path": "capture/deterministic/audit.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "byte_count": 0,
+      "path": "capture/deterministic/audit.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "byte_count": 27,
+      "path": "capture/deterministic/exit.json",
+      "sha256": "ca55b9fa26ea5f2cf04d9287d739056aa02a6249c5984b2c7ab14f10b8abb4e3"
+    },
+    {
+      "byte_count": 126,
+      "path": "capture/deterministic/harness.json",
+      "sha256": "1658a0b7aca3966c5f6e70304a38fc09e6f0ddf5a35687cbec0869fac47178da"
+    },
+    {
+      "byte_count": 1235,
+      "path": "capture/deterministic/human.txt",
+      "sha256": "7fbab0d59050c8b951d7afea07eabd81bec6709969b30ffe5663426e892fce90"
+    },
+    {
+      "byte_count": 299,
+      "path": "capture/deterministic/validation.json",
+      "sha256": "8fbfbd7117d942c410ba77f8f5fd4fa14140444fac8269d9da76a26f71f11176"
+    },
+    {
+      "byte_count": 0,
+      "path": "capture/deterministic/validation.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "byte_count": 7580,
+      "path": "capture/llm/audit.json",
+      "sha256": "27285935e8f67a6f40c44dcc2afe9ec49100966d6b44f513aba5c4e71fa9451e"
+    },
+    {
+      "byte_count": 2984,
+      "path": "capture/llm/audit.sarif",
+      "sha256": "ffe68d409e5b8df29516f6b956e1edf83f4ae398fcb86a8bb64a344cc52472f0"
+    },
+    {
+      "byte_count": 0,
+      "path": "capture/llm/audit.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "byte_count": 0,
+      "path": "capture/llm/audit.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "byte_count": 27,
+      "path": "capture/llm/exit.json",
+      "sha256": "9d41481e6b560a762ed3a69e9f71263dc38d384d8ad2f2ec60a42f819c027659"
+    },
+    {
+      "byte_count": 256,
+      "path": "capture/llm/harness.json",
+      "sha256": "15d8d2404ede7830f7ac8dd30a8c6603bdbc5487f4b3b65749c9f2477cf2e98c"
+    },
+    {
+      "byte_count": 1235,
+      "path": "capture/llm/human.txt",
+      "sha256": "7fbab0d59050c8b951d7afea07eabd81bec6709969b30ffe5663426e892fce90"
+    },
+    {
+      "byte_count": 299,
+      "path": "capture/llm/validation.json",
+      "sha256": "8fbfbd7117d942c410ba77f8f5fd4fa14140444fac8269d9da76a26f71f11176"
+    },
+    {
+      "byte_count": 0,
+      "path": "capture/llm/validation.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "byte_count": 3916,
+      "path": "capture/pins.json",
+      "sha256": "b77c1da322dc6243fb267d9450b90510f72ddb3bf8d7b5a67636227e3214432f"
+    },
+    {
+      "byte_count": 2727,
+      "path": "capture/run_lane.py",
+      "sha256": "877c3cc6cfb6afcc6737574d6b794e753ed4d1b4c19ebb931f1a91517029a69a"
+    },
+    {
+      "byte_count": 96,
+      "path": "capture/tiny_ledger.py",
+      "sha256": "4e274d49c74cb9703e8c8e1d0118c44edef91e114ff37d4788cd4c15be035a31"
+    },
+    {
+      "byte_count": 8018,
+      "path": "producer-docs/2026-12-06-verified-hypothesis-lane-ux-evidence.md",
+      "sha256": "af99150a87e77246f5e12e67fae1855768bea0d81ff13bbd996e4c99170c399a"
+    }
+  ],
+  "producer_commit": "d500c470f5d0e04732b1cbc00726808a7c916a53",
+  "producer_repo": "mumei-lang/mumei-demo",
+  "schema": "mumei-audit-consumer-pilot.audit-lane-ux-recheck-pin/v0"
+}
