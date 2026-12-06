@@ -1,0 +1,45 @@
+{
+  "boundary": "byte-for-byte vendored remeasurement inputs only; never correctness, measurement truth, approval, or outcome-quality evidence",
+  "files": [
+    {
+      "byte_count": 5588,
+      "path": "producer-docs/2026-12-06-llm-contract-arm-remeasurement.md",
+      "sha256": "f8664f0c30cb1a7dd99e1a034e72bd8b3b9780d1c66301f92071f1642b9539b4",
+      "source_path": "docs/analysis/2026-12-06-llm-contract-arm-remeasurement.md"
+    },
+    {
+      "byte_count": 18044,
+      "path": "producer-docs/RESULTS.md",
+      "sha256": "c58d4102a9e326961ec21304427cdfb187dba52513f96e68bed9e10b26aa7cb1",
+      "source_path": "proofs/RESULTS.md"
+    },
+    {
+      "byte_count": 417201,
+      "path": "producer-results/llm-contract-openai__gpt-6-luna.json",
+      "sha256": "4a1ab7f39ea0e8632dc61d8da00d24af6eb6296dca34f6be2d1b8654355fbd50",
+      "source_path": "proofs/results/llm-contract-openai__gpt-6-luna.json"
+    },
+    {
+      "byte_count": 136490,
+      "path": "producer-results/mumei.json",
+      "sha256": "b7bb9a402c493eb080c6f2525b33e6608641e7ac5b57306645e6c0ad4e2a4294",
+      "source_path": "proofs/results/mumei.json"
+    },
+    {
+      "byte_count": 983910,
+      "path": "producer-results/mumei-llm-openai__gpt-6-luna.json",
+      "sha256": "9e85c372c6f0ebcc78b9e24248f1bfe30c7eb773714b9f3dbaaf211806da04ac",
+      "source_path": "proofs/results/mumei-llm-openai__gpt-6-luna.json"
+    },
+    {
+      "byte_count": 419340,
+      "path": "producer-results/baseline-2026-11-30-llm-contract-openai__gpt-6-luna.json",
+      "sha256": "3d8745d0ea30e75e74202cc5c4694aae6bc73a76dba704696b3d61f2e8b5cdb0",
+      "source_commit": "45a65d5bafeea090d56573a76da8eb1b27880129",
+      "source_path": "proofs/results/llm-contract-openai__gpt-6-luna.json"
+    }
+  ],
+  "producer_commit": "a231a5c1b8afb6e4586b5f3cda07e4998772f24e",
+  "producer_repo": "mumei-lang/mumei-demo",
+  "schema": "mumei-audit-consumer-pilot.llm-contract-remeasurement-pin/v0"
+}

@@ -104,6 +104,7 @@ jobs:
           tests/test_evidence_join_longitudinal_matrix.py
           tests/test_consumer_trust_report.py
           tests/test_migration_readiness_evolution_profile.py
+          tests/test_llm_contract_remeasurement_recheck.py
           tests/test_benchmark_baseline_precheck.py
           tests/test_evidence_menu_checklist.py
           tests/test_executor_environment_control.py
