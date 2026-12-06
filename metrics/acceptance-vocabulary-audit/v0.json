@@ -3,11 +3,11 @@
   "counts": {
     "acceptance_alias": 0,
     "acceptance_canonical": 86,
-    "files_scanned": 1816,
-    "files_with_root_vocabulary": 206,
+    "files_scanned": 1822,
+    "files_with_root_vocabulary": 211,
     "legacy_domain_outcome": 3,
     "non_json_fixture_files": 12,
-    "payload_or_process_entries": 127,
+    "payload_or_process_entries": 132,
     "unclassified_outcome": 0
   },
   "external_surfaces": {
@@ -585,6 +585,71 @@
       "file": "evidence/adoption-rehearsals/iteration2-round4/bundle/consumer_verification/measurement-replay-stage3-result.json",
       "payload_or_process": [],
       "sha256": "81ff66a9a96b9669eba3ae161ec33b5fa7fa7c40b3490285119f8bf391f38fe7"
+    },
+    {
+      "acceptance": null,
+      "byte_count": 23458,
+      "file": "evidence/antecedent-vacuity-recheck/round1-armB.json",
+      "payload_or_process": [
+        {
+          "family": "producer_or_domain_payload",
+          "key": "status",
+          "token": "measured"
+        }
+      ],
+      "sha256": "c24a0396f2c20f09faa28d2a97f0ba2c947c1a5f43c3bd5fe39440d4f7acde32"
+    },
+    {
+      "acceptance": null,
+      "byte_count": 32727,
+      "file": "evidence/antecedent-vacuity-recheck/round2-armB.json",
+      "payload_or_process": [
+        {
+          "family": "producer_or_domain_payload",
+          "key": "status",
+          "token": "measured"
+        }
+      ],
+      "sha256": "24e9b61aa3b6ca608755fbc5c6a6056e47ea9fb3a2846816a79838c7858ac8f7"
+    },
+    {
+      "acceptance": null,
+      "byte_count": 29279,
+      "file": "evidence/antecedent-vacuity-recheck/round3-armB.json",
+      "payload_or_process": [
+        {
+          "family": "producer_or_domain_payload",
+          "key": "status",
+          "token": "measured"
+        }
+      ],
+      "sha256": "0e53436a1fd3c09dfb3861efed2e7e69602d67fac3de3135cefcec3c007c0231"
+    },
+    {
+      "acceptance": null,
+      "byte_count": 27477,
+      "file": "evidence/antecedent-vacuity-recheck/round4-armB.json",
+      "payload_or_process": [
+        {
+          "family": "producer_or_domain_payload",
+          "key": "status",
+          "token": "measured"
+        }
+      ],
+      "sha256": "c5481d5420683505c1beb35ebd3727c243b9b71d0bb11979b216fa153521faad"
+    },
+    {
+      "acceptance": null,
+      "byte_count": 29904,
+      "file": "evidence/antecedent-vacuity-recheck/round5-armB.json",
+      "payload_or_process": [
+        {
+          "family": "producer_or_domain_payload",
+          "key": "status",
+          "token": "measured"
+        }
+      ],
+      "sha256": "b42b53ecdc1fe5a52b51edba9b8e4601b883bf03c0c7dfb0101bb0982d1f1298"
     },
     {
       "acceptance": null,
