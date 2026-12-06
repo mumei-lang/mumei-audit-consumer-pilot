@@ -80,6 +80,16 @@
       "path": "evidence/evidence-join/machine-tv-instruction-stream-max-v0.json",
       "sha256": "c9b549399590e26253b0fc60c8080c4a07fb623744f20c67edad62f6363cc27d",
       "unresolved": 0
+    },
+    {
+      "blocking_unresolved": 0,
+      "byte_count": 2992,
+      "edge_count": 1,
+      "established_edges": 1,
+      "join_id": "machine-tv-instruction-stream-load-v0",
+      "path": "evidence/evidence-join/machine-tv-instruction-stream-load-v0.json",
+      "sha256": "7513d77ec7dea34a79d663afab65734a59c45b0c934765fd588fa9fe7f65bf61",
+      "unresolved": 0
     }
   ],
   "schema": "mumei-audit-consumer-pilot.evidence-join-longitudinal-matrix/v0"

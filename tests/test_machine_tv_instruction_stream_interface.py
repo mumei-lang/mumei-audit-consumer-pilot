@@ -59,3 +59,11 @@ def test_max_validation_artifact_current():
  m=specimen('max');v=json.loads((R/'evidence/machine-tv-instruction-stream-interface/v0-max-validation.json').read_text());assert v==validate(R,m)
 def test_mul_validation_artifact_current():
  m=specimen('mul');v=json.loads((R/'evidence/machine-tv-instruction-stream-interface/v0-mul-validation.json').read_text());assert v==validate(R,m)
+
+
+def test_load_specimen_committed():
+ x=validate(R,specimen('load'));assert x['outcome']=='verified',x
+ assert x['inventory']['instruction_count']==8 and x['inventory']['byte_window_count']==17 and x['inventory']['object_byte_count']==776
+ assert x['inventory']['object_digest_pin']=='recomputed_from_vendored_object_bytes'
+def test_load_validation_artifact_current():
+ m=specimen('load');v=json.loads((R/'evidence/machine-tv-instruction-stream-interface/v0-load-validation.json').read_text());assert v==validate(R,m)

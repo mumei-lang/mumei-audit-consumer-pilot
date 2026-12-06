@@ -80,11 +80,16 @@
           "byte_count": 2987,
           "path": "evidence/evidence-join/machine-tv-instruction-stream-max-v0.json",
           "sha256": "c9b549399590e26253b0fc60c8080c4a07fb623744f20c67edad62f6363cc27d"
+        },
+        {
+          "byte_count": 2992,
+          "path": "evidence/evidence-join/machine-tv-instruction-stream-load-v0.json",
+          "sha256": "7513d77ec7dea34a79d663afab65734a59c45b0c934765fd588fa9fe7f65bf61"
         }
       ],
       "element": "evidence_join_bridge",
       "inventory_state": "partial",
-      "reason": "real structural joins exist for rounds 4-7 and three Machine-TV pilot specimens; executor replay environment and execution-log chain edges remain blocking unresolved, while Machine-TV object digest recomputation is resolved from vendored object bytes, so element stays partial",
+      "reason": "real structural joins exist for rounds 4-7 and four Machine-TV pilot specimens including memory access; executor replay environment and execution-log chain edges remain blocking unresolved, while Machine-TV object digest recomputation is resolved from vendored object bytes, so element stays partial",
       "verification_layer": "evidence-join",
       "verification_status": "partial"
     },
