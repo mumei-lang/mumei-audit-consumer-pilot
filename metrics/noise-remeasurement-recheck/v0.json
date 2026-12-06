@@ -1,0 +1,56 @@
+{
+  "artifact_availability": {
+    "committed_audit_json_files": 0,
+    "local_manifest_references": [
+      "/home/ubuntu/remeasure8/artifact-hashes.json",
+      "/home/ubuntu/remeasure9/artifact-hashes.json"
+    ],
+    "raw_audit_bytes_independent_consumer_access": "not_established",
+    "reason": "reports pin hashes but do not vendor or otherwise commit the raw audit.json/artifact-hashes bytes; absolute local paths are not durable consumer evidence"
+  },
+  "boundary": "independent evidence availability and report-internal consistency inventory only; never correctness, noise-reduction adequacy, precision, recall, false-alarm-zero, approval, productivity, or outcome-quality evidence",
+  "documented_evidence_surface": {
+    "pinned_revisions_present": true,
+    "post_noise_before_after_equal_digest_pairs": 5,
+    "post_noise_hash_entries": 12,
+    "target_rows": {
+      "post_noise_targets": 5,
+      "type_context_targets": 5
+    },
+    "type_context_hash_entries": 10
+  },
+  "independent_recheck": {
+    "adoption_noise_batch": "not_established: report lacks raw audit artifact digest pins and bytes",
+    "post_noise_zero_transition": "not_established: raw bytes unavailable; identical producer-declared hashes are consistent but not independently recomputed",
+    "type_context_row_reduction": "not_established: raw before/after bytes unavailable; row/fingerprint counts cannot be recomputed"
+  },
+  "producer_docs": {
+    "2026-12-06-adoption-noise-reduction-remeasurement.md": {
+      "bytes": 12610,
+      "expected_bytes": 12610,
+      "expected_sha256": "4b66014f881b46304093e9af97383471115529dab6dcef6c26045114996b8c03",
+      "match": true,
+      "sha256": "4b66014f881b46304093e9af97383471115529dab6dcef6c26045114996b8c03"
+    },
+    "2026-12-06-post-noise-batch-remeasurement.md": {
+      "bytes": 4462,
+      "expected_bytes": 4462,
+      "expected_sha256": "5c9278dd67f2ca517b0e95d992fd781eed3584b6e0fff2a1caa2137554a2f334",
+      "match": true,
+      "sha256": "5c9278dd67f2ca517b0e95d992fd781eed3584b6e0fff2a1caa2137554a2f334"
+    },
+    "2026-12-06-type-context-remeasurement.md": {
+      "bytes": 2940,
+      "expected_bytes": 2940,
+      "expected_sha256": "f81aa13d4f6b65bb801c521b8a6f342d847f074651d1c5509ffa7d0751346cbc",
+      "match": true,
+      "sha256": "f81aa13d4f6b65bb801c521b8a6f342d847f074651d1c5509ffa7d0751346cbc"
+    }
+  },
+  "required_producer_evidence": [
+    "commit or otherwise durably publish byte-addressed audit.json/audit.sarif/meta.json/stdout/stderr artifacts for each lane-target pair",
+    "publish artifact-hashes.json bytes rather than only local-path digest references",
+    "for adoption noise batch, add raw artifact digest pins or mark the measurement non-byte-reproducible"
+  ],
+  "schema": "mumei-audit-consumer-pilot.noise-remeasurement-recheck/v0"
+}
