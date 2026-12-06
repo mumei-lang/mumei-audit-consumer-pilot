@@ -1,0 +1,10 @@
+{
+  "schema": "mumei-audit-consumer-pilot.golden-path-crosscheck/v0",
+  "golden_path": "fixtures/t7-golden-path/v0.json",
+  "fresh_adopter_path": "fixtures/t7-fresh-adopter-path/v0.json",
+  "source_fixture": "fixtures/t7-fifth-real-compat/fixture.json",
+  "evidence_root": "evidence/t7-fifth-execution",
+  "artifact_index": "artifact-digest-index.json",
+  "decision_record": "raw/noise-gate-results.json",
+  "boundary": "cross-fixture interface consistency only; never correctness, adequacy, approval, adoption success, productivity, semantic equivalence, lane reliability, operational success, or outcome-quality evidence"
+}
