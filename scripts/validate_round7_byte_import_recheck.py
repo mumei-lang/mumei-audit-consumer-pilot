@@ -24,7 +24,7 @@ def pin_problems(root):
  if pin.get('producer_commit')!='1d00c8984297080b0b0bf63e65a2d6bb7bd64190':p.append('producer commit pin mismatch')
  return p
 def scan(root):
- problems=pin_problems(root);base=root/R;idx=js(base/'producer-import-index.json');files=idx.get('files',[]);imports={'entries':len(files),'by_lane':{},'consumer_byte_matches':0,'git_blob_matches':0,'missing':[],'mismatched':[]}
+ problems=pin_problems(root);base=root/R;idx=js(base/'producer-import-index.json');files=idx.get('files',[]);keys=[(x.get('lane'),x.get('path')) for x in files];duplicates=len(keys)-len(set(keys));imports={'entries':len(files),'duplicate_entries':duplicates,'by_lane':{},'consumer_byte_matches':0,'git_blob_matches':0,'missing':[],'mismatched':[]}
  for x in files:
   lane=x.get('lane');imports['by_lane'][lane]=imports['by_lane'].get(lane,0)+1;p=root/x.get('consumer_path','')
   if not p.is_file():imports['missing'].append(x.get('path'));continue
@@ -32,7 +32,7 @@ def scan(root):
   if hashlib.sha256(b).hexdigest()!=x.get('sha256') or len(b)!=x.get('byte_count'):imports['mismatched'].append(x.get('path'));continue
   imports['consumer_byte_matches']+=1
   if hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==x.get('git_blob_sha'):imports['git_blob_matches']+=1
- if len(files)!=650 or imports['by_lane']!={'naturalistic':403,'protection':247} or imports['mismatched'] or imports['consumer_byte_matches']!=642 or imports['git_blob_matches']!=642 or len(imports['missing'])!=8:problems.append('producer import index independent byte comparison mismatch')
+ if idx.get('producer_repo')!='mumei-lang/mumei-demo' or idx.get('producer_commit')!='1d00c8984297080b0b0bf63e65a2d6bb7bd64190' or len(files)!=650 or duplicates or imports['by_lane']!={'naturalistic':403,'protection':247} or imports['mismatched'] or imports['consumer_byte_matches']!=642 or imports['git_blob_matches']!=642 or len(imports['missing'])!=8:problems.append('producer import index independent byte comparison mismatch')
  chains={}
  for lane,rows_n,access_n,cand_n in [('naturalistic',60,243,58),('protection',29,119,29)]:
   cp=base/'producer-artifacts'/f'{lane}.chain.json';raw=root/B/lane;ch=js(cp);gen=js(raw/'generation_evidence.json');meas=js(raw/'measurement_manifest.json');fr=js(raw/'freeze_handoff.json');rows=gen.get('row_artifact_chain') or [];access=meas.get('artifact_access_log') or []

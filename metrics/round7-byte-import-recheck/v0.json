@@ -66,6 +66,7 @@
       "protection": 247
     },
     "consumer_byte_matches": 642,
+    "duplicate_entries": 0,
     "entries": 650,
     "git_blob_matches": 642,
     "mismatched": [],
