@@ -1,0 +1,29 @@
+{
+  "schema": "mumei-audit-consumer-pilot.acceptance-vocabulary-canonicalization/v0",
+  "profile_version": "v0",
+  "created_at": "2026-12-06T00:00:00Z",
+  "canonical_tokens": [
+    "aligned",
+    "complete",
+    "completed",
+    "diverged",
+    "established",
+    "failed",
+    "incomplete",
+    "invalid",
+    "missing_evidence",
+    "not_established",
+    "not_measurable",
+    "partial",
+    "success",
+    "verified"
+  ],
+  "aliases": {
+    "not-established": "not_established",
+    "not-measurable": "not_measurable"
+  },
+  "machine_readable_rule": "future machine-readable consumer-pilot acceptance fields use canonical underscore spellings; hyphenated legacy forms are aliases for validation/migration reports only",
+  "historical_rewrite": "prohibited",
+  "unmapped_token_rule": "fail_closed",
+  "boundary": "spelling canonicalization only; aliases are operational normalization aids and never semantic equivalence, correctness, adequacy, approval, measurement truth, operational success, or outcome-quality evidence"
+}
