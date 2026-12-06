@@ -1,0 +1,36 @@
+{
+  "artifact_entries": {
+    "command.txt": true,
+    "exit-code.txt": true,
+    "pytest-stderr.txt": true,
+    "pytest-stdout.txt": true,
+    "source-commit.txt": true
+  },
+  "behavior": {
+    "command_has_exactly_seven_tests": true,
+    "exit_zero": true,
+    "manifest_bytes_match": true,
+    "manifest_sha256_match": true,
+    "passed_exact_command_set": true,
+    "source_commit_exact": true,
+    "stderr_empty": true,
+    "stdout_prefix_seven_dots": true,
+    "summary_seven_passed": true
+  },
+  "boundary": "independent byte and recorded-test-output consistency only; one passing regression run is never correctness, adequacy, recall, coverage, defect absence, implementation correctness, approval, productivity, or outcome-quality evidence",
+  "passed_tests": [
+    "tests/test_code_to_spec.py::test_extract_from_file_provider_403_fails_closed",
+    "tests/test_code_to_spec.py::test_extract_from_file_provider_error_statuses_fail_closed",
+    "tests/test_code_to_spec.py::test_extract_from_file_without_llm_key_keeps_deterministic_mode",
+    "tests/test_code_to_spec.py::test_split_extraction_provider_error_does_not_become_partial_success",
+    "tests/test_audit.py::test_audit_pipeline_provider_error_is_fail_closed",
+    "tests/test_audit.py::test_audit_exit_code_provider_error_is_operational_failure",
+    "tests/test_audit.py::test_audit_pipeline_provider_429_keeps_rate_limit_classification"
+  ],
+  "producer_patch": {
+    "bytes": 9040,
+    "merge_commit": "9967f2677a17694aa3a7ac24b9b8b960244f968d",
+    "sha256": "44e3db8d4912770c85c8be72ee0f2b2752d1504644bd20a43c90246e28adb1dd"
+  },
+  "schema": "mumei-audit-consumer-pilot.provider-fail-closed-recheck/v0"
+}

@@ -62,6 +62,7 @@ on:
       - scripts/validate_lane_c_round2_recheck.py
       - scripts/validate_prompt_strengthening_recheck.py
       - scripts/validate_noise_remeasurement_recheck.py
+      - scripts/validate_provider_fail_closed_recheck.py
       - scripts/validate_type_constructor_recheck.py
       - scripts/validate_machine_tv_evidence_recheck.py
       - scripts/validate_machine_tv_extended_recheck.py
@@ -74,6 +75,9 @@ on:
       - evidence/noise-remeasurement-recheck/**
       - metrics/noise-remeasurement-recheck/**
       - docs/analysis/2026-12-06-noise-remeasurement-consumer-recheck.md
+      - evidence/provider-fail-closed-recheck/**
+      - metrics/provider-fail-closed-recheck/**
+      - docs/analysis/2026-12-06-provider-fail-closed-consumer-recheck.md
       - evidence/type-constructor-recheck/**
       - metrics/type-constructor-recheck/**
       - docs/analysis/2026-12-06-type-constructor-consumer-recheck.md
@@ -203,6 +207,7 @@ jobs:
           tests/test_lane_c_round2_doc_pins.py
           tests/test_prompt_strengthening_recheck.py
           tests/test_noise_remeasurement_recheck.py
+          tests/test_provider_fail_closed_recheck.py
           tests/test_type_constructor_recheck.py
           tests/test_machine_tv_evidence_recheck.py
           tests/test_machine_tv_extended_recheck.py
