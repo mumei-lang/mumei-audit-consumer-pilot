@@ -66,6 +66,7 @@ on:
       - scripts/validate_type_constructor_recheck.py
       - scripts/validate_machine_tv_evidence_recheck.py
       - scripts/validate_machine_tv_extended_recheck.py
+      - scripts/validate_machine_tv_clippy_regenerated_recheck.py
       - scripts/validate_lean_phase4_scan_recheck.py
       - scripts/validate_noise_byte_recompute.py
       - scripts/validate_lane_c_round3_void_recheck.py
@@ -87,6 +88,9 @@ on:
       - evidence/machine-tv-extended-recheck/**
       - metrics/machine-tv-extended-recheck/**
       - docs/analysis/2026-12-06-machine-tv-extended-consumer-recheck.md
+      - evidence/machine-tv-clippy-regenerated-recheck/**
+      - metrics/machine-tv-clippy-regenerated-recheck/**
+      - docs/analysis/2026-12-06-machine-tv-clippy-regenerated-consumer-recheck.md
       - evidence/lean-phase4-scan-recheck/**
       - metrics/lean-phase4-scan-recheck/**
       - docs/analysis/2026-12-06-lean-phase4-scan-consumer-recheck.md
@@ -215,6 +219,7 @@ jobs:
           tests/test_type_constructor_recheck.py
           tests/test_machine_tv_evidence_recheck.py
           tests/test_machine_tv_extended_recheck.py
+          tests/test_machine_tv_clippy_regenerated_recheck.py
           tests/test_lean_phase4_scan_recheck.py
           tests/test_noise_byte_recompute.py
           tests/test_lane_c_round3_void_recheck.py
