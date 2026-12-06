@@ -7,12 +7,16 @@ def test_current_rounds_regression_verified():
  r=check(Path('.')); assert r['outcome']=='verified',r['problems']
 
 def test_all_five_rounds_present():
- r=check(Path('.')); assert sorted(r['rounds'])==[f'round{i}' for i in range(1,6)]
+ r=check(Path('.')); assert sorted(r['rounds'])==[f'round{i}' for i in range(1,6)]+['round7/naturalistic','round7/protection']
 
 def test_stage_rows_match_fixture():
  m=json.loads(Path('tests/fixtures/iteration2-validator-regression-manifest.json').read_text())
  assert [m['rounds'][f'round{i}']['stage1_rows'] for i in range(1,6)]==[26,20,26,34,31]
  assert [m['rounds'][f'round{i}']['stage3_rows'] for i in range(1,6)]==[26,20,26,34,31]
+ assert m['rounds']['round7/protection']['stage1_rows']==29
+ assert m['rounds']['round7/naturalistic']['stage1_rows']==60
+ assert m['rounds']['round7/protection']['stage3_reports']==3
+ assert m['rounds']['round7/naturalistic']['stage3_reports']==4
 
 def test_round5_stage5_fixture_is_structural_only():
  m=json.loads(Path('tests/fixtures/iteration2-validator-regression-manifest.json').read_text())
@@ -34,3 +38,17 @@ def test_row_count_mutation_fails(tmp_path):
 
 def test_boundary_present():
  assert 'never correctness' in check(Path('.'))['boundary']
+
+
+def test_round7_lane_entries_execute_verified():
+ r=check(Path('.'))
+ assert r['rounds']['round7/protection']['stage1']=='verified'
+ assert r['rounds']['round7/protection']['stage3']=='verified'
+ assert r['rounds']['round7/naturalistic']['stage1']=='verified'
+ assert r['rounds']['round7/naturalistic']['stage3']=='verified'
+
+def test_round7_report_count_mutation_fails(tmp_path):
+ src=Path('tests/fixtures/iteration2-validator-regression-manifest.json'); dst=tmp_path/'fixture.json'; d=json.loads(src.read_text()); d['rounds']['round7/protection']['stage3_reports']=4; dst.write_text(json.dumps(d)); assert check(Path('.'),dst)['outcome']=='not_established'
+
+def test_round7_row_count_mutation_fails(tmp_path):
+ src=Path('tests/fixtures/iteration2-validator-regression-manifest.json'); dst=tmp_path/'fixture.json'; d=json.loads(src.read_text()); d['rounds']['round7/naturalistic']['stage1_rows']=59; dst.write_text(json.dumps(d)); assert check(Path('.'),dst)['outcome']=='not_established'
