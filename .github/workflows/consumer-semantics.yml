@@ -80,6 +80,7 @@ on:
       - scripts/validate_sequence_subclass_recheck.py
       - scripts/validate_generic_class_base_recheck.py
       - scripts/validate_precondition_txorigin_recheck.py
+      - scripts/validate_detector_batch_recheck.py
       - scripts/validate_machine_tv_evidence_recheck.py
       - scripts/validate_machine_tv_extended_recheck.py
       - scripts/validate_machine_tv_clippy_regenerated_recheck.py
@@ -145,6 +146,9 @@ on:
       - evidence/precondition-txorigin-recheck/**
       - metrics/precondition-txorigin-recheck/**
       - docs/analysis/2026-12-07-precondition-txorigin-consumer-recheck.md
+      - evidence/detector-batch-recheck/**
+      - metrics/detector-batch-recheck/**
+      - docs/analysis/2026-12-07-detector-batch-consumer-recheck.md
       - evidence/machine-tv-evidence-recheck/**
       - metrics/machine-tv-evidence-recheck/**
       - docs/analysis/2026-12-06-machine-tv-evidence-consumer-recheck.md
@@ -306,6 +310,7 @@ jobs:
           tests/test_sequence_subclass_recheck.py
           tests/test_generic_class_base_recheck.py
           tests/test_precondition_txorigin_recheck.py
+          tests/test_detector_batch_recheck.py
           tests/test_machine_tv_evidence_recheck.py
           tests/test_machine_tv_extended_recheck.py
           tests/test_machine_tv_clippy_regenerated_recheck.py
