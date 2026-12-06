@@ -1,0 +1,108 @@
+{
+  "boundary": "independent byte and recorded-output recomputation only; Lean kernel/audit evidence for generated theorems is never source-semantic preservation, translator correctness, structural-lane applicability, adequacy, approval, or outcome quality",
+  "checks": {
+    "all_atoms_lean_verified": true,
+    "archive_exact_file_set": true,
+    "archive_member_count_23": true,
+    "archive_no_duplicate_names": true,
+    "axiom_sets_exact": true,
+    "both_routes_3of3": true,
+    "cert_sha_pins_match": true,
+    "consumer_audits_pass": true,
+    "file_count_23": true,
+    "generated_lean_pin_match": true,
+    "gitattributes_binary": true,
+    "no_translation_friction": true,
+    "patch_bytes": true,
+    "patch_digest": true,
+    "raw_audit_pins_match": true,
+    "sha256sum_all_match": true,
+    "sha256sum_digest": true,
+    "sha256sum_no_duplicates": true,
+    "sha256sum_rows_20": true
+  },
+  "inventory": {
+    "file_count": 23,
+    "matched_rows": 20,
+    "mismatches": [],
+    "sha256sum_rows": 20
+  },
+  "producer_patch": {
+    "bytes": 179694,
+    "merge_commit": "611a70c8f784919daed2c6b507cf5b300f2e315b",
+    "sha256": "754e1bccfa433ea811585867b0b019f0e5d1d7c949af33b7701398cbdd21a0ad"
+  },
+  "runs": {
+    "bundle_run": {
+      "all_atoms_passed": true,
+      "atom_statuses": {
+        "ff_mul_add_distributive": "lean_verified",
+        "ff_pow_square_expands": "lean_verified",
+        "ff_zero_eq_zero": "lean_verified"
+      },
+      "axiom_audit_digest": "b5d5be9b480f2fff6bce381ffc1024340d14742554938342a89afecc922ae446",
+      "consumer_cert_sha256_matches": true,
+      "consumer_overall_status": "pass",
+      "generated_lean_digest": "c899706e95d9eaf33ac471f0e4338dc0da311f134957a0d56369a1d0b23be769",
+      "kernel_axioms": {
+        "ff_mul_add_distributive": [
+          "propext"
+        ],
+        "ff_pow_square_expands": [
+          "propext"
+        ],
+        "ff_zero_eq_zero": []
+      },
+      "lean_fallback": {
+        "attempted": 3,
+        "known_witness_used": 0,
+        "proved": 3
+      },
+      "manual_lemma_required": 0,
+      "partial_translation": 0,
+      "raw_audit_sha256_matches": true,
+      "stale_translator": 0,
+      "summary_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "cert_run": {
+      "all_atoms_passed": true,
+      "atom_statuses": {
+        "ff_mul_add_distributive": "lean_verified",
+        "ff_pow_square_expands": "lean_verified",
+        "ff_zero_eq_zero": "lean_verified"
+      },
+      "axiom_audit_digest": "b5d5be9b480f2fff6bce381ffc1024340d14742554938342a89afecc922ae446",
+      "consumer_cert_sha256_matches": true,
+      "consumer_overall_status": "pass",
+      "generated_lean_digest": "c899706e95d9eaf33ac471f0e4338dc0da311f134957a0d56369a1d0b23be769",
+      "kernel_axioms": {
+        "ff_mul_add_distributive": [
+          "propext"
+        ],
+        "ff_pow_square_expands": [
+          "propext"
+        ],
+        "ff_zero_eq_zero": []
+      },
+      "lean_fallback": {
+        "attempted": 3,
+        "known_witness_used": 0,
+        "proved": 3
+      },
+      "manual_lemma_required": 0,
+      "partial_translation": 0,
+      "raw_audit_sha256_matches": true,
+      "stale_translator": 0,
+      "summary_counts": [
+        3,
+        3,
+        3
+      ]
+    }
+  },
+  "schema": "mumei-audit-consumer-pilot.lean-live-replay-recheck/v0"
+}
