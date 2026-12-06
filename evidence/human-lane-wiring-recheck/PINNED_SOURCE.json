@@ -1,0 +1,27 @@
+{
+  "files": [
+    {
+      "byte_count": 1480,
+      "path": "producer/2026-12-06-human-lane-separation-wiring.md",
+      "sha256": "2aa1776d9ad8cdc69da36567364135523cb0dd681c01d76289ddfafe5d6c1df5"
+    },
+    {
+      "byte_count": 3382,
+      "path": "producer/mumei-agent-1678.patch",
+      "sha256": "2a68e1bc2d5c7bf24a13f23d5060be438056fcf455d16cd04bc5747829081444"
+    },
+    {
+      "byte_count": 12940,
+      "path": "producer/test_report_formatter.py",
+      "sha256": "3b48a6cf983d66a881590e8616045be25303c6f04b1f5f00668ee58ffb37b4ea"
+    },
+    {
+      "byte_count": 734,
+      "path": "direct-probe.json",
+      "sha256": "27134545ce828ab5dde4cf0feba27c6450a2902b045bc4c0f3cf5afa1bc865c1"
+    }
+  ],
+  "producer_commit": "88b124fd769f4aa5a078437dcd8e6ed7c95b389d",
+  "producer_repo": "mumei-lang/mumei-agent",
+  "schema": "mumei-audit-consumer-pilot.human-lane-wiring-pins/v0"
+}
