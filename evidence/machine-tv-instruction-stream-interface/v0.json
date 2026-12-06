@@ -25,14 +25,14 @@
     "semantics_comparison": "outside_initial_scope"
   },
   "producer_artifact": {
-    "byte_count": 1357,
+    "byte_count": 1458,
     "expected_schema": "machine-tv-instruction-stream/v0",
     "object_digest": "f76c3bc3c2981ba7610ffb440e94f8a17b23a386f3e28bd955a9469afe2efb59",
     "path": "evidence/machine-tv/producer-instruction-stream.json",
-    "reason": "producer Machine-TV instruction-stream artifact is vendored from mumei-demo main and structurally revalidated from consumer-held bytes",
-    "sha256": "0acaeac9bf12d86a777559a464124bcc4eda2d47fcea9a7c9380992a4c666f61",
+    "reason": "producer Machine-TV instruction-stream artifact and content-addressed object bytes are vendored from mumei-demo main and structurally revalidated from consumer-held bytes",
+    "sha256": "fca97a6c49fc5f387edbc98796b2bbd1a685086946880cd2fdb21420e3806c64",
     "state": "interface_available",
-    "version": "pilot-1"
+    "version": "pilot-2"
   },
   "schema": "mumei-audit-consumer-pilot.machine-tv-instruction-stream-interface/v0"
 }

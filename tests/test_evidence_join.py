@@ -50,7 +50,7 @@ def test_rounds456_do_not_hide_executor_or_log_gaps():
 def test_machine_tv_join_validates_and_inventory():
  p=Path('evidence/evidence-join/machine-tv-instruction-stream-v0.json');r=validate(json.loads(p.read_text()),Path('.'))
  assert r['outcome']=='verified',r['problems']
- assert r['inventory']['edges']==1 and r['inventory']['unresolved']==1 and r['inventory']['blocking_unresolved']==1
+ assert r['inventory']['edges']==1 and r['inventory']['unresolved']==0 and r['inventory']['blocking_unresolved']==0
 
 def test_machine_tv_join_digest_mutation_fails():
  d=json.loads(Path('evidence/evidence-join/machine-tv-instruction-stream-v0.json').read_text());d['artifacts'][0]['sha256']='0'*64

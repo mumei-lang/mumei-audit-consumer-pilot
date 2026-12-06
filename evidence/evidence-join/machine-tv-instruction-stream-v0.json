@@ -2,36 +2,47 @@
   "artifacts": [
     {
       "artifact_id": "machine-tv-producer-stream",
-      "byte_count": 1357,
+      "byte_count": 1458,
       "captured_at": "2026-12-05T00:00:00Z",
       "digest_status": "pinned",
       "kind": "other",
       "origin": "consumer-held",
       "path": "evidence/machine-tv/producer-instruction-stream.json",
       "schema": "machine-tv-instruction-stream/v0",
-      "sha256": "0acaeac9bf12d86a777559a464124bcc4eda2d47fcea9a7c9380992a4c666f61"
+      "sha256": "fca97a6c49fc5f387edbc98796b2bbd1a685086946880cd2fdb21420e3806c64"
+    },
+    {
+      "artifact_id": "machine-tv-object-bytes",
+      "byte_count": 752,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/machine-tv/objects/f76c3bc3c2981ba7610ffb440e94f8a17b23a386f3e28bd955a9469afe2efb59.o",
+      "schema": "compiled-object-bytes",
+      "sha256": "f76c3bc3c2981ba7610ffb440e94f8a17b23a386f3e28bd955a9469afe2efb59"
     },
     {
       "artifact_id": "machine-tv-interface-record",
-      "byte_count": 1495,
+      "byte_count": 1531,
       "captured_at": "2026-12-05T00:00:00Z",
       "digest_status": "pinned",
       "kind": "other",
       "origin": "consumer-held",
       "path": "evidence/machine-tv-instruction-stream-interface/v0.json",
       "schema": "mumei-audit-consumer-pilot.machine-tv-instruction-stream-interface/v0",
-      "sha256": "ab2658bf3367555af73cb04d9aa8a25a1bc0d44d46a99e797dd78f55742d63d0"
+      "sha256": "64a6db3649ca65bac80c97125e7c41c8ef1a01b22f6f24b7884fdb5bc3a29775"
     },
     {
       "artifact_id": "machine-tv-interface-validation",
-      "byte_count": 685,
+      "byte_count": 748,
       "captured_at": "2026-12-05T00:00:00Z",
       "digest_status": "pinned",
       "kind": "other",
       "origin": "consumer-held",
       "path": "evidence/machine-tv-instruction-stream-interface/v0-validation.json",
       "schema": "mumei-audit-consumer-pilot.machine-tv-instruction-stream-interface-validation/v0",
-      "sha256": "d24961b7486a4df4853e22d9d806939fe6e05e348d9de499dbc3f929fdeb0ded"
+      "sha256": "d30c1a78a83e559c06eff3e8e55d39b9d5bab5ea532127df2886914948782818"
     }
   ],
   "boundary": "evidence linkage only",
@@ -44,11 +55,12 @@
       "establishment": "established",
       "evidence": [
         "machine-tv-producer-stream",
+        "machine-tv-object-bytes",
         "machine-tv-interface-record",
         "machine-tv-interface-validation"
       ],
       "from_artifact": "machine-tv-producer-stream",
-      "notes": "consumer validator recomputes artifact digest, strict schema shape, contiguous byte-window reconstruction, and boundary text from vendored bytes; byte transcription structure only",
+      "notes": "consumer validator recomputes artifact digest, strict schema shape, contiguous byte-window reconstruction, object-bytes digest, and boundary text from vendored bytes; byte transcription structure only",
       "subject": "machine-tv-pilot",
       "to_artifact": "machine-tv-interface-validation"
     }
@@ -57,25 +69,10 @@
   "schema": "mumei-audit-consumer-pilot.evidence-join/v0",
   "subjects": [
     {
-      "identity": "pilot-1",
+      "identity": "pilot-2",
       "kind": "machine_tv_instruction_stream",
       "subject_id": "machine-tv-pilot"
     }
   ],
-  "unresolved": [
-    {
-      "artifact_pair": [
-        "machine-tv-producer-stream",
-        "machine-tv-interface-validation"
-      ],
-      "blocking": true,
-      "reason": "object_digest cannot be independently recomputed because compiled object bytes and toolchain invocation environment are absent",
-      "required_evidence": [
-        "compiled object bytes",
-        "digest-pinned toolchain invocation",
-        "object digest recomputation evidence"
-      ],
-      "subject": "machine-tv-pilot"
-    }
-  ]
+  "unresolved": []
 }

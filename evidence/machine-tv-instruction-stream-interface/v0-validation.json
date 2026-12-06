@@ -3,7 +3,9 @@
   "inventory": {
     "byte_window_count": 5,
     "instruction_count": 2,
-    "object_digest_pin": "pinned_not_recomputed_object_bytes_absent",
+    "object_artifact_present": true,
+    "object_byte_count": 752,
+    "object_digest_pin": "recomputed_from_vendored_object_bytes",
     "outside_profile_reasons_empty": true,
     "producer_artifact_present": true,
     "producer_stream_state": "interface_available",
