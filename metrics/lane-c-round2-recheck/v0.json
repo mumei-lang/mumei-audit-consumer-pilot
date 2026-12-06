@@ -1,0 +1,254 @@
+{
+  "analysis_doc": {
+    "cohort_c_prime_disclosed": true,
+    "false_alarm_caveat": true,
+    "headline_values": true,
+    "merge_digest_pinned": true,
+    "sampling_variance_caveat": true,
+    "secrets_absent": false
+  },
+  "boundary": "independent byte pinning, completion accounting, cohort aggregation and disclosure checks only; never measurement truth, implementation correctness, audit adequacy, statistical significance, approval, semantic equivalence, lane reliability, productivity, or outcome-quality evidence",
+  "cohorts": {
+    "A_baseline": {
+      "detected": 6,
+      "function_flagged": 25,
+      "matches_reported_value": true,
+      "missed": 23,
+      "rate": 0.1111111111111111,
+      "total": 54
+    },
+    "A_round2": {
+      "detected": 20,
+      "function_flagged": 31,
+      "matches_reported_value": true,
+      "missed": 3,
+      "rate": 0.37037037037037035,
+      "total": 54
+    },
+    "B_baseline": {
+      "detected": 12,
+      "function_flagged": 53,
+      "matches_reported_value": true,
+      "missed": 106,
+      "rate": 0.07017543859649122,
+      "total": 171
+    },
+    "B_round2": {
+      "detected": 45,
+      "function_flagged": 100,
+      "matches_reported_value": true,
+      "missed": 26,
+      "rate": 0.2631578947368421,
+      "total": 171
+    },
+    "C_baseline": {
+      "detected": 6,
+      "function_flagged": 28,
+      "matches_reported_value": true,
+      "missed": 83,
+      "rate": 0.05128205128205128,
+      "total": 117
+    },
+    "C_round1": {
+      "detected": 25,
+      "function_flagged": 71,
+      "matches_reported_value": true,
+      "missed": 21,
+      "rate": 0.21367521367521367,
+      "total": 117
+    },
+    "C_round2": {
+      "detected": 25,
+      "function_flagged": 69,
+      "matches_reported_value": true,
+      "missed": 23,
+      "rate": 0.21367521367521367,
+      "total": 117
+    },
+    "Cp_round1": {
+      "detected": 25,
+      "function_flagged": 73,
+      "matches_reported_value": true,
+      "missed": 24,
+      "rate": 0.20491803278688525,
+      "total": 122
+    },
+    "Cp_round2": {
+      "detected": 25,
+      "function_flagged": 71,
+      "matches_reported_value": true,
+      "missed": 26,
+      "rate": 0.20491803278688525,
+      "total": 122
+    },
+    "D_round2": {
+      "detected": 45,
+      "function_flagged": 102,
+      "matches_reported_value": true,
+      "missed": 29,
+      "rate": 0.2556818181818182,
+      "total": 176
+    }
+  },
+  "completion": {
+    "all_first_attempt_success": true,
+    "attempts_total": 21,
+    "invocations": [
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 483.4,
+        "specimen": "go/go-01-inventory-api"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 140.3,
+        "specimen": "go/go-02-logscan-cli"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 356.8,
+        "specimen": "go/go-03-auth-gateway"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 331.0,
+        "specimen": "python/py-01-expense-tracker"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 236.9,
+        "specimen": "python/py-02-report-cli"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 268.5,
+        "specimen": "python/py-03-ledger-api"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 289.8,
+        "specimen": "python/py-04-doc-vault"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 32.4,
+        "specimen": "python/py-05-intutils"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 31.7,
+        "specimen": "python/py-06-payment-posting"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 33.4,
+        "specimen": "python/py-07-seq-posting"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 30.0,
+        "specimen": "python/py-08-payout-split"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 440.9,
+        "specimen": "rust/rs-01-bank-core"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 152.7,
+        "specimen": "rust/rs-02-kv-server"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 167.1,
+        "specimen": "rust/rs-03-matrix-tool"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 463.0,
+        "specimen": "solidity/sol-01-token-vault"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 330.0,
+        "specimen": "solidity/sol-02-auction"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 431.3,
+        "specimen": "solidity/sol-03-staking-rewards"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 263.5,
+        "specimen": "typescript/ts-01-task-board"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 248.1,
+        "specimen": "typescript/ts-02-url-shortener"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 259.6,
+        "specimen": "typescript/ts-03-invoice-cli"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 34.0,
+        "specimen": "typescript/ts-04-invoice-discount"
+      }
+    ],
+    "run_window_utc": [
+      "2026-12-06T08:58:04Z",
+      "2026-12-06T09:20:53Z"
+    ],
+    "specimens": 21
+  },
+  "round1_round2_exact_detected_ids": {
+    "cohort_C_all_exact": true,
+    "per_specimen": {
+      "go/go-02-logscan-cli": true,
+      "python/py-01-expense-tracker": true,
+      "python/py-02-report-cli": true,
+      "python/py-03-ledger-api": true,
+      "python/py-04-doc-vault": true,
+      "rust/rs-02-kv-server": true,
+      "rust/rs-03-matrix-tool": true,
+      "solidity/sol-01-token-vault": true,
+      "solidity/sol-02-auction": true,
+      "typescript/ts-01-task-board": true,
+      "typescript/ts-02-url-shortener": true
+    }
+  },
+  "schema": "mumei-audit-consumer-pilot.lane-c-round2-recheck/v0",
+  "source": {
+    "evidence_inputs": 37,
+    "manifest_bytes_verified_subset": true,
+    "manifest_entries": 160,
+    "mumei_agent_commit": "3aae5c059e071ebd8c5683e19e7880d284524067",
+    "producer_commit": "a57014edec7791ea7cb393cdeb7daeb23e4acaa8"
+  }
+}
