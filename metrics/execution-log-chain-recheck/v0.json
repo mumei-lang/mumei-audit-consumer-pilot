@@ -3,6 +3,8 @@
     "round4": {
       "byte_reverification": {
         "absent": 0,
+        "digest_marker_match": 0,
+        "digest_marker_mismatch": 0,
         "match": 242,
         "mismatch": 0,
         "no_digest": 0,
@@ -44,6 +46,8 @@
     "round5": {
       "byte_reverification": {
         "absent": 0,
+        "digest_marker_match": 0,
+        "digest_marker_mismatch": 0,
         "match": 221,
         "mismatch": 0,
         "no_digest": 0,
@@ -85,6 +89,8 @@
     "round6": {
       "byte_reverification": {
         "absent": 0,
+        "digest_marker_match": 0,
+        "digest_marker_mismatch": 0,
         "match": 221,
         "mismatch": 0,
         "no_digest": 0,
@@ -126,6 +132,8 @@
     "round7_naturalistic": {
       "byte_reverification": {
         "absent": 0,
+        "digest_marker_match": 1,
+        "digest_marker_mismatch": 0,
         "match": 423,
         "mismatch": 0,
         "no_digest": 0,
@@ -167,6 +175,8 @@
     "round7_protection": {
       "byte_reverification": {
         "absent": 0,
+        "digest_marker_match": 1,
+        "digest_marker_mismatch": 0,
         "match": 206,
         "mismatch": 0,
         "no_digest": 0,

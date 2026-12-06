@@ -19,6 +19,8 @@ def test_round7_closure_counts():
  x=load();assert x['lanes']['round7_naturalistic']['generation_to_measurement_closure']['candidate_digests_total']==58;assert x['lanes']['round7_protection']['generation_to_measurement_closure']['candidate_digests_total']==29
 def test_llm_request_ids_unrecoverable():
  x=load();assert all(v['unrecoverable_fields']['llm_request_id_fields_present']==0 for v in x['lanes'].values());assert x['producer_claim_assessment']['llm_request_ids'].startswith('never captured')
+def test_digest_marker_digest_checked():
+ x=load();assert x['lanes']['round7_naturalistic']['byte_reverification']['digest_marker_match']==1;assert all(v['byte_reverification']['digest_marker_mismatch']==0 for v in x['lanes'].values())
 def test_source_evidence_pin_checked():
  x=load();assert all(v['source_evidence_pin']=={'checked_files':['freeze_handoff.json','generation_evidence.json','measurement_manifest.json'],'matches':3,'total':3,'complete':True} for v in x['lanes'].values())
 def test_scan_clean():assert scan(Path('.'))[1]==[]

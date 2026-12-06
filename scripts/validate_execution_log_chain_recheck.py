@@ -42,11 +42,12 @@ def lane_scan(root,relpath,expected_events,producer_absent,expected_closure):
  for x in rows:
   refs += [{'reference':x.get('prompt_reference'),'sha256':x.get('prompt_sha256'),'role':'prompt'},{'reference':x.get('draft_reference'),'sha256':x.get('draft_sha256'),'role':'draft'},{'reference':x.get('candidate_reference'),'sha256':x.get('candidate_sha256'),'role':'candidate'}]
  refs += [{'reference':x.get('artifact_reference'),'sha256':x.get('artifact_sha256'),'role':'measurement_access'} for x in access]
- counts={'match':0,'pin_backed_match':0,'mismatch':0,'absent':0,'non_file_digest_marker':0,'no_digest':0};missing=[];mism=[]
+ counts={'match':0,'pin_backed_match':0,'mismatch':0,'absent':0,'non_file_digest_marker':0,'digest_marker_match':0,'digest_marker_mismatch':0,'no_digest':0};missing=[];mism=[]
  for x in refs:
   ref=x.get('reference') or '';d=x.get('sha256')
   if not d:counts['no_digest']+=1;continue
-  if re.match(r'^[A-Za-z0-9_.-]+-sha256:[0-9a-f]{64}$',ref):counts['non_file_digest_marker']+=1;continue
+  if re.match(r'^[A-Za-z0-9_.-]+-sha256:[0-9a-f]{64}$',ref):
+   counts['non_file_digest_marker']+=1;counts['digest_marker_match' if ref.rsplit(':',1)[1]==d else 'digest_marker_mismatch']+=1;continue
   rel=ref.replace('artifact://','');p=base/rel
   if not p.is_file():counts['absent']+=1;missing.append(ref);continue
   if sha(p)!=d:counts['mismatch']+=1;mism.append(ref);continue
@@ -68,7 +69,7 @@ def scan(root):
    lanes[name]['producer_closure_hit']=c0['closure_hit']
   except Exception as e:problems.append(name+' lane scan failed '+type(e).__name__);continue
   x=lanes[name];c=x['byte_reverification']
-  if not x['events_match_producer'] or not x['generation_to_measurement_closure']['complete'] or c['mismatch'] or c['absent'] or c['no_digest'] or c['match']!=c['pin_backed_match'] or not x['source_evidence_pin']['complete'] or c['mismatch']!=x['producer_reported_byte_mismatches'] or x['generation_to_measurement_closure']['referenced_in_measurement']!=x['producer_closure_hit']:problems.append(name+' chain consistency mismatch')
+  if not x['events_match_producer'] or not x['generation_to_measurement_closure']['complete'] or c['mismatch'] or c['absent'] or c['no_digest'] or c['match']!=c['pin_backed_match'] or not x['source_evidence_pin']['complete'] or c['mismatch'] or c['digest_marker_mismatch']!=x['producer_reported_byte_mismatches'] or x['generation_to_measurement_closure']['referenced_in_measurement']!=x['producer_closure_hit']:problems.append(name+' chain consistency mismatch')
  r7n=lanes.get('round7_naturalistic',{}).get('byte_reverification',{});r7p=lanes.get('round7_protection',{}).get('byte_reverification',{})
  assessment={'producer_output_bytes_available_for_comparison':False,'rounds4_6_complete_file_byte_closure_supported':all(lanes.get(f'round{n}',{}).get('byte_reverification',{}).get('absent')==0 and lanes.get(f'round{n}',{}).get('byte_reverification',{}).get('mismatch')==0 for n in (4,5,6)),'round7_metadata_closure_supported':all(lanes.get(x,{}).get('generation_to_measurement_closure',{}).get('complete') for x in ('round7_naturalistic','round7_protection')),'round7_consumer_pin_byte_availability':{'naturalistic_file_reference_matches':r7n.get('match'),'protection_file_reference_matches':r7p.get('match'),'file_reference_absent_total':r7n.get('absent',1)+r7p.get('absent',1),'file_reference_mismatch_total':r7n.get('mismatch',1)+r7p.get('mismatch',1),'non_file_digest_marker_total':r7n.get('non_file_digest_marker',0)+r7p.get('non_file_digest_marker',0)},'round7_producer_absence_interpretation':'producer absence reporting is scoped to mumei-demo round directories; this consumer re-check does not treat it as absence from every pinned consumer channel','consumer_additional_finding':'round7 prompt/draft/candidate and measurement-referenced file bytes are present and pin-backed in the consumer-pilot vendored bundle even though they are absent from the producer mumei-demo round directories; the sole non-file reference per lane is a synthetic freeze-input digest marker, not a missing artifact file','llm_request_ids':'never captured at origin; consumer reimplementation confirms the row artifacts carry no request-id fields','boundary':'chain-of-custody linkage evidence only; byte availability in a pinned consumer bundle is not original-capture truth; never correctness, measurement truth, approval, semantic equivalence, or outcome-quality evidence'}
  return {'schema':S,'surface':'iteration2 execution-log chain assembly','lanes':lanes,'producer_claim_assessment':assessment},problems
