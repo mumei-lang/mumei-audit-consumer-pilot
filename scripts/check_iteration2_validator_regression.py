@@ -32,7 +32,9 @@ def check(root=Path('.'),fixture_path=None):
                 round7_report=root/'evidence/iteration2-real-bundles/round7/round7-measurement-report.md'
                 report_bytes=round7_report.read_bytes()
                 pin_path=bundle/'consumer_verification/round3-measurement-report-source.json'
-                pin=json.loads(pin_path.read_text())
+                pin_problems=[]
+                pin=stage01.parse_file(pin_path,"round7 report source pin",pin_problems) or {}
+                if pin_problems: problems.extend(f'{rnd}: {x}' for x in pin_problems)
                 if pin.get('file_sha256')!=hashlib.sha256(report_bytes).hexdigest() or pin.get('byte_count')!=len(report_bytes):
                     problems.append(f'{rnd}: round7 shared report pin mismatch')
                 s5,c5=stage5.replay_stage5(bundle,round7_report); rr['stage5']=s5.get('outcome')
