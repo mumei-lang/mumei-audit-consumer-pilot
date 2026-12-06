@@ -66,6 +66,7 @@ on:
       - scripts/validate_type_constructor_recheck.py
       - scripts/validate_receiver_alias_recheck.py
       - scripts/validate_callee_precondition_recheck.py
+      - scripts/validate_exception_join_recheck.py
       - scripts/validate_machine_tv_evidence_recheck.py
       - scripts/validate_machine_tv_extended_recheck.py
       - scripts/validate_machine_tv_clippy_regenerated_recheck.py
@@ -92,6 +93,9 @@ on:
       - evidence/callee-precondition-recheck/**
       - metrics/callee-precondition-recheck/**
       - docs/analysis/2026-12-06-callee-precondition-consumer-recheck.md
+      - evidence/exception-join-recheck/**
+      - metrics/exception-join-recheck/**
+      - docs/analysis/2026-12-06-exception-join-consumer-recheck.md
       - evidence/machine-tv-evidence-recheck/**
       - metrics/machine-tv-evidence-recheck/**
       - docs/analysis/2026-12-06-machine-tv-evidence-consumer-recheck.md
@@ -235,6 +239,7 @@ jobs:
           tests/test_type_constructor_recheck.py
           tests/test_receiver_alias_recheck.py
           tests/test_callee_precondition_recheck.py
+          tests/test_exception_join_recheck.py
           tests/test_machine_tv_evidence_recheck.py
           tests/test_machine_tv_extended_recheck.py
           tests/test_machine_tv_clippy_regenerated_recheck.py
