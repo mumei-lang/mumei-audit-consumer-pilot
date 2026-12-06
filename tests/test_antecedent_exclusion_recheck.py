@@ -11,7 +11,7 @@ def test_inventory():x=v.validate(ROOT,ROOT/'metrics/antecedent-exclusion-rechec
 def test_summary_recomputed():x=json.loads((ROOT/'metrics/antecedent-exclusion-recheck/v0.json').read_text());assert x['recomputed_summary']['initial/round1-armA']['cases']==71 and x['recomputed_summary']['initial/round3-armB']['cases']==70
 def test_py04_claim_consistent():x=json.loads((ROOT/'metrics/antecedent-exclusion-recheck/v0.json').read_text());assert x['producer_claim_assessment']['py04_detected_in_all_fa_rows'] is True
 def test_sol03_claim_gap():x=json.loads((ROOT/'metrics/antecedent-exclusion-recheck/v0.json').read_text());assert x['producer_claim_assessment']['sol03_detected_in_all_fa_rows'] is False and 'initial/round4-armA' in x['producer_claim_assessment']['sol03_clean_fa_rows']
-def test_py03_claim_gap():x=json.loads((ROOT/'metrics/antecedent-exclusion-recheck/v0.json').read_text());assert x['producer_claim_assessment']['py03_doc_rounds3_5_only_consistent'] is False and x['producer_claim_assessment']['py03_detected_rows']==['initial/round1-armB','initial/round5-armB','replication/round5-armB']
+def test_py03_claim_gap():x=json.loads((ROOT/'metrics/antecedent-exclusion-recheck/v0.json').read_text());assert x['producer_claim_assessment']['py03_detection_confined_to_doc_rounds_3_5'] is False and x['producer_claim_assessment']['py03_detected_rounds']==[1,5] and x['producer_claim_assessment']['py03_detected_rows']==['initial/round1-armB','initial/round5-armB','replication/round5-armB']
 def test_rate_range():x=json.loads((ROOT/'metrics/antecedent-exclusion-recheck/v0.json').read_text());assert x['producer_claim_assessment']['both_right_fire_rate_range']==[0.204,0.314]
 def test_mutation(tmp_path):
  def m(x):x['checks']['summary_recomputation_exact']=False

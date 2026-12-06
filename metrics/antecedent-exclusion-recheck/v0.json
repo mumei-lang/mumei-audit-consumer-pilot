@@ -15,12 +15,16 @@
       0.204,
       0.314
     ],
+    "py03_detected_rounds": [
+      1,
+      5
+    ],
     "py03_detected_rows": [
       "initial/round1-armB",
       "initial/round5-armB",
       "replication/round5-armB"
     ],
-    "py03_doc_rounds3_5_only_consistent": false,
+    "py03_detection_confined_to_doc_rounds_3_5": false,
     "py04_detected_in_all_fa_rows": true,
     "sol03_clean_fa_rows": [
       "initial/round1-armA",
