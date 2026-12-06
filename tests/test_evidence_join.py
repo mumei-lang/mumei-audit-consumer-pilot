@@ -46,3 +46,12 @@ def test_rounds456_do_not_hide_executor_or_log_gaps():
   d=json.loads(Path(f'evidence/evidence-join/{rnd}-real-v0.json').read_text())
   assert any('execution-log' in u['reason'] or 'execution log' in str(u['required_evidence']) for u in d['unresolved'])
   assert any('replay' in u['reason'] for u in d['unresolved'])
+
+def test_machine_tv_join_validates_and_inventory():
+ p=Path('evidence/evidence-join/machine-tv-instruction-stream-v0.json');r=validate(json.loads(p.read_text()),Path('.'))
+ assert r['outcome']=='verified',r['problems']
+ assert r['inventory']['edges']==1 and r['inventory']['unresolved']==1 and r['inventory']['blocking_unresolved']==1
+
+def test_machine_tv_join_digest_mutation_fails():
+ d=json.loads(Path('evidence/evidence-join/machine-tv-instruction-stream-v0.json').read_text());d['artifacts'][0]['sha256']='0'*64
+ assert validate(d,Path('.'))['outcome']=='not_established'
