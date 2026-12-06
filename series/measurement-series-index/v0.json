@@ -5,79 +5,263 @@
     {
       "round_id": "round-1",
       "lane_structure": "single_lane",
-      "defect_population": {"state": "partial", "row_count": 41, "description": "original non-uniform iteration-2 row universe"},
-      "cohort_composition": {"state": "not_established", "description": "requires digest-pinned round-specific source extraction"},
-      "guidance_versions": {"state": "not_established", "description": "requires digest-pinned round-specific source extraction"},
-      "machinery_revisions": {"state": "not_established", "description": "requires digest-pinned round-specific source extraction"},
-      "corpus": {"state": "partial", "description": "pre-uniform corpus; exact byte identity not indexed in v0"},
-      "structural_notes": ["baseline measurement series origin"],
+      "defect_population": {
+        "state": "partial",
+        "row_count": 41,
+        "description": "original non-uniform iteration-2 row universe"
+      },
+      "cohort_composition": {
+        "state": "not_established",
+        "description": "requires digest-pinned round-specific source extraction"
+      },
+      "guidance_versions": {
+        "state": "not_established",
+        "description": "requires digest-pinned round-specific source extraction"
+      },
+      "machinery_revisions": {
+        "state": "not_established",
+        "description": "requires digest-pinned round-specific source extraction"
+      },
+      "corpus": {
+        "state": "partial",
+        "description": "pre-uniform corpus; exact byte identity not indexed in v0"
+      },
+      "structural_notes": [
+        "baseline measurement series origin"
+      ],
       "source_references": []
     },
     {
       "round_id": "round-2",
       "lane_structure": "single_lane",
-      "defect_population": {"state": "partial", "row_count": 41, "description": "original non-uniform iteration-2 row universe"},
-      "cohort_composition": {"state": "not_established", "description": "requires digest-pinned round-specific source extraction"},
-      "guidance_versions": {"state": "partial", "description": "pre-prohibition guidance era; exact digest not indexed in v0"},
-      "machinery_revisions": {"state": "not_established", "description": "requires digest-pinned round-specific source extraction"},
-      "corpus": {"state": "partial", "description": "pre-uniform corpus; exact byte identity not indexed in v0"},
-      "structural_notes": ["naturalistic pre-prohibition comparison era"],
+      "defect_population": {
+        "state": "partial",
+        "row_count": 41,
+        "description": "original non-uniform iteration-2 row universe"
+      },
+      "cohort_composition": {
+        "state": "not_established",
+        "description": "requires digest-pinned round-specific source extraction"
+      },
+      "guidance_versions": {
+        "state": "partial",
+        "description": "pre-prohibition guidance era; exact digest not indexed in v0"
+      },
+      "machinery_revisions": {
+        "state": "not_established",
+        "description": "requires digest-pinned round-specific source extraction"
+      },
+      "corpus": {
+        "state": "partial",
+        "description": "pre-uniform corpus; exact byte identity not indexed in v0"
+      },
+      "structural_notes": [
+        "naturalistic pre-prohibition comparison era"
+      ],
       "source_references": []
     },
     {
       "round_id": "round-3",
       "lane_structure": "single_lane",
-      "defect_population": {"state": "partial", "row_count": 41, "description": "original non-uniform iteration-2 row universe"},
-      "cohort_composition": {"state": "not_established", "description": "requires digest-pinned round-specific source extraction"},
-      "guidance_versions": {"state": "not_established", "description": "requires digest-pinned round-specific source extraction"},
-      "machinery_revisions": {"state": "not_established", "description": "requires digest-pinned round-specific source extraction"},
-      "corpus": {"state": "partial", "description": "pre-uniform corpus; exact byte identity not indexed in v0"},
-      "structural_notes": ["composed-report contract reference point"],
+      "defect_population": {
+        "state": "partial",
+        "row_count": 41,
+        "description": "original non-uniform iteration-2 row universe"
+      },
+      "cohort_composition": {
+        "state": "not_established",
+        "description": "requires digest-pinned round-specific source extraction"
+      },
+      "guidance_versions": {
+        "state": "not_established",
+        "description": "requires digest-pinned round-specific source extraction"
+      },
+      "machinery_revisions": {
+        "state": "not_established",
+        "description": "requires digest-pinned round-specific source extraction"
+      },
+      "corpus": {
+        "state": "partial",
+        "description": "pre-uniform corpus; exact byte identity not indexed in v0"
+      },
+      "structural_notes": [
+        "composed-report contract reference point"
+      ],
       "source_references": []
     },
     {
       "round_id": "round-4",
       "lane_structure": "single_lane",
-      "defect_population": {"state": "partial", "row_count": 41, "description": "original non-uniform iteration-2 row universe"},
-      "cohort_composition": {"state": "not_established", "description": "requires digest-pinned round-specific source extraction"},
-      "guidance_versions": {"state": "not_established", "description": "requires digest-pinned round-specific source extraction"},
-      "machinery_revisions": {"state": "not_established", "description": "requires digest-pinned round-specific source extraction"},
-      "corpus": {"state": "partial", "description": "pre-uniform corpus; exact byte identity not indexed in v0"},
-      "structural_notes": ["pre-refusal-aware accounting transition era"],
+      "defect_population": {
+        "state": "partial",
+        "row_count": 41,
+        "description": "original non-uniform iteration-2 row universe"
+      },
+      "cohort_composition": {
+        "state": "not_established",
+        "description": "requires digest-pinned round-specific source extraction"
+      },
+      "guidance_versions": {
+        "state": "not_established",
+        "description": "requires digest-pinned round-specific source extraction"
+      },
+      "machinery_revisions": {
+        "state": "not_established",
+        "description": "requires digest-pinned round-specific source extraction"
+      },
+      "corpus": {
+        "state": "partial",
+        "description": "pre-uniform corpus; exact byte identity not indexed in v0"
+      },
+      "structural_notes": [
+        "pre-refusal-aware accounting transition era"
+      ],
       "source_references": []
     },
     {
       "round_id": "round-5",
       "lane_structure": "single_lane",
-      "defect_population": {"state": "partial", "row_count": 41, "description": "original non-uniform iteration-2 row universe"},
-      "cohort_composition": {"state": "not_established", "description": "requires digest-pinned round-specific source extraction"},
-      "guidance_versions": {"state": "partial", "description": "R2-era naturalistic posture before round-6 copy prohibition"},
-      "machinery_revisions": {"state": "not_established", "description": "requires digest-pinned round-specific source extraction"},
-      "corpus": {"state": "partial", "description": "pre-uniform corpus; exact byte identity not indexed in v0"},
-      "structural_notes": ["pre-prohibition naturalistic posture reference"],
+      "defect_population": {
+        "state": "partial",
+        "row_count": 41,
+        "description": "original non-uniform iteration-2 row universe"
+      },
+      "cohort_composition": {
+        "state": "not_established",
+        "description": "requires digest-pinned round-specific source extraction"
+      },
+      "guidance_versions": {
+        "state": "partial",
+        "description": "R2-era naturalistic posture before round-6 copy prohibition"
+      },
+      "machinery_revisions": {
+        "state": "not_established",
+        "description": "requires digest-pinned round-specific source extraction"
+      },
+      "corpus": {
+        "state": "partial",
+        "description": "pre-uniform corpus; exact byte identity not indexed in v0"
+      },
+      "structural_notes": [
+        "pre-prohibition naturalistic posture reference"
+      ],
       "source_references": []
     },
     {
       "round_id": "round-6",
       "lane_structure": "single_lane",
-      "defect_population": {"state": "established", "row_count": 75, "description": "15 defects times 5 uniform runs"},
-      "cohort_composition": {"state": "partial", "description": "training/confirmatory/held_out/auxiliary composition requires extraction into v1"},
-      "guidance_versions": {"state": "established", "description": "protection guidance with R3 copy prohibition", "sha256": "d26fc15a079d072822fc7b43e40db614488b74784e06c4bf691ba05aa14fc1b9"},
-      "machinery_revisions": {"state": "established", "mumei_demo_commit": "42a9a74cd9c41bd5d4ec69953c6a1b656a5ac5bb"},
-      "corpus": {"state": "established", "description": "extended benchmark round-6 input", "sha256": "4ad13b78140f55d5dc021cf8afc3602b792c9e4056ecd30094ce39825520d551"},
-      "structural_notes": ["uniform 75-row generation", "refusal-aware exact coverage"],
-      "source_references": []
+      "defect_population": {
+        "state": "established",
+        "row_count": 75,
+        "description": "15 defects times 5 uniform runs",
+        "plan_digest": "57174202235a0a99b4a65178386f14335b8ac1bc0a94d66066816562a5428b9f"
+      },
+      "cohort_composition": {
+        "state": "established",
+        "training": 30,
+        "confirmatory": 15,
+        "held_out": 15,
+        "auxiliary": 15,
+        "description": "uniform 75-row cohort composition recomputed from pinned round-6 plan"
+      },
+      "guidance_versions": {
+        "state": "established",
+        "description": "protection guidance with R3 copy prohibition",
+        "sha256": "d26fc15a079d072822fc7b43e40db614488b74784e06c4bf691ba05aa14fc1b9"
+      },
+      "machinery_revisions": {
+        "state": "established",
+        "mumei_demo_commit": "42a9a74cd9c41bd5d4ec69953c6a1b656a5ac5bb"
+      },
+      "corpus": {
+        "state": "established",
+        "description": "extended benchmark round-6 input",
+        "sha256": "4ad13b78140f55d5dc021cf8afc3602b792c9e4056ecd30094ce39825520d551"
+      },
+      "structural_notes": [
+        "uniform 75-row generation",
+        "refusal-aware exact coverage",
+        "generation_refused_rows: 44; adopted rows: 31"
+      ],
+      "source_references": [
+        "evidence/iteration2-real-bundles/round6/plan.json"
+      ]
     },
     {
       "round_id": "round-7",
       "lane_structure": "split_lanes",
-      "defect_population": {"state": "established", "row_count_per_lane": 87, "generation_count": 174, "description": "base 75 rows plus 12 confirmatory/auxiliary extension runs per lane"},
-      "cohort_composition": {"state": "established", "training": 30, "confirmatory": 21, "held_out": 15, "auxiliary": 21},
-      "guidance_versions": {"state": "established", "protection_sha256": "d26fc15a079d072822fc7b43e40db614488b74784e06c4bf691ba05aa14fc1b9", "naturalistic_sha256": "d25208ce63039da0efb0799ca72436b6d012b8a4c51d675826cb4238720fbbd8"},
-      "machinery_revisions": {"state": "established", "mumei_demo_commit": "8506340747822414d769f673e276b5d3449a12dc"},
-      "corpus": {"state": "established", "path": "proofs/replacement_recheck/vendored/llm_contract_benchmark_round7_v3.json", "sha256": "0cc54fb55249f1cdd8ad8577fa366d611d35fab066f36bcd657a8f21b99e7c58", "case_count": 270},
-      "structural_notes": ["unified split lanes", "non-pooling required", "negative control TS04-D01 pre-registered"],
-      "source_references": ["docs/iteration2/round7_preregistration_draft.md"]
+      "defect_population": {
+        "state": "established",
+        "row_count_per_lane": 87,
+        "generation_count": 174,
+        "description": "base 75 rows plus 12 confirmatory/auxiliary extension runs per lane"
+      },
+      "cohort_composition": {
+        "state": "established",
+        "training": 30,
+        "confirmatory": 21,
+        "held_out": 15,
+        "auxiliary": 21
+      },
+      "guidance_versions": {
+        "state": "established",
+        "protection_sha256": "d26fc15a079d072822fc7b43e40db614488b74784e06c4bf691ba05aa14fc1b9",
+        "naturalistic_sha256": "d25208ce63039da0efb0799ca72436b6d012b8a4c51d675826cb4238720fbbd8"
+      },
+      "machinery_revisions": {
+        "state": "established",
+        "mumei_demo_commit": "8506340747822414d769f673e276b5d3449a12dc"
+      },
+      "corpus": {
+        "state": "established",
+        "path": "proofs/replacement_recheck/vendored/llm_contract_benchmark_round7_v3.json",
+        "sha256": "0cc54fb55249f1cdd8ad8577fa366d611d35fab066f36bcd657a8f21b99e7c58",
+        "case_count": 270
+      },
+      "structural_notes": [
+        "unified split lanes",
+        "non-pooling required",
+        "negative control TS04-D01 pre-registered",
+        "protection adopted/refused 29/58",
+        "naturalistic adopted/refused 60/27",
+        "lane-contrast cohort-level only"
+      ],
+      "source_references": [
+        "docs/iteration2/round7_preregistration_draft.md",
+        "evidence/iteration2/round7/protection/plan.json",
+        "evidence/iteration2/round7/naturalistic/plan.json"
+      ],
+      "lane_entries": {
+        "protection": {
+          "state": "established",
+          "lane": "protection",
+          "plan_digest": "9607b3150b03a51f6f06fa3ab3a626416bd1f4a7fe7c8fae27be250a9f4a4de3",
+          "guidance_sha256": "d26fc15a079d072822fc7b43e40db614488b74784e06c4bf691ba05aa14fc1b9",
+          "adopted_rows": 29,
+          "generation_refused_rows": 58,
+          "measured_rows": 29,
+          "cohorts_measured": [
+            "training",
+            "held_out",
+            "auxiliary"
+          ]
+        },
+        "naturalistic": {
+          "state": "established",
+          "lane": "naturalistic",
+          "plan_digest": "0aab739a8e56f20e65fb3f0c0bbc36a2f1f8d6449ea633126d9fd21ec7db7965",
+          "guidance_sha256": "d25208ce63039da0efb0799ca72436b6d012b8a4c51d675826cb4238720fbbd8",
+          "adopted_rows": 60,
+          "generation_refused_rows": 27,
+          "measured_rows": 60,
+          "cohorts_measured": [
+            "training",
+            "confirmatory",
+            "held_out",
+            "auxiliary"
+          ]
+        }
+      }
     }
   ],
   "boundary": "series structural index only; missing fields are explicit not_established states and never correctness, adequacy, approval, measurement truth, semantic equivalence, copy intent, defect absence, resolution truth, productivity, or outcome-quality evidence"
