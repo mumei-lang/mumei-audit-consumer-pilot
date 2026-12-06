@@ -1,0 +1,39 @@
+{
+  "boundary": "byte-for-byte vendored baseline measurement inputs only; never correctness, defect detection quality, approval, or outcome-quality evidence",
+  "files": [
+    {
+      "byte_count": 27974,
+      "path": "producer-docs/BENCHMARKS.md",
+      "sha256": "934f28a58883c02183613df3cf5dac7646acd928e12c1866b3e5a64db25bd086",
+      "source_path": "docs/BENCHMARKS.md"
+    },
+    {
+      "byte_count": 107696,
+      "path": "producer-docs/AUDIT_SUMMARY_WITH_LLM.md",
+      "sha256": "03db518df2e6e62d7abcba7cc0c772e5d26b1905a07b79f19cbeafc0a042c294",
+      "source_path": "specimens/AUDIT_SUMMARY_WITH_LLM.md"
+    },
+    {
+      "byte_count": 20286,
+      "path": "producer-docs/specimens-README.md",
+      "sha256": "0bec34af8e6fc0f967d503301ea9f3b6dfb44f37b7afb44ccccfe97644994894",
+      "source_path": "specimens/README.md"
+    },
+    {
+      "byte_count": 17541,
+      "path": "producer-docs/RESULTS.md",
+      "sha256": "3ce913c987e00806eb746362a49602693cd0b5ff94acc19269e21251c30b3ff2",
+      "source_path": "proofs/RESULTS.md"
+    },
+    {
+      "byte_count": 419340,
+      "path": "producer-results/llm-contract-openai__gpt-6-luna.json",
+      "sha256": "3d8745d0ea30e75e74202cc5c4694aae6bc73a76dba704696b3d61f2e8b5cdb0",
+      "source_path": "proofs/results/llm-contract-openai__gpt-6-luna.json"
+    }
+  ],
+  "producer_commit": "45a65d5bafeea090d56573a76da8eb1b27880129",
+  "producer_repo": "mumei-lang/mumei-demo",
+  "schema": "mumei-audit-consumer-pilot.benchmark-baseline-pin/v0",
+  "vendored_at": "2026-12-06"
+}

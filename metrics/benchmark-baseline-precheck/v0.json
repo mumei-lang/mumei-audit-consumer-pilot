@@ -1,0 +1,26 @@
+{
+  "boundary": "pre-publish baseline consistency inventory only; never measurement truth, detection quality, correctness, approval, or outcome-quality evidence",
+  "contract_benchmark": {
+    "false_acceptance_mean_per_71": 4.333333333333333,
+    "false_acceptance_runs": [
+      5,
+      4,
+      4
+    ],
+    "source_consistency": true
+  },
+  "lane_c_llm": {
+    "detected": 12,
+    "detected_total": 171,
+    "fixed_false_alarms": 211,
+    "fixed_specimens_total": 16,
+    "fixed_specimens_with_alarms": 16,
+    "source_consistency": true
+  },
+  "planted_defect_precheck": {
+    "reason": "full specimen corpus bytes are not vendored in this preparation bundle; publish-time re-check must digest-pin the specimen corpus or producer manifest before claiming immutability",
+    "status": "not_established"
+  },
+  "schema": "mumei-audit-consumer-pilot.benchmark-baseline-precheck/v0",
+  "source_pin": "evidence/benchmark-recheck-preparation/PINNED_SOURCE.json"
+}
