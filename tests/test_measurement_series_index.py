@@ -44,3 +44,17 @@ def test_cross_round_digest_chain_enforced(tmp_path):
  r=variant(tmp_path,lambda d:d['cross_round_links'][-1].update(successor_corpus_sha256='0'*64));assert any('corpus chain digests' in x for x in r['problems'])
 def test_missing_cross_round_evidence_fails_closed(tmp_path):
  d=json.loads(INDEX.read_text());root=tmp_path/'series/measurement-series-index';root.mkdir(parents=True);p=root/'v0.json';p.write_text(json.dumps(d));r=validate(p);assert r['outcome']=='not_established';assert any('evidence unreadable' in x for x in r['problems'])
+
+def test_rounds15_backfilled_states():
+ d=json.loads(INDEX.read_text())
+ assert all(all(d['rounds'][i][f]['state']=='established' for f in ('defect_population','cohort_composition','guidance_versions','machinery_revisions','corpus')) for i in range(5))
+ assert [x['state'] for x in d['cross_round_links'][:5]]==['established']*5
+
+def deep_variant(tmp_path,fn):
+ d=json.loads(INDEX.read_text());fn(d);root=tmp_path/'series/measurement-series-index';root.mkdir(parents=True);p=root/'v0.json';p.write_text(json.dumps(d));(tmp_path/'evidence').symlink_to(ROOT/'evidence',target_is_directory=True);return validate(p)
+
+def test_round1_deep_recompute_enforced(tmp_path):
+ r=deep_variant(tmp_path,lambda d:d['rounds'][0]['defect_population'].update(row_count=27));assert any('round-1: defect population' in x for x in r['problems'])
+
+def test_round45_relation_enforced(tmp_path):
+ r=deep_variant(tmp_path,lambda d:d['cross_round_links'][3].update(defect_population_relation='expansion_machine_verified'));assert any('round-4→5' in x for x in r['problems'])

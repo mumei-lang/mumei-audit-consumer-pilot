@@ -67,6 +67,54 @@ def deep_round67(repo,doc,problems,inv):
   if any(isinstance(x,dict) and x.get("run") not in {1,2,3,4,5} for x in stable):problems.append(f"round-7 {lane}: training/held_out contain extension runs")
   inv["round67_base_rows_verified"]=inv.get("round67_base_rows_verified",0)+sum(1 for k in rows6 if rows6.get(k)==rows7.get(k))
  inv["round67_defect_ids_verified"]=len(defects6)
+
+def plan_keys(plan):
+ return {(x.get("id"),x.get("run")) for c in ("training","confirmatory","held_out","auxiliary") for x in plan.get("cohorts",{}).get(c,{}).get("keys",[]) if isinstance(x,dict)}
+def deep_rounds15(repo,doc,problems,inv):
+ rounds={r.get("round_id"):r for r in doc.get("rounds",[]) if isinstance(r,dict)}
+ plans={};keysets={};corpus={}
+ import hashlib
+ for i in range(1,6):
+  root=repo/f"evidence/iteration2-real-bundles/round{i}"
+  plan=load_json(root/"plan.json");bench=load_json(root/"inputs/benchmark.json")
+  if not isinstance(plan,dict) or not isinstance(bench,dict):problems.append(f"round-{i} evidence unreadable");return
+  plans[i]=plan;keysets[i]=plan_keys(plan)
+  try:corpus[i]=hashlib.sha256((root/"inputs/benchmark.json").read_bytes()).hexdigest()
+  except Exception:problems.append(f"round-{i} benchmark bytes unreadable");return
+  idx=rounds.get(f"round-{i}",{})
+  counts={c:len(plan.get("cohorts",{}).get(c,{}).get("keys",[])) for c in ("training","confirmatory","held_out","auxiliary")}
+  if idx.get("defect_population",{}).get("row_count")!=len(keysets[i]) or idx.get("defect_population",{}).get("defect_count")!=len({k[0] for k in keysets[i]}):problems.append(f"round-{i}: defect population does not recompute")
+  if idx.get("defect_population",{}).get("plan_digest")!=plan.get("plan_digest"):problems.append(f"round-{i}: plan digest does not match index")
+  cc=idx.get("cohort_composition",{})
+  if any(cc.get(c)!=n for c,n in counts.items()):problems.append(f"round-{i}: cohort composition does not recompute")
+  lines=[]
+  try:
+   for pp in sorted((root/"generation/prompts").glob("*/*.txt")):
+    lines.extend(x for x in pp.read_text().splitlines() if x.startswith("defect-agnostic strengthening principles:"))
+  except Exception:pass
+  if not lines or len(set(lines))!=1:problems.append(f"round-{i}: guidance line is not uniform across vendored prompts")
+  elif hashlib.sha256(lines[0].encode()).hexdigest()!=idx.get("guidance_versions",{}).get("sha256"):problems.append(f"round-{i}: guidance digest does not recompute")
+  me=plan.get("measurement_executor",{})
+  mr=idx.get("machinery_revisions",{})
+  if mr.get("mumei_demo_commit")!=me.get("source_commit") or mr.get("binary_sha256")!=me.get("binary_sha256") or mr.get("version")!=me.get("version"):problems.append(f"round-{i}: machinery revision does not recompute")
+  ci=idx.get("corpus",{})
+  if ci.get("sha256")!=corpus[i] or ci.get("case_count")!=len(bench.get("cases",[])):problems.append(f"round-{i}: corpus digest/case count does not recompute")
+  inv[f"round{i}_rows_verified"]=len(keysets[i])
+ try:corpus[6]=hashlib.sha256((repo/"evidence/iteration2-real-bundles/round6/inputs/benchmark.json").read_bytes()).hexdigest()
+ except Exception:problems.append("round-6 benchmark bytes unreadable")
+ expected={1:"expansion_machine_verified",2:"expansion_machine_verified",3:"expansion_machine_verified",4:"same_defect_population_same_rows",5:"same_defect_population_extended_runs"}
+ for link in doc.get("cross_round_links",[])[:5]:
+  a=int(link.get("from_round","round-0").split("-")[-1]);b=int(link.get("to_round","round-0").split("-")[-1])
+  if link.get("state")!="established" or link.get("corpus_chain_state")!="established":problems.append(f"round-{a}→{b}: link must be established after vendored backfill")
+  if link.get("defect_population_relation")!=expected.get(a):problems.append(f"round-{a}→{b}: population relation mismatch")
+  if link.get("predecessor_corpus_sha256")!=corpus.get(a) or link.get("successor_corpus_sha256")!=corpus.get(b):problems.append(f"round-{a}→{b}: corpus chain digests do not recompute")
+  if a in keysets and b in keysets:
+   if a<=4:
+    if not keysets[a]<=keysets[b]:problems.append(f"round-{a}→{b}: predecessor rows are not preserved")
+    if a==4 and keysets[a]!=keysets[b]:problems.append("round-4→5: row sets must be identical")
+   if a==5 and ({k[0] for k in keysets[a]}!={k[0] for k in keysets[b]} or not keysets[a]<=keysets[b]):problems.append("round-5→6: same defect population with preserved rows does not recompute")
+ inv["rounds15_links_verified"]=5
+
 def validate(path:Path):
  problems=[]; inv={"rounds":0,"established_fields":0,"partial_fields":0,"not_established_fields":0}
  doc=strict(path,problems)
@@ -119,7 +167,7 @@ def validate(path:Path):
    pair=(link["from_round"],link["to_round"]);seen.append(pair)
    if pair not in expected:problems.append(f"{lab}: non-consecutive round pair")
    if link["state"] not in {"established","partial","not_established"}:problems.append(f"{lab}: unknown state")
-   if link["defect_population_relation"] not in {"not_established","expansion_declared","same_defect_population_extended_runs"}:problems.append(f"{lab}: unknown defect population relation")
+   if link["defect_population_relation"] not in {"not_established","expansion_declared","expansion_machine_verified","same_defect_population_same_rows","same_defect_population_extended_runs"}:problems.append(f"{lab}: unknown defect population relation")
    if link["corpus_chain_state"] not in {"established","partial","not_established"}:problems.append(f"{lab}: unknown corpus chain state")
    for key in ("predecessor_corpus_sha256","successor_corpus_sha256"):
     if link[key] is not None and not sha(link[key]):problems.append(f"{lab}.{key}: malformed sha256")
@@ -132,7 +180,9 @@ def validate(path:Path):
   r7=next((r for r in rows if isinstance(r,dict) and r.get("round_id")=="round-7"),{}) if isinstance(rows,list) else {}
   if r67.get("predecessor_corpus_sha256")!=r6.get("corpus",{}).get("sha256") or r67.get("successor_corpus_sha256")!=r7.get("corpus",{}).get("sha256"):problems.append("round-6→7 corpus chain digests do not match index")
   repo=infer_repo(path)
-  if repo is not None and not problems:deep_round67(repo,doc,problems,inv)
+  if repo is not None and not problems:
+   deep_rounds15(repo,doc,problems,inv)
+   if not problems:deep_round67(repo,doc,problems,inv)
  inv["rounds"]=len(rows) if isinstance(rows,list) else 0
  if "correctness" not in doc.get("boundary","") or "not_established" not in doc.get("boundary",""):problems.append("boundary insufficient")
  return out(not problems,problems,inv)
