@@ -1,0 +1,28 @@
+{
+  "schema": "mumei-audit-consumer-pilot.golden-path/v0",
+  "golden_path_id": "t7-consumer-journey/v0",
+  "source_fixture": "fixtures/t7-fifth-real-compat/fixture.json",
+  "step_order": [
+    "pre_register",
+    "capture_start",
+    "read_noise_gate_inputs",
+    "execute_noise_gate",
+    "capture_periodic_lane",
+    "capture_suppression_governance",
+    "record_friction",
+    "record_reviewer_time",
+    "validate_closeout"
+  ],
+  "steps": [
+    {"step_id":"pre_register","actor":"consumer_operator","action":"write pre-registration before outcome inspection","required_inputs":[],"expected_records":["raw/execution-start-record.json"],"failure_rule":"missing or late pre-registration closes C1 as not_established"},
+    {"step_id":"capture_start","actor":"consumer_operator","action":"record execution-start provenance and actor type","required_inputs":["pre_register"],"expected_records":["raw/execution-start-record.json"],"failure_rule":"missing provenance closes process evidence as not_established"},
+    {"step_id":"read_noise_gate_inputs","actor":"consumer_validator","action":"capture independent gate-reading and noise-gate inputs","required_inputs":["capture_start"],"expected_records":["raw/gate-reading-record.json","raw/noise-gate-inputs.json"],"failure_rule":"missing raw inputs make gate replay not_established"},
+    {"step_id":"execute_noise_gate","actor":"consumer_validator","action":"compute criterion outcomes without outcome promotion","required_inputs":["read_noise_gate_inputs"],"expected_records":["raw/noise-gate-results.json"],"failure_rule":"unscored criteria remain not_established or not_measurable as declared"},
+    {"step_id":"capture_periodic_lane","actor":"consumer_validator","action":"capture periodic freshness metadata and validation output","required_inputs":["execute_noise_gate"],"expected_records":["raw/periodic-lane/run-metadata.json","raw/periodic-lane/freshness-validation.json"],"failure_rule":"stale or missing freshness evidence keeps C5 not_established"},
+    {"step_id":"capture_suppression_governance","actor":"consumer_validator","action":"capture suppression governance validation output","required_inputs":["execute_noise_gate"],"expected_records":["raw/suppression-governance-validation.stdout.json"],"failure_rule":"missing suppression provenance keeps governance evidence not_established"},
+    {"step_id":"record_friction","actor":"consumer_operator","action":"append exact friction entries including deviations","required_inputs":["capture_start"],"expected_records":["raw/friction-log.json"],"failure_rule":"unrecorded friction cannot be reconstructed as golden-path deviation evidence"},
+    {"step_id":"record_reviewer_time","actor":"consumer_operator","action":"append reviewer-time events in event order","required_inputs":["capture_start"],"expected_records":["raw/reviewer-time-events.jsonl"],"failure_rule":"backfilled or missing time evidence remains declared process friction"},
+    {"step_id":"validate_closeout","actor":"consumer_validator","action":"validate digest closure and criteria coverage fail-closed","required_inputs":["execute_noise_gate","capture_periodic_lane","capture_suppression_governance","record_friction","record_reviewer_time"],"expected_records":["artifact-digest-index.json"],"failure_rule":"digest or required-record mismatch makes closeout not_established"}
+  ],
+  "boundary": "stepwise golden-path structure only; the t7-fifth source execution is real-compat and not a clean synthetic journey; never correctness, adequacy, approval, adoption success, productivity, semantic equivalence, lane reliability, operational success, or outcome-quality evidence"
+}
