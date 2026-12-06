@@ -10,6 +10,8 @@ def test_valid():assert v.validate(ROOT,ROOT/'metrics/callee-supersession-rechec
 def test_inventory():x=v.validate(ROOT,ROOT/'metrics/callee-supersession-recheck/v0.json');assert x['inventory']['coverage_7of71']=='byte_established' and x['inventory']['checks']==20
 def test_unique_ids_semantics():
  x=json.loads((ROOT/'metrics/callee-supersession-recheck/v0.json').read_text());assert x['arms']['rep-B']['unique_ids_per_round'] is True and x['arms']['rep-B']['complete_71_cases_per_round'] is False and x['arms']['rep-B']['unique_case_counts_by_round']['3']==70
+def test_failed_validation_coverage_not_established(tmp_path):
+ w,a=build(tmp_path);p=w/'evidence/callee-supersession-recheck/callee-precondition-applicability.json';p.write_bytes(p.read_bytes()+b'x');x=v.validate(w,a);assert x['outcome']=='not_established' and x['inventory']['coverage_7of71']=='not_established'
 def test_detection_rows():x=json.loads((ROOT/'metrics/callee-supersession-recheck/v0.json').read_text());assert x['arms']['rep-B']['rs01d05_risk_rounds']==[1,2,3,4,5] and x['arms']['first-B']['rs01d05_fixed_on_risk']==['refuted']
 def test_scoped_false_alarms():x=json.loads((ROOT/'metrics/callee-supersession-recheck/v0.json').read_text());assert sum(a['scoped_false_alarm_rows'] for a in x['arms'].values())==0
 def test_mutation(tmp_path):
