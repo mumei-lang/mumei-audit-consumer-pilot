@@ -62,6 +62,7 @@
       "from_artifact": "machine-tv-producer-stream",
       "notes": "consumer validator recomputes artifact digest, strict schema shape, contiguous byte-window reconstruction, object-bytes digest, and boundary text from vendored bytes; byte transcription structure only",
       "subject": "machine-tv-pilot",
+      "taxonomy": "finite_observation",
       "to_artifact": "machine-tv-interface-validation"
     }
   ],

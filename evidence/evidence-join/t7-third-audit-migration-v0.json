@@ -37,6 +37,7 @@
       "from_artifact": "migration-execution",
       "notes": "migration execution embeds producer-declared audit summary; this is not independent recomputation",
       "subject": null,
+      "taxonomy": "producer_declared",
       "to_artifact": "audit"
     }
   ],

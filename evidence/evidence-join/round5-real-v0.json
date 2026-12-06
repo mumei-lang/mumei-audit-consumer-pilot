@@ -182,6 +182,7 @@
       "from_artifact": "plan",
       "notes": "stage1 replays refusal-aware exact coverage from vendored bytes; structural linkage only",
       "subject": "round",
+      "taxonomy": "finite_observation",
       "to_artifact": "candidates-manifest"
     },
     {
@@ -197,6 +198,7 @@
       "from_artifact": "generation-evidence",
       "notes": "stage1 rechecks generation/manifest digest and coverage structure, never candidate quality",
       "subject": "round",
+      "taxonomy": "finite_observation",
       "to_artifact": "candidates-manifest"
     },
     {
@@ -212,6 +214,7 @@
       "from_artifact": "candidates-manifest",
       "notes": "stage3 reconstructs digest-pinned report rows mechanically; no correctness claim",
       "subject": "round",
+      "taxonomy": "finite_observation",
       "to_artifact": "report-training"
     },
     {
@@ -227,6 +230,7 @@
       "from_artifact": "candidates-manifest",
       "notes": "stage3 reconstructs digest-pinned report rows mechanically; no correctness claim",
       "subject": "round",
+      "taxonomy": "finite_observation",
       "to_artifact": "report-held_out"
     },
     {
@@ -242,6 +246,7 @@
       "from_artifact": "candidates-manifest",
       "notes": "stage3 reconstructs digest-pinned report rows mechanically; no correctness claim",
       "subject": "round",
+      "taxonomy": "finite_observation",
       "to_artifact": "report-auxiliary"
     },
     {
@@ -257,6 +262,7 @@
       "from_artifact": "candidates-manifest",
       "notes": "stage3 reconstructs digest-pinned report rows mechanically; no correctness claim",
       "subject": "round",
+      "taxonomy": "finite_observation",
       "to_artifact": "report-confirmatory"
     }
   ],
