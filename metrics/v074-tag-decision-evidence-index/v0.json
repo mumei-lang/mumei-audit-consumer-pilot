@@ -1,0 +1,289 @@
+{
+  "boundary": "decision-support evidence index only; no tag recommendation, scalar score, correctness, adequacy, approval, measurement truth, semantic equivalence, lane reliability, productivity, or outcome-quality evidence; the tag decision remains with the user",
+  "entries": [
+    {
+      "digest_pins": [
+        {
+          "byte_count": 1380,
+          "path": "profiles/schema-registry-crosscheck/v0.json",
+          "sha256": "d473f9122a25b5f4fa3dcd353c5d8b57173d30308463e128790a4a9437f53386"
+        },
+        {
+          "byte_count": 918,
+          "path": "metrics/schema-registry-crosscheck-tracking/v0.json",
+          "sha256": "c6e96d007f327a8b84581b83a14ce93306d3a5f8ab1548ac467049e82dcd705e"
+        },
+        {
+          "byte_count": 3447,
+          "path": "scripts/validate_schema_registry_crosscheck_tracking.py",
+          "sha256": "f4b74416a6a121d496e19b0a8b4c2ff1bda24f2818444aab1e9f3a2f5aff526a"
+        }
+      ],
+      "element": "schema_registry_completeness",
+      "inventory_state": "established",
+      "reason": "consumer schema literals are registered in the digest-pinned producer registry refresh; transition tracking recomputes all three baseline gaps as resolved",
+      "verification_layer": "schema-integration",
+      "verification_status": "verified"
+    },
+    {
+      "digest_pins": [
+        {
+          "byte_count": 1028,
+          "path": "profiles/acceptance-vocabulary-canonicalization/v0.json",
+          "sha256": "1bbb9044190b4d0c702b116c5edf154680b19ebfdbdd65b84e7be1d9407efb3b"
+        }
+      ],
+      "element": "acceptance_vocabulary",
+      "inventory_state": "established",
+      "reason": "mapping and canonicalization machinery merged for consumer scope",
+      "verification_layer": "vocabulary",
+      "verification_status": "verified"
+    },
+    {
+      "digest_pins": [
+        {
+          "byte_count": 10107,
+          "path": "evidence/evidence-join/round4-real-v0.json",
+          "sha256": "3665a6d2d95e5fbd7dcecddc0f2b00d47652bbe1d7ea87d1fb2c85afb4abac74"
+        },
+        {
+          "byte_count": 11038,
+          "path": "evidence/evidence-join/round5-real-v0.json",
+          "sha256": "191c430ae1094441ea61399a3d9ae48d1ce394b9551024ceab03369a7b015b5c"
+        },
+        {
+          "byte_count": 8594,
+          "path": "evidence/evidence-join/round6-real-v0.json",
+          "sha256": "8dd4345ddcd3f434f7c1d9b5f5412335ce9bc5260a297f256d73a165642926f9"
+        },
+        {
+          "byte_count": 11098,
+          "path": "evidence/evidence-join/round7-protection-real-v0.json",
+          "sha256": "426d65bb57d971d5e7de3360df69b70573ca8446e86b533f5ecf33eda8e32216"
+        },
+        {
+          "byte_count": 12620,
+          "path": "evidence/evidence-join/round7-naturalistic-real-v0.json",
+          "sha256": "e955d3d8ba330d5b796f9a6cda97db3063620e158068d119264b1d8ddf6c4f4f"
+        },
+        {
+          "byte_count": 2971,
+          "path": "evidence/evidence-join/machine-tv-instruction-stream-v0.json",
+          "sha256": "eb1e3b2ccb57c4e12f23b84a0f39f8780874bb89c19f100a69d7254809f42d1b"
+        },
+        {
+          "byte_count": 2987,
+          "path": "evidence/evidence-join/machine-tv-instruction-stream-mul-v0.json",
+          "sha256": "48d214aeec3686d795c21f149062b6e8d484c9282db5732d0a34e85c0ee91f9d"
+        },
+        {
+          "byte_count": 2987,
+          "path": "evidence/evidence-join/machine-tv-instruction-stream-max-v0.json",
+          "sha256": "c9b549399590e26253b0fc60c8080c4a07fb623744f20c67edad62f6363cc27d"
+        }
+      ],
+      "element": "evidence_join_bridge",
+      "inventory_state": "partial",
+      "reason": "real structural joins exist for rounds 4-7 and three Machine-TV pilot specimens; executor replay environment and execution-log chain edges remain blocking unresolved, while Machine-TV object digest recomputation is resolved from vendored object bytes, so element stays partial",
+      "verification_layer": "evidence-join",
+      "verification_status": "partial"
+    },
+    {
+      "digest_pins": [
+        {
+          "byte_count": 3716,
+          "path": "docs/analysis/2026-12-06-weekly-first-observation-final-commitment.md",
+          "sha256": "ee28cfd0f76ad0490a9210fba263388fb089f95f7f1717908704608fa4d24dc5"
+        }
+      ],
+      "element": "weekly_lane_evidence_accumulation",
+      "inventory_state": "gap",
+      "reason": "first scheduled observation not yet captured",
+      "verification_layer": "longitudinal-process",
+      "verification_status": "not_established"
+    },
+    {
+      "digest_pins": [
+        {
+          "byte_count": 8220,
+          "path": "metrics/spec-exit-metrics/v0.json",
+          "sha256": "7cc1c20d2378c98a451b24d1cf28053765f4bf3d7818af2e953fd553794ec73c"
+        },
+        {
+          "byte_count": 6697,
+          "path": "scripts/validate_spec_exit_metrics.py",
+          "sha256": "b1088311937245e16802f1a97fff616fe6662ba4cdec5489b5be3dc7364a58e9"
+        }
+      ],
+      "element": "measurement_series_exit_criteria",
+      "inventory_state": "partial",
+      "reason": "resolution/refusal metrics recompute for rounds 1-7, round-6 byte-expression copy recomputes, and uniform re-validation is verified for rounds 4-7; rounds 1-5 copy-tier labels remain unavailable, so the element stays partial",
+      "verification_layer": "measurement-series",
+      "verification_status": "partial"
+    },
+    {
+      "digest_pins": [
+        {
+          "byte_count": 6172,
+          "path": "metrics/adoption-noise-longitudinal/v0.json",
+          "sha256": "1700ff513b1bbf9da9a7bdae3af7c61b792f0f7e6afb157755a24505ed6be94b"
+        },
+        {
+          "byte_count": 6726,
+          "path": "scripts/validate_adoption_noise_longitudinal.py",
+          "sha256": "5bf09d2e883742d57b1cab012128ef15c75852c11ec42cf722dc99e7911d8f6f"
+        },
+        {
+          "byte_count": 2798,
+          "path": "docs/analysis/2026-12-06-adoption-noise-threshold-preregistration-design.md",
+          "sha256": "28ac6de12c969550a38b92229fa1f8b35c5168dfa88a9a566cc476651a190a68"
+        }
+      ],
+      "element": "adoption_noise_model",
+      "inventory_state": "partial",
+      "reason": "rounds 1-7 refusal/not-established signals and round-6/7 byte-tier signals recompute, but thresholds are only design-stage and T7 process series remains sparse; element stays partial",
+      "verification_layer": "measurement-series",
+      "verification_status": "partial"
+    },
+    {
+      "digest_pins": [
+        {
+          "byte_count": 3258,
+          "path": "docs/analysis/2026-12-05-digest-reporting-runbook.md",
+          "sha256": "5d8bdb21cdad6ead59cc50c08943907d017c72150ef43c22b58cd3b78fc29e8f"
+        }
+      ],
+      "element": "digest_reporting_discipline",
+      "inventory_state": "established",
+      "reason": "runbook and repeated exact digest reporting in use",
+      "verification_layer": "process-discipline",
+      "verification_status": "verified"
+    },
+    {
+      "digest_pins": [
+        {
+          "byte_count": 1797,
+          "path": "scripts/check_ci_lane_coverage.py",
+          "sha256": "3e3f59bc547b4219a1d0181dc37808c64158ff2a18d13639d2518932061d8ebd"
+        }
+      ],
+      "element": "ci_lane_coverage",
+      "inventory_state": "established",
+      "reason": "consumer-pilot lane coverage checker verified in merged main scope",
+      "verification_layer": "ci-machinery",
+      "verification_status": "verified"
+    },
+    {
+      "digest_pins": [
+        {
+          "byte_count": 8687,
+          "path": "docs/analysis/2026-12-06-t7-sixth-execution-preregistration.md",
+          "sha256": "18953de8c74a27c62864fb559512c7ab7e49a02e7d461e3fdeeb45a644a714bf"
+        }
+      ],
+      "element": "t7_consumer_journey_evidence",
+      "inventory_state": "partial",
+      "reason": "fifth evidence-complete for defined criteria; sixth longitudinal replicate pending weekly gate",
+      "verification_layer": "consumer-journey",
+      "verification_status": "partial"
+    },
+    {
+      "digest_pins": [
+        {
+          "byte_count": 4360,
+          "path": "scripts/check_iteration2_validator_regression.py",
+          "sha256": "3dab1dd206581758813cfb3a48cbcfd7638061f5e65f751a5f659394468ecb87"
+        },
+        {
+          "byte_count": 3093,
+          "path": "tests/fixtures/iteration2-validator-regression-manifest.json",
+          "sha256": "e8981177fcb22a0aadd437b64fcfc3733aa5df4b2f48012b8a4fcfcb90bff8c4"
+        },
+        {
+          "byte_count": 895,
+          "path": "docs/analysis/2026-12-06-series-uniform-revalidation.md",
+          "sha256": "d1e2520a4e83fdb2c7b0f0577a5ab536d85c8c7250e74c3cf0c24c01ba1a22b0"
+        }
+      ],
+      "element": "semantic_copy_consumer_validation",
+      "inventory_state": "established",
+      "reason": "round-7 lane-aware compatibility plus uniform re-validation for rounds 4-7 verified under the current structural validator suite",
+      "verification_layer": "consumer-validation",
+      "verification_status": "verified"
+    },
+    {
+      "digest_pins": [
+        {
+          "byte_count": 7338,
+          "path": "scripts/validate_suppression_provenance.py",
+          "sha256": "7ac6ef037cdc4281d45a8f3b1fc1eb659ebeaa90f5aed54f308689b96c27f4bb"
+        },
+        {
+          "byte_count": 4842,
+          "path": "evidence/suppression-provenance-coverage/v0.json",
+          "sha256": "8b43d3ce7b9dd148bca3bde5ca1c6293eaa84ffe33ebf465f8f351e0f6e8ab88"
+        },
+        {
+          "byte_count": 4737,
+          "path": "scripts/validate_suppression_provenance_coverage.py",
+          "sha256": "0bb9df171c0217555ebc3cf541f92775cad81e798f701092db69283ce47fa8f8"
+        }
+      ],
+      "element": "suppression_provenance",
+      "inventory_state": "partial",
+      "reason": "available suppression records are exhaustively coverage-indexed; original rationale evidence remains absent for all eight records and first execution governance input is absent",
+      "verification_layer": "governance",
+      "verification_status": "partial"
+    },
+    {
+      "digest_pins": [
+        {
+          "byte_count": 4792,
+          "path": "scripts/instrumentation_events.py",
+          "sha256": "4ffe797a13bac99a09672b0dd32ad62f1061b5d81c2eba09fe34b35bef6f9838"
+        },
+        {
+          "byte_count": 3841,
+          "path": "metrics/b5-instrumentation-coverage/v0.json",
+          "sha256": "542f1a70ff28405976a04a52e676b56cd477ee83b16db0fe998993e6a0c0a824"
+        },
+        {
+          "byte_count": 3972,
+          "path": "scripts/validate_b5_instrumentation_coverage.py",
+          "sha256": "83cdc275323cba39862d0e7fbf40c85b48741057dba99971aa50a27e246f172b"
+        }
+      ],
+      "element": "b5_instrumentation",
+      "inventory_state": "partial",
+      "reason": "consumer re-check span is instrumented; producer/pre-consumer spans are explicitly inventoried as uninstrumented because consumer-pilot lacks execution event bytes for those stages",
+      "verification_layer": "instrumentation",
+      "verification_status": "partial"
+    },
+    {
+      "digest_pins": [
+        {
+          "byte_count": 7356,
+          "path": "scripts/validate_clean_journey_fixture.py",
+          "sha256": "e36e99fb72f0479fb0ceb9d3350310ac31f530b790286107a6dc4e9ffb699b34"
+        },
+        {
+          "byte_count": 10647,
+          "path": "fixtures/t7-clean-journey-longitudinal/v0.json",
+          "sha256": "59d4ff03b6b2811e28b2fe60bb58855c1718c4ae8738585b6c99e04d91d3fdfc"
+        },
+        {
+          "byte_count": 5697,
+          "path": "scripts/validate_clean_journey_longitudinal_matrix.py",
+          "sha256": "7d5bde05575f3e85cbf8b7420d13be41f3e5f991308fd4efcce16bbfbd1fd5c0"
+        }
+      ],
+      "element": "clean_journey_fixtures",
+      "inventory_state": "partial",
+      "reason": "canonical T7 fifth fixture is embedded in a five-execution longitudinal matrix; pre-canonical rows are execution evidence rather than clean journeys and sixth execution remains not_established",
+      "verification_layer": "consumer-journey",
+      "verification_status": "partial"
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.v074-tag-decision-evidence-index/v0",
+  "source_inventory": "metrics/v074-release-readiness-inventory/v0.json"
+}
