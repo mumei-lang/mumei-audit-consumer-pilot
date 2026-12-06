@@ -1,0 +1,124 @@
+{
+  "arms": {
+    "first-A": {
+      "complete_71_cases_per_round": true,
+      "risk_rows": 0,
+      "rows": 355,
+      "rs01d05_fixed_on_risk": [],
+      "rs01d05_risk_rounds": [],
+      "scoped_false_alarm_rows": 0,
+      "unique_case_counts_by_round": {
+        "1": 71,
+        "2": 71,
+        "3": 71,
+        "4": 71,
+        "5": 71
+      },
+      "unique_ids_per_round": true
+    },
+    "first-B": {
+      "complete_71_cases_per_round": false,
+      "risk_rows": 5,
+      "rows": 354,
+      "rs01d05_fixed_on_risk": [
+        "refuted"
+      ],
+      "rs01d05_risk_rounds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "scoped_false_alarm_rows": 0,
+      "unique_case_counts_by_round": {
+        "1": 71,
+        "2": 71,
+        "3": 70,
+        "4": 71,
+        "5": 71
+      },
+      "unique_ids_per_round": true
+    },
+    "rep-A": {
+      "complete_71_cases_per_round": true,
+      "risk_rows": 2,
+      "rows": 355,
+      "rs01d05_fixed_on_risk": [
+        "inconclusive"
+      ],
+      "rs01d05_risk_rounds": [
+        4,
+        5
+      ],
+      "scoped_false_alarm_rows": 0,
+      "unique_case_counts_by_round": {
+        "1": 71,
+        "2": 71,
+        "3": 71,
+        "4": 71,
+        "5": 71
+      },
+      "unique_ids_per_round": true
+    },
+    "rep-B": {
+      "complete_71_cases_per_round": false,
+      "risk_rows": 5,
+      "rows": 354,
+      "rs01d05_fixed_on_risk": [
+        "refuted"
+      ],
+      "rs01d05_risk_rounds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "scoped_false_alarm_rows": 0,
+      "unique_case_counts_by_round": {
+        "1": 71,
+        "2": 71,
+        "3": 70,
+        "4": 71,
+        "5": 71
+      },
+      "unique_ids_per_round": true
+    }
+  },
+  "boundary": "independent byte and replay-row recomputation only; never implementation correctness, guardrail adequacy, precision, recall, false-alarm-zero outside the explicit row scope, approval, productivity, or outcome-quality evidence",
+  "checks": {
+    "arm_set": true,
+    "doc_digest": true,
+    "first_a_no_risk": true,
+    "first_b_detection_5of5": true,
+    "patch_digest": true,
+    "rep_a_rounds4_5_risk": true,
+    "rep_b_detection_5of5": true,
+    "replay_bytes": true,
+    "replay_digest": true,
+    "row_counts": true,
+    "scoped_false_alarms_zero": true
+  },
+  "coverage_7of71": {
+    "reason": "replay rows contain only round/id/verdict/fixed/bucket and no applicable-call marker from which the 7/71 structural coverage numerator can be recomputed",
+    "status": "not_byte_established"
+  },
+  "producer_doc_claims": {
+    "case_rows_354_per_arm_per_run_consistent": false,
+    "note": "rep-A and first-A contain 355 rows, while rep-B and first-B contain 354 rows",
+    "observed_rows_per_arm": {
+      "first-A": 355,
+      "first-B": 354,
+      "rep-A": 355,
+      "rep-B": 354
+    }
+  },
+  "producer_patch": {
+    "bytes": 212290,
+    "merge_commit": "a02ccac0",
+    "sha256": "873501959fc9256dd3cb468a9369e45ccc4f1e1613c495268437316a8c0e4c58"
+  },
+  "schema": "mumei-audit-consumer-pilot.callee-precondition-recheck/v0",
+  "zero_false_alarm_scope": "established only for risk rows in producer buckets both_right/false_positive; rep-A risk rows are bucket other and outside that scoped claim"
+}
