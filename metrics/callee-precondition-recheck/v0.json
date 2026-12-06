@@ -1,14 +1,23 @@
 {
   "arms": {
     "first-A": {
+      "complete_71_cases_per_round": true,
       "risk_rows": 0,
       "rows": 355,
       "rs01d05_fixed_on_risk": [],
       "rs01d05_risk_rounds": [],
       "scoped_false_alarm_rows": 0,
+      "unique_case_counts_by_round": {
+        "1": 71,
+        "2": 71,
+        "3": 71,
+        "4": 71,
+        "5": 71
+      },
       "unique_ids_per_round": true
     },
     "first-B": {
+      "complete_71_cases_per_round": false,
       "risk_rows": 5,
       "rows": 354,
       "rs01d05_fixed_on_risk": [
@@ -22,9 +31,17 @@
         5
       ],
       "scoped_false_alarm_rows": 0,
-      "unique_ids_per_round": false
+      "unique_case_counts_by_round": {
+        "1": 71,
+        "2": 71,
+        "3": 70,
+        "4": 71,
+        "5": 71
+      },
+      "unique_ids_per_round": true
     },
     "rep-A": {
+      "complete_71_cases_per_round": true,
       "risk_rows": 2,
       "rows": 355,
       "rs01d05_fixed_on_risk": [
@@ -35,9 +52,17 @@
         5
       ],
       "scoped_false_alarm_rows": 0,
+      "unique_case_counts_by_round": {
+        "1": 71,
+        "2": 71,
+        "3": 71,
+        "4": 71,
+        "5": 71
+      },
       "unique_ids_per_round": true
     },
     "rep-B": {
+      "complete_71_cases_per_round": false,
       "risk_rows": 5,
       "rows": 354,
       "rs01d05_fixed_on_risk": [
@@ -51,7 +76,14 @@
         5
       ],
       "scoped_false_alarm_rows": 0,
-      "unique_ids_per_round": false
+      "unique_case_counts_by_round": {
+        "1": 71,
+        "2": 71,
+        "3": 70,
+        "4": 71,
+        "5": 71
+      },
+      "unique_ids_per_round": true
     }
   },
   "boundary": "independent byte and replay-row recomputation only; never implementation correctness, guardrail adequacy, precision, recall, false-alarm-zero outside the explicit row scope, approval, productivity, or outcome-quality evidence",

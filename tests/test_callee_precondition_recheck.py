@@ -9,6 +9,8 @@ def build(tmp_path,mutate=None):
 def test_valid():assert v.validate(ROOT,ROOT/'metrics/callee-precondition-recheck/v0.json')['outcome']=='verified'
 def test_inventory():x=v.validate(ROOT,ROOT/'metrics/callee-precondition-recheck/v0.json');assert x['inventory']['coverage_7of71']=='not_byte_established' and x['inventory']['checks']==11
 def test_doc_count_gap_recorded():x=json.loads((ROOT/'metrics/callee-precondition-recheck/v0.json').read_text());assert x['producer_doc_claims']['case_rows_354_per_arm_per_run_consistent'] is False and x['producer_doc_claims']['observed_rows_per_arm']['rep-A']==355
+def test_unique_ids_semantics():
+ x=json.loads((ROOT/'metrics/callee-precondition-recheck/v0.json').read_text());assert x['arms']['rep-B']['unique_ids_per_round'] is True and x['arms']['rep-B']['complete_71_cases_per_round'] is False and x['arms']['rep-B']['unique_case_counts_by_round']['3']==70
 def test_detection_rows():x=json.loads((ROOT/'metrics/callee-precondition-recheck/v0.json').read_text());assert x['arms']['rep-B']['rs01d05_risk_rounds']==[1,2,3,4,5] and x['arms']['first-B']['rs01d05_fixed_on_risk']==['refuted']
 def test_scoped_false_alarms():x=json.loads((ROOT/'metrics/callee-precondition-recheck/v0.json').read_text());assert sum(a['scoped_false_alarm_rows'] for a in x['arms'].values())==0
 def test_mutation(tmp_path):
