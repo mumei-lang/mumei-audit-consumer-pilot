@@ -11,6 +11,43 @@ def strict(p,pr):
   return o
  try:return json.loads(p.read_text(),object_pairs_hook=h)
  except Exception:pr.append('strict json unreadable')
+
+def round7_expected(repo):
+ import re
+ root=repo/'evidence/iteration2-real-bundles/round7'
+ lanes={};tiers={}
+ for lane in ('protection','naturalistic'):
+  total=res=0
+  for cohort in ('training','held_out','auxiliary','confirmatory'):
+   rp=root/lane/f'report.{cohort}.json'
+   if rp.exists():
+    rows=json.loads(rp.read_text()).get('rows',[]);total+=len(rows);res+=sum(1 for r in rows if r.get('classification')=='false_acceptance_resolution')
+  lanes[lane]=(res,total,res/total if total else None)
+ text=(root/'round7-measurement-report.md').read_text()
+ counts={lane:{} for lane in lanes}
+ for line in text.splitlines():
+  m=re.match(r'^\| (baseline-copy-byte-identical|baseline-copy-normalized|exemplar-copy-shaped|other|alpha-renamed semantic copy) \| (\d+) \| (\d+) \|$',line)
+  if m:
+   counts['protection'][m.group(1)]=int(m.group(2));counts['naturalistic'][m.group(1)]=int(m.group(3))
+ for lane,cs in counts.items(): tiers[lane]=(cs,sum(cs.values()))
+ return lanes,tiers
+
+def check_round7(repo,d,pr):
+ try:res,copy=round7_expected(repo)
+ except Exception:pr.append('round-7 metric source evidence unreadable');return
+ m=next((x for x in d.get('metrics',[]) if isinstance(x,dict) and x.get('round_id')=='round-7'),{})
+ rr=(m.get('resolution_rate') or {}).get('lanes') or {}
+ for lane,(resolved,measured,rate) in res.items():
+  got=rr.get(lane) or {}
+  if got.get('resolved_rows')!=resolved or got.get('measured_rows')!=measured or got.get('rate')!=rate:pr.append(f'round-7 resolution {lane} mismatch')
+ cc=(m.get('copy_tier_distribution') or {}).get('lanes') or {}
+ for lane,(counts,measured) in copy.items():
+  got=cc.get(lane) or {}
+  if got.get('counts')!=counts or got.get('measured_rows')!=measured:pr.append(f'round-7 copy tier {lane} mismatch')
+  else:
+   for k,v in counts.items():
+    if (got.get('distribution') or {}).get(k)!=(v/measured if measured else None):pr.append(f'round-7 copy tier {lane} distribution mismatch')
+
 def validate(repo,p):
  pr=[];d=strict(p,pr)
  if not isinstance(d,dict):return out(pr)
@@ -30,10 +67,15 @@ def validate(repo,p):
     if v['state']=='established':
      vals=[]
      if 'rate' in v:vals=[v['rate']]
-     if 'lanes' in v:vals=[x.get('rate') for x in v['lanes'].values()]
-     if not vals or any(not isinstance(x,(int,float)) or x<0 or x>1 for x in vals):pr.append(f'{m["round_id"]}.{f} established rate invalid')
+     if 'lanes' in v and f!='copy_tier_distribution':vals=[x.get('rate') for x in v['lanes'].values()]
+     if not vals and f!='copy_tier_distribution':pr.append(f'{m["round_id"]}.{f} established rate missing')
+     if any(not isinstance(x,(int,float)) or x<0 or x>1 for x in vals):pr.append(f'{m["round_id"]}.{f} established rate invalid')
+     if f=='copy_tier_distribution' and 'lanes' in v:
+      for lane,lv in v['lanes'].items():
+       if not isinstance(lv.get('counts'),dict) or not isinstance(lv.get('distribution'),dict) or not isinstance(lv.get('measured_rows'),int):pr.append(f'{m["round_id"]}.{f}.{lane} distribution shape invalid')
   if set(ids)!=ROUNDS:pr.append('round coverage mismatch')
  if 'never correctness' not in d.get('boundary',''):pr.append('boundary insufficient')
+ if not pr and any((m.get('resolution_rate') or {}).get('state')=='established' or (m.get('copy_tier_distribution') or {}).get('state')=='established' for m in ms if isinstance(m,dict)):check_round7(repo,d,pr)
  return out(pr)
 def out(pr):return {'schema':'mumei-audit-consumer-pilot.spec-exit-metrics-validation/v0','outcome':'verified' if not pr else 'not_established','problems':pr,'boundary':'metric structure only; never correctness, adequacy, approval, measurement truth, or outcome-quality evidence'}
 def main():
