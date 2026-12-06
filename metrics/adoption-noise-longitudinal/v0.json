@@ -1,0 +1,37 @@
+{
+  "schema": "mumei-audit-consumer-pilot.adoption-noise-longitudinal/v0",
+  "policy": "threshold_free_longitudinal_reporting",
+  "executions": [
+    {
+      "execution": "t7-third",
+      "freshness_gate": {
+        "state": "not_established",
+        "reason": "freshness validation missing"
+      },
+      "ordering_deviation_count": 0,
+      "trigger_fallback_used": false,
+      "source_root": "evidence/t7-third-execution/raw"
+    },
+    {
+      "execution": "t7-fourth",
+      "freshness_gate": {
+        "state": "not_established",
+        "reason": "freshness validation missing"
+      },
+      "ordering_deviation_count": 0,
+      "trigger_fallback_used": false,
+      "source_root": "evidence/t7-fourth-execution/raw"
+    },
+    {
+      "execution": "t7-fifth",
+      "freshness_gate": {
+        "state": "established",
+        "outcome": "verified"
+      },
+      "ordering_deviation_count": 1,
+      "trigger_fallback_used": true,
+      "source_root": "evidence/t7-fifth-execution/raw"
+    }
+  ],
+  "boundary": "longitudinal process aggregation only; no thresholds and never correctness, adequacy, approval, adoption success, productivity, semantic equivalence, lane reliability, operational success, or outcome-quality evidence"
+}

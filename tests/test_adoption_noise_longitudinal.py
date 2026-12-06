@@ -1,0 +1,13 @@
+import json
+from pathlib import Path
+from scripts.validate_adoption_noise_longitudinal import validate
+R=Path(__file__).resolve().parents[1];M=R/'metrics/adoption-noise-longitudinal/v0.json'
+def test_committed():assert validate(R,M)['outcome']=='verified',validate(R,M)
+def var(tmp_path,fn):
+ d=json.loads(M.read_text());fn(d);p=tmp_path/'m.json';p.write_text(json.dumps(d));return validate(R,p)
+def test_exact_keys(tmp_path):assert var(tmp_path,lambda d:d.update(x=1))['outcome']=='not_established'
+def test_count(tmp_path):assert var(tmp_path,lambda d:d['executions'].pop())['outcome']=='not_established'
+def test_bad_count(tmp_path):assert var(tmp_path,lambda d:d['executions'][0].update(ordering_deviation_count=-1))['outcome']=='not_established'
+def test_bad_freshness(tmp_path):assert var(tmp_path,lambda d:d['executions'][0].update(freshness_gate={'state':'bad'}))['outcome']=='not_established'
+def test_threshold_policy(tmp_path):assert var(tmp_path,lambda d:d.update(policy='thresholded'))['outcome']=='not_established'
+def test_boundary(tmp_path):assert var(tmp_path,lambda d:d.update(boundary='x'))['outcome']=='not_established'
