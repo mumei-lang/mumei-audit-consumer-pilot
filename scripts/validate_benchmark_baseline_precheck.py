@@ -13,7 +13,9 @@ def strict_bytes(b):
 def strict(p):return strict_bytes(p.read_bytes())
 def sha(p):b=p.read_bytes();return hashlib.sha256(b).hexdigest(),len(b)
 def compute(repo):
- base=repo/'evidence/benchmark-recheck-preparation';pin=strict(base/'PINNED_SOURCE.json');problems=[];by={x['path']:x for x in pin['files']}
+ base=repo/'evidence/benchmark-recheck-preparation';pin=strict(base/'PINNED_SOURCE.json');problems=[];pin_paths=[x['path'] for x in pin['files']]
+ if len(pin_paths)!=len(set(pin_paths)):problems.append('duplicate pinned source path')
+ by={x['path']:x for x in pin['files']}
  for path,x in by.items():
   p=base/path
   if not p.is_file():problems.append(f'missing vendored file {path}');continue

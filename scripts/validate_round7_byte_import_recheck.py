@@ -16,7 +16,9 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def blob(p):
  b=p.read_bytes();return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
 def pin_problems(root):
- p=[];base=root/R;pin=js(base/'PINNED_SOURCE.json');exp={x['path']:x for x in pin.get('files',[])};act={str(x.relative_to(base)):x for x in base.rglob('*') if x.is_file() and x.name!='PINNED_SOURCE.json'}
+ p=[];base=root/R;pin=js(base/'PINNED_SOURCE.json');pin_paths=[x['path'] for x in pin.get('files',[])]
+ if len(pin_paths)!=len(set(pin_paths)):p.append('duplicate pinned source path')
+ exp={x['path']:x for x in pin.get('files',[])};act={str(x.relative_to(base)):x for x in base.rglob('*') if x.is_file() and x.name!='PINNED_SOURCE.json'}
  for x in sorted(set(exp)^set(act)):p.append('pin coverage mismatch '+x)
  for x in sorted(set(exp)&set(act)):
   b=act[x].read_bytes()

@@ -15,6 +15,8 @@ def cnt(run,outcome,key):return sum(1 for x in run if x[key]['outcome']==outcome
 def freq(d,case):return sum(1 for run in d['runs'] for x in run if x['id']==case and x['buggy']['outcome']=='proven')
 def compute(repo):
  root=repo/BASE;problems=[];pin=strict(root/'PINNED_SOURCE.json')
+ pin_paths=[x['path'] for x in pin['files']]
+ if len(pin_paths)!=len(set(pin_paths)):problems.append('duplicate pinned source path')
  for x in pin['files']:
   p=root/x['path'];b=p.read_bytes() if p.is_file() else b''
   if not p.is_file():problems.append('missing '+x['path'])

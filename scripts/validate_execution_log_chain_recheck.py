@@ -28,14 +28,18 @@ def producer_table(root):
  return rows
 
 def pin_check(root):
- p=[];base=root/R;pin=js(base/'PINNED_SOURCE.json');exp={x['path']:x for x in pin.get('files',[])};act={str(x.relative_to(base)):x for d in ('producer-docs','producer-scripts') for x in (base/d).rglob('*') if x.is_file()}
+ p=[];base=root/R;pin=js(base/'PINNED_SOURCE.json');pin_paths=[x['path'] for x in pin.get('files',[])]
+ if len(pin_paths)!=len(set(pin_paths)):p.append('duplicate pinned source path')
+ exp={x['path']:x for x in pin.get('files',[])};act={str(x.relative_to(base)):x for d in ('producer-docs','producer-scripts') for x in (base/d).rglob('*') if x.is_file()}
  for x in sorted(set(exp)^set(act)):p.append('pin coverage mismatch '+x)
  for x in sorted(set(exp)&set(act)):
   b=act[x].read_bytes()
   if exp[x].get('sha256')!=hashlib.sha256(b).hexdigest() or exp[x].get('byte_count')!=len(b):p.append('pin digest mismatch '+x)
  return p
 def lane_scan(root,relpath,expected_events,producer_absent,expected_closure):
- base=root/B/relpath;gen=js(base/'generation_evidence.json');meas=js(base/'measurement_manifest.json');fr=js(base/'freeze_handoff.json');pin=js(base/'PINNED_SOURCE.json');pm={x['path']:x.get('sha256') for x in pin.get('files',[])}
+ base=root/B/relpath;gen=js(base/'generation_evidence.json');meas=js(base/'measurement_manifest.json');fr=js(base/'freeze_handoff.json');pin=js(base/'PINNED_SOURCE.json');pin_paths=[x['path'] for x in pin.get('files',[])]
+ if len(pin_paths)!=len(set(pin_paths)):raise ValueError('duplicate pinned source path')
+ pm={x['path']:x.get('sha256') for x in pin.get('files',[])}
  source_names=['freeze_handoff.json','generation_evidence.json','measurement_manifest.json'];source_checks={rel:pm.get(rel)==sha(base/rel) for rel in source_names};source_pin={'checked_files':source_names,'matches':sum(source_checks.values()),'total':len(source_names),'complete':all(source_checks.values())}
  rows=gen.get('row_artifact_chain') or [];access=meas.get('artifact_access_log') or []
  refs=[{'reference':fr.get('manifest_reference'),'sha256':fr.get('manifest_digest'),'role':'freeze_manifest'}]

@@ -14,7 +14,9 @@ def js(p):
 def git_blob_sha(p):
  b=p.read_bytes();return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
 def scan(root):
- problems=[];base=root/R;pin=js(base/'PINNED_SOURCE.json');exp={x['path']:x for x in pin.get('files',[])};act={str(x.relative_to(base)):x for x in base.rglob('*') if x.is_file() and x.name!='PINNED_SOURCE.json'}
+ problems=[];base=root/R;pin=js(base/'PINNED_SOURCE.json');pin_paths=[x['path'] for x in pin.get('files',[])]
+ if len(pin_paths)!=len(set(pin_paths)):problems.append('duplicate pinned source path')
+ exp={x['path']:x for x in pin.get('files',[])};act={str(x.relative_to(base)):x for x in base.rglob('*') if x.is_file() and x.name!='PINNED_SOURCE.json'}
  for x in sorted(set(exp)^set(act)):problems.append('pin coverage mismatch '+x)
  for x in sorted(set(exp)&set(act)):
   b=act[x].read_bytes()

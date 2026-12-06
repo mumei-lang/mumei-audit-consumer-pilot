@@ -112,6 +112,9 @@ on:
       - metrics/lane-c-round2-recheck/**
       - docs/analysis/2026-12-06-lane-c-round2-consumer-recheck.md
       - scripts/validate_audit_lane_ux_recheck.py
+      - scripts/validate_benchmark_baseline_precheck.py
+      - scripts/validate_lane_c_llm_remeasurement_recheck.py
+      - scripts/validate_llm_contract_remeasurement_recheck.py
       - scripts/validate_replay_sidecar_recheck.py
       - scripts/validate_execution_log_chain_recheck.py
       - evidence/execution-log-chain-recheck/**
@@ -201,6 +204,7 @@ jobs:
           tests/test_migration_readiness_evolution_profile.py
           tests/test_llm_contract_remeasurement_recheck.py
           tests/test_benchmark_baseline_precheck.py
+          tests/test_json_pin_duplicate_hardening.py
           tests/test_digest_pin_recheck_744.py
           tests/test_lane_c_llm_remeasurement_recheck.py
           tests/test_lane_c_round2_recheck.py
