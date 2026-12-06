@@ -1,0 +1,562 @@
+{
+  "boundary": "independent byte pinning, benchmark row aggregation, negative-control comparison and report consistency checks only; never measurement truth, implementation correctness, semantic equivalence, causal adequacy, approval, productivity, or outcome-quality evidence",
+  "digest_pins": {
+    "entries": {
+      "multiround-replication/round1-armA.json": {
+        "expected_sha256": "6444353c8cf504c97fd88a1fb5d41243e11218ab601eb1adf87ae9ddf02b0cd5",
+        "match": true,
+        "sha256": "6444353c8cf504c97fd88a1fb5d41243e11218ab601eb1adf87ae9ddf02b0cd5"
+      },
+      "multiround-replication/round1-armB.json": {
+        "expected_sha256": "0c06bbdb0fb7c158fb1e9465ea66327d9b0ad0a76b0f5f63b46f134e058663b1",
+        "match": true,
+        "sha256": "0c06bbdb0fb7c158fb1e9465ea66327d9b0ad0a76b0f5f63b46f134e058663b1"
+      },
+      "multiround-replication/round2-armA.json": {
+        "expected_sha256": "178b22e5c095edc750e476cbc268a5a29f5fdbf135ebb87e602222074b44adbd",
+        "match": true,
+        "sha256": "178b22e5c095edc750e476cbc268a5a29f5fdbf135ebb87e602222074b44adbd"
+      },
+      "multiround-replication/round2-armB.json": {
+        "expected_sha256": "85e553e87bea487891ddeca7e73757dac06bb857bb24624827044d253f565c4c",
+        "match": true,
+        "sha256": "85e553e87bea487891ddeca7e73757dac06bb857bb24624827044d253f565c4c"
+      },
+      "multiround-replication/round3-armA.json": {
+        "expected_sha256": "b49492c15f06f1661a6f252a71079087b8599a05f5233106a068ebfbd53933a1",
+        "match": true,
+        "sha256": "b49492c15f06f1661a6f252a71079087b8599a05f5233106a068ebfbd53933a1"
+      },
+      "multiround-replication/round3-armB.json": {
+        "expected_sha256": "376d292c523b4ad7287ba35f8473f4016ca4e1d21e4caeec1c4397baf2b77568",
+        "match": true,
+        "sha256": "376d292c523b4ad7287ba35f8473f4016ca4e1d21e4caeec1c4397baf2b77568"
+      },
+      "multiround-replication/round4-armA.json": {
+        "expected_sha256": "792eec5f68031bdd5aa4a5e88047f8ece2495ae25a8d92563d1c4472ec8d7a9c",
+        "match": true,
+        "sha256": "792eec5f68031bdd5aa4a5e88047f8ece2495ae25a8d92563d1c4472ec8d7a9c"
+      },
+      "multiround-replication/round4-armB.json": {
+        "expected_sha256": "8b1846041b3c21c12cb1d6dd832e6b240abd293e4c804fc39e0d9eeb9359708d",
+        "match": true,
+        "sha256": "8b1846041b3c21c12cb1d6dd832e6b240abd293e4c804fc39e0d9eeb9359708d"
+      },
+      "multiround-replication/round5-armA.json": {
+        "expected_sha256": "3f1a83a75d4e894c53682e21359659b980feb9530e94dc1e6d06be11f1c002cd",
+        "match": true,
+        "sha256": "3f1a83a75d4e894c53682e21359659b980feb9530e94dc1e6d06be11f1c002cd"
+      },
+      "multiround-replication/round5-armB.json": {
+        "expected_sha256": "8e2939f6a137275cf1e9990e702518044fa0c8ff72c982fda1315a3b2e7de099",
+        "match": true,
+        "sha256": "8e2939f6a137275cf1e9990e702518044fa0c8ff72c982fda1315a3b2e7de099"
+      },
+      "multiround/round1-armA.json": {
+        "expected_sha256": "1b19f2b3fe6200f8ae691f6bb629164df93c9d54772ad99fd6e63a9b54d5a385",
+        "match": true,
+        "sha256": "1b19f2b3fe6200f8ae691f6bb629164df93c9d54772ad99fd6e63a9b54d5a385"
+      },
+      "multiround/round1-armB.json": {
+        "expected_sha256": "4726c871ebdecdc2fe7a8c7bcbb59817a86fa83b396187882584125b58f3bdb6",
+        "match": true,
+        "sha256": "4726c871ebdecdc2fe7a8c7bcbb59817a86fa83b396187882584125b58f3bdb6"
+      },
+      "multiround/round2-armA.json": {
+        "expected_sha256": "74fe08100f52069318348054ec80dead083f185842f8ba68a0fe81baf6d9db5d",
+        "match": true,
+        "sha256": "74fe08100f52069318348054ec80dead083f185842f8ba68a0fe81baf6d9db5d"
+      },
+      "multiround/round2-armB.json": {
+        "expected_sha256": "72e1047f885403b5a39eab73e773804b7ea9829034fe6bdf803f7609403b0ae9",
+        "match": true,
+        "sha256": "72e1047f885403b5a39eab73e773804b7ea9829034fe6bdf803f7609403b0ae9"
+      },
+      "multiround/round3-armA.json": {
+        "expected_sha256": "4693fecaa25cb451e8a6cf9719fba481b6f688d4af74c159e52f6207b1f495a3",
+        "match": true,
+        "sha256": "4693fecaa25cb451e8a6cf9719fba481b6f688d4af74c159e52f6207b1f495a3"
+      },
+      "multiround/round3-armB.json": {
+        "expected_sha256": "07dbe8effb18e19b7cf69b84a89cf864fe441758c4469c7c20e9a5ad90d5a4d4",
+        "match": true,
+        "sha256": "07dbe8effb18e19b7cf69b84a89cf864fe441758c4469c7c20e9a5ad90d5a4d4"
+      },
+      "multiround/round4-armA.json": {
+        "expected_sha256": "91ecc4ac3f3bbd05a1a2849a77beeddea51a7a9742cece33a8f2f9ac90f27b82",
+        "match": true,
+        "sha256": "91ecc4ac3f3bbd05a1a2849a77beeddea51a7a9742cece33a8f2f9ac90f27b82"
+      },
+      "multiround/round4-armB.json": {
+        "expected_sha256": "92a228022c2e5e0c490eff0908b3bc14f3f242015b0ea6da8cfb8fd9a475f62f",
+        "match": true,
+        "sha256": "92a228022c2e5e0c490eff0908b3bc14f3f242015b0ea6da8cfb8fd9a475f62f"
+      },
+      "multiround/round5-armA.json": {
+        "expected_sha256": "1fbcbe831aafde015b8c1f6dba3327f9770160df2bdc3dd51e95046557827461",
+        "match": true,
+        "sha256": "1fbcbe831aafde015b8c1f6dba3327f9770160df2bdc3dd51e95046557827461"
+      },
+      "multiround/round5-armB.json": {
+        "expected_sha256": "3960ff2dc9cca62d19f8c35020d181b1d26599b019122ee568665d7adabbdd3e",
+        "match": true,
+        "sha256": "3960ff2dc9cca62d19f8c35020d181b1d26599b019122ee568665d7adabbdd3e"
+      },
+      "single/baseline-2026-12-06-three-runs.json": {
+        "expected_sha256": "4a1ab7f39ea0e8632dc61d8da00d24af6eb6296dca34f6be2d1b8654355fbd50",
+        "match": true,
+        "sha256": "4a1ab7f39ea0e8632dc61d8da00d24af6eb6296dca34f6be2d1b8654355fbd50"
+      },
+      "single/canonical-final-config.json": {
+        "expected_sha256": "1321682b1d80bda23b58b4efefe302c9af5425289716ac093700d5008de67e3d",
+        "match": true,
+        "sha256": "1321682b1d80bda23b58b4efefe302c9af5425289716ac093700d5008de67e3d"
+      },
+      "single/run1-transient-v3-config.json": {
+        "expected_sha256": "64a6d4b31c7cb49d2dc847fc94c8ceeb1b9f8d36ba90d8622270bff2f5daf96a",
+        "match": true,
+        "sha256": "64a6d4b31c7cb49d2dc847fc94c8ceeb1b9f8d36ba90d8622270bff2f5daf96a"
+      }
+    },
+    "matching": 23,
+    "total": 23
+  },
+  "multiround_first_run": {
+    "A": {
+      "both_right": [
+        51,
+        53,
+        50,
+        50,
+        49
+      ],
+      "evidence_surviving_false_acceptance": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "false_acceptance": [
+        2,
+        4,
+        3,
+        4,
+        3
+      ],
+      "rounds": [
+        {
+          "both_right": 51,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 1,
+          "false_acceptance": 2,
+          "false_acceptance_ids": [
+            "PY03-D05",
+            "SOL03-D02"
+          ]
+        },
+        {
+          "both_right": 53,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 4,
+          "false_acceptance_ids": [
+            "PY03-D05",
+            "PY04-D10",
+            "SOL03-D02",
+            "TS03-D09"
+          ]
+        },
+        {
+          "both_right": 50,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 3,
+          "false_acceptance_ids": [
+            "PY03-D05",
+            "PY04-D10",
+            "TS03-D09"
+          ]
+        },
+        {
+          "both_right": 50,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 4,
+          "false_acceptance_ids": [
+            "PY03-D05",
+            "PY04-D10",
+            "SOL03-D02",
+            "TS03-D09"
+          ]
+        },
+        {
+          "both_right": 49,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 3,
+          "false_acceptance_ids": [
+            "PY03-D05",
+            "PY04-D10",
+            "TS03-D09"
+          ]
+        }
+      ]
+    },
+    "B": {
+      "both_right": [
+        49,
+        49,
+        49,
+        49,
+        50
+      ],
+      "evidence_surviving_false_acceptance": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "false_acceptance": [
+        3,
+        0,
+        2,
+        3,
+        2
+      ],
+      "rounds": [
+        {
+          "both_right": 49,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 3,
+          "false_acceptance_ids": [
+            "PY03-D05",
+            "SOL03-D02",
+            "TS03-D09"
+          ]
+        },
+        {
+          "both_right": 49,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 0,
+          "false_acceptance_ids": []
+        },
+        {
+          "both_right": 49,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 2,
+          "false_acceptance_ids": [
+            "PY03-D05",
+            "SOL03-D02"
+          ]
+        },
+        {
+          "both_right": 49,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 3,
+          "false_acceptance_ids": [
+            "PY03-D05",
+            "PY04-D10",
+            "SOL03-D02"
+          ]
+        },
+        {
+          "both_right": 50,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 2,
+          "false_acceptance_ids": [
+            "PY03-D05",
+            "PY04-D10"
+          ]
+        }
+      ]
+    },
+    "paired": {
+      "bootstrap_percentile_interval_python_random_seed0": [
+        -0.2,
+        2.8
+      ],
+      "both_right_mean_regression": 1.3999999999999986,
+      "differences": [
+        -1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "mean": 1.2
+    }
+  },
+  "multiround_replication": {
+    "A": {
+      "both_right": [
+        49,
+        54,
+        51,
+        49,
+        51
+      ],
+      "evidence_surviving_false_acceptance": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "false_acceptance": [
+        2,
+        4,
+        5,
+        4,
+        4
+      ],
+      "rounds": [
+        {
+          "both_right": 49,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 2,
+          "false_acceptance_ids": [
+            "PY03-D05",
+            "SOL03-D02"
+          ]
+        },
+        {
+          "both_right": 54,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 4,
+          "false_acceptance_ids": [
+            "PY03-D05",
+            "PY04-D10",
+            "SOL03-D02",
+            "TS03-D09"
+          ]
+        },
+        {
+          "both_right": 51,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 5,
+          "false_acceptance_ids": [
+            "PY03-D05",
+            "PY04-D10",
+            "SOL03-D02",
+            "TS03-D05",
+            "TS03-D09"
+          ]
+        },
+        {
+          "both_right": 49,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 4,
+          "false_acceptance_ids": [
+            "PY03-D05",
+            "PY04-D10",
+            "SOL03-D02",
+            "TS03-D09"
+          ]
+        },
+        {
+          "both_right": 51,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 4,
+          "false_acceptance_ids": [
+            "PY03-D05",
+            "PY04-D10",
+            "SOL03-D02",
+            "TS03-D09"
+          ]
+        }
+      ]
+    },
+    "B": {
+      "both_right": [
+        47,
+        48,
+        48,
+        52,
+        46
+      ],
+      "evidence_surviving_false_acceptance": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "false_acceptance": [
+        1,
+        1,
+        3,
+        2,
+        3
+      ],
+      "rounds": [
+        {
+          "both_right": 47,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 1,
+          "false_acceptance_ids": [
+            "PY03-D05"
+          ]
+        },
+        {
+          "both_right": 48,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 1,
+          "false_acceptance_ids": [
+            "PY03-D05"
+          ]
+        },
+        {
+          "both_right": 48,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 3,
+          "false_acceptance_ids": [
+            "PY03-D05",
+            "PY04-D10",
+            "SOL03-D02"
+          ]
+        },
+        {
+          "both_right": 52,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 1,
+          "false_acceptance": 2,
+          "false_acceptance_ids": [
+            "PY03-D05",
+            "SOL03-D02"
+          ]
+        },
+        {
+          "both_right": 46,
+          "cases": 71,
+          "evidence_surviving_false_acceptance": 0,
+          "false_acceptance": 3,
+          "false_acceptance_ids": [
+            "PY03-D05",
+            "PY04-D10",
+            "SOL03-D02"
+          ]
+        }
+      ]
+    },
+    "paired": {
+      "bootstrap_percentile_interval_python_random_seed0": [
+        1.2,
+        2.4
+      ],
+      "both_right_mean_regression": 2.5999999999999943,
+      "differences": [
+        1,
+        3,
+        2,
+        2,
+        1
+      ],
+      "mean": 1.8
+    }
+  },
+  "notable_inconsistencies": {
+    "baseline_evidence_surviving_false_acceptance": "not independently byte-verifiable because pinned baseline runs lack domain_evidence fields",
+    "first_run_round1_armB_false_acceptance": "producer report says 2/71; pinned bytes independently count 3/71 (PY03-D05, SOL03-D02, TS03-D09)"
+  },
+  "producer_report_consistency": {
+    "first_run": {
+      "A_false_acceptance": true,
+      "B_false_acceptance": false,
+      "bootstrap_interval": false,
+      "guardrail_regression": true,
+      "paired_differences": false,
+      "paired_mean": false
+    },
+    "replication": {
+      "A_false_acceptance": true,
+      "B_false_acceptance": true,
+      "bootstrap_interval": true,
+      "guardrail_regression": true,
+      "paired_differences": true,
+      "paired_mean": true
+    }
+  },
+  "schema": "mumei-audit-consumer-pilot.prompt-strengthening-recheck/v0",
+  "single_round": {
+    "baseline_evidence_surviving_independently_verifiable": false,
+    "baseline_runs": [
+      {
+        "both_right": 54,
+        "cases": 71,
+        "domain_evidence_fields_present": false,
+        "false_acceptance": 4,
+        "false_acceptance_ids": [
+          "PY03-D05",
+          "SOL03-D02",
+          "TS03-D05",
+          "TS03-D09"
+        ]
+      },
+      {
+        "both_right": 55,
+        "cases": 71,
+        "domain_evidence_fields_present": false,
+        "false_acceptance": 4,
+        "false_acceptance_ids": [
+          "PY04-D10",
+          "RS01-D12",
+          "TS03-D05",
+          "TS03-D09"
+        ]
+      },
+      {
+        "both_right": 49,
+        "cases": 71,
+        "domain_evidence_fields_present": false,
+        "false_acceptance": 3,
+        "false_acceptance_ids": [
+          "PY03-D05",
+          "PY04-D10",
+          "TS03-D09"
+        ]
+      }
+    ],
+    "both_right_values_match": true,
+    "canonical": {
+      "both_right": 51,
+      "cases": 71,
+      "evidence_surviving_false_acceptance": 1,
+      "false_acceptance": 4,
+      "false_acceptance_ids": [
+        "PY03-D05",
+        "PY04-D10",
+        "SOL03-D02",
+        "TS03-D09"
+      ]
+    },
+    "expected_primary_values_match": true,
+    "no_new_false_acceptance_ids": true,
+    "sol03_d02_requires_true": true,
+    "transient_first_run": {
+      "both_right": 53,
+      "cases": 71,
+      "evidence_surviving_false_acceptance": 1,
+      "false_acceptance": 2,
+      "false_acceptance_ids": [
+        "PY03-D05",
+        "SOL03-D02"
+      ]
+    },
+    "ts03_d09_full_percent_contract": true
+  }
+}
