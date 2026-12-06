@@ -14,6 +14,7 @@ This analysis extends the producer rounds-1–7 series analysis with consumer ve
 3. **Copy-shape/resolution anti-correlation direction** — rounds 4–7 consistently associated copy-shaped candidates with non-resolution. Exact rates are not pooled across era, cohort, or instrument changes.
 4. **Consumer-verified instrument closure rounds 4–7** — consumer validators verified structural evidence layers and caught real packaging/schema defects in earlier rounds. This is process/instrument evidence only.
 5. **Round-6/7 structural chain** — 15 defect ids and all 75 round-6 row objects are exactly preserved in each round-7 lane, with run 6/7 extension rows only. This supports chain traceability, not specimen correctness.
+6. **Round-index and uniform re-validation foundation** — rounds 1–5 index fields now recompute from vendored bytes, round-6 byte-expression copying is machine-pinned as 1/31, and the current unified validator suite verifies rounds 4–7 structural evidence layers. This strengthens evidence-chain confidence without changing the empirical closure claims.
 
 ## Epistemic-class accounting
 
@@ -25,7 +26,7 @@ This analysis extends the producer rounds-1–7 series analysis with consumer ve
 | zero-cohort protection-lane measurement power | not_established | refusal prevents measurement rows |
 | specimen-intrinsic versus instruction-driven refusal decomposition | partial | visible structure, no causal decomposition |
 | strictness ceiling composition | not_established | specimen difficulty, generation capability, and guidance quality are not separated |
-| byte-tier cross-era comparison | partial | round-7 byte tier machine-pinned; round-6 byte tier not machine-pinned in consumer vendored evidence |
+| byte-tier cross-era comparison | partial | round-6 byte-expression 1/31 and round-7 byte tiers are machine-pinned; rounds 1-5 copy-tier labels remain unpinned |
 | outcome correctness/quality | out_of_scope | never measured by these artifacts |
 
 ## Power and comparability limitations
@@ -40,7 +41,7 @@ For v0.7.4 readiness, the series supplies a mature measurement instrument and se
 
 1. Can protection-lane measurement power be improved without weakening the prohibition or creating specimen-targeting loopholes?
 2. Can refusal be decomposed into instruction-driven and specimen-intrinsic components without outcome-quality inference?
-3. Can byte-tier series continuity be machine-pinned for round-6 and earlier rounds without rewriting historical evidence?
+3. Can byte-tier or copy-tier series continuity be machine-pinned for rounds 1–5 without rewriting historical evidence? Round 6 is now machine-pinned as byte-expression identity only.
 4. How many weekly/longitudinal repetitions are sufficient for operational noise assessment? No threshold is currently justified.
 5. Which registry/provenance gaps are required for the user's v0.7.4 tag decision versus explicitly out of scope?
 
