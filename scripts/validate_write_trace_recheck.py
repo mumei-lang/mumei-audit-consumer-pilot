@@ -53,7 +53,7 @@ def validate(repo,artifact):
  except Exception as x:return {'outcome':'not_established','problems':['vendored evidence unreadable: '+type(x).__name__]}
  pr=list(ip)
  if not exact(d,e):pr.append('independent recomputation mismatch')
- return {'schema':'mumei-audit-consumer-pilot.write-trace-recheck-validation/v0','outcome':'verified' if not pr else 'not_established','problems':pr,'inventory':{'checks':sum(e['checks'].values()),'file_count':e['inventory']['file_count'],'replay_cases':len(e['inventory']['verdict_distribution'])},'boundary':e['boundary']}
+ return {'schema':'mumei-audit-consumer-pilot.write-trace-recheck-validation/v0','outcome':'verified' if not pr else 'not_established','problems':pr,'inventory':{'checks':sum(e['checks'].values()),'file_count':e['inventory']['file_count'],'replay_cases':e['inventory']['extracted_records']},'boundary':e['boundary']}
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('repo',type=Path);ap.add_argument('artifact',type=Path);a=ap.parse_args();print(json.dumps(validate(a.repo,a.artifact),sort_keys=True))
 if __name__=='__main__':main()

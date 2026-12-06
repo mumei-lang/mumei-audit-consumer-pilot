@@ -7,7 +7,7 @@ def build(tmp_path,mutate=None):
  if mutate:mutate(x)
  o=w/'metrics/write-trace-recheck';o.mkdir(parents=True);(o/'v0.json').write_text(json.dumps(x,sort_keys=True));return w,o/'v0.json'
 def test_valid():assert v.validate(ROOT,ROOT/'metrics/write-trace-recheck/v0.json')['outcome']=='verified'
-def test_inventory():x=v.validate(ROOT,ROOT/'metrics/write-trace-recheck/v0.json');assert x['inventory']['checks']==21 and x['inventory']['file_count']==6
+def test_inventory():x=v.validate(ROOT,ROOT/'metrics/write-trace-recheck/v0.json');assert x['inventory']['checks']==21 and x['inventory']['file_count']==6 and x['inventory']['replay_cases']==14
 def test_verdict_distribution():x=json.loads((ROOT/'metrics/write-trace-recheck/v0.json').read_text());assert x['inventory']['verdict_distribution']=={'Err(OutsideBuffer)':3,'Err(ProtectedFrame)':1,'Err(TraceMismatch)':5,'Err(Wrap)':1,'Ok(())':4}
 def test_transient_restore():x=json.loads((ROOT/'metrics/write-trace-recheck/v0.json').read_text());assert x['inventory']['transient_restore']=={'outside_unchanged':True,'trace_verdict':'Err(OutsideBuffer)'}
 def test_extracted_records():x=json.loads((ROOT/'metrics/write-trace-recheck/v0.json').read_text());assert x['inventory']['extracted_records']==14 and x['checks']['replay_matches_log_records'] is True
