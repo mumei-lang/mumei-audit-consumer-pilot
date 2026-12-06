@@ -94,6 +94,7 @@ jobs:
           tests/test_machine_tv_instruction_stream_interface.py
           tests/test_round6_byte_copy_backfill.py
           tests/test_v074_release_readiness_inventory.py
+          tests/test_v074_release_readiness_inventory_drift.py
           tests/test_iteration2_round7_lane_compat.py
           tests/test_decision_evidence_validation.py
           tests/test_defer_decision_consumer_recheck.py
