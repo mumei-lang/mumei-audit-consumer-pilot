@@ -68,6 +68,7 @@ on:
       - scripts/validate_machine_tv_extended_recheck.py
       - scripts/validate_machine_tv_clippy_regenerated_recheck.py
       - scripts/validate_lean_phase4_scan_recheck.py
+      - scripts/validate_lean_unknown_taxonomy_recheck.py
       - scripts/validate_noise_byte_recompute.py
       - scripts/validate_lane_c_round3_void_recheck.py
       - scripts/validate_antecedent_vacuity_recheck.py
@@ -94,6 +95,9 @@ on:
       - evidence/lean-phase4-scan-recheck/**
       - metrics/lean-phase4-scan-recheck/**
       - docs/analysis/2026-12-06-lean-phase4-scan-consumer-recheck.md
+      - evidence/lean-unknown-taxonomy-recheck/**
+      - metrics/lean-unknown-taxonomy-recheck/**
+      - docs/analysis/2026-12-06-lean-unknown-taxonomy-consumer-recheck.md
       - evidence/noise-byte-recompute/**
       - metrics/noise-byte-recompute/**
       - docs/analysis/2026-12-06-noise-byte-consumer-recompute.md
@@ -221,6 +225,7 @@ jobs:
           tests/test_machine_tv_extended_recheck.py
           tests/test_machine_tv_clippy_regenerated_recheck.py
           tests/test_lean_phase4_scan_recheck.py
+          tests/test_lean_unknown_taxonomy_recheck.py
           tests/test_noise_byte_recompute.py
           tests/test_lane_c_round3_void_recheck.py
           tests/test_antecedent_vacuity_recheck.py
