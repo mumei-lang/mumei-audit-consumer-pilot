@@ -17,9 +17,10 @@ def scoring(obs='obs1'):
 
 def fixture(root):
  write(root,"pre-registration.json",pre()); write(root,"scoring.json",scoring()); write(root,"workflow-run.json",RUN)
- write(root,"jobs.json",{"jobs":[]}); write(root,"artifact-inventory.json",{"artifacts":[],"note":"test inventory"}); (root/"workflow.yml").write_bytes(b"name: execution-chain-lane\n")
+ write(root,"jobs.json",{"jobs":[]}); write(root,"artifact-inventory.json",{"artifacts":[],"note":"test inventory"}); (root/"workflow.yml").write_bytes(b"name: execution-chain-lane\n"); (root/"logs.zip").write_bytes(b"log bytes")
+ lb=(root/"logs.zip").read_bytes(); write(root,"logs-capture.json",{"schema":"mumei-audit-consumer-pilot.weekly-log-capture/v0","run_id":123,"captured_at":"2026-12-07T06:04:00Z","sha256":hashlib.sha256(lb).hexdigest(),"byte_count":len(lb)})
  files=[]
- for name in ["pre-registration.json","scoring.json","workflow-run.json","jobs.json","artifact-inventory.json","workflow.yml"]:
+ for name in ["pre-registration.json","scoring.json","workflow-run.json","jobs.json","artifact-inventory.json","workflow.yml","logs.zip","logs-capture.json"]:
   b=(root/name).read_bytes(); files.append({"path":name,"sha256":hashlib.sha256(b).hexdigest(),"byte_count":len(b)})
  man={"schema":"mumei-audit-consumer-pilot.weekly-observation-capture/v0","observation_id":"obs1","captured_at":"2026-12-07T06:06:00Z","files":files}
  write(root,"capture-manifest.json",man)
@@ -112,3 +113,13 @@ def test_artifact_inventory_digest_mismatch_rejected(tmp_path):
 
 def test_expired_artifact_may_lack_bytes(tmp_path):
  fixture(tmp_path); write(tmp_path,"artifact-inventory.json",{"artifacts":[{"id":1,"name":"x","size_in_bytes":2,"expired":True}],"note":"test inventory"}); assert "non-expired artifact" not in " ".join(validate(tmp_path)["problems"])
+
+
+def test_missing_logs_manifest_is_reported(tmp_path):
+ fixture(tmp_path); man=json.loads((tmp_path/"capture-manifest.json").read_text()); man["files"]=[x for x in man["files"] if x["path"]!="logs.zip"]; write(tmp_path,"capture-manifest.json",man); assert "manifest missing logs.zip" in validate(tmp_path)["problems"]
+
+def test_log_digest_mismatch_rejected(tmp_path):
+ fixture(tmp_path); (tmp_path/"logs.zip").write_bytes(b"other"); assert "logs.zip digest or byte count mismatch" in validate(tmp_path)["problems"]
+
+def test_log_run_id_mismatch_rejected(tmp_path):
+ fixture(tmp_path); x=json.loads((tmp_path/"logs-capture.json").read_text()); x["run_id"]=999; write(tmp_path,"logs-capture.json",x); assert "logs-capture run_id mismatch" in validate(tmp_path)["problems"]

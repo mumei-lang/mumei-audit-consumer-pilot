@@ -1,0 +1,14 @@
+{
+  "schema": "mumei-audit-consumer-pilot.weekly-observation-scoring/v0",
+  "observation_id": "weekly-dry-run-2026-11-30-not-first-observation",
+  "lane_results": [
+    {
+      "lane": "execution-chain",
+      "classification": "not_applicable",
+      "evidence_references": ["workflow-run.json", "jobs.json", "artifact-inventory.json", "logs-capture.json"],
+      "rationale": "historical-run machinery dry-run only; not the first weekly observation and no lane outcome interpretation"
+    }
+  ],
+  "scored_at": "2026-12-06T00:30:00Z",
+  "scoring_rubric_version": "v0"
+}
