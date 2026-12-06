@@ -1,0 +1,33 @@
+{
+  "boundary": "byte-vendored replay sidecar evidence for independent consumer consistency checking only; never correctness, adequacy, defect-detection quality, approval, semantic equivalence, or outcome-quality evidence",
+  "files": [
+    {
+      "byte_count": 34332,
+      "path": "manifests/round4.json",
+      "sha256": "dbfbbcb3c1c06d58b5d2749296c89a8e9d0ea8dc130ccb7c215df94030ea351d"
+    },
+    {
+      "byte_count": 34095,
+      "path": "manifests/round5.json",
+      "sha256": "05c6ffe783d7a12c04715a9dbc0a7845566cf4fe13703b465e05a1af92537f62"
+    },
+    {
+      "byte_count": 57702,
+      "path": "manifests/round6.json",
+      "sha256": "a56f148810c5ec03cd76666274ab759da93adce629fcbf219d3a47590f0fed5b"
+    },
+    {
+      "byte_count": 8562,
+      "path": "producer-docs/2026-12-06-replay-sidecar-reconstruction-design.md",
+      "sha256": "c80cac54346d77e93476b43132ab5a9f8c1ef30e0828f7915d52541845a9f47f"
+    },
+    {
+      "byte_count": 3029,
+      "path": "producer-docs/2026-12-06-replay-sidecar-reconstruction-validation.md",
+      "sha256": "abf741d1336e91d737ceb964cee9ba550a9d141e0e8e64516a0c32a73db69dc6"
+    }
+  ],
+  "producer_commit": "1a5cda4d4dbfbdb244b974fb7cc0d8ba25c53cf7",
+  "producer_repo": "mumei-lang/mumei-demo",
+  "schema": "mumei-audit-consumer-pilot.replay-sidecar-recheck-pin/v0"
+}

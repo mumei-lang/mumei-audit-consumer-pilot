@@ -60,6 +60,10 @@ on:
       - scripts/validate_acceptance_vocabulary_audit.py
       - scripts/validate_lane_c_runner_log_recheck.py
       - scripts/validate_audit_lane_ux_recheck.py
+      - scripts/validate_replay_sidecar_recheck.py
+      - evidence/replay-sidecar-recheck/**
+      - metrics/replay-sidecar-recheck/**
+      - docs/analysis/2026-12-06-replay-sidecar-consumer-recheck.md
       - evidence/audit-lane-ux-recheck/**
       - metrics/audit-lane-ux-recheck/**
       - docs/analysis/2026-12-06-audit-lane-ux-consumer-recheck.md
@@ -93,6 +97,7 @@ jobs:
           tests/test_acceptance_vocabulary_audit.py
           tests/test_lane_c_runner_log_recheck.py
           tests/test_audit_lane_ux_recheck.py
+          tests/test_replay_sidecar_recheck.py
           tests/test_adoption_noise_gate.py
           tests/test_adoption_noise_longitudinal.py
           tests/test_adoption_noise_threshold_preregistration.py
