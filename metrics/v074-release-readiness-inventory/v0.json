@@ -106,9 +106,11 @@
     {
       "element": "clean_journey_fixtures",
       "evidence_references": [
-        "scripts/validate_clean_journey_fixture.py"
+        "scripts/validate_clean_journey_fixture.py",
+        "fixtures/t7-clean-journey-longitudinal/v0.json",
+        "scripts/validate_clean_journey_longitudinal_matrix.py"
       ],
-      "reason": "canonical T7 fifth fixture exists; broader synthetic matrix/longitudinal series incomplete",
+      "reason": "canonical T7 fifth fixture is embedded in a five-execution longitudinal matrix; pre-canonical rows are execution evidence rather than clean journeys and sixth execution remains not_established",
       "state": "partial"
     }
   ],

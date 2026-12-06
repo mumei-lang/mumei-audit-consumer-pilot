@@ -1,0 +1,293 @@
+{
+  "boundary": "longitudinal fixture-series structure only; pre-canonical rows are execution evidence, not clean journeys; never correctness, adequacy, approval, adoption success, productivity, semantic equivalence, lane reliability, operational success, or outcome-quality evidence",
+  "entries": [
+    {
+      "artifact_index_path": null,
+      "canonical_fixture_path": null,
+      "evidence_root": "evidence/t7-first-execution",
+      "execution": "t7-first",
+      "key_records": [
+        {
+          "byte_count": 676,
+          "path": "raw/gate-reading-record.json",
+          "sha256": "180eed7e955b3fd5bc417687b77ce6275198caf11cd6b949fe24ff0b5f1ce959"
+        },
+        {
+          "byte_count": 937,
+          "path": "raw/friction-log.json",
+          "sha256": "672bd4a153fcab1200a7c853047765d321153297999f32506bca485ace07419e"
+        },
+        {
+          "byte_count": 815,
+          "path": "raw/review-record.json",
+          "sha256": "5b344f7aeb94cc975458b5f7f8d44fef982113697814d100cf6a1f893b5bed1c"
+        },
+        {
+          "byte_count": 689,
+          "path": "raw/verification-run-record.json",
+          "sha256": "33604fc30f631dbc44d90ae73d600cd019a402305e433812919a79498d77e5df"
+        }
+      ],
+      "missing_expected_records": [
+        "raw/suppression-governance.json",
+        "raw/reviewer-time-events.jsonl",
+        "raw/noise-gate-inputs.json",
+        "raw/noise-gate-results.json",
+        "raw/capture-log.json",
+        "raw/adoption-manifest.json",
+        "raw/periodic-lane/run-metadata.json",
+        "raw/periodic-lane/freshness-validation.json"
+      ],
+      "ordinal": 1,
+      "series_role": "longitudinal_execution_evidence"
+    },
+    {
+      "artifact_index_path": "artifact-digest-index.json",
+      "canonical_fixture_path": null,
+      "evidence_root": "evidence/t7-second-execution",
+      "execution": "t7-second",
+      "key_records": [
+        {
+          "byte_count": 509,
+          "path": "raw/gate-reading-record.json",
+          "sha256": "e3adb78527285ea32088086a0ab5255285332bf4d09e81bff69be8150b94fa0a"
+        },
+        {
+          "byte_count": 806,
+          "path": "raw/friction-log.json",
+          "sha256": "b097f2c91d35ab55908ea8926c00e46caa5ea762526a6e67fe4bc4e787ebac65"
+        },
+        {
+          "byte_count": 698,
+          "path": "raw/review-record.json",
+          "sha256": "87a67c60703892ab131e6ba9effe83ae314541041b6a78a3015d9b9fcb1fef14"
+        },
+        {
+          "byte_count": 364,
+          "path": "raw/verification-run-record.json",
+          "sha256": "413c6071e85584be505ae253898f85d984b6998a5fdae5b359cc08218d6d26e9"
+        },
+        {
+          "byte_count": 1666,
+          "path": "raw/suppression-governance.json",
+          "sha256": "91a5f3d276969123cb4c8df151b2378781675081772664dd6c452716202dc669"
+        },
+        {
+          "byte_count": 1915,
+          "path": "raw/periodic-lane/run-metadata.json",
+          "sha256": "41e47e2550c3804f4bc9ea371afbc155e8523f330a9c3be7cc16095c9dfb2959"
+        }
+      ],
+      "missing_expected_records": [
+        "raw/reviewer-time-events.jsonl",
+        "raw/noise-gate-inputs.json",
+        "raw/noise-gate-results.json",
+        "raw/capture-log.json",
+        "raw/adoption-manifest.json",
+        "raw/periodic-lane/freshness-validation.json"
+      ],
+      "ordinal": 2,
+      "series_role": "longitudinal_execution_evidence"
+    },
+    {
+      "artifact_index_path": "artifact-digest-index.json",
+      "canonical_fixture_path": null,
+      "evidence_root": "evidence/t7-third-execution",
+      "execution": "t7-third",
+      "key_records": [
+        {
+          "byte_count": 509,
+          "path": "raw/gate-reading-record.json",
+          "sha256": "e3adb78527285ea32088086a0ab5255285332bf4d09e81bff69be8150b94fa0a"
+        },
+        {
+          "byte_count": 538,
+          "path": "raw/friction-log.json",
+          "sha256": "5e7ddd454135f1f6dc9b37352f7cb752033054058f75120c23477aa83cdd7637"
+        },
+        {
+          "byte_count": 618,
+          "path": "raw/review-record.json",
+          "sha256": "d9414f14f4407bb3d254331319c6a0ed9dba32e92956ebd30b20e697906687c2"
+        },
+        {
+          "byte_count": 299,
+          "path": "raw/verification-run-record.json",
+          "sha256": "4fea8cebc378e04747f6ac9f7a5c4a497df462044a77a5b11df8f32cc3cb4f84"
+        },
+        {
+          "byte_count": 1666,
+          "path": "raw/suppression-governance.json",
+          "sha256": "91a5f3d276969123cb4c8df151b2378781675081772664dd6c452716202dc669"
+        },
+        {
+          "byte_count": 4370,
+          "path": "raw/reviewer-time-events.jsonl",
+          "sha256": "86cd2d17bb6ec478097b26b3bde95a3c7e794cd24a787af7d10255eb1261526b"
+        },
+        {
+          "byte_count": 1915,
+          "path": "raw/periodic-lane/run-metadata.json",
+          "sha256": "41e47e2550c3804f4bc9ea371afbc155e8523f330a9c3be7cc16095c9dfb2959"
+        }
+      ],
+      "missing_expected_records": [
+        "raw/noise-gate-inputs.json",
+        "raw/noise-gate-results.json",
+        "raw/capture-log.json",
+        "raw/adoption-manifest.json",
+        "raw/periodic-lane/freshness-validation.json"
+      ],
+      "ordinal": 3,
+      "series_role": "longitudinal_execution_evidence"
+    },
+    {
+      "artifact_index_path": "artifact-digest-index.json",
+      "canonical_fixture_path": null,
+      "evidence_root": "evidence/t7-fourth-execution",
+      "execution": "t7-fourth",
+      "key_records": [
+        {
+          "byte_count": 509,
+          "path": "raw/gate-reading-record.json",
+          "sha256": "7549bec45f0918cd87ea6ccfae1bd49b9a9a924402276beccbd55ce565d5f313"
+        },
+        {
+          "byte_count": 585,
+          "path": "raw/friction-log.json",
+          "sha256": "9dae889dd171f96a5606e24f50478b5a67c18010b4693721d83d80766fff3977"
+        },
+        {
+          "byte_count": 636,
+          "path": "raw/review-record.json",
+          "sha256": "d540074c062598ed513a5241f599499c821b73cdb2b543e570709d2a84ddd8a2"
+        },
+        {
+          "byte_count": 728,
+          "path": "raw/verification-run-record.json",
+          "sha256": "d047c7373cba7047004ab4e512c1c308e8205963e63a93d3df0252be916a7831"
+        },
+        {
+          "byte_count": 1686,
+          "path": "raw/suppression-governance.json",
+          "sha256": "7c828bb243e5f02507643d7d9cf6dab255364829767440188cc088bf0c5fa1fe"
+        },
+        {
+          "byte_count": 7346,
+          "path": "raw/reviewer-time-events.jsonl",
+          "sha256": "c4f55868e56c1f037502e2fd3a722457764272b4855c60663bf3d69c1160cb1b"
+        },
+        {
+          "byte_count": 5854,
+          "path": "raw/noise-gate-inputs.json",
+          "sha256": "ca538c4c43408f30577d0cd9a63c7db7fd49edeb43b6a2f238da39636b18019e"
+        },
+        {
+          "byte_count": 3022,
+          "path": "raw/noise-gate-results.json",
+          "sha256": "b7cfb51363b90c940de8702802ba3aa84d46a3d9562da414d0a137604093ebfa"
+        },
+        {
+          "byte_count": 602,
+          "path": "raw/capture-log.json",
+          "sha256": "782337cc6653da852d2ce80934915e2dc783989ecc68746ce0c23c3574d507f5"
+        },
+        {
+          "byte_count": 454,
+          "path": "raw/periodic-lane/run-metadata.json",
+          "sha256": "64721a991eb4bcff24f874382a119be4a04dbec8d2271630bb2edac0b2d3b70c"
+        }
+      ],
+      "missing_expected_records": [
+        "raw/adoption-manifest.json",
+        "raw/periodic-lane/freshness-validation.json"
+      ],
+      "ordinal": 4,
+      "series_role": "longitudinal_execution_evidence"
+    },
+    {
+      "artifact_index_path": "artifact-digest-index.json",
+      "canonical_fixture_path": "fixtures/t7-fifth-real-compat/fixture.json",
+      "evidence_root": "evidence/t7-fifth-execution",
+      "execution": "t7-fifth",
+      "key_records": [
+        {
+          "byte_count": 508,
+          "path": "raw/gate-reading-record.json",
+          "sha256": "b08910696189fde2bb3ef5d63b593d7099be1814965a3d7bb86135aab4bf3f22"
+        },
+        {
+          "byte_count": 1074,
+          "path": "raw/friction-log.json",
+          "sha256": "649d878120e36eb20eb1c185ec4344863da0a0eb11e1232c2c03b801c200b41e"
+        },
+        {
+          "byte_count": 635,
+          "path": "raw/review-record.json",
+          "sha256": "a8d80755451ac60656259967e4696d904307a67d905c7edd19d9f09373ecbbd3"
+        },
+        {
+          "byte_count": 728,
+          "path": "raw/verification-run-record.json",
+          "sha256": "4379441a258121254aaa61b2d1b2fe4a519b9c1037c8721ef417409a99452882"
+        },
+        {
+          "byte_count": 1680,
+          "path": "raw/suppression-governance.json",
+          "sha256": "0fa802bac7a2b1dbf4c82144faeb142cb3f41fb9247bc91a8d09b8b29258a06f"
+        },
+        {
+          "byte_count": 10246,
+          "path": "raw/reviewer-time-events.jsonl",
+          "sha256": "ba3f3a539c610c8809a6b95ff5be0be3ec31bd83174c04b20d6266809275760d"
+        },
+        {
+          "byte_count": 5846,
+          "path": "raw/noise-gate-inputs.json",
+          "sha256": "af71b6470cb5b52e25a2164a04cd2f85d00f64600b3fb748f6b8af734451708e"
+        },
+        {
+          "byte_count": 2956,
+          "path": "raw/noise-gate-results.json",
+          "sha256": "e65cda76f487d53c391847726f412442a92c0d396e660b8ea7149cb5f4a4294d"
+        },
+        {
+          "byte_count": 539,
+          "path": "raw/capture-log.json",
+          "sha256": "d38d9f1385b86219826972a8b8f28e0b2f61788bbcc2e9cbccbe5d626d525f88"
+        },
+        {
+          "byte_count": 1430,
+          "path": "raw/adoption-manifest.json",
+          "sha256": "9307291accbb7cf54e5f1aa36306e816d5e332e352d1867f783a311ade62dd7c"
+        },
+        {
+          "byte_count": 484,
+          "path": "raw/periodic-lane/run-metadata.json",
+          "sha256": "8b0de9dcacf2c0bc997feb4a82c0251102ae0d047ba1d87d2d00b7496f54ba53"
+        },
+        {
+          "byte_count": 352,
+          "path": "raw/periodic-lane/freshness-validation.json",
+          "sha256": "7e49aeaf780239922f33a50dd9fd9cebe05559a4e000b3851fb6d3f8028565f7"
+        }
+      ],
+      "missing_expected_records": [],
+      "ordinal": 5,
+      "series_role": "canonical_clean_journey_fixture"
+    }
+  ],
+  "extension_contract": {
+    "append_only": true,
+    "next_execution": "t7-sixth",
+    "sixth_state_before_execution": "not_established",
+    "synthetic_rows_prohibited": true
+  },
+  "schema": "mumei-audit-consumer-pilot.clean-journey-longitudinal-matrix/v0",
+  "summary": {
+    "canonical_fixture_count": 1,
+    "executions_in_series": 5,
+    "pre_canonical_execution_count": 4,
+    "series_complete": "not_established"
+  }
+}
