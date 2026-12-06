@@ -58,9 +58,18 @@ def validate(doc,root=Path('.')):
         if exact(u,UNRES,f"unresolved[{i}]",problems):
             if u["subject"] is not None and u["subject"] not in subids: problems.append(f"unresolved[{i}]: missing subject")
             if not isinstance(u["artifact_pair"],list) or len(u["artifact_pair"])!=2 or any(x not in artids for x in u["artifact_pair"]): problems.append(f"unresolved[{i}]: bad artifact pair")
-    return out(problems)
+    return out(problems,doc)
 
-def out(problems): return {"schema":"mumei-audit-consumer-pilot.evidence-join-validation/v0","outcome":"verified" if not problems else "not_established","problems":problems,"boundary":"evidence linkage structure only; never correctness or semantic equivalence"}
+def inventory(doc):
+    edges=doc.get("edges",[]) if isinstance(doc,dict) else []
+    unresolved=doc.get("unresolved",[]) if isinstance(doc,dict) else []
+    counts={x:sum(1 for e in edges if isinstance(e,dict) and e.get("establishment")==x) for x in sorted(EST)}
+    blocking=sum(1 for u in unresolved if isinstance(u,dict) and u.get("blocking") is True)
+    denom=len(edges)+len(unresolved)
+    counts.update({"edges":len(edges),"unresolved":len(unresolved),"blocking_unresolved":blocking,"blocking_unresolved_rate":blocking/denom if denom else None})
+    return counts
+
+def out(problems,doc=None): return {"schema":"mumei-audit-consumer-pilot.evidence-join-validation/v0","outcome":"verified" if not problems else "not_established","problems":problems,"inventory":inventory(doc or {}),"boundary":"evidence linkage structure only; never correctness or semantic equivalence"}
 
 def build_examples(root=Path('.')):
     joins=[]
@@ -71,11 +80,39 @@ def build_examples(root=Path('.')):
     joins.append({"schema":"mumei-audit-consumer-pilot.evidence-join/v0","join_id":"t7-third-audit-migration-v0","created_at":"2026-12-05T00:00:00Z","subjects":[],"artifacts":migart,"edges":[{"edge_id":"e1","from_artifact":"migration-execution","to_artifact":"audit","subject":None,"edge_kind":"audit_finding_reference","establishment":"producer_declared","evidence":["migration-execution"],"notes":"migration execution embeds producer-declared audit summary; this is not independent recomputation","consumer_opt_in":False}],"unresolved":[{"subject":None,"artifact_pair":["audit","migration-execution"],"reason":"execution log and certificate chain absent from this artifact pair","required_evidence":["execution log bytes","proof certificate bytes","explicit chain join key"],"blocking":True}],"boundary":"evidence linkage only"})
     return joins
 
+def build_round7_real(root=Path('.')):
+    joins=[]
+    shared=artifact('evidence/iteration2-real-bundles/round7/round7-measurement-report.md','other','shared-measurement-report','unversioned-markdown-report')
+    for lane in ('protection','naturalistic'):
+        base=Path('evidence/iteration2-real-bundles/round7')/lane
+        arts=[artifact(str(base/'plan.json'),'other','plan','mumei-demo.iteration2-evaluation-plan/v2'),artifact(str(base/'generation_evidence.json'),'other','generation-evidence','mumei-demo.iteration2-generation-evidence/v0'),artifact(str(base/'candidates/manifest.json'),'other','candidates-manifest','mumei-demo.iteration2-candidate-manifest/v0'),shared]
+        for name in ('stage0-result.json','stage1-result.json','stage2-result.json','stage3-result.json','stage5-result.json','exact-executor-replay-result.json'):
+            arts.append(artifact(str(base/'consumer_verification'/name),'other',name[:-5],'consumer-validation-result'))
+        reports=[]
+        for cohort in ('training','held_out','auxiliary','confirmatory'):
+            rp=base/f'report.{cohort}.json'
+            if (root/rp).is_file():
+                aid=f'report-{cohort}' ; arts.append(artifact(str(rp),'other',aid,'mumei-demo.iteration2-measurement-report/v1'));reports.append((aid,cohort))
+        edges=[
+          {"edge_id":"e-plan-manifest","from_artifact":"plan","to_artifact":"candidates-manifest","subject":"lane","edge_kind":"independent_recomputation","establishment":"established","evidence":["plan","candidates-manifest","stage1-result"],"notes":"stage1 replays refusal-aware exact lane coverage from vendored bytes; structural linkage only","consumer_opt_in":False},
+          {"edge_id":"e-generation-manifest","from_artifact":"generation-evidence","to_artifact":"candidates-manifest","subject":"lane","edge_kind":"independent_recomputation","establishment":"established","evidence":["generation-evidence","candidates-manifest","stage1-result"],"notes":"stage1 rechecks generation/manifest digest and coverage structure, never candidate quality","consumer_opt_in":False}
+        ]
+        for aid,cohort in reports:
+            edges.append({"edge_id":f"e-manifest-{cohort}","from_artifact":"candidates-manifest","to_artifact":aid,"subject":"lane","edge_kind":"independent_recomputation","establishment":"established","evidence":["candidates-manifest",aid,"stage3-result"],"notes":"stage3 reconstructs digest-pinned report rows mechanically; no correctness claim","consumer_opt_in":False})
+            edges.append({"edge_id":f"e-{cohort}-shared-report","from_artifact":aid,"to_artifact":"shared-measurement-report","subject":"lane","edge_kind":"independent_recomputation","establishment":"established","evidence":[aid,"shared-measurement-report","stage5-result"],"notes":"stage5 checks lane-scoped markdown distribution/retention/refusal statements against rows","consumer_opt_in":False})
+        unresolved=[
+          {"subject":"lane","artifact_pair":["candidates-manifest","exact-executor-replay-result"],"reason":"fresh exact-executor replay cannot be re-executed from consumer-vendored bytes because replay sidecar and executor bytes are absent","required_evidence":["replay sidecar bytes","executor bytes","digest-pinned invocation environment"],"blocking":True},
+          {"subject":"lane","artifact_pair":["generation-evidence","shared-measurement-report"],"reason":"no execution-log stream joins generation/measurement artifacts as a complete causal evidence chain","required_evidence":["execution log bytes","explicit event-to-artifact join keys"],"blocking":True}
+        ]
+        joins.append({"schema":"mumei-audit-consumer-pilot.evidence-join/v0","join_id":f"round7-{lane}-real-v0","created_at":"2026-12-06T00:00:00Z","subjects":[{"subject_id":"lane","kind":"measurement_lane","identity":f"round-7 {lane}"}],"artifacts":arts,"edges":edges,"unresolved":unresolved,"boundary":"evidence linkage only"})
+    return joins
+
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('mode',choices=['validate','build-examples']); ap.add_argument('path',nargs='?',type=Path); a=ap.parse_args()
     if a.mode=='validate': print(json.dumps(validate(json.loads(a.path.read_text()),a.path.parent),sort_keys=True))
     else:
         outdir=Path('evidence/evidence-join'); outdir.mkdir(parents=True,exist_ok=True)
-        for j in build_examples(): (outdir/f"{j['join_id']}.json").write_text(json.dumps(j,sort_keys=True,indent=2)+"\n")
-        print(json.dumps({'written':len(build_examples())},sort_keys=True))
+        js=build_examples()+build_round7_real()
+        for j in js: (outdir/f"{j['join_id']}.json").write_text(json.dumps(j,sort_keys=True,indent=2)+"\n")
+        print(json.dumps({'written':len(js)},sort_keys=True))
 if __name__=='__main__': main()
