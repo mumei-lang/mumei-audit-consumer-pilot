@@ -54,6 +54,10 @@ on:
       - evidence/payment-decision-chain/**
       - scripts/recheck_manifest.json
       - evidence/**/PINNED_SOURCE.json
+      - scripts/validate_acceptance_vocabulary_audit.py
+      - profiles/acceptance-vocabulary-taxonomy/**
+      - metrics/acceptance-vocabulary-audit/**
+      - docs/analysis/2026-12-06-acceptance-vocabulary-consumer-audit.md
       - tests/**
   workflow_dispatch:
 
@@ -75,6 +79,7 @@ jobs:
           python3 -m pytest
           tests/test_acceptance_vocabulary_mapping.py
           tests/test_acceptance_vocabulary_canonicalization.py
+          tests/test_acceptance_vocabulary_audit.py
           tests/test_adoption_noise_gate.py
           tests/test_adoption_noise_longitudinal.py
           tests/test_adoption_noise_threshold_preregistration.py
