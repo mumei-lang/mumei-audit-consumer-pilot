@@ -7,12 +7,18 @@
         "state": "not_established"
       },
       "refusal_rate": {
-        "reason": "series index does not pin refusal counts",
-        "state": "not_established"
+        "basis": "round plan cohort keys and candidate_generation.refused_rows vendored bytes; within-round process count only",
+        "frozen_rows": 26,
+        "generation_refused_rows": 0,
+        "rate": 0.0,
+        "state": "established"
       },
       "resolution_rate": {
-        "reason": "series index does not pin resolution outcomes",
-        "state": "not_established"
+        "basis": "vendored report rows; false_acceptance_resolution / all measured rows; syntactic within-round classification count, not cross-era semantic equivalence",
+        "measured_rows": 26,
+        "rate": 0.0,
+        "resolved_rows": 0,
+        "state": "established"
       },
       "round_id": "round-1"
     },
@@ -22,12 +28,18 @@
         "state": "not_established"
       },
       "refusal_rate": {
-        "reason": "series index does not pin refusal counts",
-        "state": "not_established"
+        "basis": "round plan cohort keys and candidate_generation.refused_rows vendored bytes; within-round process count only",
+        "frozen_rows": 29,
+        "generation_refused_rows": 9,
+        "rate": 0.3103448275862069,
+        "state": "established"
       },
       "resolution_rate": {
-        "reason": "series index does not pin resolution outcomes",
-        "state": "not_established"
+        "basis": "vendored report rows; false_acceptance_resolution / all measured rows; syntactic within-round classification count, not cross-era semantic equivalence",
+        "measured_rows": 20,
+        "rate": 0.15,
+        "resolved_rows": 3,
+        "state": "established"
       },
       "round_id": "round-2"
     },
@@ -37,12 +49,18 @@
         "state": "not_established"
       },
       "refusal_rate": {
-        "reason": "series index does not pin refusal counts",
-        "state": "not_established"
+        "basis": "round plan cohort keys and candidate_generation.refused_rows vendored bytes; within-round process count only",
+        "frozen_rows": 32,
+        "generation_refused_rows": 6,
+        "rate": 0.1875,
+        "state": "established"
       },
       "resolution_rate": {
-        "reason": "series index does not pin resolution outcomes",
-        "state": "not_established"
+        "basis": "vendored report rows; false_acceptance_resolution / all measured rows; syntactic within-round classification count, not cross-era semantic equivalence",
+        "measured_rows": 26,
+        "rate": 0.11538461538461539,
+        "resolved_rows": 3,
+        "state": "established"
       },
       "round_id": "round-3"
     },
@@ -52,12 +70,18 @@
         "state": "not_established"
       },
       "refusal_rate": {
-        "reason": "series index does not pin refusal counts",
-        "state": "not_established"
+        "basis": "round plan cohort keys and candidate_generation.refused_rows vendored bytes; within-round process count only",
+        "frozen_rows": 41,
+        "generation_refused_rows": 7,
+        "rate": 0.17073170731707318,
+        "state": "established"
       },
       "resolution_rate": {
-        "reason": "series index does not pin resolution outcomes",
-        "state": "not_established"
+        "basis": "vendored report rows; false_acceptance_resolution / all measured rows; syntactic within-round classification count, not cross-era semantic equivalence",
+        "measured_rows": 34,
+        "rate": 0.2647058823529412,
+        "resolved_rows": 9,
+        "state": "established"
       },
       "round_id": "round-4"
     },
@@ -67,30 +91,48 @@
         "state": "not_established"
       },
       "refusal_rate": {
-        "reason": "series index does not pin refusal counts",
-        "state": "not_established"
+        "basis": "round plan cohort keys and candidate_generation.refused_rows vendored bytes; within-round process count only",
+        "frozen_rows": 41,
+        "generation_refused_rows": 10,
+        "rate": 0.24390243902439024,
+        "state": "established"
       },
       "resolution_rate": {
-        "reason": "series index does not pin resolution outcomes",
-        "state": "not_established"
+        "basis": "vendored report rows; false_acceptance_resolution / all measured rows; syntactic within-round classification count, not cross-era semantic equivalence",
+        "measured_rows": 31,
+        "rate": 0.1935483870967742,
+        "resolved_rows": 6,
+        "state": "established"
       },
       "round_id": "round-5"
     },
     {
       "copy_tier_distribution": {
-        "reason": "series index does not pin copy-tier counts",
-        "state": "not_established"
+        "basis": "round-6 byte-expression backfill artifact; byte-expression identity only, not semantic copy intent or correctness",
+        "counts": {
+          "byte-expression-copy": 1,
+          "other": 30
+        },
+        "distribution": {
+          "byte-expression-copy": 0.03225806451612903,
+          "other": 0.967741935483871
+        },
+        "measured_rows": 31,
+        "state": "established"
       },
       "refusal_rate": {
-        "basis": "round-6 plan structural metadata in series index",
+        "basis": "round plan cohort keys and candidate_generation.refused_rows vendored bytes; within-round process count only",
         "frozen_rows": 75,
         "generation_refused_rows": 44,
         "rate": 0.5866666666666667,
         "state": "established"
       },
       "resolution_rate": {
-        "reason": "series index does not pin resolution outcomes",
-        "state": "not_established"
+        "basis": "vendored report rows; false_acceptance_resolution / all measured rows; syntactic within-round classification count, not cross-era semantic equivalence",
+        "measured_rows": 31,
+        "rate": 0.3870967741935484,
+        "resolved_rows": 12,
+        "state": "established"
       },
       "round_id": "round-6"
     },
