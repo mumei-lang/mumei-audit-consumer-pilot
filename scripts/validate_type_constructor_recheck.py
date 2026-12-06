@@ -18,6 +18,7 @@ def exact(a,b):
  if isinstance(a,list):return len(a)==len(b) and all(exact(x,y) for x,y in zip(a,b))
  return a==b
 def statusmap(x):return {r.get('source_file'):r.get('verification_status') for r in x.get('file_results',[]) if isinstance(r,dict)}
+def specgapcount(x):return sum(len(r.get('spec_extraction_gaps') or []) for r in x.get('file_results',[]) if isinstance(r,dict))
 def compute(repo):
  root=repo/R;problems=[];pin={}
  for line in (root/'CONSUMER_PINLIST.sha256').read_text().splitlines():
@@ -40,9 +41,9 @@ def compute(repo):
  targets=['packaging','requests','click','urllib3','dateutil'];rows={}
  for target in targets:
   b=json.loads(files[f'remeasure10/before/{target}/audit.json']);a=json.loads(files[f'remeasure10/after/{target}/audit.json']);bs={z['fingerprint'] for z in b['findings']};aset={z['fingerprint'] for z in a['findings']}
-  rows[target]={'before_rows':len(b['findings']),'after_rows':len(a['findings']),'removed_fingerprints':len(bs-aset),'added_fingerprints':len(aset-bs),'verification_status_transitions':sum(statusmap(b).get(k)!=statusmap(a).get(k) for k in set(statusmap(b))|set(statusmap(a))),'before_sha256':sha(files[f'remeasure10/before/{target}/audit.json']),'after_sha256':sha(files[f'remeasure10/after/{target}/audit.json']),'extraction_full':sorted({r.get('extraction_status') for r in b.get('file_results',[])}|{r.get('extraction_status') for r in a.get('file_results',[])})==['full'],'spec_gap_delta':len(b.get('cross_validation_gaps',[]))-len(a.get('cross_validation_gaps',[]))}
+  rows[target]={'before_rows':len(b['findings']),'after_rows':len(a['findings']),'removed_fingerprints':len(bs-aset),'added_fingerprints':len(aset-bs),'verification_status_transitions':sum(statusmap(b).get(k)!=statusmap(a).get(k) for k in set(statusmap(b))|set(statusmap(a))),'before_sha256':sha(files[f'remeasure10/before/{target}/audit.json']),'after_sha256':sha(files[f'remeasure10/after/{target}/audit.json']),'extraction_full':sorted({r.get('extraction_status') for r in b.get('file_results',[])}|{r.get('extraction_status') for r in a.get('file_results',[])})==['full'],'spec_extraction_gap_delta':specgapcount(b)-specgapcount(a)}
  exp={'packaging':(220,190,21),'requests':(134,134,0),'click':(196,176,14),'urllib3':(211,167,32),'dateutil':(337,337,0)}
- table_ok=all((rows[t]['before_rows'],rows[t]['after_rows'],rows[t]['removed_fingerprints'])==exp[t] and rows[t]['added_fingerprints']==0 and rows[t]['verification_status_transitions']==0 and rows[t]['extraction_full'] and rows[t]['spec_gap_delta']==0 for t in targets)
+ table_ok=all((rows[t]['before_rows'],rows[t]['after_rows'],rows[t]['removed_fingerprints'])==exp[t] and rows[t]['added_fingerprints']==0 and rows[t]['verification_status_transitions']==0 and rows[t]['extraction_full'] and rows[t]['spec_extraction_gap_delta']==0 for t in targets)
  inv={'internal_entries':count,'internal_mismatches':mism,'archive_sha256_match':sha(raw)=='ba2edde74b825a1e68ca96f42b03f4529d7fcf3f50efa3f56ac87a735120d329','archive_bytes_match':len(raw)==719305,'table_match':table_ok}
  if mism or not inv['archive_sha256_match'] or not inv['archive_bytes_match'] or not table_ok:problems.append('type-constructor evidence mismatch')
  patch=(root/'agent-1685.patch').read_bytes();result={'schema':S,'producer_patch':{'merge_commit':'0fff0c54afc160dae0e16cf9b02d2eeba2481174','sha256':sha(patch),'bytes':len(patch)},'inventory':inv,'rows':rows,'boundary':'independent byte and row-presence recomputation only; never correctness, adequacy, precision, recall, false-alarm-zero, defect absence, implementation correctness, approval, productivity, or outcome-quality evidence'}

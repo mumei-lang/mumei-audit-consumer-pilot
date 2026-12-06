@@ -21,7 +21,7 @@
       "before_sha256": "927d8c6ae4b23b91c6144ae69525fce0e14461141660084a2d86c00eb2198c29",
       "extraction_full": true,
       "removed_fingerprints": 14,
-      "spec_gap_delta": 0,
+      "spec_extraction_gap_delta": 0,
       "verification_status_transitions": 0
     },
     "dateutil": {
@@ -32,7 +32,7 @@
       "before_sha256": "989af1c1107709ec32afc5df5fb30eeb326b1022cf4003882fe34ef2e203d5d2",
       "extraction_full": true,
       "removed_fingerprints": 0,
-      "spec_gap_delta": 0,
+      "spec_extraction_gap_delta": 0,
       "verification_status_transitions": 0
     },
     "packaging": {
@@ -43,7 +43,7 @@
       "before_sha256": "0c12233c9d6a21fdf97b62f4c3087b2a96024b6850c3ca6a6a8b114ffd7d2b11",
       "extraction_full": true,
       "removed_fingerprints": 21,
-      "spec_gap_delta": 0,
+      "spec_extraction_gap_delta": 0,
       "verification_status_transitions": 0
     },
     "requests": {
@@ -54,7 +54,7 @@
       "before_sha256": "a0a52b8893d47074ad731e7667b52c4e4bb309e0e6d640afff413c4eff45f0b7",
       "extraction_full": true,
       "removed_fingerprints": 0,
-      "spec_gap_delta": 0,
+      "spec_extraction_gap_delta": 0,
       "verification_status_transitions": 0
     },
     "urllib3": {
@@ -65,7 +65,7 @@
       "before_sha256": "72887952b0da033beac629525671096dd49d7ce2f25c03022ca854b9cda1fb0d",
       "extraction_full": true,
       "removed_fingerprints": 32,
-      "spec_gap_delta": 0,
+      "spec_extraction_gap_delta": 0,
       "verification_status_transitions": 0
     }
   },
