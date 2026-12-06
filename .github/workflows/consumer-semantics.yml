@@ -62,6 +62,7 @@ on:
       - scripts/validate_lane_c_round2_recheck.py
       - scripts/validate_prompt_strengthening_recheck.py
       - scripts/validate_noise_remeasurement_recheck.py
+      - scripts/validate_noise_byte_recompute.py
       - scripts/validate_lane_c_round3_void_recheck.py
       - scripts/validate_antecedent_vacuity_recheck.py
       - scripts/validate_fa_correction_recheck.py
@@ -69,6 +70,9 @@ on:
       - evidence/noise-remeasurement-recheck/**
       - metrics/noise-remeasurement-recheck/**
       - docs/analysis/2026-12-06-noise-remeasurement-consumer-recheck.md
+      - evidence/noise-byte-recompute/**
+      - metrics/noise-byte-recompute/**
+      - docs/analysis/2026-12-06-noise-byte-consumer-recompute.md
       - evidence/lane-c-round3-void-recheck/**
       - metrics/lane-c-round3-void-recheck/**
       - docs/analysis/2026-12-06-lane-c-round3-void-consumer-recheck.md
@@ -183,6 +187,7 @@ jobs:
           tests/test_lane_c_round2_doc_pins.py
           tests/test_prompt_strengthening_recheck.py
           tests/test_noise_remeasurement_recheck.py
+          tests/test_noise_byte_recompute.py
           tests/test_lane_c_round3_void_recheck.py
           tests/test_antecedent_vacuity_recheck.py
           tests/test_fa_correction_recheck.py
