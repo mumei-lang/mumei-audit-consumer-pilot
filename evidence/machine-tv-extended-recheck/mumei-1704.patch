@@ -1,0 +1,397 @@
+diff --git a/docs/evidence/machine-tv/2026-12-06/1701-clippy.log b/docs/evidence/machine-tv/2026-12-06/1701-clippy.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb49265412ae9dbfde6e37537388fab163875001
+--- /dev/null
++++ b/docs/evidence/machine-tv/2026-12-06/1701-clippy.log
+@@ -0,0 +1,19 @@
++warning: `package.homepage` is redundant with `package.repository`
++  --> Cargo.toml:12:12
++   |
++11 | repository = "https://github.com/mumei-lang/mumei"
++   |              -------------------------------------
++12 | homepage = "https://github.com/mumei-lang/mumei"
++   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++   |
++   = note: `cargo::redundant_homepage` is set to `warn` by default
++help: consider removing `package.homepage`
++warning: `mumei` (manifest) generated 1 warning
++    Checking mumei-core v0.7.3 (/home/ubuntu/repos/mumei-wt-call-frame-replay/mumei-core)
++    Checking mumei-emit-rust v0.7.3 (/home/ubuntu/repos/mumei-wt-call-frame-replay/mumei-emit-rust)
++    Checking mumei-emit-json v0.7.3 (/home/ubuntu/repos/mumei-wt-call-frame-replay/mumei-emit-json)
++    Checking mumei-emit-python v0.7.3 (/home/ubuntu/repos/mumei-wt-call-frame-replay/mumei-emit-python)
++    Checking mumei-emit-proofbook v0.7.3 (/home/ubuntu/repos/mumei-wt-call-frame-replay/mumei-emit-proofbook)
++    Checking mumei-emit-monitor v0.7.3 (/home/ubuntu/repos/mumei-wt-call-frame-replay/mumei-emit-monitor)
++    Checking mumei-emit-llvm v0.7.3 (/home/ubuntu/repos/mumei-wt-call-frame-replay/mumei-emit-llvm)
++    Checking mumei v0.7.3 (/home/ubuntu/repos/mumei-wt-call-frame-replay)
+diff --git a/docs/evidence/machine-tv/2026-12-06/1701-llvm-objdump.log b/docs/evidence/machine-tv/2026-12-06/1701-llvm-objdump.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..69cf54b7ccc3942c91b9dbbeb3947010b9668444
+--- /dev/null
++++ b/docs/evidence/machine-tv/2026-12-06/1701-llvm-objdump.log
+@@ -0,0 +1,20 @@
++
++/home/ubuntu/mumei-call-boundary-frame.o:	file format elf64-x86-64
++
++Disassembly of section .text:
++
++0000000000000000 <call_boundary>:
++       0: 48 83 ec 08                  	subq	$0x8, %rsp
++       4: 48 87 f7                     	xchgq	%rdi, %rsi
++       7: e8 05 00 00 00               	callq	0x11 <call_boundary+0x11>
++       c: 48 83 c4 08                  	addq	$0x8, %rsp
++      10: c3                           	retq
++      11: 48 89 54 24 f8               	movq	%rdx, -0x8(%rsp)
++      16: 48 8b 54 24 f8               	movq	-0x8(%rsp), %rdx
++      1b: 31 c0                        	xorl	%eax, %eax
++      1d: 48 85 d2                     	testq	%rdx, %rdx
++      20: 7c 09                        	jl	0x2b <call_boundary+0x2b>
++      22: 48 39 fa                     	cmpq	%rdi, %rdx
++      25: 7d 04                        	jge	0x2b <call_boundary+0x2b>
++      27: 48 8b 04 d6                  	movq	(%rsi,%rdx,8), %rax
++      2b: c3                           	retq
+diff --git a/docs/evidence/machine-tv/2026-12-06/1701-machine-tv.log.gz b/docs/evidence/machine-tv/2026-12-06/1701-machine-tv.log.gz
+new file mode 100644
+index 0000000000000000000000000000000000000000..72232570b8a9b779a9d46eb86cbb9f934d6bdee9
+GIT binary patch
+literal 5097
+zcmV<F6Bg_riwFP!000021HD~abK5wUe)q3n&AxPMCwALT(rHc2zI4_6fPLJlSr{Zi
+z2@VO+04Q16`SE)$059r9qGZvjbV_ZJ-vJH|&K>YhI-|{cl|8kx_$Jrtc4HgW!iT3!
+z`^>4bGo>^k+v%_w9&)O+UI**;Pd8ci@#BAGe@M5sx4|~`>iz-#!jH3m-`wA4|IUVo
+zv%hD5*@V#g)!p410K5FQu+3f5HA;W1rCIaGztGFs<j==Be{Sv{;Jq}1i>dwZoIgB4
+z_~-ALu|WX`3uM7+)$>eDSm{;Bg3X?G!11Rn-)E(&WLJlqjjG#KR#@Y8sT^>tv0GS@
+zAFRmDu3s%0`BU~wBaN<<4<E9%GRn!I%IrRi&*A9)uuZFL#N&Av)~Rg!>+Ns1kJ&GG
+z2z}S(oeA9?EmP#qE_^IxU4N{cY}7~irk4A=0pP=rkX56@$GYA&Z-VbpJ`A(nN~ci<
+zpZ-TVOUyKC3#>w(1=kfY>6?tj@Brk_yW*~q#YP(?!d4V*CrVva$|)1HtZ$uP-T(e&
+z^%>tsdHwwnL_wLZ$^KExwa@;KzZl72KN@Yauz|7Q(>J%bxA5|p_#}?=ucJ4Uys*Fw
+z5<@hevW@ha1bJ|J3(KdQw$3W+09|FlNevVKqqasp{WZ(Gz(nz{2{;LBfRp=7uMI3r
+znU$TxB`K9Gfj_0nBz(X3+D|F}$3Ky~zu;p6AN%kx5T;hTklCvLwlkeqC4BWEvt}%^
+zhk`gT98hYVXW^JgX8+Je`wjf~37>n)T4yU=tL&ehv2D<e{tn;$Cs50~wKkRgR~BGv
+zsql;cfL#Cd_4d;v&nNru&LC{o866M|_8F`=3;|a5xB%{)4vHo4j^Xc!;9cJ7x;&J|
+zyWc;5sUFKOpXEdOt9+;)?`#+NA%PDGeCXrhLmzH#TpZxT*Du5se}n&KgG{bgxdnZp
+zN>N+e3g0!tI$6|ewW@$mL5a%Nut*zKeDgr74SP{_buFBFRw(*Hno@XJfB3j_vTcE!
+zD5O_D1F6jHw=*d2oQ0Q>peNWJs3gRV@J@MHelIq1t3Ygkt+0_^B?#;hVz|=<QIrmb
+zjtm#P<yWim)|@<+??ZY@s8`qp1(2mja9Ftw8_|HGgeSjgQ(l=k?ku;JwP<7jzIz@G
+zC~z;V5wZqmG_dt(C>9h^EnDD*3C`A69tp3pr*$QA>J@}o;SX@3B4<Dc{G9B8##^mq
+zS=K@~&1YC=*YtA)HmX*^KQJ+;==lOC4HhQo!k<gPskQdN#s!JI;4B^=NH~!d3M?qB
+zPtUyNh<;vrR-#6YB*<?9qp&zRqt^G=A@Wnz;uLHs-bf(h((x0dyKLtGn<xt~dK20S
+z51`JOn0XHoG?9Ca^xqaGviMA#Lp@t7QfnSubyx&1DyeHx)Sz(6v%$cZ01by@t}XZ&
+zxaMe=mKys&&VUMNEvaykgB1jL3D&IC9#phpi>Xc9g=j$DK+5Z!1ep9#bog;rue3;D
+zKG#mEH-f{U!9WzeED*b}K7a`>&qgFqD_7V}gndV%??Vbi<ts_%RfVK{w+%}!ENV<c
+z;|HXdjvz1IyQH6Cr%K=JZFERrB21ClM4~Mq77-(*j!MJB4;rbB0OuH^S&=;ZH;tfz
+z5#$gH3%`*_17-<SVaGY}jBpeX(<DEPoL?SLtqbMfNSVB}=z61NVvbkVh8DuCARr7i
+zVuuTW--5p$+2MK3uR%RJ!7a=joKiqeyk$D%gF1*E{owpZUc8NZa%>&2TO->g^S@;F
+z!Xo$dK;+>8FMJES>MB$TmY5A*|3(_{g{-Of#ATj0ehD5Qj)SIu2H67Ql`DHav*tFj
+zvQa`%<vgRc5{0VkL7a)Vq=e9-5YAb`OmkdX3lWj$8dpf0rSKu_T9m^3M-hqW=S9~A
+z`KFd-+_PL5f9dh(3*)bs#$TF23-7#Vv+xAoK?A<vPFr{*AO*EJiF|nq%THqQ9kKir
+z*2_~^eiHTK6wLCIFn)0o%TriTVoOyl?_~m!<rR6Ux7weVN7oHjVHO$>g1;;VZr)+p
+zfXK@`5E*hb7)k}88icJX+F4^d3)5aaRW_l<8QQRMwp(w6G<(i;UYz!sfbVn}HX>HJ
+zg)9mP?J@iZidR7YuAH6bHJ9L3Q0uc&0*&3i4D#b^3(`|sio`jFzy2VJWG#J&Nu`}O
+z%aK9pTwFwn6z{!<Pr_jU9h`2LqQskkXSI-hJET)80CprF??7!~4*GmC0|V&amqRyd
+zy&Sd;i(%UaQ<f!_9=Pg2IZXr9K*@Z^%=Rm(pmqN>{09Ojk9IixnT}iDx?A_McnTG1
+zEIp5*fB|l%E&Fu)k0=d`vIM1A73XH29KJ2AJ8Rh^K&w$Z5h1J?f*JQVS(YC&?ot|s
+zbYRfAAICYni-pf6C|Of#Zgmr&Tht;%O55eIzJ8;tum}OzE8M;WN~UH<i1N+c!R3^1
+z6*wOi^&MVFqTenMJ_Ox@c3EsqQfpFY8j$81^jfTY!(4C<R2A<U<u0C#2Ti!>g0QCx
+z<J`h1_0@L?xXow2)E9hGE5^9yuSXR=?C~Uj)#<zo5W9wRO4P(r?%(6y6_UlF!nl=n
+zr}~BTSodqsn#!i80-Gwe42v}{0hO0`qC&wCDhKA-Vx+*}dFc*kbyO@bqlAqs+z=5v
+zWweQs*Na<eVR9G%<?sa+Ug?c9sl-|_A~)JomjXmnNxb<Bjco%}7tRVQ5xj2<IA}Lu
+zfd#n@y6=;{6gqZ1gdsYN)$SM)j~3-^BzTS0t1QB>&$)`62wqBnn?<KsXZG;^kN`I+
+zzGIUT5(P1$4qVWc6UrASKd2K(ttB;DUJo+utirbYaU&Y;B#(_9lXieJ!JThYYXEG{
+z&HzVkNg9fs)XS4KeQ<Kmt|)$d;P#?xbVngPM73bC%EJXr`r%@Az-EiPgRlz_d)Gn0
+z(CtR{UqPV-+)d}t8T`t{gC!!ebhHFSmhD_f1eRvi@_{8jvizzumG_y;qQzBwWcg-l
+zrt-Y>G?r{@U<&WC;xF&9;>*@?2O55P8q1M*#f;w4d*k&z(uS|s&*{;jy46bNp3Xvv
+zXrwVG;lc3N5@1Tvc76jc86P-7?@5-=oe$KBc_ws9d=N@*@pMjS=n$3wv?HFuaX2nI
+zX#-x2F7ePLIPB5SE5I*0l1oUqb!`iJksF6&!7cF@bB=3eIIIWP&_~}8V;fu%9Dcc0
+zC%KVZTSwO_>_vy6gvQ~6OD;nPerGzd!yaO3u_634D8G}s%uDed^Q^VqDN1#KPnfby
+zoNuJZPog?l{0)FMB9JpIDICNB!GOEAwJtCNMk_cIl@D109>kpaP)+NzygnxNcyTqR
+zn2;8|vhJii$GPp(pC=cGn)NZh*wSguxX)mr^Bg<GF)YAiurw5}@H9kFm?U(zLC0Bx
+z@Ey%{jmX5qpfDpNDurx>c#sa=5PwcXVDgxAgv85!jzU(Pkti@ze(s5a1W$+4aT8Ht
+zoI<5q$sya`H7rrHflBQ#J&RLM!Fp#X#A}@*e)2Ikk4@`y7)Xan=_KnQrwN%Pgi1w8
+zl7N=QV;;1}XNkfnXPyWUV>|QB*qw>FJ?$@ME%37vczXfno0Ap?VQ*0j=r5n<F&Ng^
+zaR5jMS)M@v9v>h^OX=BR>z_nQn}$b5Z;hf!)TjN}dDs_>jT9bdX{cj7odK?DEPx!%
+z-S@-fR->pnM#n|cF>7A$_&@1%BpI~X*j`o&)U&tscC_RgH4z9#QFk7*9n{|-z#6ru
+zfGNQMt4c<DR9FJ$8Zb5xSabe__9|<k(~tqXP3WLQf&?JsBMSfvK5z+h(lI+Nj~;gJ
+zkzsf9VR5(a#-}Zk5p1#Vq5{sMsBBN~S3>Mf91o1r4GEa^KHdS4NX$b7%^}9hbYey>
+zgR5ZUvHV|*MfD3Zhj|AsK|sgWtr4o$c-H})d8}pAayHAT*C1Xxh5CGkB)x7VcwQjc
+zf2ITD?;LKjD6e?w3}`13W4uJ+66lGqlK`pqTA<xI!|Ks#dy&4N<IA9)olMo4LH}sF
+z%Y{>YynW}nLH+h+qgP_D$&Suop$22I3n@3ukn>WM5g%n^vM)rg_FyN(Yt#HDJg7!s
+zRj@HR79Sxu^=xFH4vs}-$@`fMkO7ZD?$8%GgZW5++9mkLm)=RBPOs=n541^3!=!p2
+z=;RKsP$Pi8*PKRWaqd%wic-1AmMB>uOF^GDAfPN^qS0xEA=3XmcerzK{;-L>*Oi{J
+za$}dC4kQj5Q?Azz^VceA5xGXe05NoLflWSn{PsGau{1i;dH%Y{C?{71)b|fxuZ4*E
+z`MRsc@t5P!jY?~;Ehp&7Jk3Mo-9y_yhN0+ZVh0*Ep(HRrXOCW8vk?FL0&HvssIh?U
+zH#N9N8+UT^4CPeZhj_n|E_9eS7DS6qp*MS;C#Rbt6n3N$AUdwSU^_L}ccmbI<Y_YA
+zbBzo9Hg{7~K85@@>Kp*al20s;Y~&6E$A8mw;uQV6Xh>(cT7v>6t=vlOe(DlMcaFOZ
+z*he{jbT`p(!sZx9kL`t!WrHRKZz$qagTD-?-<`lsEJD4GBWIe=8*zUCNhYwBd)#Di
+zh4&y{Xb&B@HjN6pxD2n)R5*g#V>#~l8TMIlMv*`E10K8$mzModm0k*o2@!PPU|+2{
+z{fKVpWoWpK(19J&OMTdI3J~)X*lyqAGW1Fc3$UyWQnfTS36VQQ4I(FzVHe*2CSJdO
+zK@jjcRFmVS4&b!PEx3=UTIXPh3bsRFw`Ib8<d>k};2_dEiHcq{N9veJVn-KZQmo(N
+zcYJ3Izm}48r!XfTx_T{?BF#s42cS<g2?<VuMQck_J|3!ZG&gVFKZWhDTS(dAngi?D
+zPH-_UMm|Gq2;lp(B8LfXRQA_r#1weA{0!SyI8f(};4GP{OL#IR@m8*oTD!Vzj8N&l
+z>!TioOO>tBpTOgMGRCvBEb|nT7(4asvA6Xg1w*61Xv~B^O2S;2d1>rc=Kf{W@5l}u
+zC$^@I#<QH$4*wZl;TLO9VQ0m<bt#UR=R)JTj56K8Wx!$nNmb`86=t`2x=f|NMFrQJ
+zJHkvK;?aY=3FaXiHA>tQ|NBg4mvfPeN(<Cqil+`c(!`B6x;b*6TSCXQiU|(0DFwAk
+zJ6so%u$0J=<FxyET<HR_wUKK;?=vs4cH=Oug{jltwujTh4I`NvrAUYPpfhx%NL)g0
+zmj+5BZ{ZY?(UB0rXGG(|QX!#rw!}@ck@bwECdfMvE#6%zQnrH21$_yNOmbhrnpfVz
+zyNl8HnJAh>V0;nWIPN+*;uh<H!dA4m`XwU?=6-k0#SxCYMwe=yx|}oNQ$}7E`vQ=L
+zgiS1;j5GDQJY6Vcw7%q^Av&b2slW?=7;PTJbX_Ln08JKiu^e6L(*ZS>!f`l#Pz?KM
+zZRym}fm!%-WPA#nl`;BV+$kL$<Y7|{+ljWYHc=VD8}m}6AdVW#BEwB?{2uzUcv~^4
+z@zK(skzyRxOVQv|Iz_2(P0kO%pkc>}f*8al`>W%1))bOs3gQ&-DCY$}{lgE8(AW~Q
+zHI=y@miQzA6^bHV#v3!K@g7<_xH3MBgN*?SeE4~ls(85L&)4z|H5M{~lt}M)czixp
+zEC<|^<fe)!*JDkb&e&Zb@P}SW3WCmXA|nL(2R|$`4;wO`6T%gpi5jf~8+nLs-&(fv
+z9ay(L+hA^YnrI^=gU8Wp+&kKzVLc=8;W{0F$M%?*r96kp`zE)j)RQi4W!SKc&1@zK
+z`Vpp;PyE~d%3AF>BSDe`&f6R?Lw5_p&evoRDHQ45nb^od>0Kg8{>|)es1B>|gEAl(
+zx-^_?>V0t;l+YH$4OHfQXi!?(m+|6L`p8~HJfxzO67w5Yz$1#y{0B{0G5VX_>&U{f
+zJ9;j%#~l(d=}dx(oaDnHX9&+2Y^<Zt@0}PUrMe1cbU}nbjVo3mF&w#Ue1j%JFJ`!r
+zb0{@ol^}XJz2gVg=M<5HGf<P{dGwn&M}-HNJMH^!2B+7X`21`dd_pb7Wn>)V(JLjr
+z&UJn4z*_`6ND=;|6<{6;-2p+q0G|@Q1f)-qM_b2Q`B<C6DcBfRP4fG(lFn&J`c(#W
+zLnmFceXNL%I72I8i5G6?@!I)7G)PVQS#SG|8&1@KY*{z!J?bn>cPUd;f@e+imfDI~
+zyy$QTW~Whcp9-3$;9G%VI(l6OPo>H_I;2=znFl~c+%0Db_`YXiYqTtLFeqd}WxG=f
+zZ%5BzvxKgX%h$Ed@t1jU&x?siSwK{pS^U#<h{gyHWbi}h>99I3BGumF_j90XT*3`(
+zTx8gs7dVPeQP?<cE|U93t2zs-tHqa3uVBJx1Q5(tVyorohR#_l?y;Q1nPqD#?HUdZ
+z<L@x>7&@VgVL?C9y}iBUy#bsIZI6hFc6ZDSP9bsG@_0i|->29F{Cz5OUk4RqFk6J{
+zO>Pc@k>ii-n>UbDXdE3;pY>kyv62_$`$O%HuJGmG*8|oly0ZNXAY?o36*Y;>p)@vl
+z12I-|j(i6yNW?axIf(2RVg0(q!{BI#>J%l6i<;jbK?MkfPV})>wA0wwg(t(?VX28N
+z4s>9}RZuS);v{=F$=4ht+O$t<F5e#*u`|aRU6KCR#Psp$_)P!LhR;OUp<lrdZs|Am
+zw77N4zh%E>=!Ws9_#2k+V*_4DN1q=*W#ISW5!x~XU+`~Pm43GoDB8!*w~xR2o16a!
+LlWE5`Wo-Ze8#216
+
+literal 0
+HcmV?d00001
+
+diff --git a/docs/evidence/machine-tv/2026-12-06/1702-machine-tv.log.gz b/docs/evidence/machine-tv/2026-12-06/1702-machine-tv.log.gz
+new file mode 100644
+index 0000000000000000000000000000000000000000..32c51ab5a1e26fe892647b4b9fdba1f060389940
+GIT binary patch
+literal 5014
+zcmV;H6KU)piwFP!000021HD~abK5wUe)q3n&AxPMCwALT(j8CDzI4_6fPLJlSr{ZC
+z2@VO+04Q16`SE)$059sqqGZ9TZkG~~-vJH|&K>YhI-||{p?K_M^-ZqT^~ScUgAb2|
+z_Jvb*Z)#~mvD0BQKIBwqy$;sxAFqny<H!Fh{*Z2MuY+xyhub^&5B|CM_touf@$X`M
+zxcGbVmrV$rf4I3>17KfXSGK)r`&Q|XjWlci_!oM)nEm;<<j>XZ9lV!ja5lC7UGj$~
+z2tWQ_7#kFDutF9*JPbS&Ggf*PieQV!9dP`yDECFJR<dux)kZblLs41db*&t5tF>EL
+zk{_(d)oxfV8u?@KODm0DDIY!*Yh{#^LDj`=5ud}+{bAcqH;BjcuB=nV_Sfs*uJ4Oq
+zZV>vWFMAXE8(OBwon83oVZqeLT2<O>Yi`E3Kl}(*wK{xknr(YN_5kr=oaa_Ljnen{
+zKgwBRqfuL65^^iJzJlpq6)b=UAUEDsH?6ET+9(mWqUw54>(xp*WrCK?wet_RU%xzj
+z#`jTDzutooDATvaKN`9A#sBda6X_d9qfHSuFcy6J>iYT`Uj7oF#Bu(0@@A407L`#}
+zh{j{Fk-m^12~KZe;dI+I#mYKBS4D7A!^Hn+tWl4DEy_MHQT)#YoP;&9Y4(L)8{lSL
+z)V;&?sFkdNKeZ|(e82bF&nf@MKasn?;9~+G`|vLiqfWX|*wyfDZ+fq4`07Jp%~V(q
+zMQ~&|pftKH!fV1<{6ib<H}KDo_}pXBIlI!0D*o9U+Xda~@9^D!0=2SVYqPTdDgtaO
+z6@Kv_kn5knUjKT_^C|wjHwatwMh66g9R@27Lx7ciUHafJp;Z9;@%GEtPx#~W4U@Sc
+z!Z&5FoBB{HZ@zy1vbwLoe3p0hukvnne`EW=4+(ro;6on|ANp{0<>El^e!nN~_$&Nb
+zjI#OgP+HI!suqp4o$!4ttdmuv9v)V}ub{-rHn3P5Reke7s|$Ov>YGM5^`vkM2x)5J
+zK@Q;K&dII=a-x!6`2wV~u-{IgxN{a>MuMJTcc7FIH^MvRK@7au$gKkL0rtX%dXXTw
+zuMj)jdk+t?t{b7-_A^j&t!QO{*?FO1Or3%spgf(T=PM<=0xcJGbus~`*4o1WGZJ~m
+zS=`?ddxUy{eTf=P5PPNDznSPy*U2f_h;k3Y;Vaol$4`(T*xms)Q5K*{X0#I?K%Fts
+z&$&4%j9TAjC(__%7vz+H-pxuby9k>1kaH6m*Gm5_E0OFoaZc`qYE+9@<c0|C#Y*Z%
+zRE-6jcQP25PT49Pb7R4z;%-Fsn``VNIRkp8v*-&rQG&7ucnM0o)*ieg!-hedt`DLG
+zmlB-s^GSJKl4>Eh3q4z$)e9{WSc$b$>W$zq=&q3!FAF&7yf<Nj`Pqo%Y2_-riLmcT
+z^nFNysQgZnd3hn(Ido9K%ou`(AwTyt_OrJY88z5M(htUNwrzbhZ7_!?6n{~vrttzC
+zWSD1Q2Z&~cB1$+Xxh6j#zXCtIgkVhgjRXfsz!bsw!cK5uq-!BAX`=7NcDd2jn<?We
+zCeIITIkS6ZZRi}%9iky4cF2AF7Tm??6+|YzjXDTS0}{mCXThP(PII0(AgD$?{6j0X
+z5#SYLAS;q<e}Vaf|K6ZX0~O`AKq}GTnWAR04uU8@dcScs-bOuw0R87);}j)JK+W@p
+z$qw|u*uw)}cnI3nMW_-iEw={&kOn*!YnnZ+GtV2p1cwvHLDN5hYy}Q`c7KbA<hJNU
+z#H-LCleEc2;VCmd&OqfPk=K7u1TscKKOy>5=H=Q`=2dx;neo@TC$P?p-{i*6%%FGB
+zfX}Euato5l%qN^eeiCJV3i&6IpTasnh5VCf@{@RnO<{a?68S0QQ{uI%@_U&;B)=lB
+z^_J>kC%mFttOH~k4}w2u12^xmY(V7s9f*wS6HH13pc;f-t!QIS>13vzJ&QG?#>vyL
+zakgJ?AO_!a67uY{&kTI0>#z~A-YR5OL2QljH&DC)`gi5*Jmr{!S3#{$ipg8MeIDh<
+zHx{I)wv=1q1i|G8NhBNTL(D7fw8=*Xr8B#T5-Hw$cb|mA;4?Vg<)Xx!fM=D-z8%u3
+z6#zSuk9VM!nS;K}W?%sQdp>ld*7>k)$cAlO%o)~H72tvZB^3=&110kvliM$(g4V;=
+z@IMHgH1$bzTz>0rUH+Oe(#SoJF_R8%rmcs3_m3!zi;{y<Y$f1!k`lhHtUGDhBS5E7
+zI}sr)=7AaaHd&S*Gwxg(m2_axaloZ@&hBDOG6yAVYRyeo0(6VYLZr5R3G3@OdKIz|
+zfW6WXyFke_><Ce=mV1bt@|^<bV?`ZsXObAU3xp3rcc5LetqC_kdC{8|q`3jT7E97F
+z7n}nXtov5EvnS(06J}iy_H<#KTNtIj_$~pr`NWro(rN0Fn3m)9q{N2ZhUBk0UG@QD
+z*KkVpm^jKEWZYIlvN)FbwzBEfu#g@LZ{0~#*)&w)Qni*LTaOP=d44A<6bzwqV4h_o
+z1qRPccQ~t8#qvB#*i*v23bBbrn<#mMxYZUWhXGItUr^<f-Z+s;EY>1&t37ooKs1%a
+zo4?Rlzh3p>q@WVPhu(mLx;G0f$ZgO=r{=lPvGg9s=rER>V@Nz%l(&)KHC8XO3gbTK
+z5_KYYE&=W<onyVVi<G)(sF&{@`-hMyh!J?p)DSzPe0K7Knsn4!Qa|G5Ak)sOY`35G
+zh~ZB1*jX`atT_?f`7Sltz~<}?aMaeMq1Z`1KUp&bC%5d1;>SB~FS<nI62e1N3l^(B
+zT)?Cs&Q=F(wzxqE8}zVy8Uzg8Ze;%j6k5RDbo!jZugo4S5s}={5)jGT%a91<W>x;c
+z5+BLG>P+Q*=90DciI3#(b7m?}xu=n{T+bBVW5u7}W5x59aYq_HKaG4OUNEDVdvCnF
+zN80e^@;N;^*7fipO9+P1caBCHa}pj5e<J~=7G3W*;F9qv9rT`L{nX=8G!ssRPKggf
+zDJ>pi=^-vaj~CEh@eE#v<D!!`;Kk?~kMDuQ9{s!u{GyX`2}8c@=-f(co9HNoz34G8
+z&^Q=yux04Mi%f@>*x#!y_8A|YVbj=(rocVKvGkW#8nd5kWjMhAPO6VyDn?l-8_39d
+zt&We~!P;)Xi)%$7UsqDJha-d;^j&9NVARP1)yq)%6d&M0NLh}>vLT7<W6qA(PGbfM
+zY0)d|Ub>@X;$ZPaAG~G6O5so;q@p7wG=?P*3WJF)9S)3}3V2zT*pH1d0G__2fq8|e
+z5`w~vptCJ{$r>c>)x_2yA}j%^6}=YUF$dn*ouV`p`0FVH$hly8{P^H8dCWONV)h`i
+zLasO?QDLV1)YkR{PiLfY6H#HDLZwE@G27m^JnF?jwRV`EMW&}<y*Cu%bxskB`Rt#^
+zuJOgFFs7BjQ|OqpO_~rSs>8jfzkFIc$T2^jb_Fr9H{XoinV84Z{!})?0yvJ&=#<G5
+ztj_%%1W+k=I<Ea0NTh8z;X#edbd~@%(yGB)!mDZU$qs-yVW%?;X4D61foLaE#Vzev
+zSTc*JWk^9SQILaT<)xz8PC`^v(!*l%Ivz*lR->p|CMQPHL0=wd{7X7gN(OB)wwEgf
+z3f<dgI}rnostSaqYI={^4(e|ZV2!$Cz?5JBi6o;vDJ%gW45)YrtT}%|dzBT_amaw(
+zCUj&dK>`piKFb)d7;p)5(lI+ti*_6tb~h<l>DK-9+)^?<9rj(UfU~%&+vEF{5C@~k
+z1EX|90w%+Nr_d9LWr(0T#MBbZ?96#^D^MCNs%K+S{etXe*@Gbt=-9e7LNyvs+tYEx
+zMz$Sivy6HP;<;C-&lgD2%SM9d1(N+|Ixzm;p=OBkiWi@N#v(DsWBlhp&peC-NVV4r
+z?am2?5T@zSg76n~<{R{ilc_p0stQf_iEyfqx9>8?Y1qDO^lI!i+0h{=R5mPjA?1b{
+za#@Np;-hTL_Jt_b9&CqrY1`j~2Q3Dy3N|Lk;v?jyo{a3%$*rj2c|Vg;GT`pW9l9qc
+zFdqp}y9D1oGB^p;=@nh+kv5qYnAG4F9o^w8)ChPh3a3$7oQIU5qEs%jB}x{^QqaeB
+zJt#|<XmpHVi1e4I9(NATA2yNqdZibv+|-e#Gl`?dl<T#_{IyD2M6OXVKn&emV3Xe$
+zzr74-ER9Zdp1&+I%E?6m_3hp7mqJASeA(6Fh|O`pM5VQtjuZ4`o|Yl<?xF1;!%%dP
+zumg>nP!gD5vPUnjS&08b0X8-RG+4m)n+DvY&GA@kET`f=#G8I}rNg|jAX;<^z1g`v
+zI^7hZuyc(7(Kj9h+o`4QF$MV(_n7gX8eHJF`N*2`DdfLV=KwgCd}w)MBX=M;{+p(=
+z+vwj#L%P7#8Wk{U<xXn%Q<o^ZbKGUXKFaH7XA=!4Y>9#P)LsZ#w`fxEjvP)-`15dv
+z-3i>pBGk(?n5Ox>5%&j>WCA<6$4&NDcn{)*_RxWA)2g7W^YDgLh9jswmg8PO#=Z#7
+zDDuaCz=OBp(y||_(sLm(M}qF#7B8kU$qhXZ4Yv_Guw(vd2pf(8VtxYK?K@nCK}lf&
+zmbF2umZl~la)+ov<R~)i!rR}(%kN(h1bhzFmUz1WIIVIE?jx$!B^Y7_+aa*qGUGn-
+zOHgod5NRDnMK79zYRrPMqYE)9)^G7UzRrbTOIf@{7Nf@>lRM~QLOATKSa&WN_hoi1
+zSzMa->){$lbj#-cQ`q6ogOnj|IJk~21!v=8^fShX0KPvddYIuxg@1WQ%z=mfPAx1P
+ztn+4Ymdw>TJeiYtD_2OhU0gP%QKovSlp^a*7f_&IJ_~D486pkhGDDoAGDqibJvO!;
+z<X?!=S@`q#Ze<&EfbjgGi~;x}SE99BS^DQmuOmBeoYa~(8J{u#Nrvdmv=E-lsMF<G
+z1{~&})KX4be!DHxZ6?DtCdfYS2s1;7M-TD_ScYuWBymqu95R`G$we-zHc)>lo;vJF
+zid$`T`^qJF2_4faCOFKdRMaZ%aBWD)QX)rA)9$Bnr4Pi`R;~ek$h^ejj>EJTrcMXj
+z9*z$;Oyp{kA|2y{-q39vaS6Fy8YoS?g=0h}M?wUj5seE=8Su{88s%^!n*~Wtka->&
+zEMah#&azU1f)nXOjf+h3P~uuvo5K5Z(f66{+eBb`N82>+Iy&MGYfi$h$czt5MiR{Z
+z?wYgu9C=MHpydf3$ES?Eto9WkjR~7rSeRz&OL@GK$Y?`#Ktps$SyO>mXEE9`i21tA
+z#sS(a=3+Uz(#Hd8EQRB6hM*Ys(c03fqXRAb=g9aNHtRdIS==cd9prISjoXQ~ur^T{
+z!5hm`q#%wO%Oc|?Yy2MivUqPUsq)FvpO9jllu%KpuXKu1-<q5sfkDGg69qAdOXf_+
+zi<K!P#}vdd;7QI4eEPc|_`6eM%mz!AdR*e81XQRhwi81pm9XN$mFZy|Y$Z_O!!N5;
+z#lszczA<mCv5*O*MEbD9<MXMCIpQ8AH&;ZZo@(NB#_kM(KQ#O)2s*)mj1Uxx{IJYC
+zZpe5}2v>9=YP1e)<RQ9!YuU>8VBPj?gSp*lrj3vc9!GC*?`VI5^^CxW>vRAf+hbyu
+z@)RcT+tQ*^Pr9^|VZ$=EuwfzSdze-^b8&}zezoI_1W6J&Z%e=oT`vebUz0(kFl2CN
+zVs8hfcZnqVH;cQWdh8q+l>x!fwbfj<ABxMMgtj1VpfZ<3gVNHzj(3vMNA@D(Ar+;R
+zSl)jG9#L%OKWNH|k>BiUM;4CVtLGvI+%W-@&LpVFNj@BMg78eiraJoceu^nls;gi|
+z7eoluxMCF&Lz45xH)<mEV#cc>$5Ink38IHHIDTM#juAOH12s#YN56@4RCs{7*M8_`
+zaC*Io&o8FIC)84GM#eE7y;9QaQa7(1c#B{MDZ-z$0xUzJJ0Qpx;8UXKfD9?}XzN%j
+zzt*O33^s;Uv;2Onq;ndQF4LzgGU;ye*NW(fGdA$mcuRRn%^BD~r_=4_e$m^0<Hi#;
+zAY0ZgdXIV$(>2EwmEc(uy``2Y7B4#7f!S$P+{c2ZIrvs!Mi9L&gQrqu6CF~ltt<ne
+zBJP$m1$-4Vu{BzjB^VU4pt9X5g;&a#uvtPs#O3S8miTKWxaY;hqbwjQ?IQkZIz(fH
+z2Qv7f_jFht7m;dj@%trE4KCpZHZC%3$qO7srzmV1H&@Ahqg7pm)i>hHrx!3`Gy(`_
+zS7NK><aWzNEAFwJ!<l7kR@${38phwI;W2bV7sG;nqN{rc$$JAh8QK966YcIbGdPFD
+zWh>(iIYXaf8}K)KEPWkRjKORXt~a?k3`UMWvTxZyQlW8jM19eF$;V1wkRJ}UJGw)c
+ze{&32qv*;GFMyEkv{%$5vV_vq;Elvs$vN^Js2~yBh?XF-UxfAR8V`e`9cogPFfD3+
+zzXuf{6gttbwW1xz#x6V=-VRGmY;m9?D=vb1(IG~EfqJN_FbN{32k#fsm}LlOIiZ7O
+zp7u$V!oHdt$^^~W?9e~JKU~xAis^9c)_*I0Ezk|)Pw{vC;Kvrcke)u@e=5N5!y~kH
+g0lwhhidFh8JD_N9zh2*c^;cK_4>6txujy+50GQyT?*IS*
+
+literal 0
+HcmV?d00001
+
+diff --git a/docs/evidence/machine-tv/2026-12-06/MANIFEST.md b/docs/evidence/machine-tv/2026-12-06/MANIFEST.md
+index 097de85c26307d9990251a2e4c3ab9ca98fb7017..08c0fc721264746ba6a78d75a01684f90b07cebe 100644
+--- a/docs/evidence/machine-tv/2026-12-06/MANIFEST.md
++++ b/docs/evidence/machine-tv/2026-12-06/MANIFEST.md
+@@ -1,6 +1,8 @@
+-# Machine-TV raw evidence: #1688–#1700
++# Machine-TV raw evidence: #1688–#1702
+ 
+ This inventory accompanies [consumer-pilot #328](https://github.com/mumei-lang/mumei-audit-consumer-pilot/pull/328).
++The #1701 and #1702 entries extend the evidence reviewed in
++[consumer-pilot #335](https://github.com/mumei-lang/mumei-audit-consumer-pilot/pull/335).
+ It publishes producer outputs for independent inspection; it does not itself
+ establish semantic outcomes, rerun proofs, or change admission.
+ 
+@@ -25,6 +27,8 @@ The #1700 Rust check pins are from its session verification record rather
+ than the design note. #1690 and #1691
+ cite existing #1689 evidence rather than producing new pinned outputs.
+ #1693 is a design document with no new raw-output pin.
++The #1702 session verification record pins the Machine-TV test log, but
++does not pin Clippy output; the unpinned #1702 Clippy capture is outside this inventory.
+ 
+ | File | Status | Raw SHA-256 | Bytes | Source PRs | Source docs |
+ | --- | --- | --- | ---: | --- | --- |
+@@ -57,6 +61,10 @@ cite existing #1689 evidence rather than producing new pinned outputs.
+ | [`1699-native-bundle.log.gz`](1699-native-bundle.log.gz) | `original` | `0bdaeb1903faf7cf4cbd06a63274dc88f145b98eb7ac489c94cd5aac493b8188` | 1649 | [#1699](https://github.com/mumei-lang/mumei/pull/1699) | [bounded-loop-sum-oracle](../../../analysis/2026-12-06-machine-tv-bounded-loop-sum-oracle.md) |
+ | [`1700-clippy.log`](1700-clippy.log) | `original` | `aea0296e5a7f39c7aa817b493e036e5d373f50c7d94146b5cc6d63b02a2dd1ad` | 1271 | [#1700](https://github.com/mumei-lang/mumei/pull/1700) | [caller-abi-alignment-frame-verification](../../../analysis/2026-12-06-machine-tv-caller-abi-alignment-frame-verification.md) |
+ | [`1700-machine-tv.log.gz`](1700-machine-tv.log.gz) | `original` | `385a20cc786c117cba99942cfe320f4d6eae8ba6f8f484d64903d0302051c600` | 27276 | [#1700](https://github.com/mumei-lang/mumei/pull/1700) | [caller-abi-alignment-frame-verification](../../../analysis/2026-12-06-machine-tv-caller-abi-alignment-frame-verification.md) |
++| [`1701-clippy.log`](1701-clippy.log) | `original` | `281ee64a89e9ce92aac403f839a4888d6c19f5b85d04515d7780776be29b5814` | 1262 | [#1701](https://github.com/mumei-lang/mumei/pull/1701) | [call-boundary-frame-replay](../../../analysis/2026-12-06-machine-tv-call-boundary-frame-replay.md) |
++| [`1701-llvm-objdump.log`](1701-llvm-objdump.log) | `original` | `05a8522d13a937ef8d6b33fa123a384e12a7c8dfab0dca87378b630ae3ccff02` | 962 | [#1701](https://github.com/mumei-lang/mumei/pull/1701) | [call-boundary-frame-replay](../../../analysis/2026-12-06-machine-tv-call-boundary-frame-replay.md) |
++| [`1701-machine-tv.log.gz`](1701-machine-tv.log.gz) | `original` | `269ff28123be6b71accff346b756288c6cbb65ff11c54a7fd11afb3120e35b01` | 28005 | [#1701](https://github.com/mumei-lang/mumei/pull/1701) | [call-boundary-frame-replay](../../../analysis/2026-12-06-machine-tv-call-boundary-frame-replay.md) |
++| [`1702-machine-tv.log.gz`](1702-machine-tv.log.gz) | `original` | `95302e106141ed05c8fdb00fb9326a87a515c1cc4dff46fcec31ea7a8635e6f5` | 27625 | [#1702](https://github.com/mumei-lang/mumei/pull/1702) | [store-lift-decision-inputs](../../../analysis/2026-12-06-machine-tv-store-lift-decision-inputs.md) |
+ 
+ ## Generation commands
+ 
+@@ -93,3 +101,7 @@ Use the linked source notes for setup, toolchain and fixture inputs.
+ | `1699-native-bundle.log` | ` cargo test --test test_native_bundle sum_quantifier_module_verifies_but_is_fail_closed_at_bundle_admission ` | Matches the reported digest. |
+ | `1700-clippy.log` | ` cargo clippy --all-targets -- -D warnings ` | The #1700 session verification record, not the design document. |
+ | `1700-machine-tv.log` | ` cargo test -p mumei-emit-llvm --lib machine_tv ` | The #1700 session verification record, not the design document. |
++| `1701-clippy.log` | ` cargo clippy --all-targets -- -D warnings ` | Pinned 1,262-byte prefix of the original local capture, before the trailing Cargo Finished line. This artifact does not establish Clippy completion by itself. |
++| `1701-llvm-objdump.log` | ` llvm-objdump-17 -dr "$HOME/mumei-call-boundary-frame.o" ` | Matches the reported digest. |
++| `1701-machine-tv.log` | ` cargo test -p mumei-emit-llvm --lib machine_tv ` | Matches the reported digest. |
++| `1702-machine-tv.log` | ` cargo test -p mumei-emit-llvm --lib machine_tv ` | The #1702 session verification record, not the decision document. |
+diff --git a/docs/evidence/machine-tv/2026-12-06/manifest.json b/docs/evidence/machine-tv/2026-12-06/manifest.json
+index 74939d7ec282691eb9ce10243b3d49063ac80418..c39af2c18a8cb551f870c0ab57e1d2d62ec2edd7 100644
+--- a/docs/evidence/machine-tv/2026-12-06/manifest.json
++++ b/docs/evidence/machine-tv/2026-12-06/manifest.json
+@@ -2,7 +2,7 @@
+   "schema_version": 1,
+   "scope": {
+     "first_pr": 1688,
+-    "last_pr": 1700
++    "last_pr": 1702
+   },
+   "artifact_digest_scope": "Exact decompressed evidence bytes (or file bytes for encoding raw).",
+   "artifacts": [
+@@ -504,6 +504,76 @@
+       "encoding": "gzip",
+       "stored_sha256": "ad8de06302db27cf588ad5185740ade08681b463249254cf1e2bbf0c67527719",
+       "stored_bytes": 4914
++    },
++    {
++      "artifact": "1701-clippy.log",
++      "file": "1701-clippy.log",
++      "status": "original",
++      "sha256": "281ee64a89e9ce92aac403f839a4888d6c19f5b85d04515d7780776be29b5814",
++      "bytes": 1262,
++      "reported_sha256": "281ee64a89e9ce92aac403f839a4888d6c19f5b85d04515d7780776be29b5814",
++      "source_prs": [
++        1701
++      ],
++      "source_docs": [
++        "docs/analysis/2026-12-06-machine-tv-call-boundary-frame-replay.md"
++      ],
++      "command": "cargo clippy --all-targets -- -D warnings",
++      "note": "Pinned 1,262-byte prefix of the original local capture, before the trailing Cargo Finished line. This artifact does not establish Clippy completion by itself.",
++      "encoding": "raw"
++    },
++    {
++      "artifact": "1701-llvm-objdump.log",
++      "file": "1701-llvm-objdump.log",
++      "status": "original",
++      "sha256": "05a8522d13a937ef8d6b33fa123a384e12a7c8dfab0dca87378b630ae3ccff02",
++      "bytes": 962,
++      "reported_sha256": "05a8522d13a937ef8d6b33fa123a384e12a7c8dfab0dca87378b630ae3ccff02",
++      "source_prs": [
++        1701
++      ],
++      "source_docs": [
++        "docs/analysis/2026-12-06-machine-tv-call-boundary-frame-replay.md"
++      ],
++      "command": "llvm-objdump-17 -dr \"$HOME/mumei-call-boundary-frame.o\"",
++      "encoding": "raw"
++    },
++    {
++      "artifact": "1701-machine-tv.log",
++      "file": "1701-machine-tv.log.gz",
++      "status": "original",
++      "sha256": "269ff28123be6b71accff346b756288c6cbb65ff11c54a7fd11afb3120e35b01",
++      "bytes": 28005,
++      "reported_sha256": "269ff28123be6b71accff346b756288c6cbb65ff11c54a7fd11afb3120e35b01",
++      "source_prs": [
++        1701
++      ],
++      "source_docs": [
++        "docs/analysis/2026-12-06-machine-tv-call-boundary-frame-replay.md"
++      ],
++      "command": "cargo test -p mumei-emit-llvm --lib machine_tv",
++      "encoding": "gzip",
++      "stored_sha256": "fdbb3b50c7df559be38afcaa2bee608de0b8c2aa440478b71d81a6c5e22c59c0",
++      "stored_bytes": 5097
++    },
++    {
++      "artifact": "1702-machine-tv.log",
++      "file": "1702-machine-tv.log.gz",
++      "status": "original",
++      "sha256": "95302e106141ed05c8fdb00fb9326a87a515c1cc4dff46fcec31ea7a8635e6f5",
++      "bytes": 27625,
++      "reported_sha256": "95302e106141ed05c8fdb00fb9326a87a515c1cc4dff46fcec31ea7a8635e6f5",
++      "source_prs": [
++        1702
++      ],
++      "source_docs": [
++        "docs/analysis/2026-12-06-machine-tv-store-lift-decision-inputs.md"
++      ],
++      "command": "cargo test -p mumei-emit-llvm --lib machine_tv",
++      "pin_source": "The #1702 session verification record, not the decision document.",
++      "encoding": "gzip",
++      "stored_sha256": "1d170b607f833de41353f349903888665a6dc70d7d3921e6e28499c25083bd80",
++      "stored_bytes": 5014
+     }
+   ]
+ }
