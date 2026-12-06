@@ -1,0 +1,279 @@
+{
+  "artifacts": [
+    {
+      "artifact_id": "plan",
+      "byte_count": 25134,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/iteration2-real-bundles/round4/plan.json",
+      "schema": "mumei-demo.iteration2-evaluation-plan/v2",
+      "sha256": "7af9a269d6cd40b3fd4458eeddb024d08bc1bf86fa8ab2f12872082cb367d1fd"
+    },
+    {
+      "artifact_id": "generation-evidence",
+      "byte_count": 33043,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/iteration2-real-bundles/round4/generation_evidence.json",
+      "schema": "mumei-demo.iteration2-generation-evidence/v0",
+      "sha256": "ae5607211e3a4d7e232a7f88d7f1937d9813f12fef274f44f384dbed369ff1ec"
+    },
+    {
+      "artifact_id": "candidates-manifest",
+      "byte_count": 6814,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/iteration2-real-bundles/round4/candidates/manifest.json",
+      "schema": "mumei-demo.iteration2-candidate-manifest/v0",
+      "sha256": "ac61e82ea335cd0dfb120cdc410be9ad9921193d4b1f3ce4282ba80d052e881e"
+    },
+    {
+      "artifact_id": "stage0-result",
+      "byte_count": 2328,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/iteration2-real-bundles/round4/consumer_verification/measurement-replay-stage0-result.json",
+      "schema": "consumer-validation-result",
+      "sha256": "565b0a61db9b2f62184cb1a0526a39adc3321fcc845af90effff7ef64d5e5d0b"
+    },
+    {
+      "artifact_id": "stage1-result",
+      "byte_count": 6003,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/iteration2-real-bundles/round4/consumer_verification/measurement-replay-stage1-result.json",
+      "schema": "consumer-validation-result",
+      "sha256": "90c142cc4828bf919e11bcc9c45ccdd9a5f627a77bf2c8b717292ad007fd52af"
+    },
+    {
+      "artifact_id": "stage2-result",
+      "byte_count": 1848,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/iteration2-real-bundles/round4/consumer_verification/measurement-replay-stage2-result.json",
+      "schema": "consumer-validation-result",
+      "sha256": "ca7e74624043b020a8c53a0d6b65b66e0918c771102c62e59781d137310635ff"
+    },
+    {
+      "artifact_id": "stage3-result",
+      "byte_count": 1579,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/iteration2-real-bundles/round4/consumer_verification/measurement-replay-stage3-result.json",
+      "schema": "consumer-validation-result",
+      "sha256": "81ff66a9a96b9669eba3ae161ec33b5fa7fa7c40b3490285119f8bf391f38fe7"
+    },
+    {
+      "artifact_id": "exact-executor-replay-result",
+      "byte_count": 255,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/iteration2-real-bundles/round4/consumer_verification/exact-executor-replay-result.json",
+      "schema": "consumer-validation-result",
+      "sha256": "5db4b901e25c1ab8484488e336f4e758d568c229543359d37f7a5ad7e8cdb05c"
+    },
+    {
+      "artifact_id": "replay-sidecar-v1-manifest",
+      "byte_count": 34332,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/iteration2-real-bundles/round4/consumer_verification/replay-sidecar-v1-manifest.json",
+      "schema": "consumer-validation-result",
+      "sha256": "dbfbbcb3c1c06d58b5d2749296c89a8e9d0ea8dc130ccb7c215df94030ea351d"
+    },
+    {
+      "artifact_id": "report-training",
+      "byte_count": 33191,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/iteration2-real-bundles/round4/report.training.json",
+      "schema": "mumei-demo.iteration2-measurement-report/v1",
+      "sha256": "a0cb4ad41ecf933f048e883ef1e8a92ac7532683b8a822cb20dd05151dad5bf8"
+    },
+    {
+      "artifact_id": "report-held_out",
+      "byte_count": 7673,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/iteration2-real-bundles/round4/report.held_out.json",
+      "schema": "mumei-demo.iteration2-measurement-report/v1",
+      "sha256": "cc033c61aa7176591c4bd011188d4d8c94061b10ad9131aba8697bb853610204"
+    },
+    {
+      "artifact_id": "report-auxiliary",
+      "byte_count": 13211,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/iteration2-real-bundles/round4/report.auxiliary.json",
+      "schema": "mumei-demo.iteration2-measurement-report/v1",
+      "sha256": "870872376628898a21e952037a4459876b0a895ec265df323ec3add6d3a5f764"
+    },
+    {
+      "artifact_id": "report-confirmatory",
+      "byte_count": 9513,
+      "captured_at": "2026-12-05T00:00:00Z",
+      "digest_status": "pinned",
+      "kind": "other",
+      "origin": "consumer-held",
+      "path": "evidence/iteration2-real-bundles/round4/report.confirmatory.json",
+      "schema": "mumei-demo.iteration2-measurement-report/v1",
+      "sha256": "0bb854fac1d9b79a7ebcd4ff1324c36565b193f4988d77c4aa056b8fea54e9eb"
+    }
+  ],
+  "boundary": "evidence linkage only",
+  "created_at": "2026-12-06T00:00:00Z",
+  "edges": [
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-plan-manifest",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "plan",
+        "candidates-manifest",
+        "stage1-result"
+      ],
+      "from_artifact": "plan",
+      "notes": "stage1 replays refusal-aware exact coverage from vendored bytes; structural linkage only",
+      "subject": "round",
+      "to_artifact": "candidates-manifest"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-generation-manifest",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "generation-evidence",
+        "candidates-manifest",
+        "stage1-result"
+      ],
+      "from_artifact": "generation-evidence",
+      "notes": "stage1 rechecks generation/manifest digest and coverage structure, never candidate quality",
+      "subject": "round",
+      "to_artifact": "candidates-manifest"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-training",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-training",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "notes": "stage3 reconstructs digest-pinned report rows mechanically; no correctness claim",
+      "subject": "round",
+      "to_artifact": "report-training"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-held_out",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-held_out",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "notes": "stage3 reconstructs digest-pinned report rows mechanically; no correctness claim",
+      "subject": "round",
+      "to_artifact": "report-held_out"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-auxiliary",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-auxiliary",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "notes": "stage3 reconstructs digest-pinned report rows mechanically; no correctness claim",
+      "subject": "round",
+      "to_artifact": "report-auxiliary"
+    },
+    {
+      "consumer_opt_in": false,
+      "edge_id": "e-manifest-confirmatory",
+      "edge_kind": "independent_recomputation",
+      "establishment": "established",
+      "evidence": [
+        "candidates-manifest",
+        "report-confirmatory",
+        "stage3-result"
+      ],
+      "from_artifact": "candidates-manifest",
+      "notes": "stage3 reconstructs digest-pinned report rows mechanically; no correctness claim",
+      "subject": "round",
+      "to_artifact": "report-confirmatory"
+    }
+  ],
+  "join_id": "round4-real-v0",
+  "schema": "mumei-audit-consumer-pilot.evidence-join/v0",
+  "subjects": [
+    {
+      "identity": "round-4",
+      "kind": "measurement_round",
+      "subject_id": "round"
+    }
+  ],
+  "unresolved": [
+    {
+      "artifact_pair": [
+        "candidates-manifest",
+        "exact-executor-replay-result"
+      ],
+      "blocking": true,
+      "reason": "fresh exact-executor replay cannot be re-executed from consumer-vendored bytes because complete replay sidecar/executor environment is absent; round-5/6 use reconstructed or post-fix pins where present rather than rewritten history",
+      "required_evidence": [
+        "complete replay sidecar bytes",
+        "executor bytes",
+        "digest-pinned invocation environment"
+      ],
+      "subject": "round"
+    },
+    {
+      "artifact_pair": [
+        "generation-evidence",
+        "report-training"
+      ],
+      "blocking": true,
+      "reason": "no execution-log stream joins generation/measurement artifacts as a complete causal evidence chain",
+      "required_evidence": [
+        "execution log bytes",
+        "explicit event-to-artifact join keys"
+      ],
+      "subject": "round"
+    }
+  ]
+}

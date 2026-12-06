@@ -22,10 +22,13 @@
     {
       "element": "evidence_join_bridge",
       "evidence_references": [
+        "evidence/evidence-join/round4-real-v0.json",
+        "evidence/evidence-join/round5-real-v0.json",
+        "evidence/evidence-join/round6-real-v0.json",
         "evidence/evidence-join/round7-protection-real-v0.json",
         "evidence/evidence-join/round7-naturalistic-real-v0.json"
       ],
-      "reason": "real round-7 structural joins exist; execution-log/sidecar/executor chain edges unresolved",
+      "reason": "real structural joins exist for rounds 4-7; executor replay environment and execution-log chain edges remain blocking unresolved, so element stays partial",
       "state": "partial"
     },
     {
