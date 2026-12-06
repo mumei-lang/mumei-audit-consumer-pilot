@@ -1,0 +1,34 @@
+{
+  "schema": "mumei-audit-consumer-pilot.machine-tv-instruction-stream-interface/v0",
+  "producer_artifact": {
+    "expected_schema": "machine-tv-instruction-stream/v0",
+    "path": "evidence/machine-tv/producer-instruction-stream.json",
+    "state": "not_established",
+    "reason": "producer Machine-TV instruction-stream artifact is absent from consumer-vendored evidence"
+  },
+  "interface_contract": {
+    "required_top_level_keys": [
+      "schema",
+      "version",
+      "object_digest",
+      "byte_window",
+      "isa_profile",
+      "instructions",
+      "outside_profile_reasons",
+      "boundary"
+    ],
+    "optional_top_level_keys": [
+      "symbol_identity"
+    ],
+    "closed_comparison_outcomes": [
+      "agree",
+      "diverge",
+      "unknown",
+      "outside_profile",
+      "decode_failure"
+    ],
+    "producer_code_execution": "prohibited",
+    "semantics_comparison": "outside_initial_scope"
+  },
+  "boundary": "Machine-TV interface availability and structural contract recording only; missing producer artifact is not_established and never correctness, translation correctness, hardware equivalence, semantic equivalence, defect absence, build provenance, approval, or outcome-quality evidence"
+}
