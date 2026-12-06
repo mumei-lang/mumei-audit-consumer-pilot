@@ -1,9 +1,9 @@
 {
   "producer_claim_assessment": {
-    "boundary": "structural evidence-chain consistency only; replay outcome narratives remain unverified where machine-readable reports are absent; never correctness, adequacy, defect-detection quality, approval, semantic equivalence, or outcome-quality evidence",
-    "producer_escalation_required": true,
-    "reconstruction_reports_committed": false,
-    "replay_outcome_counts_independently_verifiable": false,
+    "boundary": "structural evidence-chain consistency and replay-count recomputation only; replay exactness remains behavioral proximity, not correctness, adequacy, defect-detection quality, approval, semantic equivalence, or outcome-quality evidence",
+    "producer_escalation_required": false,
+    "reconstruction_reports_committed": true,
+    "replay_outcome_counts_independently_verifiable": true,
     "ts01_d07_run2_consumer_observation": {
       "artifact_row_reference": "rows[id=TS01-D07,run=2]",
       "buggy_outcome": "inconclusive",
@@ -11,71 +11,222 @@
       "is_correct_behavior": false,
       "is_false_acceptance": false
     },
+    "ts01_d07_run2_correction_supported": true,
     "ts01_d07_run2_false_acceptance_claim_supported": false,
-    "ts03_d09_false_acceptance_labels_supported": true
+    "ts03_d09_false_acceptance_labels_supported": true,
+    "ts03_d09_false_acceptance_not_reproduced_shape_supported": true
   },
   "rounds": {
     "round4": {
       "executor_pin_matches": true,
       "measured_rows": 41,
+      "measurement_report_pin": {
+        "checked_files": [
+          "report.auxiliary.json",
+          "report.confirmatory.json",
+          "report.held_out.json",
+          "report.training.json"
+        ],
+        "complete": true,
+        "matches": 4,
+        "total": 4
+      },
       "port_count": 41,
       "port_count_expected": 41,
-      "producer_claimed_replay": {
-        "diverged": 3,
-        "not_established": 0,
-        "reproduced": 31,
-        "rows_replayed": 34
+      "reconstruction_report": {
+        "closure_detail_matches": true,
+        "closure_fail_closed": true,
+        "closure_status": "fail_closed",
+        "coverage_matches_independent_rows": true,
+        "coverage_rows_replayed": 34,
+        "executor_report_pin_matches": true,
+        "expected_mismatch_keys": [],
+        "expected_rows_match_measurement_bytes": true,
+        "frozen_plan_digest_matches": true,
+        "manifest_closure_matches": true,
+        "manifest_path_matches": true,
+        "manifest_pin_matches": true,
+        "manifest_summary_matches": true,
+        "port_pin_checks_complete": true,
+        "port_pin_mismatch_keys": [],
+        "port_rows_match_sidecar": true,
+        "port_summary_matches": true,
+        "replay_row_keys_match_measurement_rows": true,
+        "round_matches": true,
+        "row_status_mismatch_keys": [],
+        "row_statuses_match_variant_verdicts": true,
+        "rows_replayed": 34,
+        "rows_replayed_expected": 34,
+        "schema": "mumei-demo.replay-sidecar-reconstruction/v0",
+        "schema_exact": true,
+        "status_counts": {
+          "diverged": 3,
+          "not_established": 0,
+          "reproduced": 31
+        },
+        "status_vocabulary_exact": true,
+        "summary_matches_producer_claim": true,
+        "summary_matches_rows": true,
+        "variant_match_inconsistent_keys": [],
+        "z3_report_pin_matches": true
       },
-      "replay_outcome_counts_independently_verifiable": false,
-      "replay_outcome_counts_not_verifiable_reason": "machine-readable reconstruction reports are not committed in the producer repository or vendored evidence; narrative counts cannot be byte-verified",
+      "replay_outcome_counts_independently_verifiable": true,
       "report_row_count": 34,
       "report_row_count_expected": 34,
       "report_row_keys_unique": true,
       "report_rows_subset_of_ports": true,
+      "ts01_d07_run2_correction": {
+        "expected_inconclusive_pair": false,
+        "false_acceptance_shape_supported": false,
+        "present_in_diverged": false,
+        "replay_definite_refinement": false
+      },
       "ts01_d07_run2_recorded": null,
       "ts03_d09_recorded_false_acceptance_count": 3,
-      "z3_libz3_sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4",
+      "ts03_d09_replay_characterization": {
+        "all_expected_buggy_proven": true,
+        "all_replay_buggy_refuted": true,
+        "diverged_count": 3,
+        "false_acceptance_not_reproduced_shape_supported": true
+      },
       "z3_pin_matches": true
     },
     "round5": {
       "executor_pin_matches": true,
       "measured_rows": 41,
+      "measurement_report_pin": {
+        "checked_files": [
+          "report.auxiliary.json",
+          "report.confirmatory.json",
+          "report.held_out.json",
+          "report.training.json"
+        ],
+        "complete": true,
+        "matches": 4,
+        "total": 4
+      },
       "port_count": 41,
       "port_count_expected": 41,
-      "producer_claimed_replay": {
-        "diverged": 3,
-        "not_established": 0,
-        "reproduced": 28,
-        "rows_replayed": 31
+      "reconstruction_report": {
+        "closure_detail_matches": true,
+        "closure_fail_closed": true,
+        "closure_status": "fail_closed",
+        "coverage_matches_independent_rows": true,
+        "coverage_rows_replayed": 31,
+        "executor_report_pin_matches": true,
+        "expected_mismatch_keys": [],
+        "expected_rows_match_measurement_bytes": true,
+        "frozen_plan_digest_matches": true,
+        "manifest_closure_matches": true,
+        "manifest_path_matches": true,
+        "manifest_pin_matches": true,
+        "manifest_summary_matches": true,
+        "port_pin_checks_complete": true,
+        "port_pin_mismatch_keys": [],
+        "port_rows_match_sidecar": true,
+        "port_summary_matches": true,
+        "replay_row_keys_match_measurement_rows": true,
+        "round_matches": true,
+        "row_status_mismatch_keys": [],
+        "row_statuses_match_variant_verdicts": true,
+        "rows_replayed": 31,
+        "rows_replayed_expected": 31,
+        "schema": "mumei-demo.replay-sidecar-reconstruction/v0",
+        "schema_exact": true,
+        "status_counts": {
+          "diverged": 3,
+          "not_established": 0,
+          "reproduced": 28
+        },
+        "status_vocabulary_exact": true,
+        "summary_matches_producer_claim": true,
+        "summary_matches_rows": true,
+        "variant_match_inconsistent_keys": [],
+        "z3_report_pin_matches": true
       },
-      "replay_outcome_counts_independently_verifiable": false,
-      "replay_outcome_counts_not_verifiable_reason": "machine-readable reconstruction reports are not committed in the producer repository or vendored evidence; narrative counts cannot be byte-verified",
+      "replay_outcome_counts_independently_verifiable": true,
       "report_row_count": 31,
       "report_row_count_expected": 31,
       "report_row_keys_unique": true,
       "report_rows_subset_of_ports": true,
+      "ts01_d07_run2_correction": {
+        "expected_inconclusive_pair": false,
+        "false_acceptance_shape_supported": false,
+        "present_in_diverged": false,
+        "replay_definite_refinement": false
+      },
       "ts01_d07_run2_recorded": null,
       "ts03_d09_recorded_false_acceptance_count": 3,
-      "z3_libz3_sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4",
+      "ts03_d09_replay_characterization": {
+        "all_expected_buggy_proven": true,
+        "all_replay_buggy_refuted": true,
+        "diverged_count": 3,
+        "false_acceptance_not_reproduced_shape_supported": true
+      },
       "z3_pin_matches": true
     },
     "round6": {
       "executor_pin_matches": true,
       "measured_rows": 75,
+      "measurement_report_pin": {
+        "checked_files": [
+          "report.held_out.json",
+          "report.training.json"
+        ],
+        "complete": true,
+        "matches": 2,
+        "total": 2
+      },
       "port_count": 75,
       "port_count_expected": 75,
-      "producer_claimed_replay": {
-        "diverged": 6,
-        "not_established": 0,
-        "reproduced": 25,
-        "rows_replayed": 31
+      "reconstruction_report": {
+        "closure_detail_matches": true,
+        "closure_fail_closed": true,
+        "closure_status": "fail_closed",
+        "coverage_matches_independent_rows": true,
+        "coverage_rows_replayed": 31,
+        "executor_report_pin_matches": true,
+        "expected_mismatch_keys": [],
+        "expected_rows_match_measurement_bytes": true,
+        "frozen_plan_digest_matches": true,
+        "manifest_closure_matches": true,
+        "manifest_path_matches": true,
+        "manifest_pin_matches": true,
+        "manifest_summary_matches": true,
+        "port_pin_checks_complete": true,
+        "port_pin_mismatch_keys": [],
+        "port_rows_match_sidecar": true,
+        "port_summary_matches": true,
+        "replay_row_keys_match_measurement_rows": true,
+        "round_matches": true,
+        "row_status_mismatch_keys": [],
+        "row_statuses_match_variant_verdicts": true,
+        "rows_replayed": 31,
+        "rows_replayed_expected": 31,
+        "schema": "mumei-demo.replay-sidecar-reconstruction/v0",
+        "schema_exact": true,
+        "status_counts": {
+          "diverged": 6,
+          "not_established": 0,
+          "reproduced": 25
+        },
+        "status_vocabulary_exact": true,
+        "summary_matches_producer_claim": true,
+        "summary_matches_rows": true,
+        "variant_match_inconsistent_keys": [],
+        "z3_report_pin_matches": true
       },
-      "replay_outcome_counts_independently_verifiable": false,
-      "replay_outcome_counts_not_verifiable_reason": "machine-readable reconstruction reports are not committed in the producer repository or vendored evidence; narrative counts cannot be byte-verified",
+      "replay_outcome_counts_independently_verifiable": true,
       "report_row_count": 31,
       "report_row_count_expected": 31,
       "report_row_keys_unique": true,
       "report_rows_subset_of_ports": true,
+      "ts01_d07_run2_correction": {
+        "expected_inconclusive_pair": true,
+        "false_acceptance_shape_supported": false,
+        "present_in_diverged": true,
+        "replay_definite_refinement": true
+      },
       "ts01_d07_run2_recorded": {
         "artifact_row_reference": "rows[id=TS01-D07,run=2]",
         "buggy_outcome": "inconclusive",
@@ -84,7 +235,12 @@
         "is_false_acceptance": false
       },
       "ts03_d09_recorded_false_acceptance_count": 5,
-      "z3_libz3_sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4",
+      "ts03_d09_replay_characterization": {
+        "all_expected_buggy_proven": true,
+        "all_replay_buggy_refuted": true,
+        "diverged_count": 5,
+        "false_acceptance_not_reproduced_shape_supported": true
+      },
       "z3_pin_matches": true
     }
   },

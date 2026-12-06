@@ -1,6 +1,16 @@
 {
-  "boundary": "byte-vendored replay sidecar evidence for independent consumer consistency checking only; never correctness, adequacy, defect-detection quality, approval, semantic equivalence, or outcome-quality evidence",
+  "boundary": "byte-vendored producer reconstruction evidence for independent consumer re-check only; never correctness, measurement truth, approval, semantic equivalence, or outcome-quality evidence",
   "files": [
+    {
+      "byte_count": 8562,
+      "path": "producer-docs/2026-12-06-replay-sidecar-reconstruction-design.md",
+      "sha256": "c80cac54346d77e93476b43132ab5a9f8c1ef30e0828f7915d52541845a9f47f"
+    },
+    {
+      "byte_count": 5189,
+      "path": "producer-docs/2026-12-06-replay-sidecar-reconstruction-validation.md",
+      "sha256": "9cb706254e422cfe21e3832f3e8750a957238915c37b21504046b4c897150390"
+    },
     {
       "byte_count": 34332,
       "path": "manifests/round4.json",
@@ -17,17 +27,27 @@
       "sha256": "a56f148810c5ec03cd76666274ab759da93adce629fcbf219d3a47590f0fed5b"
     },
     {
-      "byte_count": 8562,
-      "path": "producer-docs/2026-12-06-replay-sidecar-reconstruction-design.md",
-      "sha256": "c80cac54346d77e93476b43132ab5a9f8c1ef30e0828f7915d52541845a9f47f"
+      "byte_count": 1217,
+      "path": "reconstruction-reports/MANIFEST.json",
+      "sha256": "e1e9faa853c0021b5100014aacd3337719dfab30e91e6025458c493d34d63df1"
     },
     {
-      "byte_count": 3029,
-      "path": "producer-docs/2026-12-06-replay-sidecar-reconstruction-validation.md",
-      "sha256": "abf741d1336e91d737ceb964cee9ba550a9d141e0e8e64516a0c32a73db69dc6"
+      "byte_count": 44888,
+      "path": "reconstruction-reports/round4.replay-report.json",
+      "sha256": "a3d6f844d400755fed0cd968b095b6cfbf62b0ec35566c5a4e9f4880b00f31df"
+    },
+    {
+      "byte_count": 43550,
+      "path": "reconstruction-reports/round5.replay-report.json",
+      "sha256": "dd3646b47ec034c732a17ced7c2d2c55da37abc8fc31d4713a7b80ed6370c23c"
+    },
+    {
+      "byte_count": 66576,
+      "path": "reconstruction-reports/round6.replay-report.json",
+      "sha256": "b6b5a009401a9ac92688ea02effd371b2f18607ef8301e0081764f41a16dad5b"
     }
   ],
-  "producer_commit": "1a5cda4d4dbfbdb244b974fb7cc0d8ba25c53cf7",
+  "producer_commit": "6ecb9e45367542f869469e02d15697d0413f5343",
   "producer_repo": "mumei-lang/mumei-demo",
   "schema": "mumei-audit-consumer-pilot.replay-sidecar-recheck-pin/v0"
 }
