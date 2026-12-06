@@ -1,0 +1,24 @@
+{
+  "is_numeric_ascii_code": {
+    "proof_hash": "a9898e08097414c1b9f7a7f80bab2e69d07b43e535db1c8bcfdb0973e82af502",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142428s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "is_alphanumeric_ascii_code": {
+    "proof_hash": "df3cb470ad00bd0a633558dc94c4aa5f89d37d45a5d0b384e0bb8fbc2cb843ad",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [
+      "is_numeric_ascii_code"
+    ],
+    "type_deps": [],
+    "timestamp": "1796142428s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  }
+}

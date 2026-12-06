@@ -1,0 +1,696 @@
+{
+  "deque_pop_back": {
+    "proof_hash": "375f3e83779413ea6664a1b56d1113255b048087b61562c1f9359ec37bf43703",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "queue_is_full": {
+    "proof_hash": "7a0ee3ed24a05c5a547ff26e2295276dc25320f60b5807ece04dc2186c01b6f4",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "set_contains": {
+    "proof_hash": "e4a7b5c889e3000017bacdb92a4a6029d4da76de62a31f80ae670b11f1dcf13d",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "heap_insert_len": {
+    "proof_hash": "a39734865efc91a3cdbbfa483704e100823cd1a74763873f2344ea8a7488b4c9",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sorted_map_insert_position": {
+    "proof_hash": "e6f298c932428de9c73c2e26d764e2b8114f3b2598fb8de2a147c66780be2bcb",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "deque_pop_front": {
+    "proof_hash": "b3e36f30109a88f0dd8d11656fd40e889861f74baa1c2d8bebc4637b86718823",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sorted_map_len_after_insert": {
+    "proof_hash": "c7b5dd6bec571899b28aac1ce3165e53f43bf18298c672a78639f9354b3b1d02",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [
+      "bounded_push"
+    ],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "ring_push": {
+    "proof_hash": "78c570b5d3007eea8f8491d9d1f5d6a91b2d1d7df081e9bab24f3e04119d47b3",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "queue_remaining": {
+    "proof_hash": "a4ec625b51724cdc33566612e3d45edba54439d477ed40538cfae10f995847e6",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "deque_is_full": {
+    "proof_hash": "c821736125acc936fb36a8f7f9e71a77a2553a47353d0389accab4330cb7e563",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "bounded_pop": {
+    "proof_hash": "ff3ae1d97aa94fee9754588cd0c0aaad4af59f632eb3c907101a05d0e9437123",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sorted_is_ordered_pair": {
+    "proof_hash": "10abc3fff1b9546fd6a01e29a54210c683b6a51c250150654f4c7b2d774aa8ed",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "safe_set": {
+    "proof_hash": "0d4e04bab0923cb3b8057cd638a0c0e6058d51b82279734216889c5a5d15ea4d",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "batch_enqueue": {
+    "proof_hash": "02d9fd1b2d1e6a34f653e9f4408c45c21bb55d796f9783aefd594187ba9270b9",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "ring_is_full": {
+    "proof_hash": "76890de55c6fcacb371b9cb4c14d5fa009dcffb082c490367a4ac9be91bd0d00",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sorted_map_key_ordered": {
+    "proof_hash": "a2268c311901f730acfcca5486bd96f18be51f184b97ca22fec0f415f59c3d7d",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "vvec_sum": {
+    "proof_hash": "999a91f74320ac1b3233f23876fd57084597d9f77ded57684b63346f780feb7d",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "deque_push_front": {
+    "proof_hash": "84edb92d16d913df125f9141182eb2bd9049ff418dd1a8051ba6fec1bc218052",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "dequeue_safe": {
+    "proof_hash": "28d2c3bda4b2ca5a16e30000cdbc167627775848958a252bb94cad3d0538923e",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "safe_pop": {
+    "proof_hash": "d5eefa364a89c5726e17eb5e11fde09e316bd424831641e7624f036d169dc403",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "stack_pop": {
+    "proof_hash": "714d8042d3fa5c040764c6f2d078377e16138e358b32c8b34c3d623cda7fd5f7",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "vvec_all_bounded": {
+    "proof_hash": "5b90bc363d910c2326a55806ce4863e9463f1bc5387cf6cb7c851cbcd78d7449",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "queue_is_empty": {
+    "proof_hash": "52c6c3eac5843694bf9efe125368bc77a913a0e6d64d1e4fd12251ba4154ccac",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "bounded_is_empty": {
+    "proof_hash": "43c6fd9e81ea90eba0a2cf1595142c9c973cacd122b343b677dffe09e6fac2f4",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sorted_max": {
+    "proof_hash": "2a809d6cee7bdc42bdd84136fa07b27a7f5e661cf5deb3864e5a756804bf2e47",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "deque_push_back": {
+    "proof_hash": "0ef7c7941920b958366ad1c43846a67a166ff2e2a97711ee054a15f605fa5d52",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "stack_push": {
+    "proof_hash": "f790720feb6543a4f2ef1adceab8826720b34c8a8a67cbc209715019dfb3e333",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "pq_peek": {
+    "proof_hash": "933df95f93e8bebeab4b9877b1de42b3ce87cfdfb8635eebfe61646f820c7182",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "heap_parent": {
+    "proof_hash": "b82d6a0d0f25bcbd02061ea639ebc3291a401d247a107e39f340ea930fd2ec10",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sorted_insert_position": {
+    "proof_hash": "a719dd18266ce55beec817e0c6fe717eaa803b0680eda06b7a88e29f8696873d",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "safe_list_is_full": {
+    "proof_hash": "277d8650add59c89e789fb2824840ab5c3156ea47ee7b66bab565b5d94ac7bde",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "ring_is_empty": {
+    "proof_hash": "e6187fa56b9427b81ce00100aaa131b9debf964efbc92a090794f6e44bff1b21",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "vvec_push_n": {
+    "proof_hash": "bcbd8fd14c4e133b909b7447a9747cdd466863876315e1b968748e4755d6225c",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "vvec_binary_search": {
+    "proof_hash": "78a810727ca3ca210f6ab18f3e160cb79252b5e9ca216109090516607fa7d9d6",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "bounded_is_full": {
+    "proof_hash": "1d4f7f7c2127262ee17da81b14e9f6f63465e9e495f24dd9a8fee5dc1280a2c4",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sorted_min": {
+    "proof_hash": "32da782daa42f4790aa1d575961452c88fd97aa26bad11db7439f6a84c856ff0",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sorted_map_insert": {
+    "proof_hash": "c2d7356bf21a7d48df76eab3cc89bac1ec1fca77b5697dd8d21f5418cd2ca4cb",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [
+      "len",
+      "forall",
+      "bounded_push"
+    ],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sorted_map_remove": {
+    "proof_hash": "7a3d1decbca04216a07ecf96fdef3e9c5073c38b1924d44df8f002083db572c4",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [
+      "bounded_pop",
+      "len",
+      "forall"
+    ],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "enqueue_safe": {
+    "proof_hash": "32f42e1e24976047af234b0ce58889c69d4f85bc31c6b17a88ae46f306c42c48",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "heap_left_child": {
+    "proof_hash": "721b6c3ac8debe076b42598895cb6943a3733c23835d9fbc95a04cd15f294244",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sorted_map_get": {
+    "proof_hash": "e86cb559bb5c01044c94d6fbe59936d6ee23d2ec8567489547d067d3d0733d00",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sorted_map_remaining_capacity": {
+    "proof_hash": "83279986fbd0656e321c414799fadcb844339e750ac7d2b6d14ecd6196ad404e",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sorted_map_is_sorted": {
+    "proof_hash": "072f982584edf9b463909dcdda0b5cf137e6c7ae2a513aea8eed54d5123a829d",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "pq_push": {
+    "proof_hash": "699cf4ee488c5e6f78bdeab22acd31ca392e311dc1ecb4881d4f0c81512b95ac",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "stack_peek": {
+    "proof_hash": "25a3b1eb36621f42f8d57f425ea09963f61399edad8050468c49801464627668",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "heap_right_child": {
+    "proof_hash": "110ce96b4f3b69522ffb1df8931d65aa9cf3a56308f0f88c2d54bdaf1d14e6c4",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "safe_list_remaining": {
+    "proof_hash": "baea45b2c14dc1f113f20035960258c39ec9bbaa6ebae45b7862d2578d8b0f24",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sorted_map_new": {
+    "proof_hash": "067018e395ff4ca1d8e159721dcf16d0556415a7c68235103bf455750954a6a2",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [
+      "forall"
+    ],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "stack_is_empty": {
+    "proof_hash": "1bb5432183640a1c2c81e1fcdef15cc5d978479112c2aa45e2d86d7925dec67d",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "heap_extract_len": {
+    "proof_hash": "7cf0ffcc18c942a70e571570cd8c9295b6123c7d45c9ea9e49eb2340e3bab3b0",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sorted_identity": {
+    "proof_hash": "34ee186b2538ef6b6a7d46be16e72014528aa4c53a0e74b0d466979230d0335c",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [
+      "forall"
+    ],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "vvec_range_check": {
+    "proof_hash": "fbfa84ba8c5b1137d95f18475b0503385dbc552db3aad46b2dfb37f6bd83c4d4",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "ring_advance": {
+    "proof_hash": "e8361b470fe37d43076f15a6c99bcfd4af3b77904719e2024af0e23d47d91fa3",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "safe_list_is_empty": {
+    "proof_hash": "6b05c10cf1a6a697ee0b502740aa8ae34deb83269941a3db917faba8369a3b17",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "pq_pop": {
+    "proof_hash": "8907440f2c9370cee92aca4c257cb3a462ba79200081fd2a65590b8596330c2c",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sorted_map_insert_len": {
+    "proof_hash": "946e1c7dcc7614dec45b598a753528098ae2332ca8110faddbd186680602436f",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "safe_get": {
+    "proof_hash": "e4d1e4addc7dbd0d0108798207425e385bf4c7811814008f0ef52d8e8f38bc13",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "set_add": {
+    "proof_hash": "5f2db5b565034703331c4d60ef453e1520e6c4cd369c68c667339d24ff514a74",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "ring_pop": {
+    "proof_hash": "63b311bf175efd511d6503ea549bd01d8ebf8430c5a465eadd3a357c124b3525",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "bounded_push": {
+    "proof_hash": "2dda93d074c7b33ed4d27d3fa6d2b77ca57e624d85edfc8a79785b09546ba0b2",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "safe_push": {
+    "proof_hash": "28316ff386ff5f94492a392bc77cbe21406a990cc8b48c92c70786d6ff4c8915",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "safe_get_checked": {
+    "proof_hash": "a0ee040579decdd34e9e0f4187af2cdd93963ec61a82c9c3a63df8c703e6b10c",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "set_size": {
+    "proof_hash": "602216de63ae4e2fe90fe6c5b60425d13f2ca8b4556839d513d687691ecb485e",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "deque_is_empty": {
+    "proof_hash": "9e868921d6f8c721dda3cb0d1fae5144af427a95bdf6ada197a04f2de8bae814",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "deque_remaining": {
+    "proof_hash": "007cef5ff57db338e5fec8311e0b830f36617774f7a13304f92533ce1025e617",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142407s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sorted_insert_len": {
+    "proof_hash": "b084f5cda44bd043136212cd1b141381ea50c637bb71d49e7e4b3603a8850d5b",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "dequeue": {
+    "proof_hash": "c6363d506d5f7c1f4ddfb33668828a028b6f0042fc01b875588e353a6adc295c",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "enqueue": {
+    "proof_hash": "35f49642f83b9914c0f39f87d2492b5ef9b3b03ffda3997cc4406da10a95474a",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142408s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  }
+}

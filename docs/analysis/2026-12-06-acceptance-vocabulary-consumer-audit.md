@@ -12,7 +12,7 @@ Historical bytes are never rewritten. Twelve plain-text committed-draft files un
 
 | class | count |
 |---|---:|
-| JSON/SARIF files scanned | 1620 |
+| JSON/SARIF files scanned | 1689 |
 | files with root vocabulary | 204 |
 | canonical root acceptance outcomes | 86 |
 | acceptance aliases | 0 |
@@ -54,13 +54,20 @@ No file in the pack has a root `outcome`; therefore the pack does not structural
 
 The eight canonical JSON/SARIF artifacts are `audit.json`, `audit.sarif`, `audit-baseline.json`, `migration_plan.json`, `migration_execution.json`, `verification.json`, `reference.proof.json`, and `manifest.json`. Five generated-companion JSON/SARIF files sit under the migration-execution generated directory. `execution-chain-head.json` is present in the pack directory but absent from the manifest's canonical `artifact_paths`, so the consumer classifies it as incidental rather than canonical evidence. That classification is a boundary correction on the consumer side; it does not rewrite producer bytes.
 
-The release artifact remains `not_established` in this audit surface until its exact machine-readable acceptance surface is vendored with a versioned pin. This is a scope boundary, not a claim that the surface is absent or incorrect.
+## v0.7.3 release-artifact surface
+
+The Linux GNU release asset `mumei-x86_64-unknown-linux-gnu.tar.gz` is pinned by the published asset digest `5461fdce61506623fcfd10d9af0a9f08092684642d4b006dec699c1b03ad3419` (37300903 bytes). Its 68 JSON machine-readable members are vendored byte-for-byte under `evidence/release-artifact-v0.7.3/extracted-json/`; the large binary and `.mm` sources are not vendored because they are not JSON acceptance-vocabulary surfaces.
+
+Audit result: 68 pinned JSON files, zero root `outcome` fields, zero unclassified root outcomes, and 1428 recursive payload/process `status` entries. Token counts include `satisfiable` 706, `verified` 700, `unknown` 6, `unknown_fragment` 6, `skipped` 6, and literal `status` 4. These are proof/cache evidence data, not consumer acceptance verdicts or release approval.
+
+The release artifact therefore structurally preserves the acceptance/payload separation for its machine-readable JSON members. The consumer-side correction is that these statuses are inventoried without promotion into acceptance vocabulary; historical bytes are not rewritten.
 
 ## Digest pins
 
 | artifact | sha256 | bytes |
 |---|---|---:|
-| `metrics/acceptance-vocabulary-audit/v0.json` | `09de84407404ea72630e619e691c6b7cc4e86d8b3aa6ce721ba27a6bd507dd05` | 98672 |
+| `metrics/acceptance-vocabulary-audit/v0.json` | `a0034beaa3986e5d773a7c1de43cb07cd21628ac613ba5fe2ce5ee2f15bf6f2f` | 102977 |
 | `profiles/acceptance-vocabulary-taxonomy/v0.json` | `7bb3aa00650bbf11921f50b378fffb7974fe9c044163a879bb3a7b26f03d8b1a` | 1700 |
 | `evidence/demo-evidence-pack/v0/PINNED_SOURCE.json` | `c819e6aef9d7d1876f89c231d97e53b9ecaf7224880117a8755f9a58f12a4360` | 5319 |
-| `scripts/validate_acceptance_vocabulary_audit.py` | `b81bb02e4bf46b1ea7d5738b8fb4e86030779b23445335f44662dff7cc09d8e9` | 10347 |
+| `evidence/release-artifact-v0.7.3/PINNED_SOURCE.json` | `3ab2cb27595bbd04199a8e57f9f6678ec30b934a6e5ddafae46c52868ae48a9a` | 16560 |
+| `scripts/validate_acceptance_vocabulary_audit.py` | `4a5ff83aae7acdc6583aeadc1a0ae121c582e3d16c9d4fea1f873d3359613bbe` | 14813 |

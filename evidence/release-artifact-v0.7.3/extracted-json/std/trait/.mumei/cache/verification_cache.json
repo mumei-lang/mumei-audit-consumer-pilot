@@ -1,0 +1,32 @@
+{
+  "iterable_len_nonneg": {
+    "proof_hash": "d3625f79bef44ae3866c0808203e1d46a65070923a4e7c85a8c310e8d757d2ff",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142409s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "iterable_in_bounds": {
+    "proof_hash": "1b003f139afffe8a3ac969d1c32f8cc5ff50e04bd7bb225eb3bb55c0aca7b6d4",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142409s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "iterable_advance": {
+    "proof_hash": "fa62b278cb6e4e3bb50c97b430c741b168eafb781e827b2a9ddc3752d187c8f0",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142409s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  }
+}

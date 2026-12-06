@@ -1,0 +1,161 @@
+{
+  "constant_time_eq_flag": {
+    "proof_hash": "326a568f9902c71275a42d7826c14ebc9ba8efb0421a5e10a1c10b9572b675ac",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142409s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sha256": {
+    "proof_hash": "7f548ea49b2a54b3d1921bb07f210242f41b172a13e965bbc737fb427c5b55e6",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [
+      "crypto_sha256"
+    ],
+    "type_deps": [],
+    "timestamp": "1796142409s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "digest_len_ok": {
+    "proof_hash": "5d108256d1d1d3930e444f8d9bc7833a73f38f96e6e3f351c035da3536112f07",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142409s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "hash_eq": {
+    "proof_hash": "f8f7cf3d9cf968e76438e7fcbd271a30282bd77d25b4fac40886677b58122113",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [
+      "crypto_hash_eq"
+    ],
+    "type_deps": [],
+    "timestamp": "1796142409s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "hmac_key_is_valid": {
+    "proof_hash": "dcc7da8c5b38add6c6e468177f0557a5946b6108762aa1e9300da2e9137e7fd8",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142409s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "hmac_sha256_deterministic": {
+    "proof_hash": "92aa437e829eb582f9cb80eabb3a8aec1d82c2379a4d637b1c6d51ac86b71c6e",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [
+      "hmac_sha256",
+      "crypto_hash_eq"
+    ],
+    "type_deps": [],
+    "timestamp": "1796142409s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "hmac_sha256": {
+    "proof_hash": "29c9e1eeb88e0427a1f55091f5938c9460a0623416910714bcea6da14996c5b0",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [
+      "crypto_hmac_sha256"
+    ],
+    "type_deps": [],
+    "timestamp": "1796142409s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sha256_collision_resistant": {
+    "proof_hash": "49a51f5d20a8a0b19db74bb1a3effa0baa06e611769f4f28666d27716945e286",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [
+      "sha256",
+      "hash_eq"
+    ],
+    "type_deps": [],
+    "timestamp": "1796142409s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "is_valid_key_len": {
+    "proof_hash": "a03dd1cfa31e9f19b94d197e614579f64b1723d51018f7280fd80fb9b20c25e1",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142409s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "signature_inputs_valid": {
+    "proof_hash": "4724fc3f22c5ca2790c44ef8a340de1edd86564df9570a495c152d0a447fcc5d",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142409s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "signature_integrity": {
+    "proof_hash": "f79454a7c63d98487f1ddae83ff14b1c89284e4ed9caf1e8c11fbad214e5d05a",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [
+      "verify_signature"
+    ],
+    "type_deps": [],
+    "timestamp": "1796142409s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "is_valid_nonce_len": {
+    "proof_hash": "12bf318f1eb47caa311b88174e476b35fa30c87641beec65572f6f510f8b5356",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796142409s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "sha256_deterministic": {
+    "proof_hash": "acf3565025005d1284ba75b4a672ec8a7fb088cfa98d19830e049aa8b73af1bb",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [
+      "sha256",
+      "hash_eq"
+    ],
+    "type_deps": [],
+    "timestamp": "1796142409s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  },
+  "verify_signature": {
+    "proof_hash": "d6275563675b650d84eeb6ac58d8d7e39a721a733fa24a43b77da17475a0ae4e",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [
+      "crypto_verify_signature"
+    ],
+    "type_deps": [],
+    "timestamp": "1796142409s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  }
+}
