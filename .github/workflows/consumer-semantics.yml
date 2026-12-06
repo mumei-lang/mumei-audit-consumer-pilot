@@ -84,6 +84,7 @@ jobs:
           tests/test_suppression_provenance.py
           tests/test_instrumentation_events.py
           tests/test_measurement_series_index.py
+          tests/test_schema_registry_crosscheck.py
           tests/test_spec_exit_metrics.py
           tests/test_iteration2_round7_lane_compat.py
           tests/test_decision_evidence_validation.py
