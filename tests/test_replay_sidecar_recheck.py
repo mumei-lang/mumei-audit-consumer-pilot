@@ -12,3 +12,11 @@ def test_ts01_inconsistency():x=L();assert x['producer_claim_assessment']['ts01_
 def test_scan_clean():assert scan(Path('.'))[1]==[]
 def test_mutation_fails():d=L();d['producer_claim_assessment']['replay_outcome_counts_independently_verifiable']=True;assert M(d)['outcome']=='not_established'
 def test_workflow():t=Path('.github/workflows/consumer-semantics.yml').read_text();assert 'tests/test_replay_sidecar_recheck.py' in t and 'scripts/validate_replay_sidecar_recheck.py' in t
+
+def test_report_keys_unique_and_z3_all_pins():
+ x=L();assert all(x['rounds'][f'round{n}']['report_row_keys_unique'] is True for n in (4,5,6));assert all(x['rounds'][f'round{n}']['z3_pin_matches'] is True for n in (4,5,6))
+def test_cli_exception_not_crash_shape():
+ import subprocess,tempfile,json as j
+ d=L()
+ with tempfile.NamedTemporaryFile('w',suffix='.json') as f:j.dump(d,f);f.flush();r=subprocess.run(['python3','scripts/validate_replay_sidecar_recheck.py','/definitely/missing',f.name],capture_output=True)
+ assert r.returncode==1 and b'not_established' in r.stdout

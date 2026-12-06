@@ -30,6 +30,7 @@
       "replay_outcome_counts_not_verifiable_reason": "machine-readable reconstruction reports are not committed in the producer repository or vendored evidence; narrative counts cannot be byte-verified",
       "report_row_count": 34,
       "report_row_count_expected": 34,
+      "report_row_keys_unique": true,
       "report_rows_subset_of_ports": true,
       "ts01_d07_run2_recorded": null,
       "ts03_d09_recorded_false_acceptance_count": 3,
@@ -51,6 +52,7 @@
       "replay_outcome_counts_not_verifiable_reason": "machine-readable reconstruction reports are not committed in the producer repository or vendored evidence; narrative counts cannot be byte-verified",
       "report_row_count": 31,
       "report_row_count_expected": 31,
+      "report_row_keys_unique": true,
       "report_rows_subset_of_ports": true,
       "ts01_d07_run2_recorded": null,
       "ts03_d09_recorded_false_acceptance_count": 3,
@@ -72,6 +74,7 @@
       "replay_outcome_counts_not_verifiable_reason": "machine-readable reconstruction reports are not committed in the producer repository or vendored evidence; narrative counts cannot be byte-verified",
       "report_row_count": 31,
       "report_row_count_expected": 31,
+      "report_row_keys_unique": true,
       "report_rows_subset_of_ports": true,
       "ts01_d07_run2_recorded": {
         "artifact_row_reference": "rows[id=TS01-D07,run=2]",
