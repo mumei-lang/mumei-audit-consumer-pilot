@@ -7,8 +7,8 @@ Scope: independent consumer byte pinning, invocation accounting, cohort aggregat
 The complete vendored producer-byte pin list is `evidence/lane-c-round2-recheck/CONSUMER_PINLIST.sha256`:
 
 - pin-list sha256: `a8fc922ad19811fb3239eb92f4cda26ea7dc5c24f1f38026e29c1ea649e273f7`
-- pin-list bytes: 11290
-- independent recomputation artifact `metrics/lane-c-round2-recheck/v0.json` sha256: `29d4df14dae47c615d28b7f954674ef0fa4565fa12fb8d510c7280171fbad4cd`
+- pin-list bytes: 17968
+- independent recomputation artifact `metrics/lane-c-round2-recheck/v0.json` sha256: `f8285d562d0c79c504fa00b6a3381055d5bce44e2ebe6599828df6b5da0e2953`
 
 The pin list pins every vendored producer byte used here: round-2 coverage rows, baseline/round-1 exact input coverage rows, invocation logs, `run.json`, `summary.json`, `MANIFEST.sha256`, and the producer report. Round-2 coverage digests are also checked against the producer manifest; baseline/round-1 input bytes are checked against the exact sha256, byte count and git blob SHA recorded in `summary.json`.
 
