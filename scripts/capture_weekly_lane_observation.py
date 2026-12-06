@@ -24,8 +24,11 @@ def manifest(root,observation_id):
     obj={"schema":"mumei-audit-consumer-pilot.weekly-observation-capture/v0","observation_id":observation_id,"captured_at":datetime.now(timezone.utc).isoformat(),"files":files}
     write_json(root,"capture-manifest.json",obj)
 
+MAX_ZIP_ENTRY_BYTES=64*1024*1024
+MAX_ZIP_TOTAL_BYTES=256*1024*1024
+
 def zip_inventory(root,rel,blob):
-    problems=[]; entries=[]
+    problems=[]; entries=[]; total_uncompressed=0
     try:
         z=zipfile.ZipFile(io.BytesIO(blob))
         seen=set()
@@ -36,8 +39,22 @@ def zip_inventory(root,rel,blob):
             seen.add(name)
             if name.startswith("/") or ".." in Path(name).parts or "\\" in name or (len(name)>1 and name[1]==":"): bad.append("unsafe_path")
             if stat.S_ISLNK(mode): bad.append("symlink")
-            data=z.read(info) if not bad else b""
-            entries.append({"name":name,"compressed_size":info.compress_size,"uncompressed_size":info.file_size,"crc32":f"{info.CRC:08x}","sha256":hashlib.sha256(data).hexdigest() if not bad else None,"byte_count":len(data) if not bad else 0,"problems":bad})
+            entry_sha=None; entry_bytes=0
+            if not bad:
+                if info.file_size>MAX_ZIP_ENTRY_BYTES or total_uncompressed+info.file_size>MAX_ZIP_TOTAL_BYTES:
+                    bad.append("uncompressed_size_cap_exceeded")
+                else:
+                    h=hashlib.sha256()
+                    try:
+                        with z.open(info) as src:
+                            while True:
+                                chunk=src.read(1024*1024)
+                                if not chunk: break
+                                entry_bytes+=len(chunk); h.update(chunk)
+                        entry_sha=h.hexdigest(); total_uncompressed+=entry_bytes
+                    except (zipfile.BadZipFile,RuntimeError,OSError,EOFError):
+                        bad.append("entry_unreadable")
+            entries.append({"name":name,"compressed_size":info.compress_size,"uncompressed_size":info.file_size,"crc32":f"{info.CRC:08x}","sha256":entry_sha,"byte_count":entry_bytes,"problems":bad})
             problems.extend(f"{name}: {x}" for x in bad)
     except Exception as exc:
         return {"schema":"mumei-audit-consumer-pilot.weekly-artifact-zip-inventory/v0","artifact_path":rel,"classification":"structural_inventory_only","valid":False,"problems":[f"zip unreadable: {exc.__class__.__name__}"],"entries":[]}
