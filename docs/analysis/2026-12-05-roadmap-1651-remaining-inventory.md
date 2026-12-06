@@ -24,13 +24,13 @@ Broadly complete or substantially advanced:
 Still materially incomplete full-size work:
 
 1. **weekly lane first observation and operations follow-through** — observation was scheduled but not yet due/observed at this cutoff;
-2. **golden-path productization beyond the current payment-ledger scaffold** — one-command consumer verification exists in pieces, but a fresh adopter path and public critical-function evidence pack are not yet v1.0-grade;
+2. **golden-path productization beyond the current payment-ledger scaffold** — one-command consumer verification exists in pieces, but a fresh adopter path and public critical-function evidence pack are not yet v0.7.4-release-grade;
 3. **generalized Verified Specification Engineering loop** — traceability/schema and payment-specific validation exist, but generalized discovery/validation/refinement productization and quantitative exit measurements are incomplete;
 4. **adoption noise reduction across real OSS migrations** — EAFP/Mapping/count/maxsplit/TYPE_CHECKING limitations are not comprehensively modeled;
 5. **semantic evidence-chain completion** — taxonomy exists, but execution log ↔ certificate ↔ native bundle ↔ audit evidence joins and uniform acceptance vocabulary remain incomplete;
 6. **Machine-TV independent ISA semantics pilot** — required before any array-memory go/no-go;
 7. **Lean structural lemma lane for naturally occurring unknowns** — design/implementation and quantitative non-applicability evidence remain open;
-8. **v1.0 readiness/productization** — mostly future work;
+8. **v0.7.4 release readiness** — mostly future work (renamed from v1.0 productization per user versioning policy 2026-12-06: v0.7.4 next tag, no v1.0);
 9. **roadmap single-source-of-truth closeout** — #1651 remains open and needs explicit status reconciliation/tagging.
 
 Deferred by explicit decision, not forgotten defects:
@@ -144,7 +144,7 @@ Phase-3 exits:
 | structural lemma lane for real Z3 unknowns | **not complete** | full-size design/implementation task |
 | array/quantifier/recursion support | **deferred correctly** | wait for naturally occurring demand |
 
-## Phase 5 — v1.0 readiness / productization
+## Phase 5 — v0.7.4 release readiness
 
 | exit candidate | status |
 |---|---|
@@ -153,7 +153,7 @@ Phase-3 exits:
 | one real critical function evidence pack public | **partial** — internal consumer evidence exists, public polished pack not established |
 | release artifact consumer-verifiable | **partial/substantially advanced** — v0.7.3 artifact consumer re-check exists, but execution-chain join/release currency remains open |
 | trust report separates proof/finite observation/assumption/unsupported | **partial** |
-| threat model and evidence acceptance policy fixed as v1.0 contract | **not complete** |
+| threat model and evidence acceptance policy fixed as v0.7.4 contract | **not complete** |
 
 ## User decision points already resolved or still open
 
@@ -178,7 +178,7 @@ Priority order for roadmap tagging:
 7. **Acceptance vocabulary unification**: one versioned vocabulary across release, consumer pilot, and demo packs, including machine-readable `links_not_established` and opt-in assumptions.
 8. **Machine-TV independent ISA semantics pilot**: complete admitted-forms semantics before any array-memory go/no-go.
 9. **Lean structural lemma lane**: target naturally observed unknowns only; quantify non-applicability if no suitable obligations exist.
-10. **v1.0 productization contract**: threat model, evidence acceptance policy, fresh-consumer installation UX, and public critical-function evidence pack.
+10. **v0.7.4 release-readiness contract**: threat model, evidence acceptance policy, fresh-consumer installation UX, and public critical-function evidence pack.
 
 ## Non-goals to keep explicitly deferred
 
