@@ -42,49 +42,49 @@
     {
       "digest_pins": [
         {
-          "byte_count": 10107,
+          "byte_count": 10347,
           "path": "evidence/evidence-join/round4-real-v0.json",
-          "sha256": "3665a6d2d95e5fbd7dcecddc0f2b00d47652bbe1d7ea87d1fb2c85afb4abac74"
+          "sha256": "8c366dd72376488cefdf005eae4f42f1df4e7f27ad1abe5eafe3f91fc4fcdb13"
         },
         {
-          "byte_count": 11038,
+          "byte_count": 11278,
           "path": "evidence/evidence-join/round5-real-v0.json",
-          "sha256": "191c430ae1094441ea61399a3d9ae48d1ce394b9551024ceab03369a7b015b5c"
+          "sha256": "f80159904e029b2b602552798a90b0462bcd8c51da058d9678db0b2189ee9924"
         },
         {
-          "byte_count": 8594,
+          "byte_count": 8754,
           "path": "evidence/evidence-join/round6-real-v0.json",
-          "sha256": "8dd4345ddcd3f434f7c1d9b5f5412335ce9bc5260a297f256d73a165642926f9"
+          "sha256": "2517760fd6aa908558549390a887e4f09cf680f83ddfe6c5f566e16665389305"
         },
         {
-          "byte_count": 11098,
+          "byte_count": 11418,
           "path": "evidence/evidence-join/round7-protection-real-v0.json",
-          "sha256": "426d65bb57d971d5e7de3360df69b70573ca8446e86b533f5ecf33eda8e32216"
+          "sha256": "f73a31b92a0224aa4305b016d40017632862bcfa70aa57f35c6b3f1d58f42b05"
         },
         {
-          "byte_count": 12620,
+          "byte_count": 13020,
           "path": "evidence/evidence-join/round7-naturalistic-real-v0.json",
-          "sha256": "e955d3d8ba330d5b796f9a6cda97db3063620e158068d119264b1d8ddf6c4f4f"
+          "sha256": "27590846d7e2c0835b6e316d724d317971750e9f26ec5c51cfd24845843a1232"
         },
         {
-          "byte_count": 2971,
+          "byte_count": 3011,
           "path": "evidence/evidence-join/machine-tv-instruction-stream-v0.json",
-          "sha256": "eb1e3b2ccb57c4e12f23b84a0f39f8780874bb89c19f100a69d7254809f42d1b"
+          "sha256": "494b544d825010e323156fa0691bd2343c52cfb23408e3a0cee494010ac8d8bb"
         },
         {
-          "byte_count": 2987,
+          "byte_count": 3027,
           "path": "evidence/evidence-join/machine-tv-instruction-stream-mul-v0.json",
-          "sha256": "48d214aeec3686d795c21f149062b6e8d484c9282db5732d0a34e85c0ee91f9d"
+          "sha256": "52cffdc3efee6ed74cf5d81d0728904240206e6c1411745ea25482877dc65a30"
         },
         {
-          "byte_count": 2987,
+          "byte_count": 3027,
           "path": "evidence/evidence-join/machine-tv-instruction-stream-max-v0.json",
-          "sha256": "c9b549399590e26253b0fc60c8080c4a07fb623744f20c67edad62f6363cc27d"
+          "sha256": "c1e988d31476d50ee8c15ef93395c989d7d27911e22d0801c8bf0c74e4b78869"
         },
         {
-          "byte_count": 2992,
+          "byte_count": 3032,
           "path": "evidence/evidence-join/machine-tv-instruction-stream-load-v0.json",
-          "sha256": "7513d77ec7dea34a79d663afab65734a59c45b0c934765fd588fa9fe7f65bf61"
+          "sha256": "fa384ab8c5bad3d8694d29a7c9ba672287799b1a644c084d7d45ad05708b6a0c"
         }
       ],
       "element": "evidence_join_bridge",

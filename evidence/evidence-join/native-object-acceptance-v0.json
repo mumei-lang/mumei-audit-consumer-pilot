@@ -38,6 +38,7 @@
       "from_artifact": "proof-cert",
       "notes": "artifact bytes are digest-pinned, but no execution-log or atom-to-object join key establishes the chain edge",
       "subject": null,
+      "taxonomy": "unsupported",
       "to_artifact": "native-bundle"
     }
   ],

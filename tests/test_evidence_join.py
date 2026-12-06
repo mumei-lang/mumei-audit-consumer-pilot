@@ -71,3 +71,23 @@ def test_machine_tv_max_join_digest_mutation_fails():
 def test_machine_tv_load_join_validates():
  p=Path('evidence/evidence-join/machine-tv-instruction-stream-load-v0.json');r=validate(json.loads(p.read_text()),Path('.'))
  assert r['outcome']=='verified',r['problems'];assert r['inventory']['edges']==1 and r['inventory']['unresolved']==0
+
+
+def test_missing_taxonomy_rejected():
+ d=build_examples()[0];del d['edges'][0]['taxonomy'];assert validate(d,Path('.'))['outcome']=='not_established'
+
+def test_semantic_equality_taxonomy_rejected():
+ d=build_examples()[0];d['edges'][0]['taxonomy']='semantic_equality';assert validate(d,Path('.'))['outcome']=='not_established'
+
+def test_translation_validation_taxonomy_rejected():
+ d=build_examples()[0];d['edges'][0]['taxonomy']='translation_validation';assert validate(d,Path('.'))['outcome']=='not_established'
+
+def test_taxonomy_kind_mismatch_rejected():
+ d=build_examples()[0];d['edges'][0]['taxonomy']='content_identity';assert validate(d,Path('.'))['outcome']=='not_established'
+
+def test_committed_join_taxonomy_inventory_honest():
+ for p in Path('evidence/evidence-join').glob('*.json'):
+  d=json.loads(p.read_text())
+  if 'edges' not in d:continue
+  assert all(e['taxonomy'] in {'finite_observation','producer_declared','unsupported'} for e in d['edges'])
+  assert not any(e['taxonomy'] in {'semantic_equality','translation_validation'} for e in d['edges'])

@@ -171,6 +171,7 @@
       "from_artifact": "plan",
       "notes": "stage1 replays refusal-aware exact lane coverage from vendored bytes; structural linkage only",
       "subject": "lane",
+      "taxonomy": "finite_observation",
       "to_artifact": "candidates-manifest"
     },
     {
@@ -186,6 +187,7 @@
       "from_artifact": "generation-evidence",
       "notes": "stage1 rechecks generation/manifest digest and coverage structure, never candidate quality",
       "subject": "lane",
+      "taxonomy": "finite_observation",
       "to_artifact": "candidates-manifest"
     },
     {
@@ -201,6 +203,7 @@
       "from_artifact": "candidates-manifest",
       "notes": "stage3 reconstructs digest-pinned report rows mechanically; no correctness claim",
       "subject": "lane",
+      "taxonomy": "finite_observation",
       "to_artifact": "report-training"
     },
     {
@@ -216,6 +219,7 @@
       "from_artifact": "report-training",
       "notes": "stage5 checks lane-scoped markdown distribution/retention/refusal statements against rows",
       "subject": "lane",
+      "taxonomy": "finite_observation",
       "to_artifact": "shared-measurement-report"
     },
     {
@@ -231,6 +235,7 @@
       "from_artifact": "candidates-manifest",
       "notes": "stage3 reconstructs digest-pinned report rows mechanically; no correctness claim",
       "subject": "lane",
+      "taxonomy": "finite_observation",
       "to_artifact": "report-held_out"
     },
     {
@@ -246,6 +251,7 @@
       "from_artifact": "report-held_out",
       "notes": "stage5 checks lane-scoped markdown distribution/retention/refusal statements against rows",
       "subject": "lane",
+      "taxonomy": "finite_observation",
       "to_artifact": "shared-measurement-report"
     },
     {
@@ -261,6 +267,7 @@
       "from_artifact": "candidates-manifest",
       "notes": "stage3 reconstructs digest-pinned report rows mechanically; no correctness claim",
       "subject": "lane",
+      "taxonomy": "finite_observation",
       "to_artifact": "report-auxiliary"
     },
     {
@@ -276,6 +283,7 @@
       "from_artifact": "report-auxiliary",
       "notes": "stage5 checks lane-scoped markdown distribution/retention/refusal statements against rows",
       "subject": "lane",
+      "taxonomy": "finite_observation",
       "to_artifact": "shared-measurement-report"
     },
     {
@@ -291,6 +299,7 @@
       "from_artifact": "candidates-manifest",
       "notes": "stage3 reconstructs digest-pinned report rows mechanically; no correctness claim",
       "subject": "lane",
+      "taxonomy": "finite_observation",
       "to_artifact": "report-confirmatory"
     },
     {
@@ -306,6 +315,7 @@
       "from_artifact": "report-confirmatory",
       "notes": "stage5 checks lane-scoped markdown distribution/retention/refusal statements against rows",
       "subject": "lane",
+      "taxonomy": "finite_observation",
       "to_artifact": "shared-measurement-report"
     }
   ],

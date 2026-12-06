@@ -84,11 +84,12 @@ Each edge carries:
   - `migration_candidate_reference`
   - `unsupported`
   - `not_established`
+- `taxonomy`: `content_identity`, `semantic_equality`, `translation_validation`, `finite_observation`, `producer_declared`, `assumed_correspondence`, `unsupported`;
 - `establishment`: `established`, `not_established`, `producer_declared`, `assumed`, `unsupported`;
 - `evidence` list of digest-pinned artifact references;
 - `notes` bounded free text.
 
-An `assumed_correspondence` edge must carry `consumer_opt_in: true`; otherwise validation fails closed.
+An `assumed_correspondence` edge must carry `consumer_opt_in: true`; otherwise validation fails closed. `semantic_equality` and `translation_validation` are not established by the current consumer join corpus and fail closed in this v0 machinery unless a separate explicit evidence lane is introduced.
 
 ### unresolved
 
