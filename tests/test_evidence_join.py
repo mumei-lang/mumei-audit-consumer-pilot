@@ -26,3 +26,23 @@ def test_round7_join_digest_mutation_fails():
 def test_round7_join_unresolved_reference_mutation_fails():
  d=json.loads(Path('evidence/evidence-join/round7-protection-real-v0.json').read_text()); d['unresolved'][0]['artifact_pair'][0]='missing'
  assert validate(d,Path('.'))['outcome']=='not_established'
+
+
+def test_rounds456_real_joins_validate_and_inventory():
+ expected={'round4':(6,2,0.25),'round5':(6,2,0.25),'round6':(4,2,1/3)}
+ for rnd,(edges,unresolved,rate) in expected.items():
+  p=Path(f'evidence/evidence-join/{rnd}-real-v0.json');r=validate(json.loads(p.read_text()),Path('.'))
+  assert r['outcome']=='verified',r['problems']
+  assert r['inventory']['edges']==edges and r['inventory']['unresolved']==unresolved
+  assert r['inventory']['blocking_unresolved']==2
+  assert abs(r['inventory']['blocking_unresolved_rate']-rate)<1e-9
+
+def test_round6_join_digest_mutation_fails():
+ d=json.loads(Path('evidence/evidence-join/round6-real-v0.json').read_text());d['artifacts'][0]['sha256']='0'*64
+ assert validate(d,Path('.'))['outcome']=='not_established'
+
+def test_rounds456_do_not_hide_executor_or_log_gaps():
+ for rnd in ('round4','round5','round6'):
+  d=json.loads(Path(f'evidence/evidence-join/{rnd}-real-v0.json').read_text())
+  assert any('execution-log' in u['reason'] or 'execution log' in str(u['required_evidence']) for u in d['unresolved'])
+  assert any('replay' in u['reason'] for u in d['unresolved'])

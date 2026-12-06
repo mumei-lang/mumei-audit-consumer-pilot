@@ -107,12 +107,45 @@ def build_round7_real(root=Path('.')):
         joins.append({"schema":"mumei-audit-consumer-pilot.evidence-join/v0","join_id":f"round7-{lane}-real-v0","created_at":"2026-12-06T00:00:00Z","subjects":[{"subject_id":"lane","kind":"measurement_lane","identity":f"round-7 {lane}"}],"artifacts":arts,"edges":edges,"unresolved":unresolved,"boundary":"evidence linkage only"})
     return joins
 
+def build_rounds456_real(root=Path('.')):
+    joins=[]
+    for rnd in (4,5,6):
+        base=Path(f'evidence/iteration2-real-bundles/round{rnd}')
+        arts=[artifact(str(base/'plan.json'),'other','plan','mumei-demo.iteration2-evaluation-plan/v2'),artifact(str(base/'generation_evidence.json'),'other','generation-evidence','mumei-demo.iteration2-generation-evidence/v0'),artifact(str(base/'candidates/manifest.json'),'other','candidates-manifest','mumei-demo.iteration2-candidate-manifest/v0')]
+        stage_candidates=('stage0-result.json','stage1-result.json','stage2-result.json','stage3-result.json','stage5-result.json','measurement-replay-stage0-result.json','measurement-replay-stage1-result.json','measurement-replay-stage2-result.json','measurement-replay-stage3-result.json','measurement-replay-stage5-result.json','exact-executor-replay-result.json','replay-sidecar-v1-manifest.json','round3-measurement-report-source.json')
+        stage_ids={}
+        for name in stage_candidates:
+            p=base/'consumer_verification'/name
+            if (root/p).is_file():
+                aid=name[:-5].replace('measurement-replay-','')
+                stage_ids[name]=aid
+                arts.append(artifact(str(p),'other',aid,'consumer-validation-result'))
+        reports=[]
+        for cohort in ('training','held_out','auxiliary','confirmatory'):
+            rp=base/f'report.{cohort}.json'
+            if (root/rp).is_file():
+                aid=f'report-{cohort}';arts.append(artifact(str(rp),'other',aid,'mumei-demo.iteration2-measurement-report/v1'));reports.append((aid,cohort))
+        s1=stage_ids.get('stage1-result.json') or stage_ids.get('measurement-replay-stage1-result.json')
+        s3=stage_ids.get('stage3-result.json') or stage_ids.get('measurement-replay-stage3-result.json')
+        edges=[
+          {"edge_id":"e-plan-manifest","from_artifact":"plan","to_artifact":"candidates-manifest","subject":"round","edge_kind":"independent_recomputation","establishment":"established","evidence":["plan","candidates-manifest",s1],"notes":"stage1 replays refusal-aware exact coverage from vendored bytes; structural linkage only","consumer_opt_in":False},
+          {"edge_id":"e-generation-manifest","from_artifact":"generation-evidence","to_artifact":"candidates-manifest","subject":"round","edge_kind":"independent_recomputation","establishment":"established","evidence":["generation-evidence","candidates-manifest",s1],"notes":"stage1 rechecks generation/manifest digest and coverage structure, never candidate quality","consumer_opt_in":False}
+        ]
+        for aid,cohort in reports:
+            edges.append({"edge_id":f"e-manifest-{cohort}","from_artifact":"candidates-manifest","to_artifact":aid,"subject":"round","edge_kind":"independent_recomputation","establishment":"established","evidence":["candidates-manifest",aid,s3],"notes":"stage3 reconstructs digest-pinned report rows mechanically; no correctness claim","consumer_opt_in":False})
+        unresolved=[
+          {"subject":"round","artifact_pair":["candidates-manifest","exact-executor-replay-result"],"reason":"fresh exact-executor replay cannot be re-executed from consumer-vendored bytes because complete replay sidecar/executor environment is absent; round-5/6 use reconstructed or post-fix pins where present rather than rewritten history","required_evidence":["complete replay sidecar bytes","executor bytes","digest-pinned invocation environment"],"blocking":True},
+          {"subject":"round","artifact_pair":["generation-evidence",reports[0][0] if reports else "candidates-manifest"],"reason":"no execution-log stream joins generation/measurement artifacts as a complete causal evidence chain","required_evidence":["execution log bytes","explicit event-to-artifact join keys"],"blocking":True}
+        ]
+        joins.append({"schema":"mumei-audit-consumer-pilot.evidence-join/v0","join_id":f"round{rnd}-real-v0","created_at":"2026-12-06T00:00:00Z","subjects":[{"subject_id":"round","kind":"measurement_round","identity":f"round-{rnd}"}],"artifacts":arts,"edges":edges,"unresolved":unresolved,"boundary":"evidence linkage only"})
+    return joins
+
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('mode',choices=['validate','build-examples']); ap.add_argument('path',nargs='?',type=Path); a=ap.parse_args()
     if a.mode=='validate': print(json.dumps(validate(json.loads(a.path.read_text()),a.path.parent),sort_keys=True))
     else:
         outdir=Path('evidence/evidence-join'); outdir.mkdir(parents=True,exist_ok=True)
-        js=build_examples()+build_round7_real()
+        js=build_examples()+build_round7_real()+build_rounds456_real()
         for j in js: (outdir/f"{j['join_id']}.json").write_text(json.dumps(j,sort_keys=True,indent=2)+"\n")
         print(json.dumps({'written':len(js)},sort_keys=True))
 if __name__=='__main__': main()
