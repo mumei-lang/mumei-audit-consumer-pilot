@@ -1,6 +1,6 @@
 import json,tempfile
 from pathlib import Path
-from scripts.validate_acceptance_vocabulary_audit import validate
+from scripts.validate_acceptance_vocabulary_audit import validate,demo_evidence_pack_surface
 A=Path('metrics/acceptance-vocabulary-audit/v0.json')
 def load():return json.loads(A.read_text())
 def mutate(d):
@@ -33,7 +33,45 @@ def test_cli_failure_exit_code():
  with tempfile.NamedTemporaryFile('w',suffix='.json') as f:j.dump(d,f);f.flush();r=subprocess.run(['python3','scripts/validate_acceptance_vocabulary_audit.py','.',f.name],capture_output=True)
  assert r.returncode==1
 def test_workflow_trigger_covers_audit_inputs():
- t=Path('.github/workflows/consumer-semantics.yml').read_text();assert 'scripts/validate_acceptance_vocabulary_audit.py' in t and 'profiles/acceptance-vocabulary-taxonomy/**' in t and 'metrics/acceptance-vocabulary-audit/**' in t
+ t=Path('.github/workflows/consumer-semantics.yml').read_text();assert 'scripts/validate_acceptance_vocabulary_audit.py' in t and 'profiles/acceptance-vocabulary-taxonomy/**' in t and 'metrics/acceptance-vocabulary-audit/**' in t and 'evidence/demo-evidence-pack/v0/pack/**' in t and 'evidence/**/*.sarif' in t
+
+def demo_surface():return load()['external_surfaces']['mumei-demo evidence pack']
+def test_demo_evidence_pack_surface_established():
+ s=demo_surface();assert s['status']=='established';assert s['files_pinned']==23;assert s['json_files_scanned']==14;assert s['root_acceptance_outcome_counts']['unclassified_outcome']==0;assert sum(s['root_acceptance_outcome_counts'].values())==0
+def test_demo_evidence_pack_payload_tokens_are_not_acceptance():
+ s=demo_surface();t=s['payload_or_process_token_counts'];assert t['verified']==3 and t['refuted']==3 and t['success']==2 and t['accepted']==1;assert all(x['family'] in {'process_status','producer_or_domain_payload'} for x in s['payload_or_process_recursive_entries']);assert any(x['key']=='verification_status' and x['key_scope']=='domain_payload_key' for x in s['payload_or_process_recursive_entries'])
+def test_demo_surface_status_mutation_fails():
+ d=load();d['external_surfaces']['mumei-demo evidence pack']['status']='not_established';assert mutate(d)['outcome']=='not_established'
+def test_demo_surface_payload_mutation_fails():
+ d=load();d['external_surfaces']['mumei-demo evidence pack']['payload_or_process_token_counts']['verified']=2;assert mutate(d)['outcome']=='not_established'
+def test_demo_surface_pin_digest_mutation_fails():
+ d=load();d['external_surfaces']['mumei-demo evidence pack']['pin_sha256']='0'*64;assert mutate(d)['outcome']=='not_established'
+def test_demo_pack_pin_detects_byte_mismatch(tmp_path):
+ import shutil
+ src=Path('evidence/demo-evidence-pack/v0');dst=tmp_path/'evidence/demo-evidence-pack/v0';shutil.copytree(src,dst)
+ f=dst/'pack/audit.json';f.write_bytes(f.read_bytes()+b' ')
+ profile=json.loads(Path('profiles/acceptance-vocabulary-taxonomy/v0.json').read_text());s,problems=demo_evidence_pack_surface(tmp_path,profile);assert s['status']=='not_established';assert any('sha256 mismatch audit.json' in x for x in problems)
+def test_demo_pack_pin_detects_unpinned_file(tmp_path):
+ import shutil
+ src=Path('evidence/demo-evidence-pack/v0');dst=tmp_path/'evidence/demo-evidence-pack/v0';shutil.copytree(src,dst);(dst/'pack/extra.json').write_text('{}')
+ profile=json.loads(Path('profiles/acceptance-vocabulary-taxonomy/v0.json').read_text());s,problems=demo_evidence_pack_surface(tmp_path,profile);assert s['status']=='not_established';assert any('unpinned vendored file extra.json' in x for x in problems)
+def test_demo_pack_pin_detects_missing_file(tmp_path):
+ import shutil
+ src=Path('evidence/demo-evidence-pack/v0');dst=tmp_path/'evidence/demo-evidence-pack/v0';shutil.copytree(src,dst);(dst/'pack/manifest.json').unlink()
+ profile=json.loads(Path('profiles/acceptance-vocabulary-taxonomy/v0.json').read_text());s,problems=demo_evidence_pack_surface(tmp_path,profile);assert s['status']=='not_established';assert any('missing vendored file manifest.json' in x for x in problems)
+
+def test_demo_pin_requires_generation_commits(tmp_path):
+ import shutil
+ src=Path('evidence/demo-evidence-pack/v0');dst=tmp_path/'evidence/demo-evidence-pack/v0';shutil.copytree(src,dst);pin=json.loads((dst/'PINNED_SOURCE.json').read_text());del pin['generation'];(dst/'PINNED_SOURCE.json').write_text(json.dumps(pin))
+ profile=json.loads(Path('profiles/acceptance-vocabulary-taxonomy/v0.json').read_text());s,problems=demo_evidence_pack_surface(tmp_path,profile);assert s['status']=='not_established';assert any('generation commit pins' in x for x in problems)
+def test_demo_pin_rejects_duplicate_file_rows(tmp_path):
+ import shutil
+ src=Path('evidence/demo-evidence-pack/v0');dst=tmp_path/'evidence/demo-evidence-pack/v0';shutil.copytree(src,dst);pin=json.loads((dst/'PINNED_SOURCE.json').read_text());pin['files'].append(dict(pin['files'][0]));(dst/'PINNED_SOURCE.json').write_text(json.dumps(pin))
+ profile=json.loads(Path('profiles/acceptance-vocabulary-taxonomy/v0.json').read_text());s,problems=demo_evidence_pack_surface(tmp_path,profile);assert s['status']=='not_established';assert any('duplicate file row' in x for x in problems)
+
+def test_all_pinned_pack_files_are_tracked():
+ import subprocess
+ pin=json.loads(Path('evidence/demo-evidence-pack/v0/PINNED_SOURCE.json').read_text());tracked=set(subprocess.check_output(['git','ls-files','evidence/demo-evidence-pack/v0/pack'],text=True).splitlines());missing=[row['path'] for row in pin['files'] if 'evidence/demo-evidence-pack/v0/pack/'+row['path'] not in tracked];assert not missing,missing
 
 def test_report_preserves_scope_boundary():
  t=Path('docs/analysis/2026-12-06-acceptance-vocabulary-consumer-audit.md').read_text();assert 'payload/process statuses are not acceptance verdicts' in t and 'not semantic equivalence' in t

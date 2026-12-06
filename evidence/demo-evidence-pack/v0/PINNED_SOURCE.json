@@ -1,0 +1,137 @@
+{
+  "boundary": "byte-for-byte vendored generated reference fixture pack; producer scripts are never executed by consumer validation; fixture evidence is not production outcome evidence, release approval, semantic equivalence, correctness, adequacy, or outcome-quality evidence",
+  "files": [
+    {
+      "byte_count": 211,
+      "path": "audit-baseline.json",
+      "sha256": "b373ea7eb6657b67b22cbb268921be76c29ca16784567900c4716d1f7d6e9a8a"
+    },
+    {
+      "byte_count": 11112,
+      "path": "audit.json",
+      "sha256": "1a0adf5125194b3e4360696f9858a770de2eddff0211e08d28b3ac038b33d437"
+    },
+    {
+      "byte_count": 3309,
+      "path": "audit.sarif",
+      "sha256": "3485b2d1dd25b5743cbbd6d77f04f10a2cb93e9c550060c63c41e0d57574cfd2"
+    },
+    {
+      "byte_count": 192,
+      "path": "audit.stderr.log",
+      "sha256": "47b3d1923d6f1b21bcfb3549539fa448bf9c088a0c74efa04f794773f1cbcee6"
+    },
+    {
+      "byte_count": 153,
+      "path": "execution-chain-head.json",
+      "sha256": "6b76138e52230918ec115ef6c9489de255881b1443e342ff3d387c391b0a2dd5"
+    },
+    {
+      "byte_count": 409,
+      "path": "execution-log.jsonl",
+      "sha256": "4d92833109658c26144210cb8d20663120ba11a2ec7de4d804e93733fee2d276"
+    },
+    {
+      "byte_count": 15137,
+      "path": "github-actions-mumei-audit.yml",
+      "sha256": "495f9243a3413be653f1aa96ad3437be24f8c3932460bdee7a33de90fd76140b"
+    },
+    {
+      "byte_count": 9229,
+      "path": "manifest.json",
+      "sha256": "1b9cf7351a7fe3aecb13ad8e239c91981b9c61d2d8a290355e3c3ee748bd46d6"
+    },
+    {
+      "byte_count": 8009,
+      "path": "migration_execution.json",
+      "sha256": "f4f4e471e423339eb49726ea0cab28c043526f5702c26786df128de25745cb47"
+    },
+    {
+      "byte_count": 296,
+      "path": "migration_execution.migration-execution/.mumei/cache/verification_cache.json",
+      "sha256": "0cd07045534c0d23d49bf940bd50f6edf507d3f9a3d87efe8abf0d3c1335c61e"
+    },
+    {
+      "byte_count": 45,
+      "path": "migration_execution.migration-execution/.mumei-generated-artifacts",
+      "sha256": "afbf5adb2dd323d54731a90ebceca6e143a980c4d2f3f39b637d36609c114ccb"
+    },
+    {
+      "byte_count": 19,
+      "path": "migration_execution.migration-execution/.mumei_cache",
+      "sha256": "d639d8e7433b4f1121a55353ae260cc47397641a5fb6ef3bc1ebe0fb3972fc61"
+    },
+    {
+      "byte_count": 2653,
+      "path": "migration_execution.migration-execution/divide-7556e08c184e/cross_spec.json",
+      "sha256": "b950f7d28af8d7e72ddef9b8dd4b682cf37a5a5a747ac1102d3b6ab98e8de162"
+    },
+    {
+      "byte_count": 847,
+      "path": "migration_execution.migration-execution/divide-7556e08c184e/report.json",
+      "sha256": "5a72f09a486bfa9e6a4ba1fa257e4f0d0aab8a7bf5ef8f680b853f6f10097aaa"
+    },
+    {
+      "byte_count": 495,
+      "path": "migration_execution.migration-execution/divide-7556e08c184e/report.sarif",
+      "sha256": "d8c525da11f85acb4c356a85f7e977ddc5fca20097511e53d267ea1fb16166f6"
+    },
+    {
+      "byte_count": 120,
+      "path": "migration_execution.migration-execution/divide-7556e08c184e.mm",
+      "sha256": "7556e08c184eca3ac4560fa8b8f545297f8a60777c1fc908333fa760381aa173"
+    },
+    {
+      "byte_count": 3695,
+      "path": "migration_execution.migration-execution/divide-7556e08c184e.proof.json",
+      "sha256": "339c4aac2a9131384996b284597966f5961c6476b6b778ccb0e7d2066e2a487a"
+    },
+    {
+      "byte_count": 2446,
+      "path": "migration_plan.json",
+      "sha256": "04a8038136f833dd510a6cef2439736b708b837a68e2605e22c738f91a0b92bf"
+    },
+    {
+      "byte_count": 880,
+      "path": "reference-verify-cert.log",
+      "sha256": "e31295826cf0d2ced339d94dcf2ac50363822f230a973f67aa1d5ed033d39d22"
+    },
+    {
+      "byte_count": 1470,
+      "path": "reference-verify.log",
+      "sha256": "99a067eefeccabc2135073d712108f75560181016a456122e02b694921f95ffd"
+    },
+    {
+      "byte_count": 4025,
+      "path": "reference.proof.json",
+      "sha256": "e072a7cc014f3967f4469d2e05069bc51d58b8b0fd3d65915339adf67abecb66"
+    },
+    {
+      "byte_count": 1714,
+      "path": "summary.md",
+      "sha256": "0c65e22c7eb6fab7fdc02ec3af07a3d6ba882ede7b218f41222f6cfb81654269"
+    },
+    {
+      "byte_count": 515,
+      "path": "verification.json",
+      "sha256": "f49f3a4b4d3e1bc7be293941909f5bccf35df79de1f7959b2c18e85d6ff9e6d2"
+    }
+  ],
+  "generation": {
+    "generated_pack_report": "reports/ci_evidence_pack/20261206T085303Z/evidence-pack",
+    "llm_credentials": "explicitly empty for audit child process",
+    "mode": "consumer-generated deterministic reference fixture observation",
+    "mumei_agent_commit": "3aae5c059e071ebd8c5683e19e7880d284524067",
+    "mumei_agent_repo": "mumei-lang/mumei-agent",
+    "mumei_binary": "target/debug/mumei",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_demo_commit": "f86b119bf7e24ee25b4aa2267073a0436df83ca1",
+    "mumei_demo_repo": "mumei-lang/mumei-demo",
+    "mumei_repo": "mumei-lang/mumei",
+    "mumei_version": "mumei 0.7.3",
+    "note": "exact build tool commit provenance is recorded here, but the generated pack manifest itself does not carry these repository pins"
+  },
+  "schema": "mumei-audit-consumer-pilot.demo-evidence-pack-pin/v0",
+  "surface": "mumei-demo deterministic CI evidence pack reference fixture",
+  "vendored_at": "2026-12-06"
+}

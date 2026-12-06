@@ -1,0 +1,116 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T08:53:06Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "/home/ubuntu/repos/mumei-demo-main-clean/scenarios/ci_evidence_pack/reference/safe_divide.mm",
+  "atoms": [
+    {
+      "name": "divide",
+      "z3_check_result": "unsat",
+      "content_hash": "695b57adf6d18751715df542f7f81e93e7163b254720b6740c729f83cea4b819",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "/home/ubuntu/repos/mumei-demo-main-clean/scenarios/ci_evidence_pack/reference/safe_divide.mm"
+        },
+        "traceability_hash": "0271d208ed749c60bd659333e3f896dcbd393c6896245643ff97090ab3a65f03",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 0,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "e5e7dccc342c8449cbc9493f59b25f0c0b800b7b0df34309a22814be29b734e4",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "count != 0",
+      "ensures": "true",
+      "forall_constraints": [],
+      "body_expr": "{ total / count }",
+      "body_summary": "{ total / count }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "nonlinear_arithmetic",
+      "logic_fragment_tags": [
+        "nonlinear_arithmetic"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "count": "count",
+        "result": "result",
+        "total": "total"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "total",
+            "lean_name": "total",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "count",
+            "lean_name": "count",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(count != 0) -> (true)",
+        "provenance_span": {
+          "file": "/home/ubuntu/repos/mumei-demo-main-clean/scenarios/ci_evidence_pack/reference/safe_divide.mm",
+          "line": 4,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "integer_overflow_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior."
+        ],
+        "proof_trace_hints": [
+          "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_i64_overflow_bridge",
+          "mumei_i64_add_overflow_bridge",
+          "mumei_div_by_zero_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "0d8028cb984f65b867861e77a030c5825e4bfcb1d95ae0a98dd13a8d154c57c1",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T08:53:06Z"
+      }
+    }
+  ],
+  "certificate_hash": "ef89d3480639ca24259c083d574ff8da71d0b7bc3ec1ea140004fba42148df1f",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

@@ -1,0 +1,246 @@
+{
+  "artifact_paths": [
+    "audit.json",
+    "audit.stderr.log",
+    "audit.sarif",
+    "audit-baseline.json",
+    "migration_plan.json",
+    "migration_execution.json",
+    "verification.json",
+    "reference.proof.json",
+    "reference-verify.log",
+    "reference-verify-cert.log",
+    "github-actions-mumei-audit.yml",
+    "summary.md",
+    "manifest.json"
+  ],
+  "artifact_roles": {
+    "adapter_observation": [],
+    "audit_report": [
+      "audit.json",
+      "audit.sarif"
+    ],
+    "ci_policy": [
+      "audit-baseline.json"
+    ],
+    "migration_execution": [
+      "migration_execution.json"
+    ],
+    "migration_plan": [
+      "migration_plan.json"
+    ],
+    "native_bundle": [],
+    "proof_certificate": [
+      "reference.proof.json"
+    ]
+  },
+  "artifacts": [
+    {
+      "path": "audit.json",
+      "sha256": "1a0adf5125194b3e4360696f9858a770de2eddff0211e08d28b3ac038b33d437"
+    },
+    {
+      "path": "audit.stderr.log",
+      "sha256": "47b3d1923d6f1b21bcfb3549539fa448bf9c088a0c74efa04f794773f1cbcee6"
+    },
+    {
+      "path": "audit.sarif",
+      "sha256": "3485b2d1dd25b5743cbbd6d77f04f10a2cb93e9c550060c63c41e0d57574cfd2"
+    },
+    {
+      "path": "audit-baseline.json",
+      "sha256": "b373ea7eb6657b67b22cbb268921be76c29ca16784567900c4716d1f7d6e9a8a"
+    },
+    {
+      "path": "migration_plan.json",
+      "sha256": "04a8038136f833dd510a6cef2439736b708b837a68e2605e22c738f91a0b92bf"
+    },
+    {
+      "path": "migration_execution.json",
+      "sha256": "f4f4e471e423339eb49726ea0cab28c043526f5702c26786df128de25745cb47"
+    },
+    {
+      "path": "verification.json",
+      "sha256": "f49f3a4b4d3e1bc7be293941909f5bccf35df79de1f7959b2c18e85d6ff9e6d2"
+    },
+    {
+      "path": "reference.proof.json",
+      "sha256": "e072a7cc014f3967f4469d2e05069bc51d58b8b0fd3d65915339adf67abecb66"
+    },
+    {
+      "path": "reference-verify.log",
+      "sha256": "99a067eefeccabc2135073d712108f75560181016a456122e02b694921f95ffd"
+    },
+    {
+      "path": "reference-verify-cert.log",
+      "sha256": "e31295826cf0d2ced339d94dcf2ac50363822f230a973f67aa1d5ed033d39d22"
+    },
+    {
+      "path": "github-actions-mumei-audit.yml",
+      "sha256": "495f9243a3413be653f1aa96ad3437be24f8c3932460bdee7a33de90fd76140b"
+    },
+    {
+      "path": "summary.md",
+      "sha256": "0c65e22c7eb6fab7fdc02ec3af07a3d6ba882ede7b218f41222f6cfb81654269"
+    }
+  ],
+  "baseline": {
+    "boundary": "Baseline suppression is CI policy only; it is not evidence and must not participate in proof acceptance.",
+    "input_path": "reference/audit-baseline.json",
+    "output_path": "audit-baseline.json",
+    "role": "ci_policy",
+    "status": "emitted_by_audit_cli"
+  },
+  "evidence_boundary": [
+    "audit.json is existing-code audit evidence, not a proof certificate.",
+    "audit.sarif is the audit CLI's SARIF rendering of audit findings, not independent evidence.",
+    "audit-baseline.json is CI suppression policy, not evidence or proof acceptance.",
+    "migration_plan.json is a human-review plan, not evidence of completed migration.",
+    "migration_execution.json is upstream generated-.mm acceptance evidence only, not host-code semantic equivalence proof or completion evidence when partial.",
+    "reference.proof.json proves only the reviewed reference .mm contract.",
+    "No native bundle is present or implied by this pack.",
+    "No adapter observation is present or implied by this pack.",
+    "No artifact in this pack establishes Python/.mm semantic equivalence."
+  ],
+  "evidence_boundary_by_role": {
+    "adapter_observation": "No adapter observation is present or implied by this audit/migration evidence pack.",
+    "audit_report": "Existing-code audit evidence and its SARIF rendering; not a proof certificate.",
+    "ci_policy": "CI suppression and fail-on policy only; not evidence and not part of proof acceptance.",
+    "migration_execution": "Upstream generated-.mm migration execution acceptance evidence; not host-code semantic equivalence proof.",
+    "migration_plan": "Human-review migration scaffold; not evidence of completed migration.",
+    "native_bundle": "No native bundle is present or implied by this audit/migration evidence pack.",
+    "proof_certificate": "Proof only for the reviewed reference .mm contract; not host-code equivalence."
+  },
+  "evidence_roles": {
+    "adapter_observation": {
+      "boundary": "No adapter observation is present or implied by this audit/migration evidence pack.",
+      "paths": [],
+      "status": "absent"
+    },
+    "audit_report": {
+      "boundary": "Existing-code audit evidence and its SARIF rendering; not a proof certificate.",
+      "paths": [
+        "audit.json",
+        "audit.sarif"
+      ],
+      "status": "present"
+    },
+    "ci_policy": {
+      "boundary": "CI suppression and fail-on policy only; not evidence and not part of proof acceptance.",
+      "paths": [
+        "audit-baseline.json"
+      ],
+      "status": "present"
+    },
+    "migration_execution": {
+      "boundary": "Upstream generated-.mm migration execution acceptance evidence; not host-code semantic equivalence proof.",
+      "paths": [
+        "migration_execution.json"
+      ],
+      "status": "present"
+    },
+    "migration_plan": {
+      "boundary": "Human-review migration scaffold; not evidence of completed migration.",
+      "paths": [
+        "migration_plan.json"
+      ],
+      "status": "present"
+    },
+    "native_bundle": {
+      "boundary": "No native bundle is present or implied by this audit/migration evidence pack.",
+      "paths": [],
+      "status": "absent"
+    },
+    "proof_certificate": {
+      "boundary": "Proof only for the reviewed reference .mm contract; not host-code equivalence.",
+      "paths": [
+        "reference.proof.json"
+      ],
+      "status": "present"
+    }
+  },
+  "fail_on": {
+    "audit_exit_code": 0,
+    "boundary": "Fail-on is a CI policy outcome over non-suppressed findings, not a verdict or proof boundary change.",
+    "policy": "high-confidence"
+  },
+  "inputs": {
+    "audit_baseline_input": {
+      "path": "reference/audit-baseline.json",
+      "sha256": "9a653507bbd7dc886e2825e1257dcb7e6ba08c6b05a7f984d0284fbee7601266"
+    },
+    "reference_contract": {
+      "path": "reference/safe_divide.mm",
+      "sha256": "86f1aaa9c846a26dafaa584b0ffb529525b4f83a40b33c61bd0c86ba66955639"
+    },
+    "source": {
+      "path": "src/ledger.py",
+      "sha256": "e3faa0964e35e638ec5d11eb835e278a95c6653c130171aae66538a7846e4c6d"
+    },
+    "workflow_template": {
+      "path": "reference/workflows/mumei-audit.yml",
+      "sha256": "495f9243a3413be653f1aa96ad3437be24f8c3932460bdee7a33de90fd76140b"
+    }
+  },
+  "migration_execution": {
+    "boundary": "Migration execution is upstream-generated acceptance evidence for generated .mm only; it is not host-code semantic equivalence proof, and partial artifacts are not completion evidence.",
+    "generated_artifacts": [
+      {
+        "bytes": 296,
+        "path": "migration_execution.migration-execution/.mumei/cache/verification_cache.json",
+        "sha256": "0cd07045534c0d23d49bf940bd50f6edf507d3f9a3d87efe8abf0d3c1335c61e"
+      },
+      {
+        "bytes": 45,
+        "path": "migration_execution.migration-execution/.mumei-generated-artifacts",
+        "sha256": "afbf5adb2dd323d54731a90ebceca6e143a980c4d2f3f39b637d36609c114ccb"
+      },
+      {
+        "bytes": 19,
+        "path": "migration_execution.migration-execution/.mumei_cache",
+        "sha256": "d639d8e7433b4f1121a55353ae260cc47397641a5fb6ef3bc1ebe0fb3972fc61"
+      },
+      {
+        "bytes": 2653,
+        "path": "migration_execution.migration-execution/divide-7556e08c184e/cross_spec.json",
+        "sha256": "b950f7d28af8d7e72ddef9b8dd4b682cf37a5a5a747ac1102d3b6ab98e8de162"
+      },
+      {
+        "bytes": 847,
+        "path": "migration_execution.migration-execution/divide-7556e08c184e/report.json",
+        "sha256": "5a72f09a486bfa9e6a4ba1fa257e4f0d0aab8a7bf5ef8f680b853f6f10097aaa"
+      },
+      {
+        "bytes": 495,
+        "path": "migration_execution.migration-execution/divide-7556e08c184e/report.sarif",
+        "sha256": "d8c525da11f85acb4c356a85f7e977ddc5fca20097511e53d267ea1fb16166f6"
+      },
+      {
+        "bytes": 120,
+        "path": "migration_execution.migration-execution/divide-7556e08c184e.mm",
+        "sha256": "7556e08c184eca3ac4560fa8b8f545297f8a60777c1fc908333fa760381aa173"
+      },
+      {
+        "bytes": 3695,
+        "path": "migration_execution.migration-execution/divide-7556e08c184e.proof.json",
+        "sha256": "339c4aac2a9131384996b284597966f5961c6476b6b778ccb0e7d2066e2a487a"
+      }
+    ],
+    "generated_artifacts_dir": "migration_execution.migration-execution",
+    "path": "migration_execution.json",
+    "schema": "mumei.migration-execution/v1",
+    "status": "emitted_by_audit_cli"
+  },
+  "mode": {
+    "audit": "deterministic_no_llm",
+    "fixture": "reference_source",
+    "llm_credentials": "explicitly_empty_for_audit_child"
+  },
+  "sarif": {
+    "boundary": "SARIF is emitted by the upstream audit CLI as a rendering of audit findings; the demo does not fabricate it.",
+    "path": "audit.sarif",
+    "required": true,
+    "status": "emitted_by_audit_cli"
+  },
+  "schema": "mumei-demo.ci-evidence-pack/v2"
+}

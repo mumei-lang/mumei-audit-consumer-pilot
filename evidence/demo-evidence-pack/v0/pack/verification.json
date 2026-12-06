@@ -1,0 +1,16 @@
+{
+  "all_verified": true,
+  "atoms": [
+    {
+      "name": "divide",
+      "status": "verified",
+      "z3_check_result": "unsat"
+    }
+  ],
+  "boundary": "This certificate proves only the reviewed reference .mm contract. It does not prove semantic equivalence between that contract and fixture/ledger.py.",
+  "proof_certificate": "reference.proof.json",
+  "reference_contract": "reference/safe_divide.mm",
+  "schema": "mumei-demo.reference-verification/v1",
+  "verify_cert_exit_code": 0,
+  "verify_exit_code": 0
+}

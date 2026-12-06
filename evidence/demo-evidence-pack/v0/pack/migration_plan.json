@@ -1,0 +1,65 @@
+{
+  "artifact_paths": [
+    "audit.json",
+    "audit.stderr.log",
+    "audit.sarif",
+    "audit-baseline.json",
+    "migration_plan.json",
+    "migration_execution.json",
+    "verification.json",
+    "reference.proof.json",
+    "reference-verify.log",
+    "reference-verify-cert.log",
+    "github-actions-mumei-audit.yml",
+    "summary.md",
+    "manifest.json"
+  ],
+  "artifact_roles": {
+    "adapter_observation": [],
+    "audit_report": [
+      "audit.json",
+      "audit.sarif"
+    ],
+    "ci_policy": [
+      "audit-baseline.json"
+    ],
+    "migration_execution": [
+      "migration_execution.json"
+    ],
+    "migration_plan": [
+      "migration_plan.json"
+    ],
+    "native_bundle": [],
+    "proof_certificate": [
+      "reference.proof.json"
+    ]
+  },
+  "audit_verification_status": "refuted",
+  "deterministic_mode": true,
+  "entries": [
+    {
+      "evidence_boundary": "The skeleton is a migration scaffold, not proof that the Python body implements the contract.",
+      "function_name": "divide",
+      "next_step": "Save this skeleton as a .mm atom, then run uv run python -m agent generate --spec-file <extracted_spec.json>",
+      "priority": "high",
+      "readiness": "human_review_required",
+      "reason": "Python function `divide` can divide by `count` without a non-zero contract (Z3 counterexample: count=0)",
+      "skeleton": "atom divide(total: i64, count: i64) -> i64 {\n    requires: count != 0;\n    ensures: true;\n    body: {\n        0\n    }\n}"
+    }
+  ],
+  "evidence_boundary_by_role": {
+    "adapter_observation": "No adapter observation is present or implied by this audit/migration evidence pack.",
+    "audit_report": "Existing-code audit evidence and its SARIF rendering; not a proof certificate.",
+    "ci_policy": "CI suppression and fail-on policy only; not evidence and not part of proof acceptance.",
+    "migration_execution": "Upstream generated-.mm migration execution acceptance evidence; not host-code semantic equivalence proof.",
+    "migration_plan": "Human-review migration scaffold; not evidence of completed migration.",
+    "native_bundle": "No native bundle is present or implied by this audit/migration evidence pack.",
+    "proof_certificate": "Proof only for the reviewed reference .mm contract; not host-code equivalence."
+  },
+  "schema": "mumei-demo.migration-plan/v1",
+  "source": "fixture/ledger.py",
+  "summary": {
+    "candidate_count": 1,
+    "high_priority_count": 1
+  }
+}

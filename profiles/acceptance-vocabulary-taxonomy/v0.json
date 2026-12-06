@@ -1,8 +1,4 @@
 {
-  "schema": "mumei-audit-consumer-pilot.acceptance-vocabulary-taxonomy/v0",
-  "profile_version": "v0",
-  "created_at": "2026-12-06T00:00:00Z",
-  "source_design": "docs/analysis/2026-12-05-acceptance-vocabulary-unification-inventory.md",
   "acceptance_key": "outcome",
   "acceptance_tokens": [
     "aligned",
@@ -21,10 +17,22 @@
     "not-established": "not_established",
     "not-measurable": "not_measurable"
   },
+  "boundary": "vocabulary taxonomy only; payload/process statuses are evidence data rather than acceptance verdicts; never semantic equivalence, correctness, adequacy, approval, measurement truth, operational success, or outcome-quality evidence",
+  "created_at": "2026-12-06T00:00:00Z",
+  "domain_payload_or_process_keys": [
+    "audit_verification_status",
+    "execution_state",
+    "extraction_status",
+    "verification_status"
+  ],
+  "historical_rewrite": "prohibited",
   "legacy_domain_outcome_tokens": {
     "compatibility_reconstructed": "compatibility diagnostic outcome; retained as historical domain vocabulary, never an acceptance verdict",
     "partial_rehearsal_gaps_present": "rehearsal completeness diagnostic outcome; retained as historical domain vocabulary, never an acceptance verdict"
   },
+  "non_json_fixture_prefixes": [
+    "evidence/multi-round-measurement/measurement-output/committed-drafts/"
+  ],
   "payload_or_process_keys": [
     "status",
     "state",
@@ -36,10 +44,8 @@
     "success",
     "failed"
   ],
-  "non_json_fixture_prefixes": [
-    "evidence/multi-round-measurement/measurement-output/committed-drafts/"
-  ],
-  "historical_rewrite": "prohibited",
-  "unmapped_outcome_rule": "fail_closed",
-  "boundary": "vocabulary taxonomy only; payload/process statuses are evidence data rather than acceptance verdicts; never semantic equivalence, correctness, adequacy, approval, measurement truth, operational success, or outcome-quality evidence"
+  "profile_version": "v0",
+  "schema": "mumei-audit-consumer-pilot.acceptance-vocabulary-taxonomy/v0",
+  "source_design": "docs/analysis/2026-12-05-acceptance-vocabulary-unification-inventory.md",
+  "unmapped_outcome_rule": "fail_closed"
 }
