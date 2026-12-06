@@ -49,7 +49,7 @@ def scan_file(path,profile):
   if v in profile["canonical_tokens"]:canonical+=1
   elif v in profile["aliases"]:aliases[v]=aliases.get(v,0)+1
   elif v.lower() in {x.lower() for x in profile["canonical_tokens"]}:unmapped.append({"path":p,"token":v,"reason":"case drift"})
-  elif v in {"not-established","not-measurable"}:unmapped.append({"path":p,"token":v,"reason":"alias not covered"})
+  else:unmapped.append({"path":p,"token":v,"reason":"unmapped token"})
  return {"file":str(path),"problems":problems,"canonical":canonical,"aliases":aliases,"unmapped":unmapped,"status_tokens":len(vals)}
 def validate(profile_path):
  problems=[];doc=strict(profile_path,problems)

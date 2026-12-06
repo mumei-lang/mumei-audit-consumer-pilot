@@ -16,7 +16,7 @@ def test_scan_counts(tmp_path):
 def test_scan_case_drift_unmapped(tmp_path):
  p=tmp_path/'x.json';p.write_text('{"outcome":"Verified"}');r=v.scan_file(p,json.loads(P.read_text()));assert r['unmapped'][0]['reason']=='case drift'
 def test_scan_unknown_not_unmapped(tmp_path):
- p=tmp_path/'x.json';p.write_text('{"outcome":"custom"}');r=v.scan_file(p,json.loads(P.read_text()));assert r['unmapped']==[]
+ p=tmp_path/'x.json';p.write_text('{"outcome":"custom"}');r=v.scan_file(p,json.loads(P.read_text()));assert r['unmapped'][0]['reason']=='unmapped token'
 def test_scan_strict_duplicate(tmp_path):
  p=tmp_path/'x.json';p.write_text('{"outcome":"verified","outcome":"verified"}');r=v.scan_file(p,json.loads(P.read_text()));assert r['problems']
 def test_profile_duplicate_json(tmp_path):
