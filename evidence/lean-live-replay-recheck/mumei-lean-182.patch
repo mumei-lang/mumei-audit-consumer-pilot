@@ -1,0 +1,3935 @@
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/.gitattributes b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/.gitattributes
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa1385d99a319b43c06f5309d1aae9fdd3adea46
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/.gitattributes
+@@ -0,0 +1 @@
++* -text
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/README.md b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..6b9618f56f7edc46ff47455f1b70f0d89bc17557
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/README.md
+@@ -0,0 +1,105 @@
++# Phase 4 finite-field live replay — raw outputs
++
++Status: v0.7.4 readiness evidence only.
++
++## Provenance and scope
++
++These are the original live replay outputs used in the
++[#181 analysis report](https://github.com/mumei-lang/mumei-lean/blob/8fc06db656e2b0c3f4f8963ec7ab321153dfe179/docs/analysis/2026-12-06-std-unknown-3-atoms-taxonomy.md).
++Both runs used mumei-lean commit
++[`5df3cfb04a4c73e474fa3ebc15dd0af9802eb41a`](https://github.com/mumei-lang/mumei-lean/commit/5df3cfb04a4c73e474fa3ebc15dd0af9802eb41a)
++and pinned Lean v4.15.0. The inputs were vendored in [#180](https://github.com/mumei-lang/mumei-lean/pull/180):
++
++- `cert_run/`: [`finite_field.proof-cert.json`](https://github.com/mumei-lang/mumei-lean/blob/5df3cfb04a4c73e474fa3ebc15dd0af9802eb41a/docs/evidence/2026-12-06-phase4-std-scan/raw/std/algebra/finite_field.proof-cert.json), passed to `bridge.py --cert`.
++- `bundle_run/`: [`finite_field.escalation-bundle.json`](https://github.com/mumei-lang/mumei-lean/blob/5df3cfb04a4c73e474fa3ebc15dd0af9802eb41a/docs/evidence/2026-12-06-phase4-std-scan/raw/std/algebra/finite_field.escalation-bundle.json), passed to `bridge.py --escalation-bundle`.
++
++Each route contains ten files copied byte-for-byte from the original
++`/home/ubuntu/repos/ff-bridge-probe.22YXUq/<route>/` tree. For a vendored
++output, replace that host prefix with the corresponding route directory
++here. References to inputs, tactic history, and toolchain files still
++refer to the pinned checkouts or measurement host. The initial Lake build
++left two unsolved goals; `initial-lake-build.log`
++preserves that failure. `bridge.log` records the tactic adoptions and
++successful rebuild; `replay/lake_build.log` is the final build log.
++The `replay/` subtree also contains the generated Lean, proof export,
++producer audit and `#print axioms` log, consumer re-audit JSON, summary,
++and final build-failure report. Inputs, build caches and binaries are not
++duplicated here. These are the original runs, not the later review reruns.
++
++Each route exported three `lean_verified` atoms and a live consumer
++`overall_status: pass`. The kernel axiom sets were `{}` for
++`ff_zero_eq_zero` and `{propext}` for both `ff_mul_add_distributive` and
++`ff_pow_square_expands`; no scoped allowance was applied. The generated
++Lean files are byte-identical across routes. These bytes document the
++finite-field replay; they do not change the no-escalation scan outcomes
++or count toward the structural lemma lane (still 0/3 applicable).
++Lean checks the proof of the generated theorem, and the audit checks
++the proof's axiom dependencies against policy. Neither checks that the
++translator preserves source semantics or that the source contract is adequate.
++
++## Verify the bytes
++
++Run from the repository root. The local `.gitattributes` disables
++line-ending conversion under this directory, including on a fresh
++`core.autocrlf=true` checkout.
++
++```sh
++(cd docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay && sha256sum -c SHA256SUMS)
++```
++
++To check committed bytes directly, run this in Bash from the repository
++root. It reads both the checksum list and each evidence file from Git
++objects at `HEAD`, regardless of checkout settings.
++
++```bash
++(
++  set -o pipefail
++  evidence=docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay
++  commit=$(git rev-parse --verify HEAD) || exit 1
++  git cat-file blob "$commit:$evidence/SHA256SUMS" |
++    (
++      count=0
++      while IFS=' ' read -r expected path; do
++        actual=$(git cat-file blob "$commit:$evidence/$path" | sha256sum) || exit 1
++        if [ "${actual%% *}" != "$expected" ]; then
++          printf '%s: FAILED\n' "$path" >&2
++          exit 1
++        fi
++        count=$((count + 1))
++      done
++      [ "$count" -eq 20 ] || exit 1
++      printf 'Git blob verification: %s/20 OK\n' "$count"
++    )
++)
++```
++
++`SHA256SUMS` covers the 20 raw outputs only, not this README, the checksum
++list itself, or `.gitattributes`. Do not run formatters or end-of-file
++fixers on the raw outputs.
++
++## Artifact pins
++
++| Path | SHA-256 | Bytes | Git blob SHA |
++| --- | --- | ---: | --- |
++| `.gitattributes` | `705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da` | 8 | `fa1385d99a319b43c06f5309d1aae9fdd3adea46` |
++| `SHA256SUMS` | `25b536e1c566f2494d35213165e14df780ced38273c419963d7a7dda636f6dbb` | 2128 | `a005763fdad7d91c37b2e9daf76db67b602afa32` |
++| `bundle_run/bridge.log` | `11084c8c2b1a64ae3debc9a7554c237d3f2393d87e423a79b48315dec143da14` | 1031 | `a3a97d50d0a00bc7f485caa5bf77f7d634c0f74a` |
++| `bundle_run/initial-lake-build.log` | `818c27bef9dc4f7eba0fa9cb1637a4ea753ac68a97e5893883f8eb973548e40f` | 3003 | `78fdb69cde17630b9246de4224e54cccc75f32cd` |
++| `bundle_run/replay/Generated/Std/Algebra/Finite_field.lean` | `c899706e95d9eaf33ac471f0e4338dc0da311f134957a0d56369a1d0b23be769` | 3823 | `7b7c96735f696955f0e60ddb10680805510cce4a` |
++| `bundle_run/replay/axiom_audit.json` | `b5d5be9b480f2fff6bce381ffc1024340d14742554938342a89afecc922ae446` | 1163 | `dcb63313a513fb582ef8c1586f88e03ba47b460f` |
++| `bundle_run/replay/axiom_audit_logs/Generated_Std_Algebra_Finite_field.log` | `144a0f25c74962b9e235054b461270508cabef1b1785f773e5d045a6831d0eb0` | 285 | `9bdbb607f3f9b0a789ceedf7445664024ad1c4c3` |
++| `bundle_run/replay/consumer-audit.json` | `bc26c517ba0f7a0984fa4eb4cc623198a84fb82828881910e04086907a194e11` | 1858 | `372da17c135b2df7b7bd78e8a5e6395592900531` |
++| `bundle_run/replay/finite_field.lean-cert.json` | `604de2488d67a1ace63148ff8f3e54b5f99d5f275f8c94fa793186cf1d0c7eb9` | 59038 | `46598bdaf8f0e916087a6bf16cfa952a73ee9e7c` |
++| `bundle_run/replay/lake_build.log` | `dce873971dbbd101a177eef379a8d23be90c0ca886fa37666e25d30a54b85495` | 297 | `8c9c23031386a638dd47a45ae3bd9b76acb0eb15` |
++| `bundle_run/replay/lake_build_failures.json` | `32a02c3d0a0e61b58dc98dcd11c4a4d7374c2e395ad762d050f5cbf5fbfd2e34` | 87 | `0c03511cd3a7b044d582327188d2efab214bef7f` |
++| `bundle_run/replay/summary.json` | `7d61fcbbef151b727ee1a43ea72330c434c52165d2659a318a296279fd337b70` | 5400 | `2909b928253c5a962a7856c3ef7a73d636df272c` |
++| `cert_run/bridge.log` | `3a537e1f5b079d4ecd7f837fb77ffeeff06aa18aafaa4d714ccaa22f35805d41` | 1014 | `6b0c74de6816cff0cf201d2a4c7484af6b11fdeb` |
++| `cert_run/initial-lake-build.log` | `962384d613a879eb6bed51e1a508d5017c5cef1164341eebc356801b409b2101` | 3005 | `f168361372eff3c1c9e6edfce327c56de8241572` |
++| `cert_run/replay/Generated/Std/Algebra/Finite_field.lean` | `c899706e95d9eaf33ac471f0e4338dc0da311f134957a0d56369a1d0b23be769` | 3823 | `7b7c96735f696955f0e60ddb10680805510cce4a` |
++| `cert_run/replay/axiom_audit.json` | `b5d5be9b480f2fff6bce381ffc1024340d14742554938342a89afecc922ae446` | 1163 | `dcb63313a513fb582ef8c1586f88e03ba47b460f` |
++| `cert_run/replay/axiom_audit_logs/Generated_Std_Algebra_Finite_field.log` | `144a0f25c74962b9e235054b461270508cabef1b1785f773e5d045a6831d0eb0` | 285 | `9bdbb607f3f9b0a789ceedf7445664024ad1c4c3` |
++| `cert_run/replay/consumer-audit.json` | `bfcda2cb68d51a4dd25d1da9dfef53d8c47982598a31a6bd1060cc6ebebea598` | 1858 | `87532deaa4e47eebb655a5985e4d9b869932f549` |
++| `cert_run/replay/finite_field.lean-cert.json` | `46839a8dbb0b724b0ebdea4567381083df2d467db24c79ad9381da779970d233` | 63001 | `ba9afc9511615a4d3c4bd862e31fa657cbd99c49` |
++| `cert_run/replay/lake_build.log` | `dce873971dbbd101a177eef379a8d23be90c0ca886fa37666e25d30a54b85495` | 297 | `8c9c23031386a638dd47a45ae3bd9b76acb0eb15` |
++| `cert_run/replay/lake_build_failures.json` | `32a02c3d0a0e61b58dc98dcd11c4a4d7374c2e395ad762d050f5cbf5fbfd2e34` | 87 | `0c03511cd3a7b044d582327188d2efab214bef7f` |
++| `cert_run/replay/summary.json` | `e232075566617ae4ba3e8c570d1292f6b12ae24360533f961f11ed27fa895d68` | 5376 | `39a5fa1729bcf18d36a9de31fd54775d8b8562a1` |
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/SHA256SUMS b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/SHA256SUMS
+new file mode 100644
+index 0000000000000000000000000000000000000000..a005763fdad7d91c37b2e9daf76db67b602afa32
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/SHA256SUMS
+@@ -0,0 +1,20 @@
++11084c8c2b1a64ae3debc9a7554c237d3f2393d87e423a79b48315dec143da14  bundle_run/bridge.log
++818c27bef9dc4f7eba0fa9cb1637a4ea753ac68a97e5893883f8eb973548e40f  bundle_run/initial-lake-build.log
++c899706e95d9eaf33ac471f0e4338dc0da311f134957a0d56369a1d0b23be769  bundle_run/replay/Generated/Std/Algebra/Finite_field.lean
++b5d5be9b480f2fff6bce381ffc1024340d14742554938342a89afecc922ae446  bundle_run/replay/axiom_audit.json
++144a0f25c74962b9e235054b461270508cabef1b1785f773e5d045a6831d0eb0  bundle_run/replay/axiom_audit_logs/Generated_Std_Algebra_Finite_field.log
++bc26c517ba0f7a0984fa4eb4cc623198a84fb82828881910e04086907a194e11  bundle_run/replay/consumer-audit.json
++604de2488d67a1ace63148ff8f3e54b5f99d5f275f8c94fa793186cf1d0c7eb9  bundle_run/replay/finite_field.lean-cert.json
++dce873971dbbd101a177eef379a8d23be90c0ca886fa37666e25d30a54b85495  bundle_run/replay/lake_build.log
++32a02c3d0a0e61b58dc98dcd11c4a4d7374c2e395ad762d050f5cbf5fbfd2e34  bundle_run/replay/lake_build_failures.json
++7d61fcbbef151b727ee1a43ea72330c434c52165d2659a318a296279fd337b70  bundle_run/replay/summary.json
++3a537e1f5b079d4ecd7f837fb77ffeeff06aa18aafaa4d714ccaa22f35805d41  cert_run/bridge.log
++962384d613a879eb6bed51e1a508d5017c5cef1164341eebc356801b409b2101  cert_run/initial-lake-build.log
++c899706e95d9eaf33ac471f0e4338dc0da311f134957a0d56369a1d0b23be769  cert_run/replay/Generated/Std/Algebra/Finite_field.lean
++b5d5be9b480f2fff6bce381ffc1024340d14742554938342a89afecc922ae446  cert_run/replay/axiom_audit.json
++144a0f25c74962b9e235054b461270508cabef1b1785f773e5d045a6831d0eb0  cert_run/replay/axiom_audit_logs/Generated_Std_Algebra_Finite_field.log
++bfcda2cb68d51a4dd25d1da9dfef53d8c47982598a31a6bd1060cc6ebebea598  cert_run/replay/consumer-audit.json
++46839a8dbb0b724b0ebdea4567381083df2d467db24c79ad9381da779970d233  cert_run/replay/finite_field.lean-cert.json
++dce873971dbbd101a177eef379a8d23be90c0ca886fa37666e25d30a54b85495  cert_run/replay/lake_build.log
++32a02c3d0a0e61b58dc98dcd11c4a4d7374c2e395ad762d050f5cbf5fbfd2e34  cert_run/replay/lake_build_failures.json
++e232075566617ae4ba3e8c570d1292f6b12ae24360533f961f11ed27fa895d68  cert_run/replay/summary.json
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/bridge.log b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/bridge.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..a3a97d50d0a00bc7f485caa5bf77f7d634c0f74a
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/bridge.log
+@@ -0,0 +1,9 @@
++ingested   3 Lean candidate(s) from docs/evidence/2026-12-06-phase4-std-scan/raw/std/algebra/finite_field.escalation-bundle.json (0 partial translation)
++wrote /home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/summary.json (3 Lean candidate(s) across 1 module(s))
++tactic search ladder ranked by /home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/data/tactic_search_history.json (fingerprint 50e9f27f99b2cbbf6c807453cadf01104467695e3a4bd8e2426cd1b82dec784c)
++tactic search (build_failure) adopted `mumei_ff_mod` for atom ff_mul_add_distributive in 2.264s
++tactic search (build_failure) adopted `mumei_ff_pow` for atom ff_pow_square_expands in 2.337s
++`lake build` after tactic search exited with status 0; log: /home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/lake_build.log
++`lake build` exited with status 0; log: /home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/lake_build.log
++lean escalation took 34.282s
++wrote /home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/finite_field.lean-cert.json
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/initial-lake-build.log b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/initial-lake-build.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..78fdb69cde17630b9246de4224e54cccc75f32cd
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/initial-lake-build.log
+@@ -0,0 +1,49 @@
++✔ [2/2555] Built MumeiLean.Basic
++✔ [4/2555] Built MumeiLean.TheoremGen
++✔ [14/2555] Built MumeiLean.CertParser
++✔ [15/2555] Built MumeiLean.Blockchain
++✔ [16/2555] Built MumeiLean.MerkleTree
++✔ [17/2555] Built MumeiLean.DeFi
++✔ [18/2555] Built MumeiLean.ArkLibAudit
++✔ [19/2555] Built MumeiLean.StructuralLemmas
++✔ [82/2555] Built Generated
++✔ [83/2555] Built MumeiLean.Concurrency
++✔ [84/2555] Built MumeiLean.AuthorizationModel
++✔ [85/2555] Built MumeiLean.Pilot
++✔ [86/2555] Built MumeiLean.Ownership
++✔ [95/2555] Built MumeiLean.Verify
++✔ [417/2555] Built MumeiLean.CertWriter
++✔ [1071/2555] Built MumeiLean.StructuralLemmas.Boolean
++✔ [1998/2555] Built MumeiLean.Sort
++✔ [2540/2555] Built MumeiLean.CryptoHelpers
++✔ [2541/2555] Built MumeiLean.StdMathSettlement
++✔ [2542/2555] Built MumeiLean.MedicalDevice
++✔ [2543/2555] Built MumeiLean.StdMathAbs
++✔ [2544/2555] Built MumeiLean.Patterns
++✔ [2545/2555] Built MumeiLean.Quantifiers
++✔ [2546/2555] Built MumeiLean.Algebra
++✔ [2547/2555] Built MumeiLean.Crypto
++✔ [2548/2555] Built MumeiLean.SmartContract
++✔ [2549/2555] Built MumeiLean.Settlement
++✔ [2550/2555] Built MumeiLean.Tactics
++⚠ [2551/2555] Built MumeiLean.AdvancedPatterns
++warning: ././././MumeiLean/AdvancedPatterns.lean:178:5: unused variable `hp`
++note: this linter can be disabled with `set_option linter.unusedVariables false`
++✔ [2552/2555] Built MumeiLean
++✖ [2554/2555] Building Generated.Std.Algebra.Finite_field
++trace: .> LEAN_PATH=././.lake/packages/Cli/.lake/build/lib:././.lake/packages/batteries/.lake/build/lib:././.lake/packages/Qq/.lake/build/lib:././.lake/packages/aesop/.lake/build/lib:././.lake/packages/proofwidgets/.lake/build/lib:././.lake/packages/importGraph/.lake/build/lib:././.lake/packages/LeanSearchClient/.lake/build/lib:././.lake/packages/plausible/.lake/build/lib:././.lake/packages/mathlib/.lake/build/lib:././.lake/build/lib LD_LIBRARY_PATH=/opt/z3-4.14.1/lib /home/ubuntu/.elan/toolchains/leanprover--lean4---v4.15.0/bin/lean -DautoImplicit=false -DmaxHeartbeats=1000000 ./././generated/Generated/Std/Algebra/Finite_field.lean -R ./././generated -o ././.lake/build/lib/Generated/Std/Algebra/Finite_field.olean -i ././.lake/build/lib/Generated/Std/Algebra/Finite_field.ilean -c ././.lake/build/ir/Generated/Std/Algebra/Finite_field.c --json
++error: ./././generated/Generated/Std/Algebra/Finite_field.lean:41:148: unsolved goals
++p a b c result : ℤ
++h_body : result = ffMulAddDistributiveResult p a b c
++a✝ : p > 0
++⊢ Algebra.mumei_ff_eq (Algebra.mumei_ff_mul a ((b + c) % p) p)
++    ((Algebra.mumei_ff_mul a b p + Algebra.mumei_ff_mul a c p) % p) p
++error: ./././generated/Generated/Std/Algebra/Finite_field.lean:54:99: unsolved goals
++p a result : ℤ
++h_body : result = ffPowSquareExpandsResult p a
++a✝ : p > 0
++⊢ Algebra.mumei_ff_eq (Algebra.mumei_ff_pow a 2 p) (Algebra.mumei_ff_mul a a p) p
++error: Lean exited with code 1
++Some required builds logged failures:
++- Generated.Std.Algebra.Finite_field
++error: build failed
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/Generated/Std/Algebra/Finite_field.lean b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/Generated/Std/Algebra/Finite_field.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..7b7c96735f696955f0e60ddb10680805510cce4a
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/Generated/Std/Algebra/Finite_field.lean
+@@ -0,0 +1,61 @@
++import MumeiLean
++
++/-!
++# Generated.Std.Algebra.Finite_field
++
++Auto-generated by `scripts/ingest_cert.py` for mumei module `std/algebra/finite_field`.
++
++Do **not** edit this file by hand: it is regenerated on every
++`bridge.py` invocation. Atoms whose `z3_check_result` is
++`unknown` in the source `.proof-cert.json` are emitted here as
++Lean theorem statements that must be discharged by automation;
++unclosed goals are reported as build failures.
++-/
++
++namespace Generated.Std.Algebra.Finite_field
++
++open MumeiLean
++
++def ffZeroEqZeroResult (p : Int) : Int :=
++  MumeiLean.Algebra.mumei_ff_zero p
++
++-- mumei_escalation_reason: z3_unknown
++-- mumei_logic_fragment_tags: finite_field
++-- mumei_z3_result_class: unknown
++/-- Auto-generated from mumei atom `ff_zero_eq_zero` (z3_check_result=unknown ; z3_result_class=unknown ; source_atom=ff_zero_eq_zero ; proof_hash=8dad6224dc6c8bea641ab092db5f644b3fe2ddb46f9d2e4bf3543590f7ea89e5 ; translator_version=mumei-lean-translator-ir-v2 ; bridge_lemma_hash=849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136 ; translator_ir_sort=contract_obligation ; source_span=std/algebra/finite_field.mm:6:1 ; escalation_reason=z3_unknown ; logic_fragments=finite_field). -/
++theorem ff_zero_eq_zero_correct (p : Int) (result : Int) (h_body : result = ffZeroEqZeroResult p) :
++    (p > 0) → ((MumeiLean.Algebra.mumei_ff_eq result 0 p)) := by
++  rw [h_body]
++  unfold ffZeroEqZeroResult
++  intro _hp
++  simpa [MumeiLean.Algebra.mumei_ff_zero] using MumeiLean.Algebra.ff_eq_refl 0 p
++
++def ffMulAddDistributiveResult (p a b c : Int) : Int :=
++  (MumeiLean.Algebra.mumei_ff_mul a ((b + c) % p) p)
++
++-- mumei_escalation_reason: z3_unknown
++-- mumei_logic_fragment_tags: finite_field
++-- mumei_z3_result_class: unknown
++/-- Auto-generated from mumei atom `ff_mul_add_distributive` (z3_check_result=unknown ; z3_result_class=unknown ; source_atom=ff_mul_add_distributive ; proof_hash=615d1a5ca314267175d41944d78cbc81f740e13075faffd0d4adff9184685270 ; translator_version=mumei-lean-translator-ir-v2 ; bridge_lemma_hash=849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136 ; translator_ir_sort=contract_obligation ; source_span=std/algebra/finite_field.mm:17:1 ; escalation_reason=z3_unknown ; logic_fragments=finite_field). -/
++theorem ff_mul_add_distributive_correct (p a b c : Int) (result : Int) (h_body : result = ffMulAddDistributiveResult p a b c) :
++    (p > 0) → ((MumeiLean.Algebra.mumei_ff_eq result (((MumeiLean.Algebra.mumei_ff_mul a b p) + (MumeiLean.Algebra.mumei_ff_mul a c p)) % p) p)) := by
++  -- tactic_search_adopted: (intros; mumei_ff_mod)
++  rw [h_body]
++  unfold ffMulAddDistributiveResult
++  (intros; mumei_ff_mod)
++
++def ffPowSquareExpandsResult (p a : Int) : Int :=
++  (MumeiLean.Algebra.mumei_ff_pow a 2 p)
++
++-- mumei_escalation_reason: nonlinear_arithmetic
++-- mumei_logic_fragment_tags: nonlinear_arithmetic,finite_field
++-- mumei_z3_result_class: unknown
++/-- Auto-generated from mumei atom `ff_pow_square_expands` (z3_check_result=unknown ; z3_result_class=unknown ; source_atom=ff_pow_square_expands ; proof_hash=f5ee24d389fd602edd9bef7c20ac55be92d7b2c8bedea7ff38c1e7da08890a4f ; translator_version=mumei-lean-translator-ir-v2 ; bridge_lemma_hash=849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136 ; translator_ir_sort=contract_obligation ; source_span=std/algebra/finite_field.mm:29:1 ; escalation_reason=nonlinear_arithmetic ; logic_fragments=nonlinear_arithmetic,finite_field). -/
++theorem ff_pow_square_expands_correct (p a : Int) (result : Int) (h_body : result = ffPowSquareExpandsResult p a) :
++    (p > 0) → ((MumeiLean.Algebra.mumei_ff_eq result (MumeiLean.Algebra.mumei_ff_mul a a p) p)) := by
++  -- tactic_search_adopted: (intros; mumei_ff_pow)
++  rw [h_body]
++  unfold ffPowSquareExpandsResult
++  (intros; mumei_ff_pow)
++
++end Generated.Std.Algebra.Finite_field
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/axiom_audit.json b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/axiom_audit.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..dcb63313a513fb582ef8c1586f88e03ba47b460f
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/axiom_audit.json
+@@ -0,0 +1,39 @@
++{
++  "Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct": {
++    "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++    "axioms": [
++      "propext"
++    ],
++    "disallowed": [],
++    "effective_audit_status": "passed",
++    "encoding": "int",
++    "raw_axiom_audit_status": "passed",
++    "scoped_allowance_applied": false,
++    "scoped_allowance_reason": null,
++    "status": "passed"
++  },
++  "Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct": {
++    "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++    "axioms": [
++      "propext"
++    ],
++    "disallowed": [],
++    "effective_audit_status": "passed",
++    "encoding": "int",
++    "raw_axiom_audit_status": "passed",
++    "scoped_allowance_applied": false,
++    "scoped_allowance_reason": null,
++    "status": "passed"
++  },
++  "Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct": {
++    "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++    "axioms": [],
++    "disallowed": [],
++    "effective_audit_status": "passed",
++    "encoding": "int",
++    "raw_axiom_audit_status": "passed",
++    "scoped_allowance_applied": false,
++    "scoped_allowance_reason": null,
++    "status": "passed"
++  }
++}
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/axiom_audit_logs/Generated_Std_Algebra_Finite_field.log b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/axiom_audit_logs/Generated_Std_Algebra_Finite_field.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..9bdbb607f3f9b0a789ceedf7445664024ad1c4c3
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/axiom_audit_logs/Generated_Std_Algebra_Finite_field.log
+@@ -0,0 +1,3 @@
++'Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct' depends on axioms: [propext]
++'Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct' depends on axioms: [propext]
++'Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct' does not depend on any axioms
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/consumer-audit.json b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/consumer-audit.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..372da17c135b2df7b7bd78e8a5e6395592900531
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/consumer-audit.json
+@@ -0,0 +1,59 @@
++{
++  "overall_status": "pass",
++  "policy_version": "mumei-lean.axiom-audit/v1",
++  "lean_toolchain": "leanprover/lean4:v4.15.0",
++  "cert_sha256": "604de2488d67a1ace63148ff8f3e54b5f99d5f275f8c94fa793186cf1d0c7eb9",
++  "atoms": [
++    {
++      "name": "ff_zero_eq_zero",
++      "module": "std/algebra/finite_field.mm",
++      "lane": "lean",
++      "theorem": "Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct",
++      "encoding": "int",
++      "kernel_axioms": [],
++      "raw_audit_status": "passed",
++      "effective_audit_status": "passed",
++      "scoped_allowance_applied": false,
++      "scoped_allowance_reason": null,
++      "extra_axioms": [],
++      "disallowed_axioms": [],
++      "reasons": []
++    },
++    {
++      "name": "ff_mul_add_distributive",
++      "module": "std/algebra/finite_field.mm",
++      "lane": "lean",
++      "theorem": "Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct",
++      "encoding": "int",
++      "kernel_axioms": [
++        "propext"
++      ],
++      "raw_audit_status": "passed",
++      "effective_audit_status": "passed",
++      "scoped_allowance_applied": false,
++      "scoped_allowance_reason": null,
++      "extra_axioms": [],
++      "disallowed_axioms": [],
++      "reasons": []
++    },
++    {
++      "name": "ff_pow_square_expands",
++      "module": "std/algebra/finite_field.mm",
++      "lane": "lean",
++      "theorem": "Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct",
++      "encoding": "int",
++      "kernel_axioms": [
++        "propext"
++      ],
++      "raw_audit_status": "passed",
++      "effective_audit_status": "passed",
++      "scoped_allowance_applied": false,
++      "scoped_allowance_reason": null,
++      "extra_axioms": [],
++      "disallowed_axioms": [],
++      "reasons": []
++    }
++  ],
++  "reasons": [],
++  "raw_audit_sha256": "b5d5be9b480f2fff6bce381ffc1024340d14742554938342a89afecc922ae446"
++}
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/finite_field.lean-cert.json b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/finite_field.lean-cert.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..46598bdaf8f0e916087a6bf16cfa952a73ee9e7c
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/finite_field.lean-cert.json
+@@ -0,0 +1,1383 @@
++{
++  "version": "1.0",
++  "bundle_schema_version": 2,
++  "timestamp": "2026-12-06T09:05:50Z",
++  "file": "std/algebra/finite_field.mm",
++  "mumei_version": "0.7.3",
++  "summary": {
++    "total_atoms": 3,
++    "candidate_count": 3,
++    "by_reason": {
++      "nonlinear_arithmetic": 1,
++      "z3_unknown": 2
++    },
++    "by_logic_fragment": {
++      "finite_field": 3,
++      "nonlinear_arithmetic": 1
++    },
++    "by_z3_result_class": {
++      "unknown": 3
++    },
++    "by_encoding": {
++      "int": 3
++    },
++    "lean_verified": 3
++  },
++  "candidates": [
++    {
++      "name": "ff_zero_eq_zero",
++      "z3_check_result": "lean_verified",
++      "z3_result_class": "unknown",
++      "status": "verified",
++      "content_hash": "0e35c0c0e989b9dcbcadc98cb1448ae9513bcaf09db4fd0522bd576a8805b952",
++      "proof_hash": "8dad6224dc6c8bea641ab092db5f644b3fe2ddb46f9d2e4bf3543590f7ea89e5",
++      "dependencies": [
++        "ff_eq",
++        "ff_zero"
++      ],
++      "effects": [],
++      "requires": "p > 0",
++      "ensures": "ff_eq(result, 0, p)",
++      "body_expr": "{ ff_zero(p) }",
++      "body_summary": "{ ff_zero(p) }",
++      "encoding": "int",
++      "escalation_reason": "z3_unknown",
++      "logic_fragment_tag": "finite_field",
++      "logic_fragment_tags": [
++        "finite_field"
++      ],
++      "translator_version": "mumei-lean-translator-ir-v2",
++      "binder_mapping": {
++        "p": "p",
++        "result": "result"
++      },
++      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++      "translator_ir": {
++        "sort": "contract_obligation",
++        "binders": [
++          {
++            "mumei_name": "p",
++            "lean_name": "p",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "param"
++          },
++          {
++            "mumei_name": "result",
++            "lean_name": "result",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "result"
++          }
++        ],
++        "theorem_goal": "(p > 0) -> (ff_eq(result, 0, p))",
++        "provenance_span": {
++          "file": "std/algebra/finite_field.mm",
++          "line": 6,
++          "col": 1,
++          "len": 4
++        },
++        "lowering_rules": [
++          "contract_lowering",
++          "finite_field_lowering",
++          "mathlib4_bridge",
++          "type_system_mapping"
++        ],
++        "semantic_gap_notes": [
++          "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++          "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas."
++        ],
++        "proof_trace_hints": [
++          "try finite-field equality helpers before falling back to manual proof",
++          "try finite-field closure lemmas before falling back to manual proof"
++        ],
++        "requires_bridge_lemmas": [
++          "mumei_finite_field_bridge",
++          "MumeiLean.Algebra.sc_subtraction_nonnegative",
++          "MumeiLean.Algebra.arith_add_upper_bound",
++          "MumeiLean.Algebra.arith_add_monotone",
++          "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++          "MumeiLean.Algebra.arith_square_nonneg",
++          "MumeiLean.Algebra.arith_bounded_of_interval",
++          "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++          "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++          "MumeiLean.Algebra.ff_add_in_field",
++          "MumeiLean.Algebra.ff_mul_in_field",
++          "MumeiLean.Algebra.ff_sub_in_field",
++          "MumeiLean.Algebra.ff_neg_in_field",
++          "MumeiLean.Algebra.ff_zero_in_field",
++          "MumeiLean.Algebra.ff_one_in_field",
++          "MumeiLean.Algebra.ff_eq_refl",
++          "MumeiLean.Algebra.ff_eq_symm",
++          "MumeiLean.Algebra.ff_eq_trans",
++          "MumeiLean.Algebra.ff_add_comm",
++          "MumeiLean.Algebra.ff_mul_comm",
++          "MumeiLean.Algebra.ff_add_zero",
++          "MumeiLean.Algebra.ff_mul_one",
++          "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++          "MumeiLean.Algebra.ff_add_comm_eq",
++          "MumeiLean.Algebra.ff_mul_comm_eq",
++          "MumeiLean.Algebra.ff_add_assoc_mod",
++          "MumeiLean.Algebra.ff_mul_assoc_mod",
++          "MumeiLean.Algebra.ff_pow_zero",
++          "MumeiLean.Algebra.ff_inv_zero",
++          "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++          "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++          "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++        ]
++      },
++      "obligation_kind": "postcondition",
++      "lean_metadata": {
++        "status": "lean_verified",
++        "theorem_name": "ff_zero_eq_zero_correct",
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "proof_path": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/Generated/Std/Algebra/Finite_field.lean",
++        "diagnostics": [
++          "escalation_reason=z3_unknown",
++          "logic_fragments=finite_field",
++          "logic_fragment_tag=finite_field"
++        ],
++        "escalation_reason": "z3_unknown",
++        "logic_fragment_tag": "finite_field",
++        "logic_fragment_tags": [
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_ir": {
++          "sort": "contract_obligation",
++          "binders": [
++            {
++              "mumei_name": "p",
++              "lean_name": "p",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "result",
++              "lean_name": "result",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "result"
++            }
++          ],
++          "theorem_goal": "(p > 0) -> (ff_eq(result, 0, p))",
++          "provenance_span": {
++            "file": "std/algebra/finite_field.mm",
++            "line": 6,
++            "col": 1,
++            "len": 4
++          },
++          "lowering_rules": [
++            "contract_lowering",
++            "finite_field_lowering",
++            "mathlib4_bridge",
++            "type_system_mapping"
++          ],
++          "semantic_gap_notes": [
++            "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++            "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas."
++          ],
++          "proof_trace_hints": [
++            "try finite-field equality helpers before falling back to manual proof",
++            "try finite-field closure lemmas before falling back to manual proof"
++          ],
++          "requires_bridge_lemmas": [
++            "mumei_finite_field_bridge",
++            "MumeiLean.Algebra.sc_subtraction_nonnegative",
++            "MumeiLean.Algebra.arith_add_upper_bound",
++            "MumeiLean.Algebra.arith_add_monotone",
++            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++            "MumeiLean.Algebra.arith_square_nonneg",
++            "MumeiLean.Algebra.arith_bounded_of_interval",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++            "MumeiLean.Algebra.ff_add_in_field",
++            "MumeiLean.Algebra.ff_mul_in_field",
++            "MumeiLean.Algebra.ff_sub_in_field",
++            "MumeiLean.Algebra.ff_neg_in_field",
++            "MumeiLean.Algebra.ff_zero_in_field",
++            "MumeiLean.Algebra.ff_one_in_field",
++            "MumeiLean.Algebra.ff_eq_refl",
++            "MumeiLean.Algebra.ff_eq_symm",
++            "MumeiLean.Algebra.ff_eq_trans",
++            "MumeiLean.Algebra.ff_add_comm",
++            "MumeiLean.Algebra.ff_mul_comm",
++            "MumeiLean.Algebra.ff_add_zero",
++            "MumeiLean.Algebra.ff_mul_one",
++            "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++            "MumeiLean.Algebra.ff_add_comm_eq",
++            "MumeiLean.Algebra.ff_mul_comm_eq",
++            "MumeiLean.Algebra.ff_add_assoc_mod",
++            "MumeiLean.Algebra.ff_mul_assoc_mod",
++            "MumeiLean.Algebra.ff_pow_zero",
++            "MumeiLean.Algebra.ff_inv_zero",
++            "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++            "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++            "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++          ]
++        },
++        "manual_lemma_reason": null,
++        "proof_strategy": {
++          "strategy": "finite_field",
++          "tactics": [
++            "unfold MumeiLean.Algebra.mumei_ff_in_field",
++            "constructor",
++            "exact Int.emod_nonneg _ _",
++            "exact Int.emod_lt_of_pos _ _"
++          ],
++          "imports": [
++            "MumeiLean.Algebra"
++          ],
++          "hints": "try finite-field equality helpers before falling back to manual proof; try finite-field closure lemmas before falling back to manual proof"
++        },
++        "mathlib_imports": [
++          "import Mathlib.Data.Int.ModEq",
++          "import Mathlib.Data.ZMod.Basic"
++        ],
++        "known_witness_used": false,
++        "lean_solver_time_s": 34.282,
++        "harness": {
++          "harness_policy": "mumei-lean-bridge-harness/v1",
++          "harness_stage": "lean_bridge_escalation",
++          "input_kind": "escalation_bundle",
++          "build_mode": "lake_build",
++          "module_prefix": "Generated",
++          "artifact_contract": [
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay",
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/finite_field.lean-cert.json"
++          ],
++          "verifier_gate": "translator metadata current and Lean build succeeds for the generated theorem.",
++          "failure_taxonomy": "proved"
++        },
++        "kernel_axioms": [],
++        "axiom_audit": "passed",
++        "axiom_audit_theorem": "Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct",
++        "axiom_audit_module": "Generated.Std.Algebra.Finite_field",
++        "raw_axiom_audit_status": "passed",
++        "scoped_allowance_applied": false,
++        "scoped_allowance_reason": null,
++        "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++        "encoding": "int"
++      },
++      "lean_result_metadata": {
++        "status": "lean_verified",
++        "theorem_name": "ff_zero_eq_zero_correct",
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "proof_path": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/Generated/Std/Algebra/Finite_field.lean",
++        "diagnostics": [
++          "escalation_reason=z3_unknown",
++          "logic_fragments=finite_field",
++          "logic_fragment_tag=finite_field"
++        ],
++        "escalation_reason": "z3_unknown",
++        "logic_fragment_tag": "finite_field",
++        "logic_fragment_tags": [
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_ir": {
++          "sort": "contract_obligation",
++          "binders": [
++            {
++              "mumei_name": "p",
++              "lean_name": "p",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "result",
++              "lean_name": "result",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "result"
++            }
++          ],
++          "theorem_goal": "(p > 0) -> (ff_eq(result, 0, p))",
++          "provenance_span": {
++            "file": "std/algebra/finite_field.mm",
++            "line": 6,
++            "col": 1,
++            "len": 4
++          },
++          "lowering_rules": [
++            "contract_lowering",
++            "finite_field_lowering",
++            "mathlib4_bridge",
++            "type_system_mapping"
++          ],
++          "semantic_gap_notes": [
++            "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++            "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas."
++          ],
++          "proof_trace_hints": [
++            "try finite-field equality helpers before falling back to manual proof",
++            "try finite-field closure lemmas before falling back to manual proof"
++          ],
++          "requires_bridge_lemmas": [
++            "mumei_finite_field_bridge",
++            "MumeiLean.Algebra.sc_subtraction_nonnegative",
++            "MumeiLean.Algebra.arith_add_upper_bound",
++            "MumeiLean.Algebra.arith_add_monotone",
++            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++            "MumeiLean.Algebra.arith_square_nonneg",
++            "MumeiLean.Algebra.arith_bounded_of_interval",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++            "MumeiLean.Algebra.ff_add_in_field",
++            "MumeiLean.Algebra.ff_mul_in_field",
++            "MumeiLean.Algebra.ff_sub_in_field",
++            "MumeiLean.Algebra.ff_neg_in_field",
++            "MumeiLean.Algebra.ff_zero_in_field",
++            "MumeiLean.Algebra.ff_one_in_field",
++            "MumeiLean.Algebra.ff_eq_refl",
++            "MumeiLean.Algebra.ff_eq_symm",
++            "MumeiLean.Algebra.ff_eq_trans",
++            "MumeiLean.Algebra.ff_add_comm",
++            "MumeiLean.Algebra.ff_mul_comm",
++            "MumeiLean.Algebra.ff_add_zero",
++            "MumeiLean.Algebra.ff_mul_one",
++            "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++            "MumeiLean.Algebra.ff_add_comm_eq",
++            "MumeiLean.Algebra.ff_mul_comm_eq",
++            "MumeiLean.Algebra.ff_add_assoc_mod",
++            "MumeiLean.Algebra.ff_mul_assoc_mod",
++            "MumeiLean.Algebra.ff_pow_zero",
++            "MumeiLean.Algebra.ff_inv_zero",
++            "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++            "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++            "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++          ]
++        },
++        "manual_lemma_reason": null,
++        "proof_strategy": {
++          "strategy": "finite_field",
++          "tactics": [
++            "unfold MumeiLean.Algebra.mumei_ff_in_field",
++            "constructor",
++            "exact Int.emod_nonneg _ _",
++            "exact Int.emod_lt_of_pos _ _"
++          ],
++          "imports": [
++            "MumeiLean.Algebra"
++          ],
++          "hints": "try finite-field equality helpers before falling back to manual proof; try finite-field closure lemmas before falling back to manual proof"
++        },
++        "mathlib_imports": [
++          "import Mathlib.Data.Int.ModEq",
++          "import Mathlib.Data.ZMod.Basic"
++        ],
++        "known_witness_used": false,
++        "lean_solver_time_s": 34.282,
++        "harness": {
++          "harness_policy": "mumei-lean-bridge-harness/v1",
++          "harness_stage": "lean_bridge_escalation",
++          "input_kind": "escalation_bundle",
++          "build_mode": "lake_build",
++          "module_prefix": "Generated",
++          "artifact_contract": [
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay",
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/finite_field.lean-cert.json"
++          ],
++          "verifier_gate": "translator metadata current and Lean build succeeds for the generated theorem.",
++          "failure_taxonomy": "proved"
++        },
++        "kernel_axioms": [],
++        "axiom_audit": "passed",
++        "axiom_audit_theorem": "Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct",
++        "axiom_audit_module": "Generated.Std.Algebra.Finite_field",
++        "raw_axiom_audit_status": "passed",
++        "scoped_allowance_applied": false,
++        "scoped_allowance_reason": null,
++        "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++        "encoding": "int"
++      }
++    },
++    {
++      "name": "ff_mul_add_distributive",
++      "z3_check_result": "lean_verified",
++      "z3_result_class": "unknown",
++      "status": "verified",
++      "content_hash": "8ad52d7d5ea7f6ba24c53f09ae0aa32004510416a4e7c161ad3aaeb7d81f904b",
++      "proof_hash": "615d1a5ca314267175d41944d78cbc81f740e13075faffd0d4adff9184685270",
++      "dependencies": [
++        "ff_add",
++        "ff_eq",
++        "ff_mul"
++      ],
++      "effects": [],
++      "requires": "p > 0",
++      "ensures": "ff_eq(result, ff_add(ff_mul(a, b, p), ff_mul(a, c, p), p), p)",
++      "body_expr": "{ ff_mul(a, ff_add(b, c, p), p) }",
++      "body_summary": "{ ff_mul(a, ff_add(b, c, p), p) }",
++      "encoding": "int",
++      "escalation_reason": "z3_unknown",
++      "logic_fragment_tag": "finite_field",
++      "logic_fragment_tags": [
++        "finite_field"
++      ],
++      "translator_version": "mumei-lean-translator-ir-v2",
++      "binder_mapping": {
++        "a": "a",
++        "b": "b",
++        "c": "c",
++        "p": "p",
++        "result": "result"
++      },
++      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++      "translator_ir": {
++        "sort": "contract_obligation",
++        "binders": [
++          {
++            "mumei_name": "a",
++            "lean_name": "a",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "param"
++          },
++          {
++            "mumei_name": "b",
++            "lean_name": "b",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "param"
++          },
++          {
++            "mumei_name": "c",
++            "lean_name": "c",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "param"
++          },
++          {
++            "mumei_name": "p",
++            "lean_name": "p",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "param"
++          },
++          {
++            "mumei_name": "result",
++            "lean_name": "result",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "result"
++          }
++        ],
++        "theorem_goal": "(p > 0) -> (ff_eq(result, ff_add(ff_mul(a, b, p), ff_mul(a, c, p), p), p))",
++        "provenance_span": {
++          "file": "std/algebra/finite_field.mm",
++          "line": 17,
++          "col": 1,
++          "len": 4
++        },
++        "lowering_rules": [
++          "contract_lowering",
++          "finite_field_lowering",
++          "mathlib4_bridge",
++          "type_system_mapping",
++          "finite_field_commutativity_lowering"
++        ],
++        "semantic_gap_notes": [
++          "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++          "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas.",
++          "finite_field_commutativity_lowering: ff_eq goals over swapped ff_add / ff_mul operands are closed by the mod-normalising commutativity bridge lemmas rather than by SMT rewriting."
++        ],
++        "proof_trace_hints": [
++          "try finite-field equality helpers before falling back to manual proof",
++          "try finite-field closure lemmas before falling back to manual proof",
++          "close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++        ],
++        "requires_bridge_lemmas": [
++          "mumei_finite_field_bridge",
++          "MumeiLean.Algebra.sc_subtraction_nonnegative",
++          "MumeiLean.Algebra.arith_add_upper_bound",
++          "MumeiLean.Algebra.arith_add_monotone",
++          "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++          "MumeiLean.Algebra.arith_square_nonneg",
++          "MumeiLean.Algebra.arith_bounded_of_interval",
++          "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++          "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++          "MumeiLean.Algebra.ff_add_comm_eq",
++          "MumeiLean.Algebra.ff_mul_comm_eq",
++          "MumeiLean.Algebra.ff_add_in_field",
++          "MumeiLean.Algebra.ff_mul_in_field",
++          "MumeiLean.Algebra.ff_sub_in_field",
++          "MumeiLean.Algebra.ff_neg_in_field",
++          "MumeiLean.Algebra.ff_zero_in_field",
++          "MumeiLean.Algebra.ff_one_in_field",
++          "MumeiLean.Algebra.ff_eq_refl",
++          "MumeiLean.Algebra.ff_eq_symm",
++          "MumeiLean.Algebra.ff_eq_trans",
++          "MumeiLean.Algebra.ff_add_comm",
++          "MumeiLean.Algebra.ff_mul_comm",
++          "MumeiLean.Algebra.ff_add_zero",
++          "MumeiLean.Algebra.ff_mul_one",
++          "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++          "MumeiLean.Algebra.ff_add_assoc_mod",
++          "MumeiLean.Algebra.ff_mul_assoc_mod",
++          "MumeiLean.Algebra.ff_pow_zero",
++          "MumeiLean.Algebra.ff_inv_zero",
++          "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++          "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++          "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++        ]
++      },
++      "obligation_kind": "postcondition",
++      "lean_metadata": {
++        "status": "lean_verified",
++        "theorem_name": "ff_mul_add_distributive_correct",
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "proof_path": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/Generated/Std/Algebra/Finite_field.lean",
++        "diagnostics": [
++          "escalation_reason=z3_unknown",
++          "logic_fragments=finite_field",
++          "logic_fragment_tag=finite_field",
++          "tactic_search_adopted=mumei_ff_mod"
++        ],
++        "escalation_reason": "z3_unknown",
++        "logic_fragment_tag": "finite_field",
++        "logic_fragment_tags": [
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_ir": {
++          "sort": "contract_obligation",
++          "binders": [
++            {
++              "mumei_name": "a",
++              "lean_name": "a",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "b",
++              "lean_name": "b",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "c",
++              "lean_name": "c",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "p",
++              "lean_name": "p",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "result",
++              "lean_name": "result",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "result"
++            }
++          ],
++          "theorem_goal": "(p > 0) -> (ff_eq(result, ff_add(ff_mul(a, b, p), ff_mul(a, c, p), p), p))",
++          "provenance_span": {
++            "file": "std/algebra/finite_field.mm",
++            "line": 17,
++            "col": 1,
++            "len": 4
++          },
++          "lowering_rules": [
++            "contract_lowering",
++            "finite_field_lowering",
++            "mathlib4_bridge",
++            "type_system_mapping",
++            "finite_field_commutativity_lowering"
++          ],
++          "semantic_gap_notes": [
++            "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++            "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas.",
++            "finite_field_commutativity_lowering: ff_eq goals over swapped ff_add / ff_mul operands are closed by the mod-normalising commutativity bridge lemmas rather than by SMT rewriting."
++          ],
++          "proof_trace_hints": [
++            "try finite-field equality helpers before falling back to manual proof",
++            "try finite-field closure lemmas before falling back to manual proof",
++            "close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++          ],
++          "requires_bridge_lemmas": [
++            "mumei_finite_field_bridge",
++            "MumeiLean.Algebra.sc_subtraction_nonnegative",
++            "MumeiLean.Algebra.arith_add_upper_bound",
++            "MumeiLean.Algebra.arith_add_monotone",
++            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++            "MumeiLean.Algebra.arith_square_nonneg",
++            "MumeiLean.Algebra.arith_bounded_of_interval",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++            "MumeiLean.Algebra.ff_add_comm_eq",
++            "MumeiLean.Algebra.ff_mul_comm_eq",
++            "MumeiLean.Algebra.ff_add_in_field",
++            "MumeiLean.Algebra.ff_mul_in_field",
++            "MumeiLean.Algebra.ff_sub_in_field",
++            "MumeiLean.Algebra.ff_neg_in_field",
++            "MumeiLean.Algebra.ff_zero_in_field",
++            "MumeiLean.Algebra.ff_one_in_field",
++            "MumeiLean.Algebra.ff_eq_refl",
++            "MumeiLean.Algebra.ff_eq_symm",
++            "MumeiLean.Algebra.ff_eq_trans",
++            "MumeiLean.Algebra.ff_add_comm",
++            "MumeiLean.Algebra.ff_mul_comm",
++            "MumeiLean.Algebra.ff_add_zero",
++            "MumeiLean.Algebra.ff_mul_one",
++            "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++            "MumeiLean.Algebra.ff_add_assoc_mod",
++            "MumeiLean.Algebra.ff_mul_assoc_mod",
++            "MumeiLean.Algebra.ff_pow_zero",
++            "MumeiLean.Algebra.ff_inv_zero",
++            "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++            "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++            "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++          ]
++        },
++        "manual_lemma_reason": null,
++        "proof_strategy": {
++          "strategy": "finite_field",
++          "tactics": [
++            "unfold MumeiLean.Algebra.mumei_ff_in_field",
++            "constructor",
++            "exact Int.emod_nonneg _ _",
++            "exact Int.emod_lt_of_pos _ _"
++          ],
++          "imports": [
++            "MumeiLean.Algebra"
++          ],
++          "hints": "try finite-field equality helpers before falling back to manual proof; try finite-field closure lemmas before falling back to manual proof; close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++        },
++        "mathlib_imports": [
++          "import Mathlib.Data.Int.ModEq",
++          "import Mathlib.Data.ZMod.Basic"
++        ],
++        "known_witness_used": false,
++        "lean_solver_time_s": 36.546,
++        "tactic_search": {
++          "stage": "build_failure",
++          "adopted_tactic": "mumei_ff_mod",
++          "candidates_tried": [
++            "mumei_ff_mod"
++          ],
++          "search_time_s": 2.264,
++          "exhausted": false,
++          "timed_out": false,
++          "history_ranked": true,
++          "history_fingerprint": "50e9f27f99b2cbbf6c807453cadf01104467695e3a4bd8e2426cd1b82dec784c"
++        },
++        "harness": {
++          "harness_policy": "mumei-lean-bridge-harness/v1",
++          "harness_stage": "lean_bridge_escalation",
++          "input_kind": "escalation_bundle",
++          "build_mode": "lake_build",
++          "module_prefix": "Generated",
++          "artifact_contract": [
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay",
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/finite_field.lean-cert.json"
++          ],
++          "verifier_gate": "translator metadata current and Lean build succeeds for the generated theorem.",
++          "failure_taxonomy": "proved"
++        },
++        "kernel_axioms": [
++          "propext"
++        ],
++        "axiom_audit": "passed",
++        "axiom_audit_theorem": "Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct",
++        "axiom_audit_module": "Generated.Std.Algebra.Finite_field",
++        "raw_axiom_audit_status": "passed",
++        "scoped_allowance_applied": false,
++        "scoped_allowance_reason": null,
++        "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++        "encoding": "int"
++      },
++      "lean_result_metadata": {
++        "status": "lean_verified",
++        "theorem_name": "ff_mul_add_distributive_correct",
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "proof_path": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/Generated/Std/Algebra/Finite_field.lean",
++        "diagnostics": [
++          "escalation_reason=z3_unknown",
++          "logic_fragments=finite_field",
++          "logic_fragment_tag=finite_field",
++          "tactic_search_adopted=mumei_ff_mod"
++        ],
++        "escalation_reason": "z3_unknown",
++        "logic_fragment_tag": "finite_field",
++        "logic_fragment_tags": [
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_ir": {
++          "sort": "contract_obligation",
++          "binders": [
++            {
++              "mumei_name": "a",
++              "lean_name": "a",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "b",
++              "lean_name": "b",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "c",
++              "lean_name": "c",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "p",
++              "lean_name": "p",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "result",
++              "lean_name": "result",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "result"
++            }
++          ],
++          "theorem_goal": "(p > 0) -> (ff_eq(result, ff_add(ff_mul(a, b, p), ff_mul(a, c, p), p), p))",
++          "provenance_span": {
++            "file": "std/algebra/finite_field.mm",
++            "line": 17,
++            "col": 1,
++            "len": 4
++          },
++          "lowering_rules": [
++            "contract_lowering",
++            "finite_field_lowering",
++            "mathlib4_bridge",
++            "type_system_mapping",
++            "finite_field_commutativity_lowering"
++          ],
++          "semantic_gap_notes": [
++            "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++            "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas.",
++            "finite_field_commutativity_lowering: ff_eq goals over swapped ff_add / ff_mul operands are closed by the mod-normalising commutativity bridge lemmas rather than by SMT rewriting."
++          ],
++          "proof_trace_hints": [
++            "try finite-field equality helpers before falling back to manual proof",
++            "try finite-field closure lemmas before falling back to manual proof",
++            "close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++          ],
++          "requires_bridge_lemmas": [
++            "mumei_finite_field_bridge",
++            "MumeiLean.Algebra.sc_subtraction_nonnegative",
++            "MumeiLean.Algebra.arith_add_upper_bound",
++            "MumeiLean.Algebra.arith_add_monotone",
++            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++            "MumeiLean.Algebra.arith_square_nonneg",
++            "MumeiLean.Algebra.arith_bounded_of_interval",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++            "MumeiLean.Algebra.ff_add_comm_eq",
++            "MumeiLean.Algebra.ff_mul_comm_eq",
++            "MumeiLean.Algebra.ff_add_in_field",
++            "MumeiLean.Algebra.ff_mul_in_field",
++            "MumeiLean.Algebra.ff_sub_in_field",
++            "MumeiLean.Algebra.ff_neg_in_field",
++            "MumeiLean.Algebra.ff_zero_in_field",
++            "MumeiLean.Algebra.ff_one_in_field",
++            "MumeiLean.Algebra.ff_eq_refl",
++            "MumeiLean.Algebra.ff_eq_symm",
++            "MumeiLean.Algebra.ff_eq_trans",
++            "MumeiLean.Algebra.ff_add_comm",
++            "MumeiLean.Algebra.ff_mul_comm",
++            "MumeiLean.Algebra.ff_add_zero",
++            "MumeiLean.Algebra.ff_mul_one",
++            "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++            "MumeiLean.Algebra.ff_add_assoc_mod",
++            "MumeiLean.Algebra.ff_mul_assoc_mod",
++            "MumeiLean.Algebra.ff_pow_zero",
++            "MumeiLean.Algebra.ff_inv_zero",
++            "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++            "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++            "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++          ]
++        },
++        "manual_lemma_reason": null,
++        "proof_strategy": {
++          "strategy": "finite_field",
++          "tactics": [
++            "unfold MumeiLean.Algebra.mumei_ff_in_field",
++            "constructor",
++            "exact Int.emod_nonneg _ _",
++            "exact Int.emod_lt_of_pos _ _"
++          ],
++          "imports": [
++            "MumeiLean.Algebra"
++          ],
++          "hints": "try finite-field equality helpers before falling back to manual proof; try finite-field closure lemmas before falling back to manual proof; close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++        },
++        "mathlib_imports": [
++          "import Mathlib.Data.Int.ModEq",
++          "import Mathlib.Data.ZMod.Basic"
++        ],
++        "known_witness_used": false,
++        "lean_solver_time_s": 36.546,
++        "tactic_search": {
++          "stage": "build_failure",
++          "adopted_tactic": "mumei_ff_mod",
++          "candidates_tried": [
++            "mumei_ff_mod"
++          ],
++          "search_time_s": 2.264,
++          "exhausted": false,
++          "timed_out": false,
++          "history_ranked": true,
++          "history_fingerprint": "50e9f27f99b2cbbf6c807453cadf01104467695e3a4bd8e2426cd1b82dec784c"
++        },
++        "harness": {
++          "harness_policy": "mumei-lean-bridge-harness/v1",
++          "harness_stage": "lean_bridge_escalation",
++          "input_kind": "escalation_bundle",
++          "build_mode": "lake_build",
++          "module_prefix": "Generated",
++          "artifact_contract": [
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay",
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/finite_field.lean-cert.json"
++          ],
++          "verifier_gate": "translator metadata current and Lean build succeeds for the generated theorem.",
++          "failure_taxonomy": "proved"
++        },
++        "kernel_axioms": [
++          "propext"
++        ],
++        "axiom_audit": "passed",
++        "axiom_audit_theorem": "Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct",
++        "axiom_audit_module": "Generated.Std.Algebra.Finite_field",
++        "raw_axiom_audit_status": "passed",
++        "scoped_allowance_applied": false,
++        "scoped_allowance_reason": null,
++        "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++        "encoding": "int"
++      }
++    },
++    {
++      "name": "ff_pow_square_expands",
++      "z3_check_result": "lean_verified",
++      "z3_result_class": "unknown",
++      "status": "verified",
++      "content_hash": "6728bf55348ade045105610154efa21839d379525107b11fa17b7977276b3b83",
++      "proof_hash": "f5ee24d389fd602edd9bef7c20ac55be92d7b2c8bedea7ff38c1e7da08890a4f",
++      "dependencies": [
++        "ff_eq",
++        "ff_mul",
++        "ff_pow"
++      ],
++      "effects": [],
++      "requires": "p > 0",
++      "ensures": "ff_eq(result, ff_mul(a, a, p), p)",
++      "body_expr": "{ ff_pow(a, 2, p) }",
++      "body_summary": "{ ff_pow(a, 2, p) }",
++      "encoding": "int",
++      "escalation_reason": "nonlinear_arithmetic",
++      "logic_fragment_tag": "nonlinear_arithmetic",
++      "logic_fragment_tags": [
++        "nonlinear_arithmetic",
++        "finite_field"
++      ],
++      "translator_version": "mumei-lean-translator-ir-v2",
++      "binder_mapping": {
++        "a": "a",
++        "p": "p",
++        "result": "result"
++      },
++      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++      "translator_ir": {
++        "sort": "contract_obligation",
++        "binders": [
++          {
++            "mumei_name": "a",
++            "lean_name": "a",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "param"
++          },
++          {
++            "mumei_name": "p",
++            "lean_name": "p",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "param"
++          },
++          {
++            "mumei_name": "result",
++            "lean_name": "result",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "result"
++          }
++        ],
++        "theorem_goal": "(p > 0) -> (ff_eq(result, ff_mul(a, a, p), p))",
++        "provenance_span": {
++          "file": "std/algebra/finite_field.mm",
++          "line": 29,
++          "col": 1,
++          "len": 4
++        },
++        "lowering_rules": [
++          "contract_lowering",
++          "finite_field_lowering",
++          "integer_overflow_bridge",
++          "mathlib4_bridge",
++          "type_system_mapping",
++          "finite_field_commutativity_lowering"
++        ],
++        "semantic_gap_notes": [
++          "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior.",
++          "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++          "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas.",
++          "finite_field_commutativity_lowering: ff_eq goals over swapped ff_add / ff_mul operands are closed by the mod-normalising commutativity bridge lemmas rather than by SMT rewriting."
++        ],
++        "proof_trace_hints": [
++          "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas",
++          "try finite-field equality helpers before falling back to manual proof",
++          "try finite-field closure lemmas before falling back to manual proof",
++          "close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++        ],
++        "requires_bridge_lemmas": [
++          "mumei_i64_overflow_bridge",
++          "mumei_i64_add_overflow_bridge",
++          "mumei_div_by_zero_bridge",
++          "mumei_finite_field_bridge",
++          "MumeiLean.Algebra.sc_subtraction_nonnegative",
++          "MumeiLean.Algebra.arith_add_upper_bound",
++          "MumeiLean.Algebra.arith_add_monotone",
++          "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++          "MumeiLean.Algebra.arith_square_nonneg",
++          "MumeiLean.Algebra.arith_bounded_of_interval",
++          "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++          "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++          "MumeiLean.Algebra.ff_add_comm_eq",
++          "MumeiLean.Algebra.ff_mul_comm_eq",
++          "MumeiLean.Algebra.ff_add_in_field",
++          "MumeiLean.Algebra.ff_mul_in_field",
++          "MumeiLean.Algebra.ff_sub_in_field",
++          "MumeiLean.Algebra.ff_neg_in_field",
++          "MumeiLean.Algebra.ff_zero_in_field",
++          "MumeiLean.Algebra.ff_one_in_field",
++          "MumeiLean.Algebra.ff_eq_refl",
++          "MumeiLean.Algebra.ff_eq_symm",
++          "MumeiLean.Algebra.ff_eq_trans",
++          "MumeiLean.Algebra.ff_add_comm",
++          "MumeiLean.Algebra.ff_mul_comm",
++          "MumeiLean.Algebra.ff_add_zero",
++          "MumeiLean.Algebra.ff_mul_one",
++          "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++          "MumeiLean.Algebra.ff_add_assoc_mod",
++          "MumeiLean.Algebra.ff_mul_assoc_mod",
++          "MumeiLean.Algebra.ff_pow_zero",
++          "MumeiLean.Algebra.ff_inv_zero",
++          "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++          "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++          "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++        ]
++      },
++      "obligation_kind": "postcondition",
++      "lean_metadata": {
++        "status": "lean_verified",
++        "theorem_name": "ff_pow_square_expands_correct",
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "proof_path": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/Generated/Std/Algebra/Finite_field.lean",
++        "diagnostics": [
++          "escalation_reason=nonlinear_arithmetic",
++          "logic_fragments=finite_field,nonlinear_arithmetic",
++          "logic_fragment_tag=nonlinear_arithmetic",
++          "tactic_search_adopted=mumei_ff_pow"
++        ],
++        "escalation_reason": "nonlinear_arithmetic",
++        "logic_fragment_tag": "nonlinear_arithmetic",
++        "logic_fragment_tags": [
++          "nonlinear_arithmetic",
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_ir": {
++          "sort": "contract_obligation",
++          "binders": [
++            {
++              "mumei_name": "a",
++              "lean_name": "a",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "p",
++              "lean_name": "p",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "result",
++              "lean_name": "result",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "result"
++            }
++          ],
++          "theorem_goal": "(p > 0) -> (ff_eq(result, ff_mul(a, a, p), p))",
++          "provenance_span": {
++            "file": "std/algebra/finite_field.mm",
++            "line": 29,
++            "col": 1,
++            "len": 4
++          },
++          "lowering_rules": [
++            "contract_lowering",
++            "finite_field_lowering",
++            "integer_overflow_bridge",
++            "mathlib4_bridge",
++            "type_system_mapping",
++            "finite_field_commutativity_lowering"
++          ],
++          "semantic_gap_notes": [
++            "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior.",
++            "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++            "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas.",
++            "finite_field_commutativity_lowering: ff_eq goals over swapped ff_add / ff_mul operands are closed by the mod-normalising commutativity bridge lemmas rather than by SMT rewriting."
++          ],
++          "proof_trace_hints": [
++            "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas",
++            "try finite-field equality helpers before falling back to manual proof",
++            "try finite-field closure lemmas before falling back to manual proof",
++            "close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++          ],
++          "requires_bridge_lemmas": [
++            "mumei_i64_overflow_bridge",
++            "mumei_i64_add_overflow_bridge",
++            "mumei_div_by_zero_bridge",
++            "mumei_finite_field_bridge",
++            "MumeiLean.Algebra.sc_subtraction_nonnegative",
++            "MumeiLean.Algebra.arith_add_upper_bound",
++            "MumeiLean.Algebra.arith_add_monotone",
++            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++            "MumeiLean.Algebra.arith_square_nonneg",
++            "MumeiLean.Algebra.arith_bounded_of_interval",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++            "MumeiLean.Algebra.ff_add_comm_eq",
++            "MumeiLean.Algebra.ff_mul_comm_eq",
++            "MumeiLean.Algebra.ff_add_in_field",
++            "MumeiLean.Algebra.ff_mul_in_field",
++            "MumeiLean.Algebra.ff_sub_in_field",
++            "MumeiLean.Algebra.ff_neg_in_field",
++            "MumeiLean.Algebra.ff_zero_in_field",
++            "MumeiLean.Algebra.ff_one_in_field",
++            "MumeiLean.Algebra.ff_eq_refl",
++            "MumeiLean.Algebra.ff_eq_symm",
++            "MumeiLean.Algebra.ff_eq_trans",
++            "MumeiLean.Algebra.ff_add_comm",
++            "MumeiLean.Algebra.ff_mul_comm",
++            "MumeiLean.Algebra.ff_add_zero",
++            "MumeiLean.Algebra.ff_mul_one",
++            "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++            "MumeiLean.Algebra.ff_add_assoc_mod",
++            "MumeiLean.Algebra.ff_mul_assoc_mod",
++            "MumeiLean.Algebra.ff_pow_zero",
++            "MumeiLean.Algebra.ff_inv_zero",
++            "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++            "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++            "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++          ]
++        },
++        "manual_lemma_reason": null,
++        "proof_strategy": {
++          "strategy": "finite_field",
++          "tactics": [
++            "unfold MumeiLean.Algebra.mumei_ff_in_field",
++            "constructor",
++            "exact Int.emod_nonneg _ _",
++            "exact Int.emod_lt_of_pos _ _"
++          ],
++          "imports": [
++            "MumeiLean.Algebra"
++          ],
++          "hints": "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas; try finite-field equality helpers before falling back to manual proof; try finite-field closure lemmas before falling back to manual proof; close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++        },
++        "mathlib_imports": [
++          "import Mathlib.Data.Int.ModEq",
++          "import Mathlib.Data.ZMod.Basic",
++          "import Mathlib.Tactic"
++        ],
++        "known_witness_used": false,
++        "lean_solver_time_s": 36.619,
++        "tactic_search": {
++          "stage": "build_failure",
++          "adopted_tactic": "mumei_ff_pow",
++          "candidates_tried": [
++            "omega",
++            "linarith",
++            "nlinarith",
++            "positivity",
++            "norm_num",
++            "ring",
++            "field_simp",
++            "decide",
++            "simp_arith",
++            "mumei_field",
++            "mumei_ff_mod",
++            "aesop",
++            "tauto",
++            "mumei_list",
++            "mumei_order",
++            "mumei_induct",
++            "mumei_ff_pow"
++          ],
++          "search_time_s": 2.337,
++          "exhausted": false,
++          "timed_out": false,
++          "history_ranked": false,
++          "history_fingerprint": null
++        },
++        "harness": {
++          "harness_policy": "mumei-lean-bridge-harness/v1",
++          "harness_stage": "lean_bridge_escalation",
++          "input_kind": "escalation_bundle",
++          "build_mode": "lake_build",
++          "module_prefix": "Generated",
++          "artifact_contract": [
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay",
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/finite_field.lean-cert.json"
++          ],
++          "verifier_gate": "translator metadata current and Lean build succeeds for the generated theorem.",
++          "failure_taxonomy": "proved"
++        },
++        "kernel_axioms": [
++          "propext"
++        ],
++        "axiom_audit": "passed",
++        "axiom_audit_theorem": "Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct",
++        "axiom_audit_module": "Generated.Std.Algebra.Finite_field",
++        "raw_axiom_audit_status": "passed",
++        "scoped_allowance_applied": false,
++        "scoped_allowance_reason": null,
++        "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++        "encoding": "int"
++      },
++      "lean_result_metadata": {
++        "status": "lean_verified",
++        "theorem_name": "ff_pow_square_expands_correct",
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "proof_path": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/Generated/Std/Algebra/Finite_field.lean",
++        "diagnostics": [
++          "escalation_reason=nonlinear_arithmetic",
++          "logic_fragments=finite_field,nonlinear_arithmetic",
++          "logic_fragment_tag=nonlinear_arithmetic",
++          "tactic_search_adopted=mumei_ff_pow"
++        ],
++        "escalation_reason": "nonlinear_arithmetic",
++        "logic_fragment_tag": "nonlinear_arithmetic",
++        "logic_fragment_tags": [
++          "nonlinear_arithmetic",
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_ir": {
++          "sort": "contract_obligation",
++          "binders": [
++            {
++              "mumei_name": "a",
++              "lean_name": "a",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "p",
++              "lean_name": "p",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "result",
++              "lean_name": "result",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "result"
++            }
++          ],
++          "theorem_goal": "(p > 0) -> (ff_eq(result, ff_mul(a, a, p), p))",
++          "provenance_span": {
++            "file": "std/algebra/finite_field.mm",
++            "line": 29,
++            "col": 1,
++            "len": 4
++          },
++          "lowering_rules": [
++            "contract_lowering",
++            "finite_field_lowering",
++            "integer_overflow_bridge",
++            "mathlib4_bridge",
++            "type_system_mapping",
++            "finite_field_commutativity_lowering"
++          ],
++          "semantic_gap_notes": [
++            "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior.",
++            "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++            "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas.",
++            "finite_field_commutativity_lowering: ff_eq goals over swapped ff_add / ff_mul operands are closed by the mod-normalising commutativity bridge lemmas rather than by SMT rewriting."
++          ],
++          "proof_trace_hints": [
++            "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas",
++            "try finite-field equality helpers before falling back to manual proof",
++            "try finite-field closure lemmas before falling back to manual proof",
++            "close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++          ],
++          "requires_bridge_lemmas": [
++            "mumei_i64_overflow_bridge",
++            "mumei_i64_add_overflow_bridge",
++            "mumei_div_by_zero_bridge",
++            "mumei_finite_field_bridge",
++            "MumeiLean.Algebra.sc_subtraction_nonnegative",
++            "MumeiLean.Algebra.arith_add_upper_bound",
++            "MumeiLean.Algebra.arith_add_monotone",
++            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++            "MumeiLean.Algebra.arith_square_nonneg",
++            "MumeiLean.Algebra.arith_bounded_of_interval",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++            "MumeiLean.Algebra.ff_add_comm_eq",
++            "MumeiLean.Algebra.ff_mul_comm_eq",
++            "MumeiLean.Algebra.ff_add_in_field",
++            "MumeiLean.Algebra.ff_mul_in_field",
++            "MumeiLean.Algebra.ff_sub_in_field",
++            "MumeiLean.Algebra.ff_neg_in_field",
++            "MumeiLean.Algebra.ff_zero_in_field",
++            "MumeiLean.Algebra.ff_one_in_field",
++            "MumeiLean.Algebra.ff_eq_refl",
++            "MumeiLean.Algebra.ff_eq_symm",
++            "MumeiLean.Algebra.ff_eq_trans",
++            "MumeiLean.Algebra.ff_add_comm",
++            "MumeiLean.Algebra.ff_mul_comm",
++            "MumeiLean.Algebra.ff_add_zero",
++            "MumeiLean.Algebra.ff_mul_one",
++            "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++            "MumeiLean.Algebra.ff_add_assoc_mod",
++            "MumeiLean.Algebra.ff_mul_assoc_mod",
++            "MumeiLean.Algebra.ff_pow_zero",
++            "MumeiLean.Algebra.ff_inv_zero",
++            "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++            "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++            "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++          ]
++        },
++        "manual_lemma_reason": null,
++        "proof_strategy": {
++          "strategy": "finite_field",
++          "tactics": [
++            "unfold MumeiLean.Algebra.mumei_ff_in_field",
++            "constructor",
++            "exact Int.emod_nonneg _ _",
++            "exact Int.emod_lt_of_pos _ _"
++          ],
++          "imports": [
++            "MumeiLean.Algebra"
++          ],
++          "hints": "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas; try finite-field equality helpers before falling back to manual proof; try finite-field closure lemmas before falling back to manual proof; close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++        },
++        "mathlib_imports": [
++          "import Mathlib.Data.Int.ModEq",
++          "import Mathlib.Data.ZMod.Basic",
++          "import Mathlib.Tactic"
++        ],
++        "known_witness_used": false,
++        "lean_solver_time_s": 36.619,
++        "tactic_search": {
++          "stage": "build_failure",
++          "adopted_tactic": "mumei_ff_pow",
++          "candidates_tried": [
++            "omega",
++            "linarith",
++            "nlinarith",
++            "positivity",
++            "norm_num",
++            "ring",
++            "field_simp",
++            "decide",
++            "simp_arith",
++            "mumei_field",
++            "mumei_ff_mod",
++            "aesop",
++            "tauto",
++            "mumei_list",
++            "mumei_order",
++            "mumei_induct",
++            "mumei_ff_pow"
++          ],
++          "search_time_s": 2.337,
++          "exhausted": false,
++          "timed_out": false,
++          "history_ranked": false,
++          "history_fingerprint": null
++        },
++        "harness": {
++          "harness_policy": "mumei-lean-bridge-harness/v1",
++          "harness_stage": "lean_bridge_escalation",
++          "input_kind": "escalation_bundle",
++          "build_mode": "lake_build",
++          "module_prefix": "Generated",
++          "artifact_contract": [
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay",
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/finite_field.lean-cert.json"
++          ],
++          "verifier_gate": "translator metadata current and Lean build succeeds for the generated theorem.",
++          "failure_taxonomy": "proved"
++        },
++        "kernel_axioms": [
++          "propext"
++        ],
++        "axiom_audit": "passed",
++        "axiom_audit_theorem": "Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct",
++        "axiom_audit_module": "Generated.Std.Algebra.Finite_field",
++        "raw_axiom_audit_status": "passed",
++        "scoped_allowance_applied": false,
++        "scoped_allowance_reason": null,
++        "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++        "encoding": "int"
++      }
++    }
++  ],
++  "lean_version": "unknown",
++  "lean_toolchain": "leanprover/lean4:v4.15.0",
++  "lean_cert_schema_version": "1.0-lean",
++  "harness_contract": "{\"acceptance_path\": [\"collect_unknown_atoms\", \"translate_to_lean\", \"run_lake_build\", \"export_lean_certificate\"], \"artifact_contracts\": [\"Only atoms with z3_check_result == unknown are lifted into Lean.\", \"Generated Lean theorem paths are recorded per atom in lean_metadata.proof_path.\", \"Lake failures are attributed conservatively; unattributable failures prove no atoms.\", \"Exported certificates preserve original atom hashes and mark only proved atoms as lean_verified.\"], \"build_mode\": \"lake_build\", \"input_kind\": \"escalation_bundle\", \"module_prefix\": \"Generated\", \"policy\": \"mumei-lean-bridge-harness/v1\", \"state_paths\": {\"generated_lean_dir\": \"/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay\", \"lean_cert_out\": \"/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/finite_field.lean-cert.json\"}, \"verifier_gates\": {\"lean_build\": \"lake build exits 0 without sorry or generated theorem errors.\", \"manual_review\": \"partial translations, stale translator metadata, and manual lemma reasons remain unverified.\", \"translator_contract\": \"translator_version and bridge_lemma_hash must match the current bridge.\"}}"
++}
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/lake_build.log b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/lake_build.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c9c23031386a638dd47a45ae3bd9b76acb0eb15
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/lake_build.log
+@@ -0,0 +1,5 @@
++⚠ [2546/2555] Replayed MumeiLean.AdvancedPatterns
++warning: ././././MumeiLean/AdvancedPatterns.lean:178:5: unused variable `hp`
++note: this linter can be disabled with `set_option linter.unusedVariables false`
++✔ [2554/2555] Built Generated.Std.Algebra.Finite_field
++Build completed successfully.
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/lake_build_failures.json b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/lake_build_failures.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c03511cd3a7b044d582327188d2efab214bef7f
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/lake_build_failures.json
+@@ -0,0 +1,5 @@
++{
++  "failures": [],
++  "schema": "mumei-lean-build-failures-v1",
++  "unattributed": []
++}
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/summary.json b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/summary.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2909b928253c5a962a7856c3ef7a73d636df272c
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/summary.json
+@@ -0,0 +1,166 @@
++{
++  "total_candidates": 3,
++  "total_unknown": 3,
++  "total_generated": 3,
++  "modules": [
++    {
++      "module": "std/algebra/finite_field",
++      "candidate_count": 3,
++      "unknown_count": 3,
++      "atoms": [
++        "ff_mul_add_distributive",
++        "ff_pow_square_expands",
++        "ff_zero_eq_zero"
++      ]
++    }
++  ],
++  "ci_mode_fallback": false,
++  "harness_contract": {
++    "policy": "mumei-lean-bridge-harness/v1",
++    "input_kind": "escalation_bundle",
++    "acceptance_path": [
++      "collect_unknown_atoms",
++      "translate_to_lean",
++      "run_lake_build",
++      "export_lean_certificate"
++    ],
++    "build_mode": "lake_build",
++    "module_prefix": "Generated",
++    "state_paths": {
++      "generated_lean_dir": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay",
++      "lean_cert_out": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/finite_field.lean-cert.json"
++    },
++    "artifact_contracts": [
++      "Only atoms with z3_check_result == unknown are lifted into Lean.",
++      "Generated Lean theorem paths are recorded per atom in lean_metadata.proof_path.",
++      "Lake failures are attributed conservatively; unattributable failures prove no atoms.",
++      "Exported certificates preserve original atom hashes and mark only proved atoms as lean_verified."
++    ],
++    "verifier_gates": {
++      "translator_contract": "translator_version and bridge_lemma_hash must match the current bridge.",
++      "lean_build": "lake build exits 0 without sorry or generated theorem errors.",
++      "manual_review": "partial translations, stale translator metadata, and manual lemma reasons remain unverified."
++    }
++  },
++  "axiom_audit": {
++    "passed": 3,
++    "rejected": 0,
++    "error": 0
++  },
++  "lean_fallback": {
++    "attempted": 3,
++    "proved": 3,
++    "known_witness_used": 0,
++    "lean_solver_time_s": 34.282
++  },
++  "details": [
++    {
++      "source": "docs/evidence/2026-12-06-phase4-std-scan/raw/std/algebra/finite_field.escalation-bundle.json",
++      "candidate_count": 3,
++      "lean_fallback": {
++        "attempted": 3,
++        "proved": 3,
++        "known_witness_used": 0
++      }
++    }
++  ],
++  "metrics": {
++    "escalation_attempts": 3,
++    "lean_successes": 3,
++    "partial_translation": 0,
++    "manual_lemma_required": 0,
++    "stale_translator": 0,
++    "by_atom": {
++      "ff_zero_eq_zero": {
++        "status": "lean_verified",
++        "failure_reason": "z3_unknown",
++        "logic_fragment_tags": [
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "manual_lemma_reason": null,
++        "known_witness_used": false,
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct"
++      },
++      "ff_mul_add_distributive": {
++        "status": "lean_verified",
++        "failure_reason": "z3_unknown",
++        "logic_fragment_tags": [
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "manual_lemma_reason": null,
++        "known_witness_used": false,
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct"
++      },
++      "ff_pow_square_expands": {
++        "status": "lean_verified",
++        "failure_reason": "nonlinear_arithmetic",
++        "logic_fragment_tags": [
++          "nonlinear_arithmetic",
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "manual_lemma_reason": null,
++        "known_witness_used": false,
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct"
++      }
++    },
++    "by_logic_fragment": {
++      "finite_field": {
++        "attempts": 3,
++        "lean_successes": 3,
++        "partial_translation": 0,
++        "manual_lemma_required": 0,
++        "stale_translator": 0,
++        "success_rate": 1.0
++      },
++      "nonlinear_arithmetic": {
++        "attempts": 1,
++        "lean_successes": 1,
++        "partial_translation": 0,
++        "manual_lemma_required": 0,
++        "stale_translator": 0,
++        "success_rate": 1.0
++      }
++    },
++    "by_failure_reason": {
++      "z3_unknown": {
++        "attempts": 2,
++        "lean_successes": 2,
++        "partial_translation": 0,
++        "manual_lemma_required": 0,
++        "stale_translator": 0,
++        "success_rate": 1.0
++      },
++      "nonlinear_arithmetic": {
++        "attempts": 1,
++        "lean_successes": 1,
++        "partial_translation": 0,
++        "manual_lemma_required": 0,
++        "stale_translator": 0,
++        "success_rate": 1.0
++      }
++    },
++    "by_z3_result_class": {
++      "unknown": {
++        "attempts": 3,
++        "lean_successes": 3,
++        "partial_translation": 0,
++        "manual_lemma_required": 0,
++        "stale_translator": 0,
++        "success_rate": 1.0
++      }
++    },
++    "low_success_categories": []
++  }
++}
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/bridge.log b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/bridge.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..6b0c74de6816cff0cf201d2a4c7484af6b11fdeb
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/bridge.log
+@@ -0,0 +1,9 @@
++ingested   3 Lean candidate(s) from docs/evidence/2026-12-06-phase4-std-scan/raw/std/algebra/finite_field.proof-cert.json (0 partial translation)
++wrote /home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/summary.json (3 Lean candidate(s) across 1 module(s))
++tactic search ladder ranked by /home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/data/tactic_search_history.json (fingerprint 50e9f27f99b2cbbf6c807453cadf01104467695e3a4bd8e2426cd1b82dec784c)
++tactic search (build_failure) adopted `mumei_ff_mod` for atom ff_mul_add_distributive in 4.560s
++tactic search (build_failure) adopted `mumei_ff_pow` for atom ff_pow_square_expands in 3.349s
++`lake build` after tactic search exited with status 0; log: /home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/lake_build.log
++`lake build` exited with status 0; log: /home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/lake_build.log
++lean escalation took 32.785s
++wrote /home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/finite_field.lean-cert.json
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/initial-lake-build.log b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/initial-lake-build.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..f168361372eff3c1c9e6edfce327c56de8241572
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/initial-lake-build.log
+@@ -0,0 +1,49 @@
++✔ [2/2555] Built MumeiLean.Basic
++✔ [5/2555] Built MumeiLean.TheoremGen
++✔ [50/2555] Built MumeiLean.CertParser
++✔ [51/2555] Built MumeiLean.Blockchain
++✔ [52/2555] Built MumeiLean.MerkleTree
++✔ [53/2555] Built MumeiLean.DeFi
++✔ [54/2555] Built MumeiLean.ArkLibAudit
++✔ [55/2555] Built MumeiLean.StructuralLemmas
++✔ [82/2555] Built Generated
++✔ [83/2555] Built MumeiLean.Concurrency
++✔ [84/2555] Built MumeiLean.Ownership
++✔ [85/2555] Built MumeiLean.AuthorizationModel
++✔ [111/2555] Built MumeiLean.Pilot
++✔ [112/2555] Built MumeiLean.Verify
++✔ [192/2555] Built MumeiLean.CertWriter
++✔ [1044/2555] Built MumeiLean.StructuralLemmas.Boolean
++✔ [2140/2555] Built MumeiLean.Sort
++✔ [2540/2555] Built MumeiLean.CryptoHelpers
++✔ [2541/2555] Built MumeiLean.MedicalDevice
++✔ [2542/2555] Built MumeiLean.StdMathSettlement
++✔ [2543/2555] Built MumeiLean.StdMathAbs
++✔ [2544/2555] Built MumeiLean.Patterns
++✔ [2545/2555] Built MumeiLean.Quantifiers
++✔ [2546/2555] Built MumeiLean.Algebra
++✔ [2547/2555] Built MumeiLean.Crypto
++✔ [2548/2555] Built MumeiLean.SmartContract
++✔ [2549/2555] Built MumeiLean.Settlement
++✔ [2550/2555] Built MumeiLean.Tactics
++⚠ [2551/2555] Built MumeiLean.AdvancedPatterns
++warning: ././././MumeiLean/AdvancedPatterns.lean:178:5: unused variable `hp`
++note: this linter can be disabled with `set_option linter.unusedVariables false`
++✔ [2552/2555] Built MumeiLean
++✖ [2554/2555] Building Generated.Std.Algebra.Finite_field
++trace: .> LEAN_PATH=././.lake/packages/Cli/.lake/build/lib:././.lake/packages/batteries/.lake/build/lib:././.lake/packages/Qq/.lake/build/lib:././.lake/packages/aesop/.lake/build/lib:././.lake/packages/proofwidgets/.lake/build/lib:././.lake/packages/importGraph/.lake/build/lib:././.lake/packages/LeanSearchClient/.lake/build/lib:././.lake/packages/plausible/.lake/build/lib:././.lake/packages/mathlib/.lake/build/lib:././.lake/build/lib LD_LIBRARY_PATH=/opt/z3-4.14.1/lib /home/ubuntu/.elan/toolchains/leanprover--lean4---v4.15.0/bin/lean -DautoImplicit=false -DmaxHeartbeats=1000000 ./././generated/Generated/Std/Algebra/Finite_field.lean -R ./././generated -o ././.lake/build/lib/Generated/Std/Algebra/Finite_field.olean -i ././.lake/build/lib/Generated/Std/Algebra/Finite_field.ilean -c ././.lake/build/ir/Generated/Std/Algebra/Finite_field.c --json
++error: ./././generated/Generated/Std/Algebra/Finite_field.lean:41:148: unsolved goals
++p a b c result : ℤ
++h_body : result = ffMulAddDistributiveResult p a b c
++a✝ : p > 0
++⊢ Algebra.mumei_ff_eq (Algebra.mumei_ff_mul a ((b + c) % p) p)
++    ((Algebra.mumei_ff_mul a b p + Algebra.mumei_ff_mul a c p) % p) p
++error: ./././generated/Generated/Std/Algebra/Finite_field.lean:54:99: unsolved goals
++p a result : ℤ
++h_body : result = ffPowSquareExpandsResult p a
++a✝ : p > 0
++⊢ Algebra.mumei_ff_eq (Algebra.mumei_ff_pow a 2 p) (Algebra.mumei_ff_mul a a p) p
++error: Lean exited with code 1
++Some required builds logged failures:
++- Generated.Std.Algebra.Finite_field
++error: build failed
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/Generated/Std/Algebra/Finite_field.lean b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/Generated/Std/Algebra/Finite_field.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..7b7c96735f696955f0e60ddb10680805510cce4a
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/Generated/Std/Algebra/Finite_field.lean
+@@ -0,0 +1,61 @@
++import MumeiLean
++
++/-!
++# Generated.Std.Algebra.Finite_field
++
++Auto-generated by `scripts/ingest_cert.py` for mumei module `std/algebra/finite_field`.
++
++Do **not** edit this file by hand: it is regenerated on every
++`bridge.py` invocation. Atoms whose `z3_check_result` is
++`unknown` in the source `.proof-cert.json` are emitted here as
++Lean theorem statements that must be discharged by automation;
++unclosed goals are reported as build failures.
++-/
++
++namespace Generated.Std.Algebra.Finite_field
++
++open MumeiLean
++
++def ffZeroEqZeroResult (p : Int) : Int :=
++  MumeiLean.Algebra.mumei_ff_zero p
++
++-- mumei_escalation_reason: z3_unknown
++-- mumei_logic_fragment_tags: finite_field
++-- mumei_z3_result_class: unknown
++/-- Auto-generated from mumei atom `ff_zero_eq_zero` (z3_check_result=unknown ; z3_result_class=unknown ; source_atom=ff_zero_eq_zero ; proof_hash=8dad6224dc6c8bea641ab092db5f644b3fe2ddb46f9d2e4bf3543590f7ea89e5 ; translator_version=mumei-lean-translator-ir-v2 ; bridge_lemma_hash=849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136 ; translator_ir_sort=contract_obligation ; source_span=std/algebra/finite_field.mm:6:1 ; escalation_reason=z3_unknown ; logic_fragments=finite_field). -/
++theorem ff_zero_eq_zero_correct (p : Int) (result : Int) (h_body : result = ffZeroEqZeroResult p) :
++    (p > 0) → ((MumeiLean.Algebra.mumei_ff_eq result 0 p)) := by
++  rw [h_body]
++  unfold ffZeroEqZeroResult
++  intro _hp
++  simpa [MumeiLean.Algebra.mumei_ff_zero] using MumeiLean.Algebra.ff_eq_refl 0 p
++
++def ffMulAddDistributiveResult (p a b c : Int) : Int :=
++  (MumeiLean.Algebra.mumei_ff_mul a ((b + c) % p) p)
++
++-- mumei_escalation_reason: z3_unknown
++-- mumei_logic_fragment_tags: finite_field
++-- mumei_z3_result_class: unknown
++/-- Auto-generated from mumei atom `ff_mul_add_distributive` (z3_check_result=unknown ; z3_result_class=unknown ; source_atom=ff_mul_add_distributive ; proof_hash=615d1a5ca314267175d41944d78cbc81f740e13075faffd0d4adff9184685270 ; translator_version=mumei-lean-translator-ir-v2 ; bridge_lemma_hash=849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136 ; translator_ir_sort=contract_obligation ; source_span=std/algebra/finite_field.mm:17:1 ; escalation_reason=z3_unknown ; logic_fragments=finite_field). -/
++theorem ff_mul_add_distributive_correct (p a b c : Int) (result : Int) (h_body : result = ffMulAddDistributiveResult p a b c) :
++    (p > 0) → ((MumeiLean.Algebra.mumei_ff_eq result (((MumeiLean.Algebra.mumei_ff_mul a b p) + (MumeiLean.Algebra.mumei_ff_mul a c p)) % p) p)) := by
++  -- tactic_search_adopted: (intros; mumei_ff_mod)
++  rw [h_body]
++  unfold ffMulAddDistributiveResult
++  (intros; mumei_ff_mod)
++
++def ffPowSquareExpandsResult (p a : Int) : Int :=
++  (MumeiLean.Algebra.mumei_ff_pow a 2 p)
++
++-- mumei_escalation_reason: nonlinear_arithmetic
++-- mumei_logic_fragment_tags: nonlinear_arithmetic,finite_field
++-- mumei_z3_result_class: unknown
++/-- Auto-generated from mumei atom `ff_pow_square_expands` (z3_check_result=unknown ; z3_result_class=unknown ; source_atom=ff_pow_square_expands ; proof_hash=f5ee24d389fd602edd9bef7c20ac55be92d7b2c8bedea7ff38c1e7da08890a4f ; translator_version=mumei-lean-translator-ir-v2 ; bridge_lemma_hash=849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136 ; translator_ir_sort=contract_obligation ; source_span=std/algebra/finite_field.mm:29:1 ; escalation_reason=nonlinear_arithmetic ; logic_fragments=nonlinear_arithmetic,finite_field). -/
++theorem ff_pow_square_expands_correct (p a : Int) (result : Int) (h_body : result = ffPowSquareExpandsResult p a) :
++    (p > 0) → ((MumeiLean.Algebra.mumei_ff_eq result (MumeiLean.Algebra.mumei_ff_mul a a p) p)) := by
++  -- tactic_search_adopted: (intros; mumei_ff_pow)
++  rw [h_body]
++  unfold ffPowSquareExpandsResult
++  (intros; mumei_ff_pow)
++
++end Generated.Std.Algebra.Finite_field
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/axiom_audit.json b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/axiom_audit.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..dcb63313a513fb582ef8c1586f88e03ba47b460f
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/axiom_audit.json
+@@ -0,0 +1,39 @@
++{
++  "Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct": {
++    "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++    "axioms": [
++      "propext"
++    ],
++    "disallowed": [],
++    "effective_audit_status": "passed",
++    "encoding": "int",
++    "raw_axiom_audit_status": "passed",
++    "scoped_allowance_applied": false,
++    "scoped_allowance_reason": null,
++    "status": "passed"
++  },
++  "Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct": {
++    "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++    "axioms": [
++      "propext"
++    ],
++    "disallowed": [],
++    "effective_audit_status": "passed",
++    "encoding": "int",
++    "raw_axiom_audit_status": "passed",
++    "scoped_allowance_applied": false,
++    "scoped_allowance_reason": null,
++    "status": "passed"
++  },
++  "Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct": {
++    "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++    "axioms": [],
++    "disallowed": [],
++    "effective_audit_status": "passed",
++    "encoding": "int",
++    "raw_axiom_audit_status": "passed",
++    "scoped_allowance_applied": false,
++    "scoped_allowance_reason": null,
++    "status": "passed"
++  }
++}
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/axiom_audit_logs/Generated_Std_Algebra_Finite_field.log b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/axiom_audit_logs/Generated_Std_Algebra_Finite_field.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..9bdbb607f3f9b0a789ceedf7445664024ad1c4c3
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/axiom_audit_logs/Generated_Std_Algebra_Finite_field.log
+@@ -0,0 +1,3 @@
++'Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct' depends on axioms: [propext]
++'Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct' depends on axioms: [propext]
++'Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct' does not depend on any axioms
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/consumer-audit.json b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/consumer-audit.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..87532deaa4e47eebb655a5985e4d9b869932f549
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/consumer-audit.json
+@@ -0,0 +1,59 @@
++{
++  "overall_status": "pass",
++  "policy_version": "mumei-lean.axiom-audit/v1",
++  "lean_toolchain": "leanprover/lean4:v4.15.0",
++  "cert_sha256": "46839a8dbb0b724b0ebdea4567381083df2d467db24c79ad9381da779970d233",
++  "atoms": [
++    {
++      "name": "ff_zero_eq_zero",
++      "module": "std/algebra/finite_field.mm",
++      "lane": "lean",
++      "theorem": "Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct",
++      "encoding": "int",
++      "kernel_axioms": [],
++      "raw_audit_status": "passed",
++      "effective_audit_status": "passed",
++      "scoped_allowance_applied": false,
++      "scoped_allowance_reason": null,
++      "extra_axioms": [],
++      "disallowed_axioms": [],
++      "reasons": []
++    },
++    {
++      "name": "ff_mul_add_distributive",
++      "module": "std/algebra/finite_field.mm",
++      "lane": "lean",
++      "theorem": "Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct",
++      "encoding": "int",
++      "kernel_axioms": [
++        "propext"
++      ],
++      "raw_audit_status": "passed",
++      "effective_audit_status": "passed",
++      "scoped_allowance_applied": false,
++      "scoped_allowance_reason": null,
++      "extra_axioms": [],
++      "disallowed_axioms": [],
++      "reasons": []
++    },
++    {
++      "name": "ff_pow_square_expands",
++      "module": "std/algebra/finite_field.mm",
++      "lane": "lean",
++      "theorem": "Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct",
++      "encoding": "int",
++      "kernel_axioms": [
++        "propext"
++      ],
++      "raw_audit_status": "passed",
++      "effective_audit_status": "passed",
++      "scoped_allowance_applied": false,
++      "scoped_allowance_reason": null,
++      "extra_axioms": [],
++      "disallowed_axioms": [],
++      "reasons": []
++    }
++  ],
++  "reasons": [],
++  "raw_audit_sha256": "b5d5be9b480f2fff6bce381ffc1024340d14742554938342a89afecc922ae446"
++}
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/finite_field.lean-cert.json b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/finite_field.lean-cert.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ba9afc9511615a4d3c4bd862e31fa657cbd99c49
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/finite_field.lean-cert.json
+@@ -0,0 +1,1496 @@
++{
++  "version": "1.1",
++  "timestamp": "2026-12-06T09:05:16Z",
++  "mumei_version": "0.7.3",
++  "z3_version": "4.14.1",
++  "file": "std/algebra/finite_field.mm",
++  "atoms": [
++    {
++      "name": "ff_zero_eq_zero",
++      "z3_check_result": "lean_verified",
++      "content_hash": "0e35c0c0e989b9dcbcadc98cb1448ae9513bcaf09db4fd0522bd576a8805b952",
++      "status": "verified",
++      "spec_validation_result": {
++        "status": "unknown_fragment",
++        "is_satisfiable": true,
++        "trace_id": null,
++        "spec_metadata": {
++          "source_file": "std/algebra/finite_field.mm"
++        },
++        "traceability_hash": "cd3477da3b1afdb3acabbba95fdd22283ebfc837d0963f35f1088c659ab59078",
++        "traceability_coverage": 0.75,
++        "checked_requires": true,
++        "checked_ensures": 0,
++        "checked_refinements": 0,
++        "ensures_implication_checks": 0,
++        "diagnostics": [
++          "finite_field helpers are checked by the Lean bridge after Z3 unknown routing"
++        ]
++      },
++      "proof_hash": "8dad6224dc6c8bea641ab092db5f644b3fe2ddb46f9d2e4bf3543590f7ea89e5",
++      "dependencies": [
++        "ff_eq",
++        "ff_zero"
++      ],
++      "dependency_hashes": {},
++      "effects": [],
++      "requires": "p > 0",
++      "ensures": "ff_eq(result, 0, p)",
++      "forall_constraints": [],
++      "body_expr": "{ ff_zero(p) }",
++      "body_summary": "{ ff_zero(p) }",
++      "z3_result_class": "unknown",
++      "encoding": "int",
++      "escalation_reason": "z3_unknown",
++      "logic_fragment_tag": "finite_field",
++      "logic_fragment_tags": [
++        "finite_field"
++      ],
++      "translator_version": "mumei-lean-translator-ir-v2",
++      "binder_mapping": {
++        "p": "p",
++        "result": "result"
++      },
++      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++      "translator_ir": {
++        "sort": "contract_obligation",
++        "binders": [
++          {
++            "mumei_name": "p",
++            "lean_name": "p",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "param"
++          },
++          {
++            "mumei_name": "result",
++            "lean_name": "result",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "result"
++          }
++        ],
++        "theorem_goal": "(p > 0) -> (ff_eq(result, 0, p))",
++        "provenance_span": {
++          "file": "std/algebra/finite_field.mm",
++          "line": 6,
++          "col": 1,
++          "len": 4
++        },
++        "lowering_rules": [
++          "contract_lowering",
++          "finite_field_lowering",
++          "mathlib4_bridge",
++          "type_system_mapping"
++        ],
++        "semantic_gap_notes": [
++          "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++          "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas."
++        ],
++        "proof_trace_hints": [
++          "try finite-field equality helpers before falling back to manual proof",
++          "try finite-field closure lemmas before falling back to manual proof"
++        ],
++        "requires_bridge_lemmas": [
++          "mumei_finite_field_bridge",
++          "MumeiLean.Algebra.sc_subtraction_nonnegative",
++          "MumeiLean.Algebra.arith_add_upper_bound",
++          "MumeiLean.Algebra.arith_add_monotone",
++          "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++          "MumeiLean.Algebra.arith_square_nonneg",
++          "MumeiLean.Algebra.arith_bounded_of_interval",
++          "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++          "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++          "MumeiLean.Algebra.ff_add_in_field",
++          "MumeiLean.Algebra.ff_mul_in_field",
++          "MumeiLean.Algebra.ff_sub_in_field",
++          "MumeiLean.Algebra.ff_neg_in_field",
++          "MumeiLean.Algebra.ff_zero_in_field",
++          "MumeiLean.Algebra.ff_one_in_field",
++          "MumeiLean.Algebra.ff_eq_refl",
++          "MumeiLean.Algebra.ff_eq_symm",
++          "MumeiLean.Algebra.ff_eq_trans",
++          "MumeiLean.Algebra.ff_add_comm",
++          "MumeiLean.Algebra.ff_mul_comm",
++          "MumeiLean.Algebra.ff_add_zero",
++          "MumeiLean.Algebra.ff_mul_one",
++          "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++          "MumeiLean.Algebra.ff_add_comm_eq",
++          "MumeiLean.Algebra.ff_mul_comm_eq",
++          "MumeiLean.Algebra.ff_add_assoc_mod",
++          "MumeiLean.Algebra.ff_mul_assoc_mod",
++          "MumeiLean.Algebra.ff_pow_zero",
++          "MumeiLean.Algebra.ff_inv_zero",
++          "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++          "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++          "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++        ]
++      },
++      "symbol_provenance": [
++        {
++          "symbol_name": "ff_eq",
++          "source": "uninterpreted_function",
++          "location": null
++        },
++        {
++          "symbol_name": "ff_zero",
++          "source": "uninterpreted_function",
++          "location": null
++        }
++      ],
++      "solver_process_metadata": {
++        "task_id": null,
++        "cache_key": "6e6744c1814e79b8d26fb146c1da3f78a2e79fd584004ed68c9f4b9668da0ced",
++        "generation_id": "",
++        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
++        "timeout_ms": 10000,
++        "cancel_reason": null,
++        "process_start_time": "",
++        "process_end_time": "2026-12-06T09:05:16Z"
++      },
++      "lean_metadata": {
++        "status": "lean_verified",
++        "theorem_name": "ff_zero_eq_zero_correct",
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "proof_path": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/Generated/Std/Algebra/Finite_field.lean",
++        "diagnostics": [
++          "escalation_reason=z3_unknown",
++          "logic_fragments=finite_field",
++          "logic_fragment_tag=finite_field"
++        ],
++        "escalation_reason": "z3_unknown",
++        "logic_fragment_tag": "finite_field",
++        "logic_fragment_tags": [
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_ir": {
++          "sort": "contract_obligation",
++          "binders": [
++            {
++              "mumei_name": "p",
++              "lean_name": "p",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "result",
++              "lean_name": "result",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "result"
++            }
++          ],
++          "theorem_goal": "(p > 0) -> (ff_eq(result, 0, p))",
++          "provenance_span": {
++            "file": "std/algebra/finite_field.mm",
++            "line": 6,
++            "col": 1,
++            "len": 4
++          },
++          "lowering_rules": [
++            "contract_lowering",
++            "finite_field_lowering",
++            "mathlib4_bridge",
++            "type_system_mapping"
++          ],
++          "semantic_gap_notes": [
++            "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++            "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas."
++          ],
++          "proof_trace_hints": [
++            "try finite-field equality helpers before falling back to manual proof",
++            "try finite-field closure lemmas before falling back to manual proof"
++          ],
++          "requires_bridge_lemmas": [
++            "mumei_finite_field_bridge",
++            "MumeiLean.Algebra.sc_subtraction_nonnegative",
++            "MumeiLean.Algebra.arith_add_upper_bound",
++            "MumeiLean.Algebra.arith_add_monotone",
++            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++            "MumeiLean.Algebra.arith_square_nonneg",
++            "MumeiLean.Algebra.arith_bounded_of_interval",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++            "MumeiLean.Algebra.ff_add_in_field",
++            "MumeiLean.Algebra.ff_mul_in_field",
++            "MumeiLean.Algebra.ff_sub_in_field",
++            "MumeiLean.Algebra.ff_neg_in_field",
++            "MumeiLean.Algebra.ff_zero_in_field",
++            "MumeiLean.Algebra.ff_one_in_field",
++            "MumeiLean.Algebra.ff_eq_refl",
++            "MumeiLean.Algebra.ff_eq_symm",
++            "MumeiLean.Algebra.ff_eq_trans",
++            "MumeiLean.Algebra.ff_add_comm",
++            "MumeiLean.Algebra.ff_mul_comm",
++            "MumeiLean.Algebra.ff_add_zero",
++            "MumeiLean.Algebra.ff_mul_one",
++            "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++            "MumeiLean.Algebra.ff_add_comm_eq",
++            "MumeiLean.Algebra.ff_mul_comm_eq",
++            "MumeiLean.Algebra.ff_add_assoc_mod",
++            "MumeiLean.Algebra.ff_mul_assoc_mod",
++            "MumeiLean.Algebra.ff_pow_zero",
++            "MumeiLean.Algebra.ff_inv_zero",
++            "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++            "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++            "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++          ]
++        },
++        "manual_lemma_reason": null,
++        "proof_strategy": {
++          "strategy": "finite_field",
++          "tactics": [
++            "unfold MumeiLean.Algebra.mumei_ff_in_field",
++            "constructor",
++            "exact Int.emod_nonneg _ _",
++            "exact Int.emod_lt_of_pos _ _"
++          ],
++          "imports": [
++            "MumeiLean.Algebra"
++          ],
++          "hints": "try finite-field equality helpers before falling back to manual proof; try finite-field closure lemmas before falling back to manual proof"
++        },
++        "mathlib_imports": [
++          "import Mathlib.Data.Int.ModEq",
++          "import Mathlib.Data.ZMod.Basic"
++        ],
++        "known_witness_used": false,
++        "lean_solver_time_s": 32.785,
++        "harness": {
++          "harness_policy": "mumei-lean-bridge-harness/v1",
++          "harness_stage": "lean_bridge_escalation",
++          "input_kind": "cert",
++          "build_mode": "lake_build",
++          "module_prefix": "Generated",
++          "artifact_contract": [
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay",
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/finite_field.lean-cert.json"
++          ],
++          "verifier_gate": "translator metadata current and Lean build succeeds for the generated theorem.",
++          "failure_taxonomy": "proved"
++        },
++        "kernel_axioms": [],
++        "axiom_audit": "passed",
++        "axiom_audit_theorem": "Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct",
++        "axiom_audit_module": "Generated.Std.Algebra.Finite_field",
++        "raw_axiom_audit_status": "passed",
++        "scoped_allowance_applied": false,
++        "scoped_allowance_reason": null,
++        "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++        "encoding": "int"
++      },
++      "lean_result_metadata": {
++        "status": "lean_verified",
++        "theorem_name": "ff_zero_eq_zero_correct",
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "proof_path": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/Generated/Std/Algebra/Finite_field.lean",
++        "diagnostics": [
++          "escalation_reason=z3_unknown",
++          "logic_fragments=finite_field",
++          "logic_fragment_tag=finite_field"
++        ],
++        "escalation_reason": "z3_unknown",
++        "logic_fragment_tag": "finite_field",
++        "logic_fragment_tags": [
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_ir": {
++          "sort": "contract_obligation",
++          "binders": [
++            {
++              "mumei_name": "p",
++              "lean_name": "p",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "result",
++              "lean_name": "result",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "result"
++            }
++          ],
++          "theorem_goal": "(p > 0) -> (ff_eq(result, 0, p))",
++          "provenance_span": {
++            "file": "std/algebra/finite_field.mm",
++            "line": 6,
++            "col": 1,
++            "len": 4
++          },
++          "lowering_rules": [
++            "contract_lowering",
++            "finite_field_lowering",
++            "mathlib4_bridge",
++            "type_system_mapping"
++          ],
++          "semantic_gap_notes": [
++            "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++            "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas."
++          ],
++          "proof_trace_hints": [
++            "try finite-field equality helpers before falling back to manual proof",
++            "try finite-field closure lemmas before falling back to manual proof"
++          ],
++          "requires_bridge_lemmas": [
++            "mumei_finite_field_bridge",
++            "MumeiLean.Algebra.sc_subtraction_nonnegative",
++            "MumeiLean.Algebra.arith_add_upper_bound",
++            "MumeiLean.Algebra.arith_add_monotone",
++            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++            "MumeiLean.Algebra.arith_square_nonneg",
++            "MumeiLean.Algebra.arith_bounded_of_interval",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++            "MumeiLean.Algebra.ff_add_in_field",
++            "MumeiLean.Algebra.ff_mul_in_field",
++            "MumeiLean.Algebra.ff_sub_in_field",
++            "MumeiLean.Algebra.ff_neg_in_field",
++            "MumeiLean.Algebra.ff_zero_in_field",
++            "MumeiLean.Algebra.ff_one_in_field",
++            "MumeiLean.Algebra.ff_eq_refl",
++            "MumeiLean.Algebra.ff_eq_symm",
++            "MumeiLean.Algebra.ff_eq_trans",
++            "MumeiLean.Algebra.ff_add_comm",
++            "MumeiLean.Algebra.ff_mul_comm",
++            "MumeiLean.Algebra.ff_add_zero",
++            "MumeiLean.Algebra.ff_mul_one",
++            "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++            "MumeiLean.Algebra.ff_add_comm_eq",
++            "MumeiLean.Algebra.ff_mul_comm_eq",
++            "MumeiLean.Algebra.ff_add_assoc_mod",
++            "MumeiLean.Algebra.ff_mul_assoc_mod",
++            "MumeiLean.Algebra.ff_pow_zero",
++            "MumeiLean.Algebra.ff_inv_zero",
++            "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++            "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++            "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++          ]
++        },
++        "manual_lemma_reason": null,
++        "proof_strategy": {
++          "strategy": "finite_field",
++          "tactics": [
++            "unfold MumeiLean.Algebra.mumei_ff_in_field",
++            "constructor",
++            "exact Int.emod_nonneg _ _",
++            "exact Int.emod_lt_of_pos _ _"
++          ],
++          "imports": [
++            "MumeiLean.Algebra"
++          ],
++          "hints": "try finite-field equality helpers before falling back to manual proof; try finite-field closure lemmas before falling back to manual proof"
++        },
++        "mathlib_imports": [
++          "import Mathlib.Data.Int.ModEq",
++          "import Mathlib.Data.ZMod.Basic"
++        ],
++        "known_witness_used": false,
++        "lean_solver_time_s": 32.785,
++        "harness": {
++          "harness_policy": "mumei-lean-bridge-harness/v1",
++          "harness_stage": "lean_bridge_escalation",
++          "input_kind": "cert",
++          "build_mode": "lake_build",
++          "module_prefix": "Generated",
++          "artifact_contract": [
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay",
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/finite_field.lean-cert.json"
++          ],
++          "verifier_gate": "translator metadata current and Lean build succeeds for the generated theorem.",
++          "failure_taxonomy": "proved"
++        },
++        "kernel_axioms": [],
++        "axiom_audit": "passed",
++        "axiom_audit_theorem": "Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct",
++        "axiom_audit_module": "Generated.Std.Algebra.Finite_field",
++        "raw_axiom_audit_status": "passed",
++        "scoped_allowance_applied": false,
++        "scoped_allowance_reason": null,
++        "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++        "encoding": "int"
++      }
++    },
++    {
++      "name": "ff_mul_add_distributive",
++      "z3_check_result": "lean_verified",
++      "content_hash": "8ad52d7d5ea7f6ba24c53f09ae0aa32004510416a4e7c161ad3aaeb7d81f904b",
++      "status": "verified",
++      "spec_validation_result": {
++        "status": "unknown_fragment",
++        "is_satisfiable": true,
++        "trace_id": null,
++        "spec_metadata": {
++          "source_file": "std/algebra/finite_field.mm"
++        },
++        "traceability_hash": "a8ef06847ede583702385227c3e1b2bf853ee6f7c1033818b4245066421d205d",
++        "traceability_coverage": 0.75,
++        "checked_requires": true,
++        "checked_ensures": 0,
++        "checked_refinements": 0,
++        "ensures_implication_checks": 0,
++        "diagnostics": [
++          "finite_field helpers are checked by the Lean bridge after Z3 unknown routing"
++        ]
++      },
++      "proof_hash": "615d1a5ca314267175d41944d78cbc81f740e13075faffd0d4adff9184685270",
++      "dependencies": [
++        "ff_add",
++        "ff_eq",
++        "ff_mul"
++      ],
++      "dependency_hashes": {},
++      "effects": [],
++      "requires": "p > 0",
++      "ensures": "ff_eq(result, ff_add(ff_mul(a, b, p), ff_mul(a, c, p), p), p)",
++      "forall_constraints": [],
++      "body_expr": "{ ff_mul(a, ff_add(b, c, p), p) }",
++      "body_summary": "{ ff_mul(a, ff_add(b, c, p), p) }",
++      "z3_result_class": "unknown",
++      "encoding": "int",
++      "escalation_reason": "z3_unknown",
++      "logic_fragment_tag": "finite_field",
++      "logic_fragment_tags": [
++        "finite_field"
++      ],
++      "translator_version": "mumei-lean-translator-ir-v2",
++      "binder_mapping": {
++        "a": "a",
++        "b": "b",
++        "c": "c",
++        "p": "p",
++        "result": "result"
++      },
++      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++      "translator_ir": {
++        "sort": "contract_obligation",
++        "binders": [
++          {
++            "mumei_name": "a",
++            "lean_name": "a",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "param"
++          },
++          {
++            "mumei_name": "b",
++            "lean_name": "b",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "param"
++          },
++          {
++            "mumei_name": "c",
++            "lean_name": "c",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "param"
++          },
++          {
++            "mumei_name": "p",
++            "lean_name": "p",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "param"
++          },
++          {
++            "mumei_name": "result",
++            "lean_name": "result",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "result"
++          }
++        ],
++        "theorem_goal": "(p > 0) -> (ff_eq(result, ff_add(ff_mul(a, b, p), ff_mul(a, c, p), p), p))",
++        "provenance_span": {
++          "file": "std/algebra/finite_field.mm",
++          "line": 17,
++          "col": 1,
++          "len": 4
++        },
++        "lowering_rules": [
++          "contract_lowering",
++          "finite_field_lowering",
++          "mathlib4_bridge",
++          "type_system_mapping",
++          "finite_field_commutativity_lowering"
++        ],
++        "semantic_gap_notes": [
++          "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++          "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas.",
++          "finite_field_commutativity_lowering: ff_eq goals over swapped ff_add / ff_mul operands are closed by the mod-normalising commutativity bridge lemmas rather than by SMT rewriting."
++        ],
++        "proof_trace_hints": [
++          "try finite-field equality helpers before falling back to manual proof",
++          "try finite-field closure lemmas before falling back to manual proof",
++          "close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++        ],
++        "requires_bridge_lemmas": [
++          "mumei_finite_field_bridge",
++          "MumeiLean.Algebra.sc_subtraction_nonnegative",
++          "MumeiLean.Algebra.arith_add_upper_bound",
++          "MumeiLean.Algebra.arith_add_monotone",
++          "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++          "MumeiLean.Algebra.arith_square_nonneg",
++          "MumeiLean.Algebra.arith_bounded_of_interval",
++          "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++          "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++          "MumeiLean.Algebra.ff_add_comm_eq",
++          "MumeiLean.Algebra.ff_mul_comm_eq",
++          "MumeiLean.Algebra.ff_add_in_field",
++          "MumeiLean.Algebra.ff_mul_in_field",
++          "MumeiLean.Algebra.ff_sub_in_field",
++          "MumeiLean.Algebra.ff_neg_in_field",
++          "MumeiLean.Algebra.ff_zero_in_field",
++          "MumeiLean.Algebra.ff_one_in_field",
++          "MumeiLean.Algebra.ff_eq_refl",
++          "MumeiLean.Algebra.ff_eq_symm",
++          "MumeiLean.Algebra.ff_eq_trans",
++          "MumeiLean.Algebra.ff_add_comm",
++          "MumeiLean.Algebra.ff_mul_comm",
++          "MumeiLean.Algebra.ff_add_zero",
++          "MumeiLean.Algebra.ff_mul_one",
++          "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++          "MumeiLean.Algebra.ff_add_assoc_mod",
++          "MumeiLean.Algebra.ff_mul_assoc_mod",
++          "MumeiLean.Algebra.ff_pow_zero",
++          "MumeiLean.Algebra.ff_inv_zero",
++          "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++          "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++          "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++        ]
++      },
++      "symbol_provenance": [
++        {
++          "symbol_name": "ff_eq",
++          "source": "uninterpreted_function",
++          "location": null
++        },
++        {
++          "symbol_name": "ff_add",
++          "source": "uninterpreted_function",
++          "location": null
++        },
++        {
++          "symbol_name": "ff_mul",
++          "source": "uninterpreted_function",
++          "location": null
++        }
++      ],
++      "solver_process_metadata": {
++        "task_id": null,
++        "cache_key": "d3a74d5625128dc268ad3ada76bcb6671c020dd7b548fdaba0f63cc37571ce46",
++        "generation_id": "",
++        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
++        "timeout_ms": 10000,
++        "cancel_reason": null,
++        "process_start_time": "",
++        "process_end_time": "2026-12-06T09:05:16Z"
++      },
++      "lean_metadata": {
++        "status": "lean_verified",
++        "theorem_name": "ff_mul_add_distributive_correct",
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "proof_path": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/Generated/Std/Algebra/Finite_field.lean",
++        "diagnostics": [
++          "escalation_reason=z3_unknown",
++          "logic_fragments=finite_field",
++          "logic_fragment_tag=finite_field",
++          "tactic_search_adopted=mumei_ff_mod"
++        ],
++        "escalation_reason": "z3_unknown",
++        "logic_fragment_tag": "finite_field",
++        "logic_fragment_tags": [
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_ir": {
++          "sort": "contract_obligation",
++          "binders": [
++            {
++              "mumei_name": "a",
++              "lean_name": "a",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "b",
++              "lean_name": "b",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "c",
++              "lean_name": "c",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "p",
++              "lean_name": "p",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "result",
++              "lean_name": "result",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "result"
++            }
++          ],
++          "theorem_goal": "(p > 0) -> (ff_eq(result, ff_add(ff_mul(a, b, p), ff_mul(a, c, p), p), p))",
++          "provenance_span": {
++            "file": "std/algebra/finite_field.mm",
++            "line": 17,
++            "col": 1,
++            "len": 4
++          },
++          "lowering_rules": [
++            "contract_lowering",
++            "finite_field_lowering",
++            "mathlib4_bridge",
++            "type_system_mapping",
++            "finite_field_commutativity_lowering"
++          ],
++          "semantic_gap_notes": [
++            "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++            "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas.",
++            "finite_field_commutativity_lowering: ff_eq goals over swapped ff_add / ff_mul operands are closed by the mod-normalising commutativity bridge lemmas rather than by SMT rewriting."
++          ],
++          "proof_trace_hints": [
++            "try finite-field equality helpers before falling back to manual proof",
++            "try finite-field closure lemmas before falling back to manual proof",
++            "close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++          ],
++          "requires_bridge_lemmas": [
++            "mumei_finite_field_bridge",
++            "MumeiLean.Algebra.sc_subtraction_nonnegative",
++            "MumeiLean.Algebra.arith_add_upper_bound",
++            "MumeiLean.Algebra.arith_add_monotone",
++            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++            "MumeiLean.Algebra.arith_square_nonneg",
++            "MumeiLean.Algebra.arith_bounded_of_interval",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++            "MumeiLean.Algebra.ff_add_comm_eq",
++            "MumeiLean.Algebra.ff_mul_comm_eq",
++            "MumeiLean.Algebra.ff_add_in_field",
++            "MumeiLean.Algebra.ff_mul_in_field",
++            "MumeiLean.Algebra.ff_sub_in_field",
++            "MumeiLean.Algebra.ff_neg_in_field",
++            "MumeiLean.Algebra.ff_zero_in_field",
++            "MumeiLean.Algebra.ff_one_in_field",
++            "MumeiLean.Algebra.ff_eq_refl",
++            "MumeiLean.Algebra.ff_eq_symm",
++            "MumeiLean.Algebra.ff_eq_trans",
++            "MumeiLean.Algebra.ff_add_comm",
++            "MumeiLean.Algebra.ff_mul_comm",
++            "MumeiLean.Algebra.ff_add_zero",
++            "MumeiLean.Algebra.ff_mul_one",
++            "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++            "MumeiLean.Algebra.ff_add_assoc_mod",
++            "MumeiLean.Algebra.ff_mul_assoc_mod",
++            "MumeiLean.Algebra.ff_pow_zero",
++            "MumeiLean.Algebra.ff_inv_zero",
++            "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++            "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++            "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++          ]
++        },
++        "manual_lemma_reason": null,
++        "proof_strategy": {
++          "strategy": "finite_field",
++          "tactics": [
++            "unfold MumeiLean.Algebra.mumei_ff_in_field",
++            "constructor",
++            "exact Int.emod_nonneg _ _",
++            "exact Int.emod_lt_of_pos _ _"
++          ],
++          "imports": [
++            "MumeiLean.Algebra"
++          ],
++          "hints": "try finite-field equality helpers before falling back to manual proof; try finite-field closure lemmas before falling back to manual proof; close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++        },
++        "mathlib_imports": [
++          "import Mathlib.Data.Int.ModEq",
++          "import Mathlib.Data.ZMod.Basic"
++        ],
++        "known_witness_used": false,
++        "lean_solver_time_s": 37.345,
++        "tactic_search": {
++          "stage": "build_failure",
++          "adopted_tactic": "mumei_ff_mod",
++          "candidates_tried": [
++            "mumei_ff_mod"
++          ],
++          "search_time_s": 4.56,
++          "exhausted": false,
++          "timed_out": false,
++          "history_ranked": true,
++          "history_fingerprint": "50e9f27f99b2cbbf6c807453cadf01104467695e3a4bd8e2426cd1b82dec784c"
++        },
++        "harness": {
++          "harness_policy": "mumei-lean-bridge-harness/v1",
++          "harness_stage": "lean_bridge_escalation",
++          "input_kind": "cert",
++          "build_mode": "lake_build",
++          "module_prefix": "Generated",
++          "artifact_contract": [
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay",
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/finite_field.lean-cert.json"
++          ],
++          "verifier_gate": "translator metadata current and Lean build succeeds for the generated theorem.",
++          "failure_taxonomy": "proved"
++        },
++        "kernel_axioms": [
++          "propext"
++        ],
++        "axiom_audit": "passed",
++        "axiom_audit_theorem": "Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct",
++        "axiom_audit_module": "Generated.Std.Algebra.Finite_field",
++        "raw_axiom_audit_status": "passed",
++        "scoped_allowance_applied": false,
++        "scoped_allowance_reason": null,
++        "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++        "encoding": "int"
++      },
++      "lean_result_metadata": {
++        "status": "lean_verified",
++        "theorem_name": "ff_mul_add_distributive_correct",
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "proof_path": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/Generated/Std/Algebra/Finite_field.lean",
++        "diagnostics": [
++          "escalation_reason=z3_unknown",
++          "logic_fragments=finite_field",
++          "logic_fragment_tag=finite_field",
++          "tactic_search_adopted=mumei_ff_mod"
++        ],
++        "escalation_reason": "z3_unknown",
++        "logic_fragment_tag": "finite_field",
++        "logic_fragment_tags": [
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_ir": {
++          "sort": "contract_obligation",
++          "binders": [
++            {
++              "mumei_name": "a",
++              "lean_name": "a",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "b",
++              "lean_name": "b",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "c",
++              "lean_name": "c",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "p",
++              "lean_name": "p",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "result",
++              "lean_name": "result",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "result"
++            }
++          ],
++          "theorem_goal": "(p > 0) -> (ff_eq(result, ff_add(ff_mul(a, b, p), ff_mul(a, c, p), p), p))",
++          "provenance_span": {
++            "file": "std/algebra/finite_field.mm",
++            "line": 17,
++            "col": 1,
++            "len": 4
++          },
++          "lowering_rules": [
++            "contract_lowering",
++            "finite_field_lowering",
++            "mathlib4_bridge",
++            "type_system_mapping",
++            "finite_field_commutativity_lowering"
++          ],
++          "semantic_gap_notes": [
++            "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++            "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas.",
++            "finite_field_commutativity_lowering: ff_eq goals over swapped ff_add / ff_mul operands are closed by the mod-normalising commutativity bridge lemmas rather than by SMT rewriting."
++          ],
++          "proof_trace_hints": [
++            "try finite-field equality helpers before falling back to manual proof",
++            "try finite-field closure lemmas before falling back to manual proof",
++            "close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++          ],
++          "requires_bridge_lemmas": [
++            "mumei_finite_field_bridge",
++            "MumeiLean.Algebra.sc_subtraction_nonnegative",
++            "MumeiLean.Algebra.arith_add_upper_bound",
++            "MumeiLean.Algebra.arith_add_monotone",
++            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++            "MumeiLean.Algebra.arith_square_nonneg",
++            "MumeiLean.Algebra.arith_bounded_of_interval",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++            "MumeiLean.Algebra.ff_add_comm_eq",
++            "MumeiLean.Algebra.ff_mul_comm_eq",
++            "MumeiLean.Algebra.ff_add_in_field",
++            "MumeiLean.Algebra.ff_mul_in_field",
++            "MumeiLean.Algebra.ff_sub_in_field",
++            "MumeiLean.Algebra.ff_neg_in_field",
++            "MumeiLean.Algebra.ff_zero_in_field",
++            "MumeiLean.Algebra.ff_one_in_field",
++            "MumeiLean.Algebra.ff_eq_refl",
++            "MumeiLean.Algebra.ff_eq_symm",
++            "MumeiLean.Algebra.ff_eq_trans",
++            "MumeiLean.Algebra.ff_add_comm",
++            "MumeiLean.Algebra.ff_mul_comm",
++            "MumeiLean.Algebra.ff_add_zero",
++            "MumeiLean.Algebra.ff_mul_one",
++            "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++            "MumeiLean.Algebra.ff_add_assoc_mod",
++            "MumeiLean.Algebra.ff_mul_assoc_mod",
++            "MumeiLean.Algebra.ff_pow_zero",
++            "MumeiLean.Algebra.ff_inv_zero",
++            "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++            "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++            "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++          ]
++        },
++        "manual_lemma_reason": null,
++        "proof_strategy": {
++          "strategy": "finite_field",
++          "tactics": [
++            "unfold MumeiLean.Algebra.mumei_ff_in_field",
++            "constructor",
++            "exact Int.emod_nonneg _ _",
++            "exact Int.emod_lt_of_pos _ _"
++          ],
++          "imports": [
++            "MumeiLean.Algebra"
++          ],
++          "hints": "try finite-field equality helpers before falling back to manual proof; try finite-field closure lemmas before falling back to manual proof; close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++        },
++        "mathlib_imports": [
++          "import Mathlib.Data.Int.ModEq",
++          "import Mathlib.Data.ZMod.Basic"
++        ],
++        "known_witness_used": false,
++        "lean_solver_time_s": 37.345,
++        "tactic_search": {
++          "stage": "build_failure",
++          "adopted_tactic": "mumei_ff_mod",
++          "candidates_tried": [
++            "mumei_ff_mod"
++          ],
++          "search_time_s": 4.56,
++          "exhausted": false,
++          "timed_out": false,
++          "history_ranked": true,
++          "history_fingerprint": "50e9f27f99b2cbbf6c807453cadf01104467695e3a4bd8e2426cd1b82dec784c"
++        },
++        "harness": {
++          "harness_policy": "mumei-lean-bridge-harness/v1",
++          "harness_stage": "lean_bridge_escalation",
++          "input_kind": "cert",
++          "build_mode": "lake_build",
++          "module_prefix": "Generated",
++          "artifact_contract": [
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay",
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/finite_field.lean-cert.json"
++          ],
++          "verifier_gate": "translator metadata current and Lean build succeeds for the generated theorem.",
++          "failure_taxonomy": "proved"
++        },
++        "kernel_axioms": [
++          "propext"
++        ],
++        "axiom_audit": "passed",
++        "axiom_audit_theorem": "Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct",
++        "axiom_audit_module": "Generated.Std.Algebra.Finite_field",
++        "raw_axiom_audit_status": "passed",
++        "scoped_allowance_applied": false,
++        "scoped_allowance_reason": null,
++        "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++        "encoding": "int"
++      }
++    },
++    {
++      "name": "ff_pow_square_expands",
++      "z3_check_result": "lean_verified",
++      "content_hash": "6728bf55348ade045105610154efa21839d379525107b11fa17b7977276b3b83",
++      "status": "verified",
++      "spec_validation_result": {
++        "status": "unknown_fragment",
++        "is_satisfiable": true,
++        "trace_id": null,
++        "spec_metadata": {
++          "source_file": "std/algebra/finite_field.mm"
++        },
++        "traceability_hash": "2767e2d0d41017951f8b3cc2ac176f90ce5e388baa2a06ca7706f647258b6a58",
++        "traceability_coverage": 0.75,
++        "checked_requires": true,
++        "checked_ensures": 0,
++        "checked_refinements": 0,
++        "ensures_implication_checks": 0,
++        "diagnostics": [
++          "finite_field helpers are checked by the Lean bridge after Z3 unknown routing"
++        ]
++      },
++      "proof_hash": "f5ee24d389fd602edd9bef7c20ac55be92d7b2c8bedea7ff38c1e7da08890a4f",
++      "dependencies": [
++        "ff_eq",
++        "ff_mul",
++        "ff_pow"
++      ],
++      "dependency_hashes": {},
++      "effects": [],
++      "requires": "p > 0",
++      "ensures": "ff_eq(result, ff_mul(a, a, p), p)",
++      "forall_constraints": [],
++      "body_expr": "{ ff_pow(a, 2, p) }",
++      "body_summary": "{ ff_pow(a, 2, p) }",
++      "z3_result_class": "unknown",
++      "encoding": "int",
++      "escalation_reason": "nonlinear_arithmetic",
++      "logic_fragment_tag": "nonlinear_arithmetic",
++      "logic_fragment_tags": [
++        "nonlinear_arithmetic",
++        "finite_field"
++      ],
++      "translator_version": "mumei-lean-translator-ir-v2",
++      "binder_mapping": {
++        "a": "a",
++        "p": "p",
++        "result": "result"
++      },
++      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++      "translator_ir": {
++        "sort": "contract_obligation",
++        "binders": [
++          {
++            "mumei_name": "a",
++            "lean_name": "a",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "param"
++          },
++          {
++            "mumei_name": "p",
++            "lean_name": "p",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "param"
++          },
++          {
++            "mumei_name": "result",
++            "lean_name": "result",
++            "mumei_type": "i64",
++            "lean_type": "Int",
++            "role": "result"
++          }
++        ],
++        "theorem_goal": "(p > 0) -> (ff_eq(result, ff_mul(a, a, p), p))",
++        "provenance_span": {
++          "file": "std/algebra/finite_field.mm",
++          "line": 29,
++          "col": 1,
++          "len": 4
++        },
++        "lowering_rules": [
++          "contract_lowering",
++          "finite_field_lowering",
++          "integer_overflow_bridge",
++          "mathlib4_bridge",
++          "type_system_mapping",
++          "finite_field_commutativity_lowering"
++        ],
++        "semantic_gap_notes": [
++          "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior.",
++          "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++          "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas.",
++          "finite_field_commutativity_lowering: ff_eq goals over swapped ff_add / ff_mul operands are closed by the mod-normalising commutativity bridge lemmas rather than by SMT rewriting."
++        ],
++        "proof_trace_hints": [
++          "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas",
++          "try finite-field equality helpers before falling back to manual proof",
++          "try finite-field closure lemmas before falling back to manual proof",
++          "close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++        ],
++        "requires_bridge_lemmas": [
++          "mumei_i64_overflow_bridge",
++          "mumei_i64_add_overflow_bridge",
++          "mumei_div_by_zero_bridge",
++          "mumei_finite_field_bridge",
++          "MumeiLean.Algebra.sc_subtraction_nonnegative",
++          "MumeiLean.Algebra.arith_add_upper_bound",
++          "MumeiLean.Algebra.arith_add_monotone",
++          "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++          "MumeiLean.Algebra.arith_square_nonneg",
++          "MumeiLean.Algebra.arith_bounded_of_interval",
++          "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++          "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++          "MumeiLean.Algebra.ff_add_comm_eq",
++          "MumeiLean.Algebra.ff_mul_comm_eq",
++          "MumeiLean.Algebra.ff_add_in_field",
++          "MumeiLean.Algebra.ff_mul_in_field",
++          "MumeiLean.Algebra.ff_sub_in_field",
++          "MumeiLean.Algebra.ff_neg_in_field",
++          "MumeiLean.Algebra.ff_zero_in_field",
++          "MumeiLean.Algebra.ff_one_in_field",
++          "MumeiLean.Algebra.ff_eq_refl",
++          "MumeiLean.Algebra.ff_eq_symm",
++          "MumeiLean.Algebra.ff_eq_trans",
++          "MumeiLean.Algebra.ff_add_comm",
++          "MumeiLean.Algebra.ff_mul_comm",
++          "MumeiLean.Algebra.ff_add_zero",
++          "MumeiLean.Algebra.ff_mul_one",
++          "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++          "MumeiLean.Algebra.ff_add_assoc_mod",
++          "MumeiLean.Algebra.ff_mul_assoc_mod",
++          "MumeiLean.Algebra.ff_pow_zero",
++          "MumeiLean.Algebra.ff_inv_zero",
++          "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++          "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++          "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++        ]
++      },
++      "symbol_provenance": [
++        {
++          "symbol_name": "ff_eq",
++          "source": "uninterpreted_function",
++          "location": null
++        },
++        {
++          "symbol_name": "ff_mul",
++          "source": "uninterpreted_function",
++          "location": null
++        },
++        {
++          "symbol_name": "ff_pow",
++          "source": "uninterpreted_function",
++          "location": null
++        }
++      ],
++      "solver_process_metadata": {
++        "task_id": null,
++        "cache_key": "17c5a3b1a90b676adaadcc2bccbfc8ae9eba3f2a47b41f79fe7d0f3529ec6089",
++        "generation_id": "",
++        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
++        "timeout_ms": 10000,
++        "cancel_reason": null,
++        "process_start_time": "",
++        "process_end_time": "2026-12-06T09:05:16Z"
++      },
++      "lean_metadata": {
++        "status": "lean_verified",
++        "theorem_name": "ff_pow_square_expands_correct",
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "proof_path": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/Generated/Std/Algebra/Finite_field.lean",
++        "diagnostics": [
++          "escalation_reason=nonlinear_arithmetic",
++          "logic_fragments=finite_field,nonlinear_arithmetic",
++          "logic_fragment_tag=nonlinear_arithmetic",
++          "tactic_search_adopted=mumei_ff_pow"
++        ],
++        "escalation_reason": "nonlinear_arithmetic",
++        "logic_fragment_tag": "nonlinear_arithmetic",
++        "logic_fragment_tags": [
++          "nonlinear_arithmetic",
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_ir": {
++          "sort": "contract_obligation",
++          "binders": [
++            {
++              "mumei_name": "a",
++              "lean_name": "a",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "p",
++              "lean_name": "p",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "result",
++              "lean_name": "result",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "result"
++            }
++          ],
++          "theorem_goal": "(p > 0) -> (ff_eq(result, ff_mul(a, a, p), p))",
++          "provenance_span": {
++            "file": "std/algebra/finite_field.mm",
++            "line": 29,
++            "col": 1,
++            "len": 4
++          },
++          "lowering_rules": [
++            "contract_lowering",
++            "finite_field_lowering",
++            "integer_overflow_bridge",
++            "mathlib4_bridge",
++            "type_system_mapping",
++            "finite_field_commutativity_lowering"
++          ],
++          "semantic_gap_notes": [
++            "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior.",
++            "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++            "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas.",
++            "finite_field_commutativity_lowering: ff_eq goals over swapped ff_add / ff_mul operands are closed by the mod-normalising commutativity bridge lemmas rather than by SMT rewriting."
++          ],
++          "proof_trace_hints": [
++            "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas",
++            "try finite-field equality helpers before falling back to manual proof",
++            "try finite-field closure lemmas before falling back to manual proof",
++            "close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++          ],
++          "requires_bridge_lemmas": [
++            "mumei_i64_overflow_bridge",
++            "mumei_i64_add_overflow_bridge",
++            "mumei_div_by_zero_bridge",
++            "mumei_finite_field_bridge",
++            "MumeiLean.Algebra.sc_subtraction_nonnegative",
++            "MumeiLean.Algebra.arith_add_upper_bound",
++            "MumeiLean.Algebra.arith_add_monotone",
++            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++            "MumeiLean.Algebra.arith_square_nonneg",
++            "MumeiLean.Algebra.arith_bounded_of_interval",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++            "MumeiLean.Algebra.ff_add_comm_eq",
++            "MumeiLean.Algebra.ff_mul_comm_eq",
++            "MumeiLean.Algebra.ff_add_in_field",
++            "MumeiLean.Algebra.ff_mul_in_field",
++            "MumeiLean.Algebra.ff_sub_in_field",
++            "MumeiLean.Algebra.ff_neg_in_field",
++            "MumeiLean.Algebra.ff_zero_in_field",
++            "MumeiLean.Algebra.ff_one_in_field",
++            "MumeiLean.Algebra.ff_eq_refl",
++            "MumeiLean.Algebra.ff_eq_symm",
++            "MumeiLean.Algebra.ff_eq_trans",
++            "MumeiLean.Algebra.ff_add_comm",
++            "MumeiLean.Algebra.ff_mul_comm",
++            "MumeiLean.Algebra.ff_add_zero",
++            "MumeiLean.Algebra.ff_mul_one",
++            "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++            "MumeiLean.Algebra.ff_add_assoc_mod",
++            "MumeiLean.Algebra.ff_mul_assoc_mod",
++            "MumeiLean.Algebra.ff_pow_zero",
++            "MumeiLean.Algebra.ff_inv_zero",
++            "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++            "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++            "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++          ]
++        },
++        "manual_lemma_reason": null,
++        "proof_strategy": {
++          "strategy": "finite_field",
++          "tactics": [
++            "unfold MumeiLean.Algebra.mumei_ff_in_field",
++            "constructor",
++            "exact Int.emod_nonneg _ _",
++            "exact Int.emod_lt_of_pos _ _"
++          ],
++          "imports": [
++            "MumeiLean.Algebra"
++          ],
++          "hints": "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas; try finite-field equality helpers before falling back to manual proof; try finite-field closure lemmas before falling back to manual proof; close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++        },
++        "mathlib_imports": [
++          "import Mathlib.Data.Int.ModEq",
++          "import Mathlib.Data.ZMod.Basic",
++          "import Mathlib.Tactic"
++        ],
++        "known_witness_used": false,
++        "lean_solver_time_s": 36.134,
++        "tactic_search": {
++          "stage": "build_failure",
++          "adopted_tactic": "mumei_ff_pow",
++          "candidates_tried": [
++            "omega",
++            "linarith",
++            "nlinarith",
++            "positivity",
++            "norm_num",
++            "ring",
++            "field_simp",
++            "decide",
++            "simp_arith",
++            "mumei_field",
++            "mumei_ff_mod",
++            "aesop",
++            "tauto",
++            "mumei_list",
++            "mumei_order",
++            "mumei_induct",
++            "mumei_ff_pow"
++          ],
++          "search_time_s": 3.349,
++          "exhausted": false,
++          "timed_out": false,
++          "history_ranked": false,
++          "history_fingerprint": null
++        },
++        "harness": {
++          "harness_policy": "mumei-lean-bridge-harness/v1",
++          "harness_stage": "lean_bridge_escalation",
++          "input_kind": "cert",
++          "build_mode": "lake_build",
++          "module_prefix": "Generated",
++          "artifact_contract": [
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay",
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/finite_field.lean-cert.json"
++          ],
++          "verifier_gate": "translator metadata current and Lean build succeeds for the generated theorem.",
++          "failure_taxonomy": "proved"
++        },
++        "kernel_axioms": [
++          "propext"
++        ],
++        "axiom_audit": "passed",
++        "axiom_audit_theorem": "Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct",
++        "axiom_audit_module": "Generated.Std.Algebra.Finite_field",
++        "raw_axiom_audit_status": "passed",
++        "scoped_allowance_applied": false,
++        "scoped_allowance_reason": null,
++        "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++        "encoding": "int"
++      },
++      "lean_result_metadata": {
++        "status": "lean_verified",
++        "theorem_name": "ff_pow_square_expands_correct",
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "proof_path": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/Generated/Std/Algebra/Finite_field.lean",
++        "diagnostics": [
++          "escalation_reason=nonlinear_arithmetic",
++          "logic_fragments=finite_field,nonlinear_arithmetic",
++          "logic_fragment_tag=nonlinear_arithmetic",
++          "tactic_search_adopted=mumei_ff_pow"
++        ],
++        "escalation_reason": "nonlinear_arithmetic",
++        "logic_fragment_tag": "nonlinear_arithmetic",
++        "logic_fragment_tags": [
++          "nonlinear_arithmetic",
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_ir": {
++          "sort": "contract_obligation",
++          "binders": [
++            {
++              "mumei_name": "a",
++              "lean_name": "a",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "p",
++              "lean_name": "p",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "param"
++            },
++            {
++              "mumei_name": "result",
++              "lean_name": "result",
++              "mumei_type": "i64",
++              "lean_type": "Int",
++              "role": "result"
++            }
++          ],
++          "theorem_goal": "(p > 0) -> (ff_eq(result, ff_mul(a, a, p), p))",
++          "provenance_span": {
++            "file": "std/algebra/finite_field.mm",
++            "line": 29,
++            "col": 1,
++            "len": 4
++          },
++          "lowering_rules": [
++            "contract_lowering",
++            "finite_field_lowering",
++            "integer_overflow_bridge",
++            "mathlib4_bridge",
++            "type_system_mapping",
++            "finite_field_commutativity_lowering"
++          ],
++          "semantic_gap_notes": [
++            "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior.",
++            "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers.",
++            "finite_field_lowering: GF(p)-style helpers are lowered through mathlib4 modular arithmetic and ZMod bridge lemmas.",
++            "finite_field_commutativity_lowering: ff_eq goals over swapped ff_add / ff_mul operands are closed by the mod-normalising commutativity bridge lemmas rather than by SMT rewriting."
++          ],
++          "proof_trace_hints": [
++            "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas",
++            "try finite-field equality helpers before falling back to manual proof",
++            "try finite-field closure lemmas before falling back to manual proof",
++            "close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++          ],
++          "requires_bridge_lemmas": [
++            "mumei_i64_overflow_bridge",
++            "mumei_i64_add_overflow_bridge",
++            "mumei_div_by_zero_bridge",
++            "mumei_finite_field_bridge",
++            "MumeiLean.Algebra.sc_subtraction_nonnegative",
++            "MumeiLean.Algebra.arith_add_upper_bound",
++            "MumeiLean.Algebra.arith_add_monotone",
++            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
++            "MumeiLean.Algebra.arith_square_nonneg",
++            "MumeiLean.Algebra.arith_bounded_of_interval",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
++            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
++            "MumeiLean.Algebra.ff_add_comm_eq",
++            "MumeiLean.Algebra.ff_mul_comm_eq",
++            "MumeiLean.Algebra.ff_add_in_field",
++            "MumeiLean.Algebra.ff_mul_in_field",
++            "MumeiLean.Algebra.ff_sub_in_field",
++            "MumeiLean.Algebra.ff_neg_in_field",
++            "MumeiLean.Algebra.ff_zero_in_field",
++            "MumeiLean.Algebra.ff_one_in_field",
++            "MumeiLean.Algebra.ff_eq_refl",
++            "MumeiLean.Algebra.ff_eq_symm",
++            "MumeiLean.Algebra.ff_eq_trans",
++            "MumeiLean.Algebra.ff_add_comm",
++            "MumeiLean.Algebra.ff_mul_comm",
++            "MumeiLean.Algebra.ff_add_zero",
++            "MumeiLean.Algebra.ff_mul_one",
++            "MumeiLean.Algebra.ff_sub_self_eq_zero_mod",
++            "MumeiLean.Algebra.ff_add_assoc_mod",
++            "MumeiLean.Algebra.ff_mul_assoc_mod",
++            "MumeiLean.Algebra.ff_pow_zero",
++            "MumeiLean.Algebra.ff_inv_zero",
++            "MumeiLean.AdvancedPatterns.finite_field_binary_closed",
++            "MumeiLean.AdvancedPatterns.finite_field_commutativity_pattern",
++            "MumeiLean.AdvancedPatterns.finite_field_obligation_closure"
++          ]
++        },
++        "manual_lemma_reason": null,
++        "proof_strategy": {
++          "strategy": "finite_field",
++          "tactics": [
++            "unfold MumeiLean.Algebra.mumei_ff_in_field",
++            "constructor",
++            "exact Int.emod_nonneg _ _",
++            "exact Int.emod_lt_of_pos _ _"
++          ],
++          "imports": [
++            "MumeiLean.Algebra"
++          ],
++          "hints": "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas; try finite-field equality helpers before falling back to manual proof; try finite-field closure lemmas before falling back to manual proof; close swapped finite-field operands with ff_add_comm_eq / ff_mul_comm_eq before the mumei_field cascade"
++        },
++        "mathlib_imports": [
++          "import Mathlib.Data.Int.ModEq",
++          "import Mathlib.Data.ZMod.Basic",
++          "import Mathlib.Tactic"
++        ],
++        "known_witness_used": false,
++        "lean_solver_time_s": 36.134,
++        "tactic_search": {
++          "stage": "build_failure",
++          "adopted_tactic": "mumei_ff_pow",
++          "candidates_tried": [
++            "omega",
++            "linarith",
++            "nlinarith",
++            "positivity",
++            "norm_num",
++            "ring",
++            "field_simp",
++            "decide",
++            "simp_arith",
++            "mumei_field",
++            "mumei_ff_mod",
++            "aesop",
++            "tauto",
++            "mumei_list",
++            "mumei_order",
++            "mumei_induct",
++            "mumei_ff_pow"
++          ],
++          "search_time_s": 3.349,
++          "exhausted": false,
++          "timed_out": false,
++          "history_ranked": false,
++          "history_fingerprint": null
++        },
++        "harness": {
++          "harness_policy": "mumei-lean-bridge-harness/v1",
++          "harness_stage": "lean_bridge_escalation",
++          "input_kind": "cert",
++          "build_mode": "lake_build",
++          "module_prefix": "Generated",
++          "artifact_contract": [
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay",
++            "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/finite_field.lean-cert.json"
++          ],
++          "verifier_gate": "translator metadata current and Lean build succeeds for the generated theorem.",
++          "failure_taxonomy": "proved"
++        },
++        "kernel_axioms": [
++          "propext"
++        ],
++        "axiom_audit": "passed",
++        "axiom_audit_theorem": "Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct",
++        "axiom_audit_module": "Generated.Std.Algebra.Finite_field",
++        "raw_axiom_audit_status": "passed",
++        "scoped_allowance_applied": false,
++        "scoped_allowance_reason": null,
++        "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
++        "encoding": "int"
++      }
++    }
++  ],
++  "all_verified": true,
++  "verifier_policy_version": 66,
++  "lean_version": "unknown",
++  "lean_toolchain": "leanprover/lean4:v4.15.0",
++  "lean_cert_schema_version": "1.0-lean",
++  "harness_contract": "{\"acceptance_path\": [\"collect_unknown_atoms\", \"translate_to_lean\", \"run_lake_build\", \"export_lean_certificate\"], \"artifact_contracts\": [\"Only atoms with z3_check_result == unknown are lifted into Lean.\", \"Generated Lean theorem paths are recorded per atom in lean_metadata.proof_path.\", \"Lake failures are attributed conservatively; unattributable failures prove no atoms.\", \"Exported certificates preserve original atom hashes and mark only proved atoms as lean_verified.\"], \"build_mode\": \"lake_build\", \"input_kind\": \"cert\", \"module_prefix\": \"Generated\", \"policy\": \"mumei-lean-bridge-harness/v1\", \"state_paths\": {\"generated_lean_dir\": \"/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay\", \"lean_cert_out\": \"/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/finite_field.lean-cert.json\"}, \"verifier_gates\": {\"lean_build\": \"lake build exits 0 without sorry or generated theorem errors.\", \"manual_review\": \"partial translations, stale translator metadata, and manual lemma reasons remain unverified.\", \"translator_contract\": \"translator_version and bridge_lemma_hash must match the current bridge.\"}}"
++}
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/lake_build.log b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/lake_build.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c9c23031386a638dd47a45ae3bd9b76acb0eb15
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/lake_build.log
+@@ -0,0 +1,5 @@
++⚠ [2546/2555] Replayed MumeiLean.AdvancedPatterns
++warning: ././././MumeiLean/AdvancedPatterns.lean:178:5: unused variable `hp`
++note: this linter can be disabled with `set_option linter.unusedVariables false`
++✔ [2554/2555] Built Generated.Std.Algebra.Finite_field
++Build completed successfully.
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/lake_build_failures.json b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/lake_build_failures.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c03511cd3a7b044d582327188d2efab214bef7f
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/lake_build_failures.json
+@@ -0,0 +1,5 @@
++{
++  "failures": [],
++  "schema": "mumei-lean-build-failures-v1",
++  "unattributed": []
++}
+diff --git a/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/summary.json b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/summary.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..39a5fa1729bcf18d36a9de31fd54775d8b8562a1
+--- /dev/null
++++ b/docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/summary.json
+@@ -0,0 +1,166 @@
++{
++  "total_candidates": 3,
++  "total_unknown": 3,
++  "total_generated": 3,
++  "modules": [
++    {
++      "module": "std/algebra/finite_field",
++      "candidate_count": 3,
++      "unknown_count": 3,
++      "atoms": [
++        "ff_mul_add_distributive",
++        "ff_pow_square_expands",
++        "ff_zero_eq_zero"
++      ]
++    }
++  ],
++  "ci_mode_fallback": false,
++  "harness_contract": {
++    "policy": "mumei-lean-bridge-harness/v1",
++    "input_kind": "cert",
++    "acceptance_path": [
++      "collect_unknown_atoms",
++      "translate_to_lean",
++      "run_lake_build",
++      "export_lean_certificate"
++    ],
++    "build_mode": "lake_build",
++    "module_prefix": "Generated",
++    "state_paths": {
++      "generated_lean_dir": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay",
++      "lean_cert_out": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/finite_field.lean-cert.json"
++    },
++    "artifact_contracts": [
++      "Only atoms with z3_check_result == unknown are lifted into Lean.",
++      "Generated Lean theorem paths are recorded per atom in lean_metadata.proof_path.",
++      "Lake failures are attributed conservatively; unattributable failures prove no atoms.",
++      "Exported certificates preserve original atom hashes and mark only proved atoms as lean_verified."
++    ],
++    "verifier_gates": {
++      "translator_contract": "translator_version and bridge_lemma_hash must match the current bridge.",
++      "lean_build": "lake build exits 0 without sorry or generated theorem errors.",
++      "manual_review": "partial translations, stale translator metadata, and manual lemma reasons remain unverified."
++    }
++  },
++  "axiom_audit": {
++    "passed": 3,
++    "rejected": 0,
++    "error": 0
++  },
++  "lean_fallback": {
++    "attempted": 3,
++    "proved": 3,
++    "known_witness_used": 0,
++    "lean_solver_time_s": 32.785
++  },
++  "details": [
++    {
++      "source": "docs/evidence/2026-12-06-phase4-std-scan/raw/std/algebra/finite_field.proof-cert.json",
++      "candidate_count": 3,
++      "lean_fallback": {
++        "attempted": 3,
++        "proved": 3,
++        "known_witness_used": 0
++      }
++    }
++  ],
++  "metrics": {
++    "escalation_attempts": 3,
++    "lean_successes": 3,
++    "partial_translation": 0,
++    "manual_lemma_required": 0,
++    "stale_translator": 0,
++    "by_atom": {
++      "ff_zero_eq_zero": {
++        "status": "lean_verified",
++        "failure_reason": "z3_unknown",
++        "logic_fragment_tags": [
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "manual_lemma_reason": null,
++        "known_witness_used": false,
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct"
++      },
++      "ff_mul_add_distributive": {
++        "status": "lean_verified",
++        "failure_reason": "z3_unknown",
++        "logic_fragment_tags": [
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "manual_lemma_reason": null,
++        "known_witness_used": false,
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct"
++      },
++      "ff_pow_square_expands": {
++        "status": "lean_verified",
++        "failure_reason": "nonlinear_arithmetic",
++        "logic_fragment_tags": [
++          "nonlinear_arithmetic",
++          "finite_field"
++        ],
++        "z3_result_class": "unknown",
++        "translator_version": "mumei-lean-translator-ir-v2",
++        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
++        "manual_lemma_reason": null,
++        "known_witness_used": false,
++        "lean_module": "Generated.Std.Algebra.Finite_field",
++        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct"
++      }
++    },
++    "by_logic_fragment": {
++      "finite_field": {
++        "attempts": 3,
++        "lean_successes": 3,
++        "partial_translation": 0,
++        "manual_lemma_required": 0,
++        "stale_translator": 0,
++        "success_rate": 1.0
++      },
++      "nonlinear_arithmetic": {
++        "attempts": 1,
++        "lean_successes": 1,
++        "partial_translation": 0,
++        "manual_lemma_required": 0,
++        "stale_translator": 0,
++        "success_rate": 1.0
++      }
++    },
++    "by_failure_reason": {
++      "z3_unknown": {
++        "attempts": 2,
++        "lean_successes": 2,
++        "partial_translation": 0,
++        "manual_lemma_required": 0,
++        "stale_translator": 0,
++        "success_rate": 1.0
++      },
++      "nonlinear_arithmetic": {
++        "attempts": 1,
++        "lean_successes": 1,
++        "partial_translation": 0,
++        "manual_lemma_required": 0,
++        "stale_translator": 0,
++        "success_rate": 1.0
++      }
++    },
++    "by_z3_result_class": {
++      "unknown": {
++        "attempts": 3,
++        "lean_successes": 3,
++        "partial_translation": 0,
++        "manual_lemma_required": 0,
++        "stale_translator": 0,
++        "success_rate": 1.0
++      }
++    },
++    "low_success_categories": []
++  }
++}
