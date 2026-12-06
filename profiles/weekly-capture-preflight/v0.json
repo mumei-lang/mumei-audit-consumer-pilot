@@ -8,14 +8,14 @@
       "sha256": "2e1bc5530bc7506b084b25fb203b033ab2f115ccdcb6809f40f24d409029dde8"
     },
     {
-      "byte_count": 10962,
+      "byte_count": 13590,
       "path": "scripts/validate_weekly_lane_observation.py",
-      "sha256": "3a156e0c9948943d843ee55db16475977a7f23c173f3c7db80d059409a9176bd"
+      "sha256": "30fa4f09d20c3a45cc7126d6dd4f3a085d0fa94b2d79d71af6588aa1aba38fd7"
     },
     {
-      "byte_count": 3363,
+      "byte_count": 3870,
       "path": "docs/analysis/2026-12-06-weekly-capture-final-execution-runbook.md",
-      "sha256": "63946ff2eb46800159db5b3a41aaa76a1c3383c3ecb0c2057ae531295d26776f"
+      "sha256": "67ca6332e327e63eedc4cd307199d24601b0af95f7c579a5bb79c55da4f80fdb"
     }
   ],
   "required_tools": [
