@@ -1,0 +1,133 @@
+{
+  "arms": {
+    "first-A": {
+      "complete_71_cases_per_round": true,
+      "risk_rows": 0,
+      "rows": 355,
+      "rs01d05_fixed_on_risk": [],
+      "rs01d05_risk_rounds": [],
+      "scoped_false_alarm_rows": 0,
+      "unique_case_counts_by_round": {
+        "1": 71,
+        "2": 71,
+        "3": 71,
+        "4": 71,
+        "5": 71
+      },
+      "unique_ids_per_round": true
+    },
+    "first-B": {
+      "complete_71_cases_per_round": false,
+      "risk_rows": 5,
+      "rows": 354,
+      "rs01d05_fixed_on_risk": [
+        "refuted"
+      ],
+      "rs01d05_risk_rounds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "scoped_false_alarm_rows": 0,
+      "unique_case_counts_by_round": {
+        "1": 71,
+        "2": 71,
+        "3": 70,
+        "4": 71,
+        "5": 71
+      },
+      "unique_ids_per_round": true
+    },
+    "rep-A": {
+      "complete_71_cases_per_round": true,
+      "risk_rows": 2,
+      "rows": 355,
+      "rs01d05_fixed_on_risk": [
+        "inconclusive"
+      ],
+      "rs01d05_risk_rounds": [
+        4,
+        5
+      ],
+      "scoped_false_alarm_rows": 0,
+      "unique_case_counts_by_round": {
+        "1": 71,
+        "2": 71,
+        "3": 71,
+        "4": 71,
+        "5": 71
+      },
+      "unique_ids_per_round": true
+    },
+    "rep-B": {
+      "complete_71_cases_per_round": false,
+      "risk_rows": 5,
+      "rows": 354,
+      "rs01d05_fixed_on_risk": [
+        "refuted"
+      ],
+      "rs01d05_risk_rounds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "scoped_false_alarm_rows": 0,
+      "unique_case_counts_by_round": {
+        "1": 71,
+        "2": 71,
+        "3": 70,
+        "4": 71,
+        "5": 71
+      },
+      "unique_ids_per_round": true
+    }
+  },
+  "boundary": "independent byte and replay-row recomputation only; never implementation correctness, guardrail adequacy, precision, recall, false-alarm-zero outside the explicit row scope, approval, productivity, or outcome-quality evidence",
+  "checks": {
+    "applicability_bytes": true,
+    "applicability_digest": true,
+    "arm_set": true,
+    "b_round3_70_unique_cases": true,
+    "correction_digest": true,
+    "coverage_exact_7of71": true,
+    "doc_digest": true,
+    "first_a_no_risk": true,
+    "first_b_detection_5of5": true,
+    "not_established_row_counts": true,
+    "patch787_digest": true,
+    "patch788_digest": true,
+    "rep_a_rounds4_5_risk": true,
+    "rep_b_detection_5of5": true,
+    "replay_bytes": true,
+    "replay_digest": true,
+    "row_counts_corrected": true,
+    "rs01d05_applicable": true,
+    "scoped_false_alarms_zero": true,
+    "verdict_vocabulary_exact": true
+  },
+  "coverage_7of71": {
+    "applicable_cases": 7,
+    "rs01d05_applicable": true,
+    "status": "byte_established",
+    "total_cases": 71,
+    "true_marker_count": 7
+  },
+  "producer_patches": {
+    "787": {
+      "bytes": 230441,
+      "merge_commit": "ea9095b6",
+      "sha256": "efb51ceee9b5558158730ea85bd0d9538d9250da0ed16df5f3008ce306ae822c"
+    },
+    "788": {
+      "bytes": 9693,
+      "merge_commit": "b841dc45",
+      "sha256": "de8f5e371198bf53f73d34985c5b5486494f295cc34f37fac8334f32b77c77e6"
+    }
+  },
+  "schema": "mumei-audit-consumer-pilot.callee-supersession-recheck/v0",
+  "zero_false_alarm_scope": "established only for risk rows in producer buckets both_right/false_positive; rep-A risk rows are bucket other and outside that scoped claim"
+}
