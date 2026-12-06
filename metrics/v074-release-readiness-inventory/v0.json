@@ -1,0 +1,112 @@
+{
+  "boundary": "release-readiness inventory only; no scalar score, tag recommendation, correctness, adequacy, approval, production readiness, semantic equivalence, defect absence, lane reliability, productivity, or outcome-quality evidence",
+  "entries": [
+    {
+      "element": "schema_registry_completeness",
+      "evidence_references": [
+        "profiles/schema-registry-crosscheck/v0.json",
+        "docs/analysis/2026-12-06-schema-registry-gap-cause-analysis.md"
+      ],
+      "reason": "schema registry + consumer crosscheck exist; 3 integration gaps remain not_established",
+      "state": "partial"
+    },
+    {
+      "element": "acceptance_vocabulary",
+      "evidence_references": [
+        "profiles/acceptance-vocabulary-canonicalization/v0.json"
+      ],
+      "reason": "mapping and canonicalization machinery merged for consumer scope",
+      "state": "established"
+    },
+    {
+      "element": "evidence_join_bridge",
+      "evidence_references": [
+        "evidence/evidence-join/round7-protection-real-v0.json",
+        "evidence/evidence-join/round7-naturalistic-real-v0.json"
+      ],
+      "reason": "real round-7 structural joins exist; execution-log/sidecar/executor chain edges unresolved",
+      "state": "partial"
+    },
+    {
+      "element": "weekly_lane_evidence_accumulation",
+      "evidence_references": [
+        "docs/analysis/2026-12-06-weekly-first-observation-final-commitment.md"
+      ],
+      "reason": "first scheduled observation not yet captured",
+      "state": "gap"
+    },
+    {
+      "element": "measurement_series_exit_criteria",
+      "evidence_references": [
+        "metrics/spec-exit-metrics/v0.json"
+      ],
+      "reason": "round-7 real metrics computed; rounds without pinned outcomes remain not_established",
+      "state": "partial"
+    },
+    {
+      "element": "adoption_noise_model",
+      "evidence_references": [
+        "metrics/adoption-noise-longitudinal/v0.json"
+      ],
+      "reason": "T7 process series sparse; measurement-series signals added without thresholds",
+      "state": "partial"
+    },
+    {
+      "element": "digest_reporting_discipline",
+      "evidence_references": [
+        "docs/analysis/2026-12-05-digest-reporting-runbook.md"
+      ],
+      "reason": "runbook and repeated exact digest reporting in use",
+      "state": "established"
+    },
+    {
+      "element": "ci_lane_coverage",
+      "evidence_references": [
+        "scripts/check_ci_lane_coverage.py"
+      ],
+      "reason": "consumer-pilot lane coverage checker verified in merged main scope",
+      "state": "established"
+    },
+    {
+      "element": "t7_consumer_journey_evidence",
+      "evidence_references": [
+        "docs/analysis/2026-12-06-t7-sixth-execution-preregistration.md"
+      ],
+      "reason": "fifth evidence-complete for defined criteria; sixth longitudinal replicate pending weekly gate",
+      "state": "partial"
+    },
+    {
+      "element": "semantic_copy_consumer_validation",
+      "evidence_references": [
+        "scripts/check_iteration2_validator_regression.py"
+      ],
+      "reason": "round-7 lane-aware compatibility and regression coverage merged for narrow structural scope",
+      "state": "established"
+    },
+    {
+      "element": "suppression_provenance",
+      "evidence_references": [
+        "scripts/validate_suppression_provenance.py"
+      ],
+      "reason": "provenance schema/validator phase 1 exists; complete journal coverage not established",
+      "state": "partial"
+    },
+    {
+      "element": "b5_instrumentation",
+      "evidence_references": [
+        "scripts/instrumentation_events.py"
+      ],
+      "reason": "phase-1 event machinery exists; full pipeline coverage not established",
+      "state": "partial"
+    },
+    {
+      "element": "clean_journey_fixtures",
+      "evidence_references": [
+        "scripts/validate_clean_journey_fixture.py"
+      ],
+      "reason": "canonical T7 fifth fixture exists; broader synthetic matrix/longitudinal series incomplete",
+      "state": "partial"
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.v074-release-readiness-inventory/v0"
+}
