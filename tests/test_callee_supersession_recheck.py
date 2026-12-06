@@ -11,7 +11,7 @@ def test_inventory():x=v.validate(ROOT,ROOT/'metrics/callee-supersession-recheck
 def test_unique_ids_semantics():
  x=json.loads((ROOT/'metrics/callee-supersession-recheck/v0.json').read_text());assert x['arms']['rep-B']['unique_ids_per_round'] is True and x['arms']['rep-B']['complete_71_cases_per_round'] is False and x['arms']['rep-B']['unique_case_counts_by_round']['3']==70
 def test_failed_validation_coverage_not_established(tmp_path):
- w,a=build(tmp_path);p=w/'evidence/callee-supersession-recheck/callee-precondition-applicability.json';p.write_bytes(p.read_bytes()+b'x');x=v.validate(w,a);assert x['outcome']=='not_established' and x['inventory']['coverage_7of71']=='not_established'
+ w,a=build(tmp_path);p=w/'evidence/callee-supersession-recheck/callee-precondition-applicability.json';p.write_bytes(p.read_bytes()+b' ');x=v.validate(w,a);assert x['outcome']=='not_established' and x['inventory']['coverage_7of71']=='not_established'
 def test_detection_rows():x=json.loads((ROOT/'metrics/callee-supersession-recheck/v0.json').read_text());assert x['arms']['rep-B']['rs01d05_risk_rounds']==[1,2,3,4,5] and x['arms']['first-B']['rs01d05_fixed_on_risk']==['refuted']
 def test_scoped_false_alarms():x=json.loads((ROOT/'metrics/callee-supersession-recheck/v0.json').read_text());assert sum(a['scoped_false_alarm_rows'] for a in x['arms'].values())==0
 def test_mutation(tmp_path):
@@ -21,7 +21,7 @@ def test_bool_type_mutation(tmp_path):
  def m(x):x['checks']['first_a_no_risk']=1
  w,a=build(tmp_path,m);assert v.validate(w,a)['problems']
 def test_replay_mutation(tmp_path):
- w,a=build(tmp_path);p=w/'evidence/callee-supersession-recheck/callee-precondition-discharge-replay.json';p.write_bytes(p.read_bytes()+b'x');assert v.validate(w,a)['problems']
+ w,a=build(tmp_path);p=w/'evidence/callee-supersession-recheck/callee-precondition-discharge-replay.json';p.write_bytes(p.read_bytes()+b' ');assert v.validate(w,a)['problems']
 def test_missing_replay(tmp_path):
  w,a=build(tmp_path);(w/'evidence/callee-supersession-recheck/callee-precondition-discharge-replay.json').unlink();assert v.validate(w,a)['problems']
 def test_duplicate_pinlist_rejected(tmp_path):
