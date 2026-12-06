@@ -1,0 +1,132 @@
+{
+  "arms": {
+    "first-A": {
+      "fixed_counts": {
+        "inconclusive": 4,
+        "proven": 41,
+        "refuted": 8
+      },
+      "risk_rows": 53,
+      "rows": 355,
+      "target_rounds": {
+        "RS03-D01": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "TS02-D05": []
+      },
+      "unique_ids_per_round": true,
+      "verdicts": [
+        "arithmetic-encoding-risk",
+        "clean"
+      ]
+    },
+    "first-B": {
+      "fixed_counts": {
+        "inconclusive": 2,
+        "proven": 33,
+        "refuted": 20
+      },
+      "risk_rows": 55,
+      "rows": 355,
+      "target_rounds": {
+        "RS03-D01": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "TS02-D05": [
+          4
+        ]
+      },
+      "unique_ids_per_round": true,
+      "verdicts": [
+        "arithmetic-encoding-risk",
+        "clean"
+      ]
+    },
+    "rep-A": {
+      "fixed_counts": {
+        "inconclusive": 3,
+        "proven": 43,
+        "refuted": 5
+      },
+      "risk_rows": 51,
+      "rows": 355,
+      "target_rounds": {
+        "RS03-D01": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "TS02-D05": []
+      },
+      "unique_ids_per_round": true,
+      "verdicts": [
+        "arithmetic-encoding-risk",
+        "clean"
+      ]
+    },
+    "rep-B": {
+      "fixed_counts": {
+        "inconclusive": 1,
+        "proven": 31,
+        "refuted": 21
+      },
+      "risk_rows": 53,
+      "rows": 355,
+      "target_rounds": {
+        "RS03-D01": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "TS02-D05": [
+          1,
+          4
+        ]
+      },
+      "unique_ids_per_round": true,
+      "verdicts": [
+        "arithmetic-encoding-risk",
+        "clean"
+      ]
+    }
+  },
+  "boundary": "independent byte and replay-row recomputation only; never implementation correctness, encoding-risk validity, false-alarm quality, guardrail adequacy, approval, productivity, or outcome-quality evidence",
+  "checks": {
+    "a_arms_ts02_absent": true,
+    "all_rows_355": true,
+    "arm_set": true,
+    "doc_digest": true,
+    "first_b_targets_detected": true,
+    "patch_bytes": true,
+    "patch_digest": true,
+    "rep_b_counts_exact": true,
+    "rep_b_targets_detected": true,
+    "replay_bytes": true,
+    "replay_digest": true,
+    "verdicts_total": true
+  },
+  "producer_claim_assessment": {
+    "checker_unevaluated_rows_zero": true,
+    "fixed_inconclusive_rows_present": 10,
+    "note": "fixed=inconclusive is a fixed-side proof outcome, not an unevaluated checker row",
+    "rep_b_claim_consistent": true
+  },
+  "producer_patch": {
+    "bytes": 230647,
+    "merge_commit": "e8f3f282",
+    "sha256": "5ac104e58122faf5eaaf29c2cbd8f8918f6c24a3a59c90998b4aa1cb4f630e46"
+  },
+  "schema": "mumei-audit-consumer-pilot.encoding-risk-recheck/v0"
+}
