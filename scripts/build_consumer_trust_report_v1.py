@@ -27,29 +27,30 @@ def replay_support(replay,join):
  return a.get('reconstruction_reports_committed') is True and a.get('replay_outcome_counts_independently_verifiable') is True
 def final_state(repo,v0):
  chain_pin=pin(repo,Path('metrics/execution-log-chain-recheck/v0.json'));replay_pin=pin(repo,Path('metrics/replay-sidecar-recheck/v0.json'));r7_pin=pin(repo,Path('metrics/round7-byte-import-recheck/v0.json'));chain=load_json(repo,Path(chain_pin['path']));replay=load_json(repo,Path(replay_pin['path']));r7=load_json(repo,Path(r7_pin['path']));chain_valid=artifact_verified(validate_chain(repo,repo/chain_pin['path']));replay_valid=artifact_verified(validate_replay(repo,repo/replay_pin['path']));r7_valid=artifact_verified(validate_r7(repo,repo/r7_pin['path']))
- out=[];resolved=open_gaps=0
+ out=[];resolved=open_gaps=narrowed=insufficient=0
  for link in v0['links_not_established']:
   pair=link.get('artifact_pair') or [];join=link.get('join_id','')
   if pair and pair[0]=='generation-evidence':
    support=['execution-log chain consumer re-check'] + (['round7 byte-import consumer re-check'] if join.startswith('round7-') else [])
-   supported=chain_valid and chain_support(chain,join) and (r7_support(r7,join) if join.startswith('round7-') else True)
+   supported=chain_valid and chain_support(chain,join) and (r7_valid and r7_support(r7,join) if join.startswith('round7-') else True)
    if supported:
     entry={'link_id':link['link_id'],'join_id':join,'link_class':'execution-log causal chain','resolution_state':'resolved_at_posthoc_chain_linkage_level','counts_as_current_gap':False,'supporting_evidence':support,'residual_boundary':'resolution is limited to normalized post-hoc chain-of-custody linkage; it is not original raw execution-log capture, and llm_request_id remains never captured/unrecoverable','remaining_required_evidence':['original capture fields that were never recorded, if a future policy requires original-capture provenance']}
     resolved+=1
    else:
     entry={'link_id':link['link_id'],'join_id':join,'link_class':'execution-log causal chain','resolution_state':'insufficient_support_gap_remains','counts_as_current_gap':True,'supporting_evidence':support,'residual_boundary':'cited supporting artifacts do not independently establish the complete post-hoc chain linkage for this link','remaining_required_evidence':link.get('required_evidence',[])}
-    open_gaps+=1
+    insufficient+=1;open_gaps+=1
   elif pair and pair[0]=='candidates-manifest':
    support=(['replay reconstruction reports consumer re-check'] if join in {'round4-real-v0','round5-real-v0','round6-real-v0'} else ['round7 byte-import consumer re-check'])
    supported=replay_valid and replay_support(replay,join) if join in {'round4-real-v0','round5-real-v0','round6-real-v0'} else (r7_valid and r7_support(r7,join))
    state='narrowed_but_gap_remains' if supported else 'insufficient_support_gap_remains'
-   entry={'link_id':link['link_id'],'join_id':join,'link_class':'exact-executor replay environment','resolution_state':state,'counts_as_current_gap':True,'supporting_evidence':support,'residual_boundary':'replay counts or byte-complete inputs are independently narrowed where cited, but fresh exact-executor re-execution is still not established because complete sidecar bytes, executor bytes, and a digest-pinned invocation environment are absent','remaining_required_evidence':['complete replay sidecar bytes','executor bytes','digest-pinned invocation environment']}
-   open_gaps+=1
+   residual='replay counts or byte-complete inputs are independently narrowed where cited, but fresh exact-executor re-execution is still not established because complete sidecar bytes, executor bytes, and a digest-pinned invocation environment are absent' if supported else 'cited supporting artifacts do not independently establish the claimed replay-count or byte-input narrowing; fresh exact-executor re-execution also remains unestablished'
+   entry={'link_id':link['link_id'],'join_id':join,'link_class':'exact-executor replay environment','resolution_state':state,'counts_as_current_gap':True,'supporting_evidence':support,'residual_boundary':residual,'remaining_required_evidence':['complete replay sidecar bytes','executor bytes','digest-pinned invocation environment']}
+   narrowed+=1 if supported else 0;insufficient+=0 if supported else 1;open_gaps+=1
   else:
    entry={'link_id':link['link_id'],'join_id':join,'link_class':'unclassified','resolution_state':'unclassified_gap','counts_as_current_gap':True,'supporting_evidence':[],'residual_boundary':'unclassified links never silently close','remaining_required_evidence':link.get('required_evidence',[])}
-   open_gaps+=1
+   insufficient+=1;open_gaps+=1
   out.append(entry)
- inv={'original_links_not_established':len(v0['links_not_established']),'resolved_at_posthoc_chain_linkage_level':resolved,'narrowed_but_gap_remains':open_gaps,'current_gap_count':open_gaps,'fully_closed_without_residual_boundary':0}
+ inv={'original_links_not_established':len(v0['links_not_established']),'resolved_at_posthoc_chain_linkage_level':resolved,'narrowed_but_gap_remains':narrowed,'insufficient_support_gap_remains':insufficient,'current_gap_count':open_gaps,'fully_closed_without_residual_boundary':0}
  evidence={'execution_log_chain_recheck':chain_pin,'replay_sidecar_recheck':replay_pin,'round7_byte_import_recheck':r7_pin}
  return out,evidence,inv
 def build(repo=Path('.')):

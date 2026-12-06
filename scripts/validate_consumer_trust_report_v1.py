@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
 from build_consumer_trust_report_v1 import build
 from build_consumer_trust_report import strict
-S='mumei-audit-consumer-pilot.consumer-trust-report/v1';ROOT={'schema','target_scope','source_matrix','independent_recomputation','producer_declaration','not_established','links_not_established','assumed_correspondence_policy','inventory','boundary','links_not_established_final_state','final_state_evidence','final_state_inventory'};FS={'link_id','join_id','link_class','resolution_state','counts_as_current_gap','supporting_evidence','residual_boundary','remaining_required_evidence'};PIN={'path','sha256','byte_count'};INV={'original_links_not_established','resolved_at_posthoc_chain_linkage_level','narrowed_but_gap_remains','current_gap_count','fully_closed_without_residual_boundary'}
+S='mumei-audit-consumer-pilot.consumer-trust-report/v1';ROOT={'schema','target_scope','source_matrix','independent_recomputation','producer_declaration','not_established','links_not_established','assumed_correspondence_policy','inventory','boundary','links_not_established_final_state','final_state_evidence','final_state_inventory'};FS={'link_id','join_id','link_class','resolution_state','counts_as_current_gap','supporting_evidence','residual_boundary','remaining_required_evidence'};PIN={'path','sha256','byte_count'};INV={'original_links_not_established','resolved_at_posthoc_chain_linkage_level','narrowed_but_gap_remains','insufficient_support_gap_remains','current_gap_count','fully_closed_without_residual_boundary'}
 def validate(repo,p):
  pr=[]
  try:d=strict(p)
@@ -21,7 +21,9 @@ def validate(repo,p):
   if not isinstance(x,dict) or set(x)!=PIN:pr.append('final evidence pin exact keys violation '+str(k))
  inv=d.get('final_state_inventory')
  if not isinstance(inv,dict) or set(inv)!=INV:pr.append('final state inventory exact keys violation')
- elif inv.get('original_links_not_established')!=10 or inv.get('resolved_at_posthoc_chain_linkage_level')!=5 or inv.get('current_gap_count')!=5 or inv.get('fully_closed_without_residual_boundary')!=0:pr.append('final state inventory count mismatch')
+ else:
+  xs=d.get('links_not_established_final_state',[]) if isinstance(d.get('links_not_established_final_state'),list) else []
+  if inv.get('original_links_not_established')!=len(xs) or inv.get('current_gap_count')!=sum(1 for x in xs if isinstance(x,dict) and x.get('counts_as_current_gap') is True) or inv.get('fully_closed_without_residual_boundary')!=0:pr.append('final state inventory internal mismatch')
  if 'not original capture' not in d.get('boundary','') or 'never correctness' not in d.get('boundary',''):pr.append('boundary insufficient')
  return {'schema':'mumei-audit-consumer-pilot.consumer-trust-report-v1-validation/v0','outcome':'verified' if not pr else 'not_established','problems':pr,'inventory':e['final_state_inventory'],'boundary':'trust report structural validation only; never correctness or outcome-quality evidence'}
 def main():

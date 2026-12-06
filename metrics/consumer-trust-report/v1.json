@@ -24,6 +24,7 @@
   "final_state_inventory": {
     "current_gap_count": 5,
     "fully_closed_without_residual_boundary": 0,
+    "insufficient_support_gap_remains": 0,
     "narrowed_but_gap_remains": 5,
     "original_links_not_established": 10,
     "resolved_at_posthoc_chain_linkage_level": 5
