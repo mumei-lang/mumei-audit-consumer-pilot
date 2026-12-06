@@ -1,0 +1,75 @@
+{
+  "boundary": "independent byte and row-presence recomputation only; never correctness, adequacy, precision, recall, false-alarm-zero, defect absence, implementation correctness, approval, productivity, or outcome-quality evidence",
+  "inventory": {
+    "archive_bytes_match": true,
+    "archive_sha256_match": true,
+    "internal_entries": 50,
+    "internal_manifest_bytes_match": true,
+    "internal_manifest_sha256_match": true,
+    "internal_mismatches": [],
+    "table_match": true
+  },
+  "producer_patch": {
+    "bytes": 906226,
+    "merge_commit": "444498d8bc43012dff75529777c7685b5204e5ed",
+    "sha256": "9646759ffd70327b398f982dcd530758873a6c62e4ba2e3fb2e67b2384cb4e61"
+  },
+  "rows": {
+    "click": {
+      "added_fingerprints": 0,
+      "after_rows": 159,
+      "after_sha256": "be848cf47d4bdfbb1e1bec25d0d4dd5f2531cfec215c6acaa219b81340f9bfa0",
+      "before_rows": 159,
+      "before_sha256": "be848cf47d4bdfbb1e1bec25d0d4dd5f2531cfec215c6acaa219b81340f9bfa0",
+      "extraction_full": true,
+      "removed_fingerprints": 0,
+      "spec_extraction_gap_delta": 0,
+      "verification_status_transitions": 0
+    },
+    "dateutil": {
+      "added_fingerprints": 0,
+      "after_rows": 332,
+      "after_sha256": "8ef00b4831c5829ed52c5dac869ad3667e4e6f84b72b54d7a85d7470934559ab",
+      "before_rows": 332,
+      "before_sha256": "8ef00b4831c5829ed52c5dac869ad3667e4e6f84b72b54d7a85d7470934559ab",
+      "extraction_full": true,
+      "removed_fingerprints": 0,
+      "spec_extraction_gap_delta": 0,
+      "verification_status_transitions": 0
+    },
+    "packaging": {
+      "added_fingerprints": 0,
+      "after_rows": 190,
+      "after_sha256": "9cc4d47d42f9a886d87e47f7c860e5c1b42c35774449be7d0cfba256967f3d8d",
+      "before_rows": 190,
+      "before_sha256": "9cc4d47d42f9a886d87e47f7c860e5c1b42c35774449be7d0cfba256967f3d8d",
+      "extraction_full": true,
+      "removed_fingerprints": 0,
+      "spec_extraction_gap_delta": 0,
+      "verification_status_transitions": 0
+    },
+    "requests": {
+      "added_fingerprints": 0,
+      "after_rows": 134,
+      "after_sha256": "a0a52b8893d47074ad731e7667b52c4e4bb309e0e6d640afff413c4eff45f0b7",
+      "before_rows": 134,
+      "before_sha256": "a0a52b8893d47074ad731e7667b52c4e4bb309e0e6d640afff413c4eff45f0b7",
+      "extraction_full": true,
+      "removed_fingerprints": 0,
+      "spec_extraction_gap_delta": 0,
+      "verification_status_transitions": 0
+    },
+    "urllib3": {
+      "added_fingerprints": 0,
+      "after_rows": 167,
+      "after_sha256": "6912d5e1c09f94fab125fb790740a163072299f54ea9f402b3cb1cb56dd7150f",
+      "before_rows": 167,
+      "before_sha256": "6912d5e1c09f94fab125fb790740a163072299f54ea9f402b3cb1cb56dd7150f",
+      "extraction_full": true,
+      "removed_fingerprints": 0,
+      "spec_extraction_gap_delta": 0,
+      "verification_status_transitions": 0
+    }
+  },
+  "schema": "mumei-audit-consumer-pilot.precondition-txorigin-recheck/v0"
+}
