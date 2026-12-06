@@ -1,0 +1,295 @@
+diff --git a/docs/analysis/2026-12-06-machine-tv-sib-addressing-negative-control.md b/docs/analysis/2026-12-06-machine-tv-sib-addressing-negative-control.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..935781195fce45299f51ad845b145c56da139dc7
+--- /dev/null
++++ b/docs/analysis/2026-12-06-machine-tv-sib-addressing-negative-control.md
+@@ -0,0 +1,88 @@
++# Machine-TV SIB fallback: exact addresses and negative controls
++
++This v0.7.4 readiness check extends the addressing evidence from #1653.
++It does not change the lifter, instruction admission, or evidence schema.
++
++## What was checked
++
++The symbolic reference selects a qword from the input memory observed at
++function entry, at `base + index * scale + displacement` modulo 2^64.
++It computes the scale as a left shift by a literal selected for each fixture,
++without using the lifter's operand parser or effective-address calculation.
++The positive tests check the destination against this reference for all
++symbolic register values, including wraparound. Scale and displacement
++are fixed in each fixture, not symbolic.
++
++The nine fixtures cover scale 1/2/4 on the array pointer, scale 1/2/4/8 on
++a different base (with the array pointer in the index slot), R12 as an
++index, destinations that overwrite a base or index, and the largest
++qword-aligned positive signed disp32 (2,147,483,640).
++
++The negative test uses the same four non-array-base instructions as the
++exact-address test. It checks 14 candidate misreadings for SAT: ignoring
++the index or displacement at all four scales, and ignoring scale or
++swapping base/index at scales 2/4/8. Each query asks whether the value actually
++lifted can differ from the entry-memory value at the wrong address.
++These are distinguishability witnesses, not observations of lifter
++defects. Dropping scale or swapping base and index at scale 1 cannot
++produce an address counterexample; likewise dropping a zero displacement
++cannot change the address. The SAT displacement controls use nonzero
++displacements (8, 16, or 2,147,483,640).
++
++## Rejected and unreachable shapes
++
++The 37 rejection fixtures check the complete lift returns
++`OutsideProfile("unsupported_instruction")`, not just that the
++input-memory parser declines the operand.
++
++| Fixtures | Boundary |
++| --- | --- |
++| Array and non-array bases, scales 1/2/4/8 | Misaligned displacement 4, aligned negative displacement -8, or RSP as index |
++| Both base kinds | Scale 0, 3, or 16 |
++| Additional input-memory shapes | No base; 32-bit base/index; RSP destination; store; MOVL/MOVB loads; memory-source ADDQ |
++
++Scale 0/3/16 and an explicit RSP index cannot originate as those SIB
++forms in real instruction bytes; they are synthetic rejection sentinels.
++R12 is not RSP and is tested positively. The test does not characterize
++RSP **as base**, which can route to the separate stack model. Existing
++scale-8 array-element, fail-closed, and base-binding checks from #1653
++remain in the suite; no code path is made newly reachable here.
++
++These tests use synthetic instruction records. They do not establish
++decoder correctness, real-memory alignment or alias safety, caller-memory
++effects, or Machine-TV coverage for PY02-D05.
++
++## Reproduce and verify the evidence
++
++```sh
++export LLVM_SYS_170_PREFIX=/usr/lib/llvm-17
++export LIBCLANG_PATH=/usr/lib/x86_64-linux-gnu
++cargo fmt --all -- --check
++cargo clippy --all-targets -- -D warnings
++cargo test -p mumei-emit-llvm --lib machine_tv
++```
++
++The x86-64 test run ended with `261 passed; 0 failed`. Raw log SHA-256
++(before filtering output for display):
++
++| Artifact | SHA-256 |
++| --- | --- |
++| Machine-TV test output | `338a1a8579538dcec2a2ca31eed5f17dd8f51ff8dc76b3b4868d89b61c2121f7` |
++| Clippy output | `3c6d0912aa82923c63c154beecc6b5339e51783aab66e1427384c528725d8cdd` |
++
++For the squash merge, the runbook input is
++`patch_digest_input = git diff --binary --full-index <merge>^1 <merge>`.
++The merge does not yet exist; the pins below cover the test commits
++and the complete reviewed test-only patch. A pin of the full patch
++including this document must be recorded outside the patch itself.
++
++For the two individual commits, use
++`git diff --binary --full-index <commit>^1 <commit>`. For the reviewed
++test-only patch, use
++`git diff --binary --full-index fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3 c178a98d73474be3e1c3e93d00d259457b9cc577 -- mumei-emit-llvm/src/machine_tv_cpu_differential.rs`.
++
++| Scope | SHA-256 of raw patch | Bytes | Git blob SHA of raw patch |
++| --- | --- | ---: | --- |
++| Initial tests (`2e382fee1ce3c242c8954fd773c71259cc5e9935`) | `38dc16551b2d480bd9b39b0b181a382da51473414bf350a79f580069dc71d038` | 8328 | `e6a3f14c7091f33b4561f8180a12b7be1b3a5202` |
++| Review fix (`c178a98d73474be3e1c3e93d00d259457b9cc577`) | `c8c746011f51561e9a9b86f043823d875ec49d6d9b310792ab27baf8da2f4e05` | 1564 | `6805e7f6009d86be08cac55189becd142088d5a2` |
++| Complete reviewed test-only patch | `3f11950e168e771ea16bb64f3c99b6d9642c252276e855a4bb7dcf2204a7e7c3` | 8391 | `9c3641a60294c6aa458a77bb417befb615e5370a` |
+diff --git a/mumei-emit-llvm/src/machine_tv_cpu_differential.rs b/mumei-emit-llvm/src/machine_tv_cpu_differential.rs
+index d03452ec022146e58b135ed3aee4e18735a123bf..18e6c83a588c8f218f99a2ce4f9e148d6d8d7293 100644
+--- a/mumei-emit-llvm/src/machine_tv_cpu_differential.rs
++++ b/mumei-emit-llvm/src/machine_tv_cpu_differential.rs
+@@ -27,6 +27,7 @@ struct Snapshot {
+ pub(super) struct Probe<'ctx> {
+     input: Snapshot,
+     symbolic_registers: Option<Vec<BV<'ctx>>>,
++    initial_input_memory: Option<Array<'ctx>>,
+     end: usize,
+     local_at: Option<usize>,
+     flags_before: Option<FlagState<'ctx>>,
+@@ -68,6 +69,7 @@ impl<'ctx> Probe<'ctx> {
+         Self {
+             input: Snapshot::default(),
+             symbolic_registers: Some(symbolic_registers),
++            initial_input_memory: None,
+             end,
+             local_at: None,
+             flags_before: None,
+@@ -93,6 +95,10 @@ impl<'ctx> Probe<'ctx> {
+     }
+ 
+     pub(super) fn observe(&mut self, index: usize, state: &MachineState<'ctx>) {
++        if index == 0 && self.symbolic_registers.is_some() {
++            self.initial_input_memory
++                .get_or_insert_with(|| state.input_memory.clone());
++        }
+         if index == 1 {
+             assert!(self.flags_before.replace(state.flags.clone()).is_none());
+         }
+@@ -273,6 +279,7 @@ fn lift_case<'ctx>(
+     let mut probe = Probe {
+         input,
+         symbolic_registers: None,
++        initial_input_memory: None,
+         end,
+         local_at: local.then_some(end - 1),
+         flags_before: None,
+@@ -2150,6 +2157,7 @@ fn prove_jcc_two_path_form(
+     let mut probe = Probe {
+         input: Snapshot::default(),
+         symbolic_registers: Some(inputs.clone()),
++        initial_input_memory: None,
+         end: usize::MAX,
+         local_at: None,
+         flags_before: None,
+@@ -2412,6 +2420,16 @@ fn lift_symbolic_array_sequence<'ctx>(
+     assembly: &[&str],
+     context: &'ctx Context,
+ ) -> (MachineState<'ctx>, Array<'ctx>, Vec<BV<'ctx>>) {
++    let (probe, store) = lift_symbolic_array_probe(assembly, context);
++    let state = probe.final_state.expect("sequence reaches retq");
++    let initial = probe.symbolic_registers.expect("symbolic pilot seeds");
++    (state, store, initial)
++}
++
++fn lift_symbolic_array_probe<'ctx>(
++    assembly: &[&str],
++    context: &'ctx Context,
++) -> (Probe<'ctx>, Array<'ctx>) {
+     let model = array_fixture_model(context);
+     let instructions = instructions(assembly);
+     let end = instructions.len() - 1;
+@@ -2428,10 +2446,8 @@ fn lift_symbolic_array_sequence<'ctx>(
+     assert_eq!(lifted.paths.len(), 1);
+     let path = lifted.paths.pop().unwrap();
+     assert!(path.path_conditions.is_empty());
+-    let state = probe.final_state.expect("sequence reaches retq");
+-    let initial = probe.symbolic_registers.expect("symbolic pilot seeds");
+     let (_, store) = model.array_params[0].as_ref().expect("array fixture");
+-    (state, store.clone(), initial)
++    (probe, store.clone())
+ }
+ 
+ /// The byte-scaling proof the array-parameter binding depends on: a machine
+@@ -2834,6 +2850,124 @@ fn sib_fallback_reads_at_distinct_addresses_are_independent() {
+     );
+ }
+ 
++#[test]
++fn sib_fallback_reads_match_exact_wrapping_byte_addresses() {
++    let context = Context::new(&Config::new());
++    for (assembly, base, index, scale_shift, displacement, destination) in [
++        ("movq (%rsi,%rcx,1), %rax", 6, 1, 0, 0, 0),
++        ("movq 8(%rsi,%rcx,2), %rax", 6, 1, 1, 8, 0),
++        ("movq 16(%rsi,%rcx,4), %rax", 6, 1, 2, 16, 0),
++        ("movq 8(%r8,%rsi,1), %rax", 8, 6, 0, 8, 0),
++        ("movq 8(%r8,%rsi,2), %rax", 8, 6, 1, 8, 0),
++        ("movq 16(%r8,%rsi,4), %rax", 8, 6, 2, 16, 0),
++        ("movq 2147483640(%r8,%rsi,8), %rax", 8, 6, 3, 2147483640, 0),
++        ("movq 16(%r8,%r12,4), %r8", 8, 12, 2, 16, 8),
++        ("movq 16(%r8,%rcx,8), %rcx", 8, 1, 3, 16, 1),
++    ] {
++        let (probe, _) = lift_symbolic_array_probe(&[assembly], &context);
++        let state = probe.final_state.expect("fallback load reaches retq");
++        assert!(state.used_input_memory, "{assembly}");
++        let registers = probe.symbolic_registers.expect("symbolic pilot seeds");
++        let memory = probe.initial_input_memory.expect("entry input memory");
++        let scaled_index = registers[index].bvshl(&BV::from_u64(&context, scale_shift, 64));
++        let address = BV::from_u64(&context, displacement, 64)
++            .bvadd(&registers[base])
++            .bvadd(&scaled_index);
++        let expected = memory.select(&address).as_bv().expect("qword cell");
++        assert_proved_equal(&context, &state.registers[destination], &expected, assembly);
++    }
++}
++
++#[test]
++fn sib_fallback_wrong_byte_addresses_have_counterexamples() {
++    let context = Context::new(&Config::new());
++    for (scale, scale_shift, displacement) in [(1, 0, 8), (2, 1, 8), (4, 2, 16), (8, 3, 2147483640)]
++    {
++        let assembly = format!("movq {displacement}(%r8,%rsi,{scale}), %rax");
++        let (probe, _) = lift_symbolic_array_probe(&[&assembly], &context);
++        let state = probe.final_state.expect("fallback load reaches retq");
++        let registers = probe.symbolic_registers.expect("symbolic pilot seeds");
++        let memory = probe.initial_input_memory.expect("entry input memory");
++        let base = &registers[8];
++        let index = &registers[6];
++        let displacement = BV::from_u64(&context, displacement, 64);
++        let shift = BV::from_u64(&context, scale_shift, 64);
++        let scaled_index = index.bvshl(&shift);
++        let swapped = index.bvadd(&base.bvshl(&shift)).bvadd(&displacement);
++        let unscaled = base.bvadd(index).bvadd(&displacement);
++        let mut wrong_addresses = vec![
++            ("index ignored", base.bvadd(&displacement)),
++            ("displacement ignored", base.bvadd(&scaled_index)),
++        ];
++        if scale == 1 {
++            assert_proved_equal(
++                &context,
++                &unscaled,
++                &swapped,
++                "scale-1 swap is indistinguishable",
++            );
++        } else {
++            wrong_addresses.extend([
++                ("scale ignored", unscaled),
++                ("base and index swapped", swapped),
++            ]);
++        }
++        for (mistake, address) in wrong_addresses {
++            let wrong_value = memory.select(&address).as_bv().expect("qword cell");
++            let solver = Solver::new(&context);
++            solver.assert(&state.registers[0]._eq(&wrong_value).not());
++            assert_eq!(solver.check(), SatResult::Sat, "{assembly}: {mistake}");
++        }
++    }
++}
++
++#[test]
++fn sib_fallback_outside_profile_shapes_still_reject() {
++    let context = Context::new(&Config::new());
++    let model = array_fixture_model(&context);
++    let mut rejected = Vec::new();
++    for (base, index) in [("%rsi", "%rcx"), ("%r8", "%rsi")] {
++        for scale in [1, 2, 4, 8] {
++            rejected.extend([
++                format!("movq 4({base},{index},{scale}), %rax"),
++                format!("movq -8({base},{index},{scale}), %rax"),
++                format!("movq 8({base},%rsp,{scale}), %rax"),
++            ]);
++        }
++        for scale in [0, 3, 16] {
++            rejected.push(format!("movq 8({base},{index},{scale}), %rax"));
++        }
++    }
++    rejected.extend(
++        [
++            "movq 8(,%rcx,4), %rax",
++            "movq 8(%esi,%ecx,4), %rax",
++            "movq 8(%rsi,%rcx,4), %rsp",
++            "movq %rax, 8(%rsi,%rcx,4)",
++            "movl 8(%rsi,%rcx,4), %eax",
++            "movb 8(%r8,%rsi,8), %al",
++            "addq 8(%r8,%rsi,8), %rax",
++        ]
++        .map(str::to_owned),
++    );
++    for assembly in rejected {
++        let instructions = instructions(&[&assembly]);
++        let failure = lift(
++            &instructions,
++            instructions.len() as u64,
++            &model,
++            &BTreeMap::new(),
++            &context,
++        )
++        .err();
++        assert_eq!(
++            failure,
++            Some(FunctionOutcome::OutsideProfile("unsupported_instruction")),
++            "{assembly}",
++        );
++    }
++}
++
+ /// Base-confusion control: the array pointer register appearing in the
+ /// *index* position does not bind the read to the array — the base
+ /// register is what carries the pointer. `%rcx` is not the array base, so

@@ -1,0 +1,322 @@
+diff --git a/docs/MACHINE_TV_INDEPENDENT_SEMANTICS.md b/docs/MACHINE_TV_INDEPENDENT_SEMANTICS.md
+index 8dd2185d1b2e2e0a793b74d95be6f86e480c7e56..9b6ba959625eaa1e32719f8f27aac9e33ec8a526 100644
+--- a/docs/MACHINE_TV_INDEPENDENT_SEMANTICS.md
++++ b/docs/MACHINE_TV_INDEPENDENT_SEMANTICS.md
+@@ -16,11 +16,12 @@ the form or a consumer that needs an unmodeled flag.
+ 
+ An additional [LLVM 17 real-byte replay](analysis/2026-12-06-machine-tv-real-byte-decode-replay.md)
+ checks representative decoded records in all five families below. It
+-does not rerun the symbolic proof for each decoded sequence. In particular,
+-the synthetic scale-1 SIB proofs use an explicit `,1`, which the
+-production decoder omits. In the compiled scale-1 fixture the decoded
+-record is rejected by the lifter; the explicit-scale synthetic record
+-is admitted. The two evidence scopes are not interchangeable.
++does not rerun the symbolic proof for each decoded sequence.
++A [separate scale-1 replay](analysis/2026-12-06-machine-tv-scale-one-sib-normalization.md)
++proves the compiled fixture's load agrees with an independently written
++byte-address reference and with the explicit `,1` spelling. LLVM's
++two-field indexed operand is interpreted as scale 1 under the same
++input-memory restrictions.
+ 
+ | Family | Proved | Finite-observed (selected additional forms) | Unmodeled | Rejected (examples) |
+ | --- | --- | --- | --- | --- |
+@@ -127,7 +128,8 @@ The read-only input-memory path supports these operand shapes:
+ - index (optional): a 64-bit register other than `%rsp` — the unextended
+   SIB index field value for RSP denotes *no index* (with REX.X set, the
+   same field encodes R12);
+-- scale: one of 1, 2, 4, 8 — the only encodable values;
++- scale: one of 1, 2, 4, 8 — the only encodable values; LLVM's
++  `disp(%base,%index)` prints scale 1 without its field;
+ - array binding: for indexed forms, scale 8 *and* a base term identical to
+   the array-parameter pointer term; non-indexed forms over that same
+   pointer term bind by constant element index `displacement/8`. Everything
+diff --git a/docs/analysis/2026-12-06-machine-tv-real-byte-decode-replay.md b/docs/analysis/2026-12-06-machine-tv-real-byte-decode-replay.md
+index 8f7bc273f7bc38addd4b40bd4ae18108cc7756dd..56d6bcf4bc94de31c642cfec8b8860838295c731 100644
+--- a/docs/analysis/2026-12-06-machine-tv-real-byte-decode-replay.md
++++ b/docs/analysis/2026-12-06-machine-tv-real-byte-decode-replay.md
+@@ -1,5 +1,11 @@
+ # Machine-TV real-byte decode replay
+ 
++**Follow-up:** The original mismatch and run below are historical.
++[Scale-1 normalization](2026-12-06-machine-tv-scale-one-sib-normalization.md)
++now makes the pinned compiled load lift with the same semantics as its
++explicit-scale record. The raw artifacts and pins below remain those
++of the original replay.
++
+ This v0.7.4 readiness check connects selected synthetic records from
+ [#1688](https://github.com/mumei-lang/mumei/pull/1688) and
+ [#1689](https://github.com/mumei-lang/mumei/pull/1689) to the production
+diff --git a/docs/analysis/2026-12-06-machine-tv-scale-one-sib-normalization.md b/docs/analysis/2026-12-06-machine-tv-scale-one-sib-normalization.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..7a90683841c67beb33f60a37a5ee79592164bdd6
+--- /dev/null
++++ b/docs/analysis/2026-12-06-machine-tv-scale-one-sib-normalization.md
+@@ -0,0 +1,57 @@
++# Machine-TV scale-1 SIB spelling normalization
++
++The [real-byte replay](2026-12-06-machine-tv-real-byte-decode-replay.md)
++found that LLVM 17 prints the compiled bytes `48 8b 04 37 c3` as
++`movq (%rdi,%rsi), %rax; retq` without the encoded scale 1. The
++read-only input-memory parser now maps exactly two address fields to
++the same parsed operand as an explicit `,1`. The decoder's output,
++profile constraints, memory model and evidence schema are unchanged.
++
++The two spellings share displacement, base, index and width checks.
++An empty base or index, a dangling or additional comma, an invalid
++scale, RSP as base or index, a 32-bit base or index, and negative or
++unaligned displacement still reject. Existing base-only and explicit
++scales keep their previous paths. The native-bundle Machine-TV lane can
++now lift real bytes that already had an admitted explicit equivalent.
++This affects Machine-TV replay verdicts, but not the cached source
++verifier: the native-bundle lane reads object bytes and uses a fixed
++profile without the project verification cache. Neither a
++`VERIFIER_POLICY_VERSION` bump nor a cache-policy-guard waiver applies.
++
++The production decode-to-lift test shares symbolic entry registers
++and equates entry memory for the two spellings. Z3 refutes a difference
++from `select(mem, rdi + rsi)` in wrapping 64-bit arithmetic, and refutes
++a difference between spellings under satisfiable shared inputs.
++Dropping the index yields SAT. The generated scale-8 sibling still
++lifts. The matrix tests 15 equivalent operand pairs and 21 rejected
++operands, including both spellings where applicable. It does not
++establish caller bounds or alias safety, nor change PY02-D05.
++
++## Reproduce
++
++```sh
++export LLVM_SYS_170_PREFIX=/usr/lib/llvm-17
++export LIBCLANG_PATH=/usr/lib/x86_64-linux-gnu
++cargo fmt --all -- --check
++cargo clippy --all-targets -- -D warnings
++cargo test -p mumei-emit-llvm --lib machine_tv
++cargo test --test test_native_bundle array_parameter_
++```
++
++## Raw evidence
++
++| Artifact | SHA-256 |
++| --- | --- |
++| Machine-TV lib test output (273 passed) | `1ac12223111ad9f116063554957cc93a92241022ccb866b55a30264410883af7` |
++| Native bundle array-parameter test output (6 passed) | `0eb9fafef58865595341ec46b47c43905b86c832619124c67dd72fe8ceeb9270` |
++| Clippy output | `987120162f75d4312ee5eba31440436507da1e9c810aaa22379bdf231e7477e5` |
++| Pinned LLVM scale-1 compiler-generated code bytes | `5b5df3869dc46308f50d1e7e38d497e143bb3c001c77de00c6aed51aed2b6189` |
++
++The original [#1692](https://github.com/mumei-lang/mumei/pull/1692)
++squash merge is `3bf0bccc0ab34eead6cda8c9753c9acc6a082a14`.
++`patch_digest_input = git diff --binary --full-index <merge>^1 <merge>`.
++
++| Scope | SHA-256 of raw patch | Bytes | Git blob SHA |
++| --- | --- | ---: | --- |
++| #1692 squash merge | `9ba2981712f48b25933d75759c99f26dbfd8443cbedc06f69d68a92964c68126` | 19816 | `b8c26649d42eb8a9d8d42d0605b79fbae362a53c` |
++| Normalization implementation and replay tests, commit `32cbbf0e` | `aab96a36974eb26ea355311af0cf1b065cb3096a05e57ac021ef407e70314ff8` | 11528 | `2b761f1b6bc41139b35d37a0c9b3e29e2445bba2` |
+diff --git a/mumei-emit-llvm/src/machine_tv.rs b/mumei-emit-llvm/src/machine_tv.rs
+index 1b1c1ba24917dedb4004ccfc2f1a039f77c8ea23..03c20a31e593e66d005ba763153b933b7268ef54 100644
+--- a/mumei-emit-llvm/src/machine_tv.rs
++++ b/mumei-emit-llvm/src/machine_tv.rs
+@@ -4318,7 +4318,8 @@ fn allocated_frame_memory_offset<'ctx>(
+ /// One parsed input-memory operand: non-negative aligned constant
+ /// displacement off any 64-bit base register except `%rsp` (which the frame
+ /// memory model owns), plus an optional scaled index register in the
+-/// architectural `displacement(%base,%index,scale)` form. Negative
++/// architectural `displacement(%base,%index,scale)` form. The LLVM
++/// spelling with only base and index denotes scale 1. Negative
+ /// displacements, `%rsp` bases, `%rsp` indexes, scales outside {1,2,4,8} and
+ /// 32-bit registers return `None` so they keep their existing rejections.
+ struct InputMemoryOperand {
+@@ -4351,13 +4352,17 @@ fn parse_input_memory_operand(operand: &str) -> Option<InputMemoryOperand> {
+         .collect::<Vec<_>>();
+     let (base_text, index) = match address_parts.as_slice() {
+         [base] => (*base, None),
+-        [base, index, scale] => {
++        [base, index, scale @ ..] => {
+             let (index_register, width) = parse_register(index)?;
+             if width != 64 || index_register == 4 {
+                 return None;
+             }
+-            let scale = match scale.parse::<u64>().ok()? {
+-                scale @ (1 | 2 | 4 | 8) => scale,
++            let scale = match scale {
++                [] => 1,
++                [scale] => match scale.parse::<u64>().ok()? {
++                    scale @ (1 | 2 | 4 | 8) => scale,
++                    _ => return None,
++                },
+                 _ => return None,
+             };
+             (*base, Some((index_register, scale)))
+diff --git a/mumei-emit-llvm/src/machine_tv_cpu_differential.rs b/mumei-emit-llvm/src/machine_tv_cpu_differential.rs
+index 407a30f9ef4353bc20824aff77253b8b7ddee25b..dccb06c97d5c29467c10de9861a50c4ff230b097 100644
+--- a/mumei-emit-llvm/src/machine_tv_cpu_differential.rs
++++ b/mumei-emit-llvm/src/machine_tv_cpu_differential.rs
+@@ -310,13 +310,33 @@ fn real_byte_decode_replay_matches_scalar_and_sib_records() {
+ }
+ 
+ #[test]
+-fn real_byte_decode_replay_pins_codegen_scale_one_mismatch() {
++fn real_byte_decode_replay_matches_independent_scale_one_semantics() {
++    fn lift_probe<'ctx>(
++        instructions: &[Instruction],
++        function_size: u64,
++        model: &PureI64Body<'ctx>,
++        context: &'ctx Context,
++        probe: &mut Probe<'ctx>,
++    ) {
++        let lifted = lift_inner(
++            instructions,
++            function_size,
++            model,
++            &BTreeMap::new(),
++            context,
++            Some(probe),
++        )
++        .expect("decoded load is admitted");
++        assert_eq!(lifted.paths.len(), 1);
++        assert!(lifted.paths[0].path_conditions.is_empty());
++    }
++
+     let [_, scale_eight, scale_one] = decode_replay_sections();
+     let context = Context::new(&Config::new());
+-    let model = array_fixture_model(&context);
+-    for (bytes, expected, ret_offset, admitted) in [
+-        (&scale_eight, "16(%rdi,%rsi,8), %rax", 5, true),
+-        (&scale_one, "(%rdi,%rsi), %rax", 4, false),
++    let suite = Suite::new(&context, ReturnClass::I64);
++    for (bytes, expected, ret_offset, is_scale_one) in [
++        (&scale_eight, "16(%rdi,%rsi,8), %rax", 5, false),
++        (&scale_one, "(%rdi,%rsi), %rax", 4, true),
+     ] {
+         let decoded = disassemble(bytes, 0x2000).expect("decode generated load");
+         let [load, ret] = decoded.as_slice() else {
+@@ -325,35 +345,111 @@ fn real_byte_decode_replay_pins_codegen_scale_one_mismatch() {
+         assert_eq!((load.offset, load.mnemonic.as_str()), (0, "movq"));
+         assert_eq!(load.operands, expected);
+         assert_eq!((ret.offset, ret.mnemonic.as_str()), (ret_offset, "retq"));
+-        let lifted = lift(
++        let mut probe = Probe::symbolic(1, &context);
++        lift_probe(
+             &decoded,
+             bytes.len() as u64,
+-            &model,
+-            &BTreeMap::new(),
++            &suite.model,
+             &context,
++            &mut probe,
+         );
+-        if admitted {
+-            assert!(lifted.is_ok(), "explicitly decoded scale 8 is admitted");
+-        } else {
+-            assert_eq!(
+-                lifted.err(),
+-                Some(FunctionOutcome::OutsideProfile("unsupported_instruction"))
++        let state = probe.final_state.unwrap();
++        assert!(state.used_input_memory);
++        if !is_scale_one {
++            continue;
++        }
++        let registers = probe.symbolic_registers.unwrap();
++        let memory = probe.initial_input_memory.unwrap();
++        let expected = memory
++            .select(&registers[7].bvadd(&registers[6]))
++            .as_bv()
++            .unwrap();
++        assert_proved_equal(
++            &context,
++            &state.registers[0],
++            &expected,
++            "real-byte scale 1",
++        );
++
++        let wrong = memory.select(&registers[7]).as_bv().unwrap();
++        let solver = Solver::new(&context);
++        solver.assert(&state.registers[0]._eq(&wrong).not());
++        assert_eq!(solver.check(), SatResult::Sat, "dropping the index");
++
++        let mut explicit = decoded;
++        explicit[0].operands = "(%rdi,%rsi,1), %rax".into();
++        let mut explicit_probe = Probe::symbolic(1, &context);
++        explicit_probe.symbolic_registers = Some(registers);
++        lift_probe(
++            &explicit,
++            bytes.len() as u64,
++            &suite.model,
++            &context,
++            &mut explicit_probe,
++        );
++        let explicit_memory = explicit_probe.initial_input_memory.unwrap();
++        let explicit_value = &explicit_probe.final_state.unwrap().registers[0];
++        let solver = Solver::new(&context);
++        solver.assert(&memory._eq(&explicit_memory));
++        assert_eq!(solver.check(), SatResult::Sat, "shared entry memory");
++        solver.assert(&state.registers[0]._eq(explicit_value).not());
++        assert_eq!(
++            solver.check(),
++            SatResult::Unsat,
++            "explicit scale equivalence"
++        );
++    }
++}
++
++#[test]
++fn omitted_sib_scale_only_normalizes_existing_scale_one_operands() {
++    let context = Context::new(&Config::new());
++    let model = array_fixture_model(&context);
++    for disp in ["", "0", "8", "0x10", "2147483640"] {
++        for (base, index) in [("%rdi", "%rsi"), ("%rsi", "%rcx"), ("%r8", "%r12")] {
++            let (omitted, explicit) = (
++                format!("{disp}({base},{index})"),
++                format!("{disp}({base},{index},1)"),
+             );
+-            let mut explicit_scale = decoded;
+-            explicit_scale[0].operands = "(%rdi,%rsi,1), %rax".into();
+-            assert!(
+-                lift(
+-                    &explicit_scale,
+-                    bytes.len() as u64,
+-                    &model,
+-                    &BTreeMap::new(),
+-                    &context,
+-                )
+-                .is_ok(),
+-                "the explicit-scale synthetic record is admitted"
++            let a = parse_input_memory_operand(&omitted).expect(&omitted);
++            let b = parse_input_memory_operand(&explicit).expect(&explicit);
++            assert_eq!(
++                (a.displacement, a.base, a.index),
++                (b.displacement, b.base, b.index)
+             );
+         }
+     }
++    for operand in [
++        "(,%rcx)",
++        "(,%rcx,1)",
++        "(%rsi,)",
++        "(%rsi,,1)",
++        "(%rsi,%rcx,)",
++        "(%rsi,%rcx,1,1)",
++        "(%rsi,%rcx,0)",
++        "(%rsi,%rcx,3)",
++        "(%rsi,%rcx,16)",
++        "(%rsi,%rsp)",
++        "(%rsi,%rsp,1)",
++        "(%rsp,%rsi)",
++        "(%rsp,%rsi,1)",
++        "(%esi,%rcx)",
++        "(%esi,%rcx,1)",
++        "(%rsi,%ecx)",
++        "(%rsi,%ecx,1)",
++        "4(%rsi,%rcx)",
++        "4(%rsi,%rcx,1)",
++        "-8(%rsi,%rcx)",
++        "-8(%rsi,%rcx,1)",
++    ] {
++        assert!(parse_input_memory_operand(operand).is_none(), "{operand}");
++        let code = instructions(&[&format!("movq {operand}, %rax")]);
++        assert_eq!(
++            lift(&code, code.len() as u64, &model, &BTreeMap::new(), &context).err(),
++            Some(FunctionOutcome::OutsideProfile("unsupported_instruction")),
++            "{operand}"
++        );
++    }
+ }
+ 
+ fn lift_case<'ctx>(

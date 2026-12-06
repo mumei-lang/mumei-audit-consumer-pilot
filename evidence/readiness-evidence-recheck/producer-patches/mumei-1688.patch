@@ -1,0 +1,665 @@
+diff --git a/docs/MACHINE_TV_INDEPENDENT_SEMANTICS.md b/docs/MACHINE_TV_INDEPENDENT_SEMANTICS.md
+index 131cab72d21c05af237d176f390b70cc179acb63..488fb74b60a6d7f2bddfa1dcaf6e366b92892e1e 100644
+--- a/docs/MACHINE_TV_INDEPENDENT_SEMANTICS.md
++++ b/docs/MACHINE_TV_INDEPENDENT_SEMANTICS.md
+@@ -7,6 +7,21 @@ This pilot is separate evidence from the Machine-TV CPU differential tests.
+ 
+ ## Current proved slice
+ 
++Coverage is per form and observable, not per mnemonic. **Proved** means
++Z3 refuted a difference between the lift and a separately written reference
++for the stated symbolic inputs. **Finite-observed** means a hardware sample
++or concrete fixture, not a symbolic proof. **Unmodeled** means the lifter
++does not represent the observable. **Rejected** means the profile rejects
++the form or a consumer that needs an unmodeled flag.
++
++| Family | Proved | Finite-observed (selected additional forms) | Unmodeled | Rejected (examples) |
++| --- | --- | --- | --- | --- |
++| Integer ALU | q/l register add/sub, logical ops, inc/dec, neg/not; selected imm/reg forms; ADC/SBB q register and $-1 after cmp/add; IMUL q/l register low result, q three-operand $-3, one-operand IMULq/MULq width and product-half wiring | register DIV/IDIV on nontrapping samples; selected additional immediates and stack-source ALU | multiplication/division flags; inc/dec carry propagation | adcl, mismatched sbbq source width, three-operand imull, divide traps |
++| Flag consumers | CMP/TEST→SETcc (suffixes by width below); selected CMP/TEST→Jcc; register `cmovll` and `cmovbq` | additional conditions sampled in CPU fixtures | integer parity and auxiliary flags; shift condition state when both zero and nonzero counts are feasible | integer SETP, ADC after INC, SBB after IMUL, branch/set consumers that need unsupported flags |
++| Width conversion | register MOVZBL/MOVSBL/MOVZBQ/MOVSBQ; CLTD/CQTO accumulator sign and high-register result | CLTD/CQTO also run against the CPU | — | memory source for byte extensions; destination width mismatch |
++| Shift | SHL/SHR/SAR l/q: implicit 1, selected immediates, symbolic CL register result; ZF for implicit/nonzero immediate counts and preserved CF for masked-zero immediates; SHLD/SHRD q and aliases: register results with selected immediates and symbolic CL | selected SARq/SHLDq CPU cases | CF/OF and other non-ZF flags after nonzero shifts; mixed-count shift flags | non-CL variable count, narrower double shifts, SETB after nonzero shift, SETE after unguarded CL shift |
++| SIB input memory | scale-8 array element selection and coherence; SAT counterexamples to output equality with the array store or a different fallback address (not exact fallback-address proofs) | selected codegen/admission fixtures | caller-memory writes, overlap and byte-granular aliasing | misaligned/negative displacement, non-encodable scale, RSP index, input stores and width-variant input loads |
++
+ Instruction forms (AT&T source, destination order):
+ 
+ - `addq %rsi, %rdi`
+@@ -25,11 +40,12 @@ independently written bitwise AND (test), plus the property that no register
+ is written. cmp does not materialize CF/OF/SF/ZF in this flag model, so those
+ bits are excluded rather than proved.
+ 
+-The flag-consumption side is proved end to end through setcc chains:
+-`cmpq`/`cmpl`/`testq`/`testl` followed by `set<cc> %al` for the twelve
+-signed/unsigned/zero/sign condition suffixes (cmp) and the zero/sign
+-suffixes (test). The independent reference derives each condition from the
+-architectural flags — difference sign bit, subtraction overflow and unsigned
++The flag-consumption side is proved end to end through setcc chains.
++`cmpb`/`cmpq` cover e/ne/s/ns/l/ge/le/g/b/ae/be/a, and `cmpl` covers l/le.
++`testb`/`testq` cover e/ne/s/ns, and `testl` covers e. The byte forms test
++both register sources and the immediate `$-1`. The independent reference
++derives each condition from the architectural flags — difference sign bit,
++subtraction overflow and unsigned
+ borrow — while the lifter shortcuts signed comparisons straight to `bvslt`/
+ `bvult`, so agreement is a genuine two's-complement theorem. The byte-write
+ semantics (`%al` preserves the upper 56 bits of `%rax`) are part of the
+@@ -48,18 +64,21 @@ Shift forms are proved for `shlq`/`shll`/`shrq`/`shrl`/`sarq`/`sarl` with
+ the architectural count-masking rule as the independent content: immediate
+ counts including wrap-around values (65&63=1, 33&31=1), the `%cl` variable
+ count quantified over the full 0..=255 range of the byte (masking equality
+-over the wrap region), count-mask-zero leaving both value and flags
+-untouched, and arithmetic-right-shift sign replication. CF/OF for shifts
+-are unmodeled by the lifter and excluded; the proved flag item is the
+-zero-flag result value. Width-conversion forms `movzbq`/`movsbq` are proved with
+-the extension rules as independent content (upper bits always zero;
+-bit 8 replicating source bit 7). `negq` is proved for result and overflow
+-(overflow exactly at two's complement INT_MIN); `notq` is proved through
+-the arithmetic formulation of complement (subtraction from all-ones).
+-Multiplication result forms `imulq`/`imull` are proved for the destination
+-wiring (truncated product, 32-bit zero-extending write); multiplication
+-flags are unmodeled by the lifter — x86 CF/OF for imul depend on the upper
+-product half, which the lifter does not represent — and are excluded.
++over the wrap region) and arithmetic-right-shift sign replication. A
++masked-zero count preserves the operand-width value and incoming carry;
++32-bit writes still clear the destination's upper half. For implicit and
++nonzero immediate counts, ZF is proved and CF/OF are unmodeled. The
++width-conversion references distinguish sign extension to 32 bits followed
++by a zero-extending write from sign extension to 64 bits, and distinguish
++CLTD's EAX sign from CQTO's RAX sign.
++`negq` and `negl` prove result and overflow at the signed minimum; the 32-bit
++form also proves carry for nonzero inputs. `notq`/`notl` use subtraction from
++all-ones as the independent complement, and the `notl` chain checks that
++an incoming carry survives. For one-operand IMULq/MULq, the reference uses
++the same Z3 bit-vector multiply primitive, but independently specifies the
++operand extensions and compares the combined RDX:RAX result to the full
++product. This checks the lifter's wiring, not an independent multiplication
++algorithm. Multiplication flags remain unmodeled.
+ 
+ Immediate forms are proved for the ALU family with small-magnitude
+ constants: `addq/addl/subq/subl` (positive, negative and large-positive
+@@ -86,9 +105,9 @@ by a standalone modular-ring distributivity theorem (byte-address composition
+ equals element-index composition in wrapping arithmetic, no division
+ involved), quantified over the fully symbolic index register including the
+ wrap-around region. Register-materialized constant indexes are proved
+-interchangeable with constant-displacement forms, and non-8 scales are proved
+-disconnected from array contents (they fall back to free input memory because
+-they are not element-aligned for every index value — the safe direction).
++interchangeable with constant-displacement forms. Non-8 scales fall back
++to free input memory, and the negative controls show that these reads can
++differ from array elements.
+ 
+ ## Admitted SIB forms inventory
+ 
+@@ -107,13 +126,13 @@ fail-closed `unsupported_instruction`:
+   pointer term bind by constant element index `displacement/8`. Everything
+   else — non-8 scales, other base registers —
+   reads the free byte-indexed input memory, disconnected from array
+-  contents (the safe direction: divergence can only degrade the comparison
+-  to `Different`, never to a wrong acceptance).
++  contents. The fallback controls do not establish the exact effective
++  address for each scale or soundness of a general memory model.
+ 
+ ## Negative controls
+ 
+-The `sib_*` tests pin both directions of the boundary, so the positive
+-proofs cannot be vacuous and the admission boundary cannot silently widen:
++The `sib_*` tests pin selected rejection boundaries and demonstrate that
++the positive comparison can distinguish specific wrong references:
+ 
+ - *misaligned displacement is fail-closed* — `movq 4(%rsi,%rcx,8)` and
+   sibling forms reject rather than truncate the element index. This is the
+@@ -127,9 +146,10 @@ proofs cannot be vacuous and the admission boundary cannot silently widen:
+   `select(index + 16)`. If the division or scaling were wrong, the
+   positive equalities would not be theorems and these inequalities would
+   lose their models;
+-- *byte-memory fallback is not confused with array contents* — scale
+-  1/2/4 reads are independent of the array store, and two fallback reads
+-  at distinct byte addresses are independent of each other;
++- *byte-memory fallback is not forced equal to array contents* — scale
++  1/2/4 each have a SAT witness where the fallback read differs from an
++  array element, and the two tested scale-4 reads at distinct byte
++  addresses have a SAT witness where they differ;
+ - *base confusion is impossible by construction* — the array pointer in
+   the *index* position does not bind the array (the base register carries
+   the pointer);
+@@ -140,35 +160,25 @@ proofs cannot be vacuous and the admission boundary cannot silently widen:
+   conservative direction). Widening the binding beyond term identity would
+   need aliasing analysis the lifter does not have.
+ 
+-Excluded honestly — probe-inventoried lifter profile boundaries: `movl`/
+-`movb` memory forms, indexed or unaligned or overlapping accesses,
+-positive displacements and memory-source ALU/cmp forms are all outside the
+-lifter profile (fail-closed `unsupported_instruction`). The unaligned/
+-overlap rejection is semantically meaningful: the lifter's aligned-qword
+-memory model cannot represent byte-granular aliasing, so it rejects rather
+-than mis-modeling. Width-variant and memory-source-arithmetic forms stay
+-unproved for the same reason. **Downstream impact**: array-parameter
+-acceptance in machine-TV is in place for read-only element reads — constant
+-and scaled-index addressing over the array pointer register, with the
+-element-indexed store binding proved above. Element writes, byte-granular
+-scales and multi-array modules remain outside the profile by design.
++The read-only input-memory subset rejects unaligned displacements,
++width-variant loads, stores and input-memory-source ALU/cmp forms.
++These restrictions are not a ban on positive displacements or indexed
++`movq` loads, and do not describe the separate stack-memory subset.
++Machine-TV admits constant and scale-8 indexed element reads over an
++array pointer; other admitted scales use fallback memory, not the array
++store. Element writes, general byte-granular aliasing and multi-array
++modules remain outside the array model.
+ 
+ **Array memory modeling go/no-go evidence** (mumei#1652): the admitted SIB
+ forms are now pinned by independent semantics in both directions — positive
+ composition proofs and negative controls against scale/displacement/base
+-misreadings. What this establishes for the go/no-go decision: the lifter's
+-admission boundary is exact (fail-closed at misalignment, negative
+-displacement, unencodable forms) and the array binding is sound but
+-syntactic. The remaining gaps a caller-memory modeling decision must still
+-weigh: (a) the syntactic base binding means any value-equal recomputation
+-of the pointer — common in real codegen — silently degrades to `Different`
+-(safe but incomplete); (b) element *writes* to arrays are entirely outside
+-the profile, so any function mutating its array input is unverifiable by
+-machine-TV today; (c) Gap B of PY02-D05 (`sum` quantifier admission) still
+-blocks the array bench fixtures upstream of the lifter entirely. None of
+-these is a soundness hole; all are completeness ceilings. The evidence here
+-supports proceeding with caller-memory modeling scoping, not with widening
+-the admission boundary.
++misreadings. The tests pin rejection of specific misaligned, negative and
++non-encodable forms, and the syntactic array-base binding for the tested
++loads. A recomputed value-equal pointer can lose that binding and fall
++back to free memory. Element writes remain outside the profile, and Gap B
++of PY02-D05 (`sum` quantifier admission) still blocks upstream of the
++lifter. This evidence supports scoping caller-memory modeling, not widening
++admission or claiming alias safety beyond the tested subset.
+ 
+ **Resolved boundary divergence**: the lifter originally parsed immediate
+ text as a full-width literal where the x86-64 encoding sign-extends imm32
+diff --git a/docs/analysis/2026-12-06-machine-tv-independent-semantics-coverage.md b/docs/analysis/2026-12-06-machine-tv-independent-semantics-coverage.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..607975834a194e896f58bc7c9f25704eb2475c01
+--- /dev/null
++++ b/docs/analysis/2026-12-06-machine-tv-independent-semantics-coverage.md
+@@ -0,0 +1,58 @@
++# Machine-TV admitted scalar forms: independent semantics coverage
++
++This v0.7.4 readiness pilot compares the existing lifter against separate
++architectural expressions over symbolic inputs. It adds no instruction
++admission and does not change the evidence schema. Tests use synthetic
++instruction records; they do not prove decoding from object bytes, full
++instruction-state equivalence, or equivalent behavior for every x86-64
++form. See the [form and observable inventory](../MACHINE_TV_INDEPENDENT_SEMANTICS.md#current-proved-slice).
++
++The new checks cover carry/borrow including sign-extended immediates, byte
++comparison and flag consumers, 32-bit destination writes, implicit
++accumulator conversions, register multiplication, and immediate/implicit/
++CL count handling for shifts. Wrong references that drop the incoming
++carry, omit the CL mask, or use incorrect upper bits have satisfiable
++counterexamples. These are test sensitivity controls, not benchmark
++defects or measurements.
++
++## Cases that cannot reach a completed lift
++
++| Reason | Tested cases |
++| --- | --- |
++| `unsupported_instruction` | `adcl`, 32-bit source with `sbbq`, `%dl` as a shift count, 32-bit `shrdl`, three-operand `imull`, 64-bit destination spelled with `movsbl`, and explicit operands on `cltd` |
++| `unsupported_flags` | Integer parity after byte CMP; carry after a nonzero shift; ZF after a symbolic CL shift when zero and nonzero counts are both possible; carry/borrow input after INC or IMUL |
++| Existing SIB rejections (not widened here) | Negative or non-qword-aligned displacement, RSP index, unencodable scale, input-memory writes, and width-variant input loads |
++
++The immediate IMUL spelling with two textual operands is not counted as a
++decoded form. LLVM 17 prints both destination-as-source encodings with three
++operands: `6b ff fd` as `imull $-3, %edi, %edi` (rejected), and
++`48 6b ff fd` as `imulq $-3, %rdi, %rdi` (admitted). The lifter-only
++two-operand shorthand is not used for the new coverage claim.
++
++Quotient/remainder results and selected stack-source ALU forms have finite
++CPU observations, not independent symbolic proofs. Memory fallback address
++agreement for every non-8 SIB scale and caller-memory modeling are separate
++work. Neither an unmodeled flag nor a rejected form is counted as proved.
++
++## Reproduce
++
++```sh
++export LLVM_SYS_170_PREFIX=/usr/lib/llvm-17
++export LIBCLANG_PATH=/usr/lib/x86_64-linux-gnu
++cargo fmt --all -- --check
++cargo clippy --all-targets -- -D warnings
++cargo test -p mumei-emit-llvm --lib machine_tv
++```
++
++The CPU/differential and symbolic pilot module is enabled on x86-64 test
++builds. A symbolic check expects UNSAT for a proposed difference; a
++wrong-reference control expects SAT.
++
++## Prior evidence pins
++
++`patch_digest_input = git diff --binary --full-index <merge>^1 <merge>`
++
++| PR | Merge | SHA-256 of raw patch bytes | Bytes | Git blob SHA of raw patch bytes |
++| --- | --- | --- | ---: | --- |
++| [#1653](https://github.com/mumei-lang/mumei/pull/1653) | `6411d4d2916b4e8319b62fe3f1bcf733a3070e41` | `0ae0c56f49361ee16bc391317ab3986db596ed60cb759ffab4c27a86f6c26994` | 18010 | `01f301404f4b5545e11c1970e6d44322c5784b8f` |
++| [#1655](https://github.com/mumei-lang/mumei/pull/1655) | `20eb7e64f0a6d97e51cdb2f0ca559bad44f1bc39` | `4a74e724745643ca8f9b063a5d81eb74829926d05223354ad9837d0f5af6798b` | 13961 | `4464d44ba9e63836ee251b07fdcf84e8c0a3f0cf` |
+diff --git a/mumei-emit-llvm/src/machine_tv_cpu_differential.rs b/mumei-emit-llvm/src/machine_tv_cpu_differential.rs
+index 134c8c1e131287673f8f7ecb795e993ee0be13e0..d03452ec022146e58b135ed3aee4e18735a123bf 100644
+--- a/mumei-emit-llvm/src/machine_tv_cpu_differential.rs
++++ b/mumei-emit-llvm/src/machine_tv_cpu_differential.rs
+@@ -3303,6 +3303,422 @@ fn imull_form_matches_independent_reference_semantics() {
+     );
+ }
+ 
++#[test]
++fn scalar_pilot_carry_and_borrow_forms_match_independent_reference() {
++    let context = Context::new(&Config::new());
++    for (producer, compare) in [("cmpq %r8, %r9", true), ("addq %r8, %r9", false)] {
++        for (assembly, immediate, subtract) in [
++            ("adcq %rsi, %rdi", None, false),
++            ("sbbq %rsi, %rdi", None, true),
++            ("adcq $-1, %rdi", Some(-1), false),
++            ("sbbq $-1, %rdi", Some(-1), true),
++        ] {
++            let (state, initial) = lift_symbolic_sequence(&[producer, assembly], &context);
++            let incoming = if compare {
++                initial[9].bvult(&initial[8])
++            } else {
++                addition_reference(&context, &initial[9], &initial[8], 64).1
++            };
++            let left = &initial[7];
++            let right =
++                immediate.map_or_else(|| initial[6].clone(), |n| BV::from_i64(&context, n, 64));
++            let one = BV::from_u64(&context, 1, 1);
++            let bit = incoming.ite(&one, &BV::from_u64(&context, 0, 1));
++            let zero = BV::from_u64(&context, 0, 64);
++            let lhs = left.zero_ext(1);
++            let rhs = right.zero_ext(1).bvadd(&bit.zero_ext(64));
++            let wide = if subtract {
++                lhs.bvsub(&rhs)
++            } else {
++                lhs.bvadd(&rhs)
++            };
++            let expected = wide.extract(63, 0);
++            let left_sign = left.extract(63, 63);
++            let same_input_sign = left_sign._eq(&right.extract(63, 63));
++            let overflow = Bool::and(
++                &context,
++                &[
++                    &if subtract {
++                        same_input_sign.not()
++                    } else {
++                        same_input_sign
++                    },
++                    &left_sign._eq(&expected.extract(63, 63)).not(),
++                ],
++            );
++            let (value, carry, actual_overflow) = arithmetic_flags(&state, 64);
++            assert_proved_equal(&context, &state.registers[7], &expected, assembly);
++            assert_proved_equal(&context, &value, &expected, assembly);
++            assert_proved_bool_equal(&context, &carry, &wide.extract(64, 64)._eq(&one), assembly);
++            assert_proved_bool_equal(&context, &actual_overflow, &overflow, assembly);
++
++            let without_carry = if subtract {
++                left.bvsub(&right)
++            } else {
++                left.bvadd(&right)
++            };
++            let solver = Solver::new(&context);
++            solver.assert(&incoming);
++            solver.assert(&left._eq(&zero));
++            solver.assert(&state.registers[7]._eq(&without_carry).not());
++            assert_eq!(
++                solver.check(),
++                SatResult::Sat,
++                "{assembly}: ignored carry/borrow"
++            );
++        }
++    }
++}
++
++#[test]
++fn scalar_pilot_negl_and_notl_zero_extend_and_respect_flags() {
++    let context = Context::new(&Config::new());
++    let (state, initial) = lift_symbolic_sequence(&["negl %edi"], &context);
++    let operand = initial[7].extract(31, 0);
++    let zero = BV::from_u64(&context, 0, 32);
++    let ones = BV::from_u64(&context, u64::from(u32::MAX), 32);
++    let twos_complement = operand.bvxor(&ones).bvadd(&BV::from_u64(&context, 1, 32));
++    let (value, carry, overflow) = arithmetic_flags(&state, 32);
++    assert_proved_equal(
++        &context,
++        &state.registers[7],
++        &twos_complement.zero_ext(32),
++        "negl write",
++    );
++    assert_proved_equal(&context, &value, &twos_complement, "negl flag result");
++    assert_proved_bool_equal(&context, &carry, &operand._eq(&zero).not(), "negl CF");
++    assert_proved_bool_equal(
++        &context,
++        &overflow,
++        &operand._eq(&BV::from_u64(&context, 1 << 31, 32)),
++        "negl OF",
++    );
++
++    let (state, initial) = lift_symbolic_sequence(&["notl %edi", "setb %al"], &context);
++    let expected = ones.bvsub(&initial[7].extract(31, 0)).zero_ext(32);
++    assert_proved_equal(&context, &state.registers[7], &expected, "notl write");
++    // The sequence helper seeds flags with cmpq %rdi, %rcx.
++    let carry = initial[1].bvult(&initial[7]);
++    let byte = carry.ite(&BV::from_u64(&context, 1, 8), &BV::from_u64(&context, 0, 8));
++    assert_proved_equal(
++        &context,
++        &state.registers[0],
++        &initial[0].extract(63, 8).concat(&byte),
++        "notl preserves CF",
++    );
++}
++
++#[test]
++fn scalar_pilot_byte_comparisons_match_independent_reference() {
++    let context = Context::new(&Config::new());
++    for (assembly, is_cmp, immediate) in [
++        ("cmpb %sil, %dil", true, false),
++        ("testb %sil, %dil", false, false),
++        ("cmpb $-1, %dil", true, true),
++        ("testb $-1, %dil", false, true),
++    ] {
++        let (state, initial) = lift_symbolic_sequence(&[assembly], &context);
++        // CMP/TEST must leave both operands untouched.
++        for register in [6, 7] {
++            assert_proved_equal(
++                &context,
++                &state.registers[register],
++                &initial[register],
++                assembly,
++            );
++        }
++        let suffixes: &[_] = if is_cmp {
++            &[
++                "e", "ne", "s", "ns", "l", "ge", "le", "g", "b", "ae", "be", "a",
++            ]
++        } else {
++            &["e", "ne", "s", "ns"]
++        };
++        for suffix in suffixes {
++            let setcc = format!("set{suffix} %al");
++            let (state, initial) = lift_symbolic_sequence(&[assembly, &setcc], &context);
++            let left = initial[7].extract(7, 0);
++            let right = if immediate {
++                BV::from_u64(&context, 255, 8)
++            } else {
++                initial[6].extract(7, 0)
++            };
++            let expected = if is_cmp {
++                cmp_condition_reference(&context, &left, &right, 8, suffix)
++            } else {
++                test_condition_reference(&context, &left, &right, 8, suffix)
++            };
++            let byte = expected.ite(&BV::from_u64(&context, 1, 8), &BV::from_u64(&context, 0, 8));
++            assert_proved_equal(
++                &context,
++                &state.registers[0],
++                &initial[0].extract(63, 8).concat(&byte),
++                &format!("{assembly}; {setcc}"),
++            );
++        }
++    }
++}
++
++#[test]
++fn scalar_pilot_conditional_moves_match_independent_reference() {
++    let context = Context::new(&Config::new());
++    for (producer, suffix, assembly, width) in [
++        ("cmpq %rsi, %rdi", "b", "cmovbq %r8, %rax", 64),
++        ("cmpl %esi, %edi", "l", "cmovll %r8d, %eax", 32),
++    ] {
++        let (state, initial) = lift_symbolic_sequence(&[producer, assembly], &context);
++        let left = initial[7].extract(width - 1, 0);
++        let right = initial[6].extract(width - 1, 0);
++        let condition = cmp_condition_reference(&context, &left, &right, width, suffix);
++        let from = initial[8].extract(width - 1, 0).zero_ext(64 - width);
++        let old = initial[0].extract(width - 1, 0).zero_ext(64 - width);
++        assert_proved_equal(
++            &context,
++            &state.registers[0],
++            &condition.ite(&from, &old),
++            assembly,
++        );
++    }
++}
++
++#[test]
++fn scalar_pilot_register_multiply_forms_match_independent_reference() {
++    let context = Context::new(&Config::new());
++    for (assembly, signed) in [("imulq %rsi", true), ("mulq %rsi", false)] {
++        let (state, initial) = lift_symbolic_sequence(&[assembly], &context);
++        let lhs = if signed {
++            initial[0].sign_ext(64)
++        } else {
++            initial[0].zero_ext(64)
++        };
++        let rhs = if signed {
++            initial[6].sign_ext(64)
++        } else {
++            initial[6].zero_ext(64)
++        };
++        assert_proved_equal(
++            &context,
++            &state.registers[2].concat(&state.registers[0]),
++            &lhs.bvmul(&rhs),
++            assembly,
++        );
++        assert!(matches!(state.flags, FlagState::Unknown), "{assembly}");
++    }
++    for (assembly, register) in [("imulq $-3, %rdi, %rdi", 7), ("imulq $-3, %rsi, %rdi", 6)] {
++        let (state, initial) = lift_symbolic_sequence(&[assembly], &context);
++        let operand = &initial[register];
++        let triple = operand.bvadd(operand).bvadd(operand);
++        assert_proved_equal(&context, &state.registers[7], &triple.bvneg(), assembly);
++        assert!(matches!(state.flags, FlagState::Unknown), "{assembly}");
++    }
++}
++
++#[test]
++fn scalar_pilot_width_conversions_match_independent_reference() {
++    let context = Context::new(&Config::new());
++    for (assembly, signed) in [("movzbl %dil, %eax", false), ("movsbl %dil, %eax", true)] {
++        let (state, initial) = lift_symbolic_sequence(&[assembly], &context);
++        let byte = initial[7].extract(7, 0);
++        let expected = if signed {
++            byte.sign_ext(24)
++        } else {
++            byte.zero_ext(24)
++        }
++        .zero_ext(32);
++        assert_proved_equal(&context, &state.registers[0], &expected, assembly);
++        let solver = Solver::new(&context);
++        let incorrect = if signed {
++            byte.sign_ext(56)
++        } else {
++            initial[0].extract(63, 32).concat(&expected.extract(31, 0))
++        };
++        solver.assert(&state.registers[0]._eq(&incorrect).not());
++        assert_eq!(
++            solver.check(),
++            SatResult::Sat,
++            "{assembly}: incorrect upper bits"
++        );
++    }
++    for (assembly, width) in [("cltd", 32), ("cqto", 64)] {
++        let (state, initial) = lift_symbolic_sequence(&[assembly], &context);
++        let accumulator = initial[0].extract(width - 1, 0);
++        let high = accumulator.sign_ext(width).extract(2 * width - 1, width);
++        assert_proved_equal(
++            &context,
++            &state.registers[2],
++            &high.zero_ext(64 - width),
++            assembly,
++        );
++        assert_proved_equal(
++            &context,
++            &state.registers[0],
++            &initial[0],
++            "sign conversion preserves RAX",
++        );
++    }
++}
++
++#[test]
++fn scalar_pilot_single_shifts_match_independent_reference() {
++    let context = Context::new(&Config::new());
++    for (mnemonic, destination, width) in [
++        ("shll", "%edi", 32),
++        ("shrl", "%edi", 32),
++        ("sarl", "%edi", 32),
++        ("shlq", "%rdi", 64),
++        ("shrq", "%rdi", 64),
++        ("sarq", "%rdi", 64),
++    ] {
++        for (operands, known_count) in [
++            (destination.to_string(), Some(1)),
++            (format!("${}, {destination}", width + 3), Some(3)),
++            (format!("${width}, {destination}"), Some(0)),
++            (format!("%cl, {destination}"), None),
++        ] {
++            let assembly = format!("{mnemonic} {operands}");
++            let (state, initial) = lift_symbolic_sequence(&[&assembly], &context);
++            let masked_bits = if width == 64 { 6 } else { 5 };
++            let count = known_count.map_or_else(
++                || {
++                    initial[1]
++                        .extract(masked_bits - 1, 0)
++                        .zero_ext(width - masked_bits)
++                },
++                |n| BV::from_u64(&context, n, width),
++            );
++            let operand = initial[7].extract(width - 1, 0);
++            let shift = |count| {
++                if mnemonic.starts_with("shl") {
++                    operand.bvshl(count)
++                } else if mnemonic.starts_with("sar") {
++                    operand.bvashr(count)
++                } else {
++                    operand.bvlshr(count)
++                }
++            };
++            let shifted = shift(&count);
++            assert_proved_equal(
++                &context,
++                &state.registers[7],
++                &shifted.zero_ext(64 - width),
++                &assembly,
++            );
++            match known_count {
++                None => assert!(
++                    matches!(state.flags, FlagState::Unknown),
++                    "{assembly}: mixed zero/nonzero counts"
++                ),
++                Some(0) => {
++                    let carry = condition_for_flags(&state.flags, "b", &context)
++                        .expect("masked-zero shift preserves CF");
++                    assert_proved_bool_equal(
++                        &context,
++                        &carry,
++                        &initial[1].bvult(&initial[7]),
++                        &assembly,
++                    );
++                }
++                Some(_) => {
++                    let zero = condition_for_flags(&state.flags, "e", &context)
++                        .expect("nonzero shift models ZF");
++                    assert_proved_bool_equal(
++                        &context,
++                        &zero,
++                        &shifted._eq(&BV::from_u64(&context, 0, width)),
++                        &assembly,
++                    );
++                }
++            }
++            if known_count.is_none() {
++                let wrong_count = initial[1].extract(7, 0).zero_ext(width - 8);
++                let unmasked = shift(&wrong_count);
++                let solver = Solver::new(&context);
++                solver.assert(&initial[1].extract(7, 0)._eq(&BV::from_u64(
++                    &context,
++                    u64::from(width) + 1,
++                    8,
++                )));
++                solver.assert(&state.registers[7]._eq(&unmasked.zero_ext(64 - width)).not());
++                assert_eq!(solver.check(), SatResult::Sat, "{assembly}: unmasked count");
++            }
++        }
++    }
++}
++
++#[test]
++fn scalar_pilot_double_shifts_match_independent_reference() {
++    let context = Context::new(&Config::new());
++    for (mnemonic, left) in [
++        ("shldq", true),
++        ("shld", true),
++        ("shrdq", false),
++        ("shrd", false),
++    ] {
++        for (count, known_count) in [("$64", Some(0)), ("$65", Some(1)), ("%cl", None)] {
++            let assembly = format!("{mnemonic} {count}, %rsi, %rdi");
++            let (state, initial) = lift_symbolic_sequence(&[&assembly], &context);
++            let count = known_count.map_or_else(
++                || initial[1].extract(5, 0).zero_ext(58),
++                |n| BV::from_u64(&context, n, 64),
++            );
++            let complement = BV::from_u64(&context, 64, 64).bvsub(&count);
++            let (shifted, fill) = if left {
++                (initial[7].bvshl(&count), initial[6].bvlshr(&complement))
++            } else {
++                (initial[7].bvlshr(&count), initial[6].bvshl(&complement))
++            };
++            let expected = shifted.bvor(&fill);
++            assert_proved_equal(&context, &state.registers[7], &expected, &assembly);
++            assert_proved_equal(
++                &context,
++                &state.registers[6],
++                &initial[6],
++                "double shift preserves source",
++            );
++        }
++    }
++}
++
++#[test]
++fn scalar_pilot_rejects_unmodeled_forms_and_flag_consumers() {
++    let context = Context::new(&Config::new());
++    let suite = Suite::new(&context, ReturnClass::I64);
++    for (assembly, why) in [
++        (&["adcl %esi, %edi"][..], "unsupported_instruction"),
++        (&["sbbq %esi, %rdi"][..], "unsupported_instruction"),
++        (&["shrl %dl, %edi"][..], "unsupported_instruction"),
++        (&["shrdl %cl, %esi, %edi"][..], "unsupported_instruction"),
++        (&["imull $-3, %esi, %edi"][..], "unsupported_instruction"),
++        (&["imull $-3, %edi, %edi"][..], "unsupported_instruction"),
++        (&["movsbl %dil, %rax"][..], "unsupported_instruction"),
++        (&["cltd %eax"][..], "unsupported_instruction"),
++        (&["cmpb %sil, %dil", "setp %al"][..], "unsupported_flags"),
++        (&["shrl $1, %edi", "setb %al"][..], "unsupported_flags"),
++        (&["sarl %cl, %edi", "sete %al"][..], "unsupported_flags"),
++        (&["incl %edi", "adcq %rsi, %rdi"][..], "unsupported_flags"),
++        (
++            &["imulq %rsi, %rdi", "sbbq %rsi, %rdi"][..],
++            "unsupported_flags",
++        ),
++    ] {
++        let instructions = instructions(assembly);
++        let mut probe = Probe::symbolic(instructions.len() - 1, &context);
++        let result = lift_inner(
++            &instructions,
++            instructions.len() as u64,
++            &suite.model,
++            &BTreeMap::new(),
++            &context,
++            Some(&mut probe),
++        );
++        assert!(
++            matches!(result, Err(FunctionOutcome::OutsideProfile(reason)) if reason == why),
++            "{assembly:?}: expected OutsideProfile({why}), got {:?}",
++            result.err()
++        );
++    }
++}
++
+ /// Formal pilot for one instruction against a separately written reference
+ /// transition. Unlike the CPU differential tests above, this quantifies over
+ /// every 64-bit input bit-vector in Z3 instead of sampling a CPU run.

@@ -1,0 +1,324 @@
+diff --git a/docs/analysis/2026-12-06-machine-tv-byte-alias-oracle.md b/docs/analysis/2026-12-06-machine-tv-byte-alias-oracle.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2b9efc3004cd783e656911ee8db1d8d9a953f048
+--- /dev/null
++++ b/docs/analysis/2026-12-06-machine-tv-byte-alias-oracle.md
+@@ -0,0 +1,75 @@
++# Machine-TV byte alias oracle
++
++This v0.7.4 readiness experiment implements part of the
++[caller-memory design in #1693](2026-12-06-machine-tv-caller-memory-design.md).
++The oracle is test-only. Neither the validator nor the admitted
++instruction, memory, or contract profile changes.
++
++## Reference
++
++The oracle enumerates the byte positions of each small span using
++wrapping 64-bit addition. Two spans overlap exactly when they share
++a byte position; a zero-byte span shares no positions. A sparse map
++stores concrete bytes, with zero as the chosen default for these
++fixtures. Reads and writes of up to eight bytes use little-endian
++composition. Writes update only enumerated bytes; later writes win
++where they overlap. The reference uses neither the production SIB
++parser nor its Z3 qword/element arrays.
++
++The tests cover empty spans and writes, exact aliases, adjacent
++spans, partial overlap, mixed widths, crossing the highest byte
++address, write order, and untouched neighbor bytes. An empty result
++or a wrapped address does not authorize any actual pointer access.
++
++## Comparison with the current lifter
++
++The comparison lifts synthetic instructions against the existing
++array fixture, constrains selected entry registers and copies oracle
++read values into the corresponding model cells. The reference itself
++is concrete; solver results characterize only the pinned pre-states
++and the constraints stated below.
++
++| Case | Byte oracle | Production model in the test |
++| --- | --- | --- |
++| Disjoint aligned array elements 0 and 1 | Adjacent qwords can differ and read their seeded bytes. | Under a satisfiable shared pre-state, a difference from either expected read is UNSAT. |
++| Array element indices 0 and 2^61 | At scale 8 they map to exactly the same bytes modulo 2^64. | The element keys remain distinct; unequal values are SAT without a caller bound excluding the wrapped index. |
++| Distinct fallback expressions with equal byte starts | Both reads observe exactly the same bytes. | Under a satisfiable shared pre-state, a difference from the seeded cell is UNSAT. |
++| Fallback starts four bytes apart, with the first qword wrapping | The high four bytes of the first read equal the low four of the second read. | Separate qword keys need not share those bytes; an overlap mismatch is SAT. |
++
++The two SAT mismatch witnesses describe limitations of the reduced
++models, not incorrect acceptance of an in-bounds program. The
++comparison does not assert that the wrapped or overlapping access
++would be a valid caller access. Production still rejects input
++stores and selected width-variant memory loads; the test-only byte
++store is not a caller-visible write or effect-frame implementation.
++
++## Remaining gates
++
++The reference supplies overlap and read/write controls for a bounded
++concrete slice. It does not connect wrapped offsets to a valid ABI
++object, prove caller bounds or an effect frame, or align loop and
++bounded `sum` semantics. Those prerequisites are still missing.
++PY02-D05 remains principled non-acceptance; this report does not
++reopen that decision.
++
++## Reproduce and pin
++
++```sh
++export LLVM_SYS_170_PREFIX=/usr/lib/llvm-17
++export LIBCLANG_PATH=/usr/lib/x86_64-linux-gnu
++cargo fmt --all -- --check
++cargo clippy --all-targets -- -D warnings
++cargo test -p mumei-emit-llvm --lib machine_tv
++```
++
++| Raw output | SHA-256 |
++| --- | --- |
++| Clippy | `ab548eb18c48dd78853dc2af7387972c1a76f8c73dd11c4721496b1797cd3424` |
++| Machine-TV lib tests (276 passed, including four oracle tests) | `c57e3664600bf8ed953694d4b3bc9c81edcacb61f9daa0ca41647c67ef921a6f` |
++
++`patch_digest_input = git diff --binary --full-index <merge>^1 <merge>`
++
++| Scope | Commit | SHA-256 of raw patch | Bytes | Git blob SHA |
++| --- | --- | --- | ---: | --- |
++| #1693 squash merge | `e1db39bc3b1f5b5205b3a8cf7b04896c77543f85` | `62f3b46f8abe52a1178e7c41e1a8f8330e61c9818d6302f96675bf6363ac7532` | 6012 | `2f8834826912bfde7cd737dd7fc91c32d4046826` |
++| Oracle and comparison tests | `e1d2a968` | `a646bfbe276d057141c04bba6578ecc5e5dc7fbafd2f2f37eede2053cbbdb0af` | 8039 | `b0bbc43774ce58c69eea345ef0291ae42824c722` |
+diff --git a/docs/analysis/2026-12-06-machine-tv-caller-memory-design.md b/docs/analysis/2026-12-06-machine-tv-caller-memory-design.md
+index fa29ca46498034e4312521514d4a5a3144adcf3c..e005a32ce3c403fe0a9542c1d2343fc08de26ba9 100644
+--- a/docs/analysis/2026-12-06-machine-tv-caller-memory-design.md
++++ b/docs/analysis/2026-12-06-machine-tv-caller-memory-design.md
+@@ -25,6 +25,14 @@ accepted instruction or contract.
+ | Write effect frame | Define the pre/post observable caller memory, the writable subrange and access order. Compare the proposed transition with an independent byte-store oracle and establish the frame: at every address outside the allowed range, the post-state equals the pre-state. A bounded explicit buffer may be enumerated; preservation outside it needs a by-construction argument, not samples. Check store-then-load, repeated writes and overlap, and reject out-of-frame writes even if their final value would not change. | A source-level effect specification, proof of the frame and a replay that catches wrong store width, order and address. The current lifter rejects input-memory stores. |
+ | Bounded loop and `sum(k, ...)` | Justify a shared finite cap from a discharged precondition or checked guard. Compare the lifted loop and a bounded aggregate against a separately written finite fold, including empty range, last in-range iteration, over-cap rejection and the exact overflow semantics from source to machine. Reject an unproved cap or unmodeled obligation. No unbounded or recursive encoding and no omission of aggregate clauses. | Independent loop and fold evidence for the same bounded slice, including off-by-one, skipped-term and Int/BV divergence controls. Passing source verification is not proof of bundle or Machine-TV admission. |
+ 
++The [test-only byte alias oracle](2026-12-06-machine-tv-byte-alias-oracle.md)
++now provides concrete byte wrap, overlap, mixed-width and write-order
++controls, and compares selected cases with the production read-only
++models. This is partial evidence for the alias gate. It does not
++discharge caller range or ABI checks, establish a source-visible write
++frame, or supply bounded loop and fold evidence. PY02-D05 remains
++principled non-acceptance.
++
+ Real-byte decoder replay is a separate prerequisite, not a replacement
+ for any gate. Use the same pinned target, compiler inputs and bytes when
+ mapping the selected fixture to its decoded access width and address
+diff --git a/mumei-emit-llvm/src/machine_tv_byte_alias_oracle.rs b/mumei-emit-llvm/src/machine_tv_byte_alias_oracle.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..853ad38a4bd7460826c7844132125d191d1bd363
+--- /dev/null
++++ b/mumei-emit-llvm/src/machine_tv_byte_alias_oracle.rs
+@@ -0,0 +1,204 @@
++use super::{lift_symbolic_array_probe, Ast, Bool, Config, Context, SatResult, Solver, BV};
++use std::collections::BTreeMap;
++
++#[derive(Clone, Copy)]
++struct Span {
++    start: u64,
++    bytes: u8,
++}
++
++impl Span {
++    fn new(start: u64, bytes: u8) -> Self {
++        Self { start, bytes }
++    }
++
++    fn addresses(self) -> impl Iterator<Item = u64> {
++        (0..self.bytes).map(move |offset| self.start.wrapping_add(u64::from(offset)))
++    }
++
++    fn overlaps(self, other: Self) -> bool {
++        self.addresses()
++            .any(|byte| other.addresses().any(|other_byte| byte == other_byte))
++    }
++}
++
++#[derive(Default)]
++struct ByteMemory(BTreeMap<u64, u8>);
++
++impl ByteMemory {
++    fn read_le(&self, span: Span) -> u64 {
++        assert!(span.bytes <= 8);
++        let mut bytes = [0; 8];
++        for (address, byte) in span.addresses().zip(&mut bytes) {
++            *byte = self.0.get(&address).copied().unwrap_or(0);
++        }
++        u64::from_le_bytes(bytes)
++    }
++
++    fn write_le(&mut self, span: Span, value: u64) {
++        assert!(span.bytes <= 8);
++        for (address, byte) in span.addresses().zip(value.to_le_bytes()) {
++            self.0.insert(address, byte);
++        }
++    }
++}
++
++#[test]
++fn overlap_requires_a_shared_byte_in_wrapping_address_space() {
++    for ((a, a_bytes), (b, b_bytes), overlaps) in [
++        ((5, 0), (5, 0), false),
++        ((5, 0), (4, 8), false),
++        ((5, 8), (5, 8), true),
++        ((5, 8), (5, 1), true),
++        ((5, 8), (12, 4), true),
++        ((5, 8), (13, 4), false),
++        ((u64::MAX, 1), (0, 1), false),
++        ((u64::MAX, 2), (0, 1), true),
++        ((u64::MAX - 1, 4), (0, 8), true),
++        ((u64::MAX - 1, 4), (2, 8), false),
++    ] {
++        let (a, b) = (Span::new(a, a_bytes), Span::new(b, b_bytes));
++        assert_eq!(a.overlaps(b), overlaps);
++        assert_eq!(b.overlaps(a), overlaps);
++    }
++}
++
++#[test]
++fn overlapping_writes_change_only_the_bytes_written_in_order() {
++    let start = u64::MAX - 1;
++    let qword = Span::new(start, 8);
++    let mut memory = ByteMemory::default();
++    memory.write_le(Span::new(start - 1, 1), 0x13);
++    memory.write_le(Span::new(6, 1), 0x37);
++    memory.write_le(qword, 0x8877_6655_4433_2211);
++    assert_eq!(memory.read_le(Span::new(u64::MAX, 4)), 0x5544_3322);
++    memory.write_le(Span::new(u64::MAX, 4), 0xccbb_aa99);
++    memory.write_le(Span::new(0, 1), 0xfe);
++    let before_empty = memory.0.clone();
++    memory.write_le(Span::new(0, 0), u64::MAX);
++    assert_eq!(memory.0, before_empty);
++    assert_eq!(memory.read_le(Span::new(0, 0)), 0);
++    assert_eq!(memory.read_le(qword), 0x8877_66cc_bbfe_9911);
++    assert_eq!(memory.read_le(Span::new(start - 1, 1)), 0x13);
++    assert_eq!(memory.read_le(Span::new(6, 1)), 0x37);
++}
++
++#[test]
++fn array_elements_match_disjoint_cells_but_not_wrapped_index_aliases() {
++    let context = Context::new(&Config::new());
++    let (probe, elements) = lift_symbolic_array_probe(
++        &["movq (%rsi,%rcx,8), %rax", "movq (%rsi,%r8,8), %rdx"],
++        &context,
++    );
++    let state = probe.final_state.unwrap();
++    let registers = probe.symbolic_registers.unwrap();
++    let bv = |value| BV::from_u64(&context, value, 64);
++    let mut memory = ByteMemory::default();
++    let base = 0x1000;
++    let first = Span::new(base, 8);
++    let next = Span::new(base + 8, 8);
++    memory.write_le(first, 0x8877_6655_4433_2211);
++    memory.write_le(next, 0xffee_ddcc_bbaa_9900);
++    assert!(!first.overlaps(next));
++    let solver = Solver::new(&context);
++    solver.assert(&registers[6]._eq(&bv(base)));
++    solver.assert(&registers[1]._eq(&bv(0)));
++    for (index, span) in [(0, first), (1, next)] {
++        solver.assert(
++            &elements
++                .select(&bv(index))
++                .as_bv()
++                .unwrap()
++                ._eq(&bv(memory.read_le(span))),
++        );
++    }
++
++    solver.push();
++    solver.assert(&registers[8]._eq(&bv(1)));
++    assert_eq!(solver.check(), SatResult::Sat, "shared disjoint pre-state");
++    let first_matches = state.registers[0]._eq(&bv(memory.read_le(first)));
++    let next_matches = state.registers[2]._eq(&bv(memory.read_le(next)));
++    solver.assert(&Bool::and(&context, &[&first_matches, &next_matches]).not());
++    assert_eq!(
++        solver.check(),
++        SatResult::Unsat,
++        "disjoint aligned cells agree"
++    );
++    solver.pop(1);
++
++    let wrapped_index = 1_u64 << 61;
++    let wrapped = Span::new(base.wrapping_add(wrapped_index << 3), 8);
++    assert!(first.overlaps(wrapped));
++    assert_eq!(memory.read_le(first), memory.read_le(wrapped));
++    solver.assert(&registers[8]._eq(&bv(wrapped_index)));
++    solver.assert(&state.registers[0]._eq(&state.registers[2]).not());
++    assert_eq!(
++        solver.check(),
++        SatResult::Sat,
++        "element keys do not merge on byte wrap"
++    );
++}
++
++#[test]
++fn fallback_shares_equal_starts_but_not_overlapping_byte_slices() {
++    let context = Context::new(&Config::new());
++    let (probe, _) = lift_symbolic_array_probe(
++        &["movq (%r8,%rcx,2), %rax", "movq 8(%r8,%r9,2), %rdx"],
++        &context,
++    );
++    let state = probe.final_state.unwrap();
++    assert!(state.used_input_memory);
++    let registers = probe.symbolic_registers.unwrap();
++    let input = probe.initial_input_memory.unwrap();
++    let bv = |value| BV::from_u64(&context, value, 64);
++    let base = u64::MAX - 11;
++    let first = Span::new(u64::MAX - 1, 8);
++    let second = Span::new(2, 8);
++    assert!(first.overlaps(second));
++    let mut memory = ByteMemory::default();
++    memory.write_le(first, 0x8877_6655_4433_2211);
++    memory.write_le(Span::new(6, 4), 0xccbb_aa99);
++    let first_value = memory.read_le(first);
++    assert_eq!((first_value >> 32) as u32, memory.read_le(second) as u32);
++
++    let solver = Solver::new(&context);
++    solver.assert(&registers[8]._eq(&bv(base)));
++    solver.assert(&registers[1]._eq(&bv(5)));
++    solver.assert(
++        &input
++            .select(&bv(first.start))
++            .as_bv()
++            .unwrap()
++            ._eq(&bv(first_value)),
++    );
++
++    solver.push();
++    solver.assert(&registers[9]._eq(&bv(1)));
++    assert_eq!(
++        solver.check(),
++        SatResult::Sat,
++        "shared equal-start pre-state"
++    );
++    let first_matches = state.registers[0]._eq(&bv(first_value));
++    let same_matches = state.registers[2]._eq(&bv(first_value));
++    solver.assert(&Bool::and(&context, &[&first_matches, &same_matches]).not());
++    assert_eq!(
++        solver.check(),
++        SatResult::Unsat,
++        "equal starts observe one cell"
++    );
++    solver.pop(1);
++
++    solver.assert(&registers[9]._eq(&bv(3)));
++    solver.assert(
++        &state.registers[0]
++            .extract(63, 32)
++            ._eq(&state.registers[2].extract(31, 0))
++            .not(),
++    );
++    assert_eq!(
++        solver.check(),
++        SatResult::Sat,
++        "fallback does not couple shared bytes"
++    );
++}
+diff --git a/mumei-emit-llvm/src/machine_tv_cpu_differential.rs b/mumei-emit-llvm/src/machine_tv_cpu_differential.rs
+index dccb06c97d5c29467c10de9861a50c4ff230b097..875f3b1922fbfeefd9e97e1077788265f735f3ac 100644
+--- a/mumei-emit-llvm/src/machine_tv_cpu_differential.rs
++++ b/mumei-emit-llvm/src/machine_tv_cpu_differential.rs
+@@ -4,6 +4,9 @@ use mumei_core::semantic_contract::{encode_pure_i64_module, RefinedAdmission};
+ use std::mem::offset_of;
+ use z3::{Config, SatResult, Solver};
+ 
++#[path = "machine_tv_byte_alias_oracle.rs"]
++mod byte_alias_oracle;
++
+ const GPRS: [usize; 6] = [0, 1, 2, 6, 7, 8]; // rax, rcx, rdx, rsi, rdi, r8
+ const CF: u64 = 1 << 0;
+ const PF: u64 = 1 << 2;
