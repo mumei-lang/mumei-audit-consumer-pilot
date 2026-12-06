@@ -1,0 +1,471 @@
+{
+  "analysis_doc": {
+    "adjudication_deviation_disclosed": true,
+    "digest_pins_present": true,
+    "headline_values": true,
+    "operator_rule_disclosed": true,
+    "preflight_reported": true,
+    "round3_void_excluded": true,
+    "secrets_absent": true,
+    "temperature_confound_disclosed": true,
+    "temperature_zero_nonreproducibility_disclosed": true,
+    "v074_readiness_boundary": true
+  },
+  "boundary": "independent byte pinning, completion accounting, cohort aggregation, extraction accounting and disclosure consistency only; never Lane C measurement truth, implementation correctness, audit adequacy, statistical significance, approval, semantic equivalence, lane reliability, productivity, or outcome-quality evidence",
+  "cohorts": {
+    "A_baseline": {
+      "detected": 6,
+      "function_flagged": 25,
+      "matches_reported_value": true,
+      "missed": 23,
+      "total": 54
+    },
+    "A_round2": {
+      "detected": 20,
+      "function_flagged": 31,
+      "matches_reported_value": true,
+      "missed": 3,
+      "total": 54
+    },
+    "A_round4": {
+      "detected": 19,
+      "function_flagged": 30,
+      "matches_reported_value": true,
+      "missed": 5,
+      "total": 54
+    },
+    "B_baseline": {
+      "detected": 12,
+      "function_flagged": 53,
+      "matches_reported_value": true,
+      "missed": 106,
+      "total": 171
+    },
+    "B_round2": {
+      "detected": 45,
+      "function_flagged": 100,
+      "matches_reported_value": true,
+      "missed": 26,
+      "total": 171
+    },
+    "B_round4": {
+      "detected": 43,
+      "function_flagged": 97,
+      "matches_reported_value": true,
+      "missed": 31,
+      "total": 171
+    },
+    "Cp_round1": {
+      "detected": 25,
+      "function_flagged": 73,
+      "matches_reported_value": true,
+      "missed": 24,
+      "total": 122
+    },
+    "Cp_round2": {
+      "detected": 25,
+      "function_flagged": 71,
+      "matches_reported_value": true,
+      "missed": 26,
+      "total": 122
+    },
+    "Cp_round4": {
+      "detected": 24,
+      "function_flagged": 68,
+      "matches_reported_value": true,
+      "missed": 30,
+      "total": 122
+    },
+    "D_round4": {
+      "detected": 43,
+      "function_flagged": 98,
+      "matches_reported_value": true,
+      "missed": 35,
+      "total": 176
+    },
+    "R_round2": {
+      "detected": 45,
+      "function_flagged": 102,
+      "matches_reported_value": true,
+      "missed": 29,
+      "total": 176
+    },
+    "R_round4": {
+      "detected": 43,
+      "function_flagged": 98,
+      "matches_reported_value": true,
+      "missed": 35,
+      "total": 176
+    }
+  },
+  "completion": {
+    "all_first_attempt_success": true,
+    "attempts_total": 21,
+    "audit_reports_total": 37,
+    "audit_reports_with_llm_calls": 37,
+    "failed_invocations": 0,
+    "invocations": [
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 447.9,
+        "specimen": "go/go-01-inventory-api"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 134.3,
+        "specimen": "go/go-02-logscan-cli"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 318.3,
+        "specimen": "go/go-03-auth-gateway"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 318.3,
+        "specimen": "python/py-01-expense-tracker"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 219.4,
+        "specimen": "python/py-02-report-cli"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 264.2,
+        "specimen": "python/py-03-ledger-api"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 265.3,
+        "specimen": "python/py-04-doc-vault"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 24.9,
+        "specimen": "python/py-05-intutils"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 31.6,
+        "specimen": "python/py-06-payment-posting"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 30.3,
+        "specimen": "python/py-07-seq-posting"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 26.1,
+        "specimen": "python/py-08-payout-split"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 389.8,
+        "specimen": "rust/rs-01-bank-core"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 139.0,
+        "specimen": "rust/rs-02-kv-server"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 149.9,
+        "specimen": "rust/rs-03-matrix-tool"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 425.6,
+        "specimen": "solidity/sol-01-token-vault"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 337.1,
+        "specimen": "solidity/sol-02-auction"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 419.8,
+        "specimen": "solidity/sol-03-staking-rewards"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 266.0,
+        "specimen": "typescript/ts-01-task-board"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 253.5,
+        "specimen": "typescript/ts-02-url-shortener"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 229.7,
+        "specimen": "typescript/ts-03-invoice-cli"
+      },
+      {
+        "attempts": 1,
+        "first_attempt_success": true,
+        "seconds": 43.7,
+        "specimen": "typescript/ts-04-invoice-discount"
+      }
+    ],
+    "llm_call_counts_by_report": {
+      "go/go-01-inventory-api/fixed": 9,
+      "go/go-01-inventory-api/planted": 8,
+      "go/go-02-logscan-cli/fixed": 2,
+      "go/go-02-logscan-cli/planted": 2,
+      "go/go-03-auth-gateway/fixed": 6,
+      "go/go-03-auth-gateway/planted": 6,
+      "python/py-01-expense-tracker/fixed": 6,
+      "python/py-01-expense-tracker/planted": 7,
+      "python/py-02-report-cli/fixed": 4,
+      "python/py-02-report-cli/planted": 5,
+      "python/py-03-ledger-api/fixed": 4,
+      "python/py-03-ledger-api/planted": 4,
+      "python/py-04-doc-vault/fixed": 4,
+      "python/py-04-doc-vault/planted": 4,
+      "python/py-05-intutils/planted": 2,
+      "python/py-06-payment-posting/planted": 2,
+      "python/py-07-seq-posting/planted": 2,
+      "python/py-08-payout-split/planted": 2,
+      "rust/rs-01-bank-core/fixed": 6,
+      "rust/rs-01-bank-core/planted": 6,
+      "rust/rs-02-kv-server/fixed": 2,
+      "rust/rs-02-kv-server/planted": 2,
+      "rust/rs-03-matrix-tool/fixed": 2,
+      "rust/rs-03-matrix-tool/planted": 2,
+      "solidity/sol-01-token-vault/fixed": 8,
+      "solidity/sol-01-token-vault/planted": 8,
+      "solidity/sol-02-auction/fixed": 6,
+      "solidity/sol-02-auction/planted": 6,
+      "solidity/sol-03-staking-rewards/fixed": 8,
+      "solidity/sol-03-staking-rewards/planted": 8,
+      "typescript/ts-01-task-board/fixed": 4,
+      "typescript/ts-01-task-board/planted": 4,
+      "typescript/ts-02-url-shortener/fixed": 4,
+      "typescript/ts-02-url-shortener/planted": 4,
+      "typescript/ts-03-invoice-cli/fixed": 4,
+      "typescript/ts-03-invoice-cli/planted": 4,
+      "typescript/ts-04-invoice-discount/planted": 2
+    },
+    "longest_specimen_seconds": 447.9,
+    "matches_reported": true,
+    "max_llm_calls_per_report": 9,
+    "min_llm_calls_per_report": 2,
+    "run_window_utc": [
+      "2026-12-06T13:51:24Z",
+      "2026-12-06T14:12:03Z"
+    ],
+    "runner_seconds_total_rounded": 4734.7,
+    "specimens": 21,
+    "stderr_empty_count": 21,
+    "total_llm_calls": 169
+  },
+  "detected_id_comparison_round2_round4": {
+    "differing_specimens": {
+      "go/go-01-inventory-api": {
+        "gained": [
+          "GO01-D03"
+        ],
+        "lost": []
+      },
+      "python/py-04-doc-vault": {
+        "gained": [],
+        "lost": [
+          "PY04-D10"
+        ]
+      },
+      "solidity/sol-02-auction": {
+        "gained": [
+          "SOL02-D04"
+        ],
+        "lost": []
+      },
+      "typescript/ts-01-task-board": {
+        "gained": [],
+        "lost": [
+          "TS01-D07"
+        ]
+      },
+      "typescript/ts-03-invoice-cli": {
+        "gained": [],
+        "lost": [
+          "TS03-D03",
+          "TS03-D04"
+        ]
+      }
+    },
+    "matches_reported": true,
+    "same_id_specimens": 16
+  },
+  "evidence_integrity": {
+    "comparison_input_mismatches": [],
+    "comparison_inputs": 58,
+    "consumer_pinlist_entries": 223,
+    "manifest_exact": true,
+    "producer_manifest_bytes": 21136,
+    "producer_manifest_entries": 160,
+    "producer_manifest_sha256": "558f97aee9623ab0b03f4a950c3688062ecd63d821ae0605a7842c890aa3fbda",
+    "provider_key_prefix_scan_hits": 0
+  },
+  "extraction": {
+    "combined": {
+      "all_gaps_garbled_clause_not_extracted": true,
+      "partial_file_verification_status_counts": {
+        "unverifiable": 14
+      },
+      "spec_extraction_gaps": 44
+    },
+    "fixed": {
+      "directory_status_counts": {
+        "full_success": 10,
+        "partial": 6
+      },
+      "file_extraction_status_counts": {
+        "failed": 0,
+        "full": 33,
+        "partial": 7
+      },
+      "gap_kinds": {
+        "('garbled_comparison_operators', 'clause_not_extracted')": 30
+      },
+      "partial_specimens": [
+        "go/go-03-auth-gateway",
+        "rust/rs-01-bank-core",
+        "rust/rs-03-matrix-tool",
+        "solidity/sol-03-staking-rewards",
+        "typescript/ts-02-url-shortener",
+        "typescript/ts-03-invoice-cli"
+      ],
+      "partial_verification_status_counts": {
+        "unverifiable": 7
+      },
+      "reports": 16,
+      "spec_extraction_gaps": 30
+    },
+    "matches_reported": true,
+    "planted": {
+      "directory_status_counts": {
+        "full_success": 14,
+        "partial": 7
+      },
+      "file_extraction_status_counts": {
+        "failed": 0,
+        "full": 38,
+        "partial": 7
+      },
+      "gap_kinds": {
+        "('garbled_comparison_operators', 'clause_not_extracted')": 14
+      },
+      "partial_specimens": [
+        "go/go-01-inventory-api",
+        "python/py-01-expense-tracker",
+        "rust/rs-01-bank-core",
+        "solidity/sol-01-token-vault",
+        "solidity/sol-03-staking-rewards",
+        "typescript/ts-01-task-board",
+        "typescript/ts-03-invoice-cli"
+      ],
+      "partial_verification_status_counts": {
+        "unverifiable": 7
+      },
+      "reports": 21,
+      "spec_extraction_gaps": 14
+    }
+  },
+  "false_alarm_accounting": {
+    "fixed_reviewed_status_counts": {
+      "real": 3,
+      "unreviewed": 423
+    },
+    "matches_reported": true,
+    "review_adjustment_R": 3,
+    "runner_false_alarms_after_committed_reviews": {
+      "A": 184,
+      "B": 423,
+      "Cp": 239,
+      "R": 423
+    },
+    "unfiltered_noncode_finding_count": {
+      "A": 185,
+      "B": 426,
+      "Cp": 241,
+      "R": 426
+    }
+  },
+  "operator_rule": {
+    "comment_id": true,
+    "created_before_run": true,
+    "no_llm_void_rule": true,
+    "provider_error_void_rule": true,
+    "whole_round_void": true
+  },
+  "planted_finding_counts": {
+    "defect_evidence": 46,
+    "false_positive": 3,
+    "real": 5,
+    "total": 431,
+    "unreviewed": 377
+  },
+  "preflight_http200": "producer_reported_not_independently_byte_established",
+  "producer_patch": {
+    "bytes": 4535228,
+    "merge_commit": "dfafcf3fbb736d58081aafc60963f59e5b5b0e92",
+    "present": true,
+    "sha256": "4dc283a4b87470ebdce8183135f801e3d6b01bfa6c5b0f183c5b865e4b9c2f97"
+  },
+  "run": {
+    "ended_at": "2026-12-06T14:12:03Z",
+    "pin_checks": {
+      "endpoint_host": true,
+      "key_booleans": true,
+      "model": true,
+      "mumei_agent_commit": true,
+      "mumei_commit": true,
+      "mumei_demo_commit": true,
+      "temperature_zero_numeric": true
+    },
+    "pins": {
+      "llm_base_url_host": "openrouter.ai",
+      "llm_key_set": true,
+      "llm_model": "openai/gpt-6-luna",
+      "llm_temperature_pin": "0",
+      "mumei_agent_commit": "f971acceda5001676d0084606ad6fd69eb337786",
+      "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+      "mumei_demo_commit": "abeeccb0c46b46d44e8569accb87493b3f6b926d",
+      "openai_api_key_set": false,
+      "protocol_llm_temperature": 0.0
+    },
+    "specimens": 21,
+    "started_at": "2026-12-06T13:51:24Z"
+  },
+  "schema": "mumei-audit-consumer-pilot.lane-c-round4-recheck/v0",
+  "summary_rows": {
+    "exact": true,
+    "mismatches": [],
+    "rows": 21
+  }
+}
