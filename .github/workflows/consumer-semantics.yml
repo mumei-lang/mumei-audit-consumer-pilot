@@ -77,6 +77,7 @@ jobs:
           tests/test_adoption_noise_gate.py
           tests/test_ci_lane_coverage.py
           tests/test_clean_journey_fixture.py
+          tests/test_golden_path.py
           tests/test_suppression_provenance.py
           tests/test_instrumentation_events.py
           tests/test_measurement_series_index.py
