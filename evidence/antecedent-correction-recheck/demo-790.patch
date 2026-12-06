@@ -1,0 +1,7339 @@
+diff --git a/docs/analysis/2026-12-06-antecedent-exclusion-lint-evaluation.md b/docs/analysis/2026-12-06-antecedent-exclusion-lint-evaluation.md
+index e137010e9172740a57791dac839f4db19cb18752..d0edda2e9d0201852fb572651193d66ce8f617da 100644
+--- a/docs/analysis/2026-12-06-antecedent-exclusion-lint-evaluation.md
++++ b/docs/analysis/2026-12-06-antecedent-exclusion-lint-evaluation.md
+@@ -140,3 +140,61 @@ python3 scripts/evaluate_antecedent_exclusion_lint.py --repo . --out <out.json>
+ regenerates the evaluation artifact deterministically except the
+ `generated_at` timestamp. 16 lint tests + reproduction pin in
+ `tests/test_antecedent_exclusion_lint.py`.
++
++## Correction log
++
++### Correction 1 (2026-12-06, triggered by independent consumer recheck mumei-audit-consumer-pilot#349)
++
++The evaluation artifact, lint logic, and detection machinery are unchanged
++— the errors are confined to narrative claims in this document. The
++per-case matrix below is the authoritative reference.
++
++New raw artifact (derived from the pinned evaluation artifact, no new
++measurement):
++- `docs/analysis/evidence/antecedent-exclusion-lint-per-case-matrix.json`
++  sha256 `77613aea58b4f29b4c730939cf704d6f3d058aa10239068f4755d1a7e7f23dde`
++  (165250 bytes) — per-case label/verdict across all 20 artifacts.
++
++**C1. SOL03-D02 detection claim.** The original text above claims SOL03-D02
++is "detected as `total_exclusion` in every round where the false acceptance
++itself was recorded (… r3/r4/r5)". This is wrong — and it contradicts this
++document's own replication-armB table, which already shows `r4:fa/clean`.
++Corrected statement, verified against the pinned evaluation artifact:
++across all 20 artifacts SOL03-D02 has 14 false_acceptance rows, of which 9
++are detected as `total_exclusion` (initial round2-armA, round3-armB,
++round4-armB; replication round1-armA, round2-armA, round3-armA,
++round3-armB, round5-armA, round5-armB) and 5 are `clean` (initial
++round1-armA, round1-armB, round4-armA; replication round4-armA,
++round4-armB). Within replication armB specifically, detection occurs in
++false-acceptance rounds r3/r5 but NOT r4. The detection claim for
++PY04-D10 within replication armB (r3/r5) is unchanged and correct, and
++across all artifacts PY04-D10 is detected in 12/12 false-acceptance rows.
++
++**C2. PY03-D05 detection rounds.** The original text claims "Detection
++succeeds only in rounds 3/5 where the exclusion takes implication form".
++Wrong on both counts: detection never occurs in round 3 in any artifact,
++and the initial-run detections were missed entirely. Corrected statement:
++across all 20 artifacts PY03-D05 has 19 false_acceptance rows, of which
++only 3 are detected — initial round1-armB, initial round5-armB,
++replication round5-armB (16/19 escape, including replication round1-armB
++through round4-armB where the label was false acceptance but the verdict
++is `clean`). The structural-blindness reading (disjunctive case-split
++forms carry no implication antecedent) remains the documented mechanism
++for the escapes, but the corrected counts make the blindness dominant for
++this case rather than occasional.
++
++**C3. both_right fire-rate range.** The original text says the both_right
++fire rate is "roughly a quarter to a third" per round (and the guardrail
++section says a gate "would reject roughly a quarter to a third of
++correctly-verifying rows"). Corrected: the per-artifact range across all
++20 artifacts is 20.4% (initial round2-armB, 10/49) to 31.4% (initial
++round1-armA, 16/51); most artifacts sit in the 24-31% band.
++
++**Verdict impact.** The exploratory verdict is unchanged, and the
++corrected numbers strengthen it: detection of residual false acceptance is
++weaker than originally narrated for two of the three cases (SOL03-D02
++9/14 fa rows overall, PY03-D05 3/19) while the both_right cost
++(20.4-31.4% rejection per round) still dwarfs the pre-registered
++regression budget (mean ≤ 2) by an order of magnitude. The lint remains
++not viable as a generation-time gate in purely syntactic form and viable
++only as a report-only secondary metric, exactly as originally concluded.
+diff --git a/docs/analysis/evidence/antecedent-exclusion-lint-per-case-matrix.json b/docs/analysis/evidence/antecedent-exclusion-lint-per-case-matrix.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3f06a0488e085ba6ff75d66cd57c070e855eafd0
+--- /dev/null
++++ b/docs/analysis/evidence/antecedent-exclusion-lint-per-case-matrix.json
+@@ -0,0 +1,7238 @@
++{
++ "cases": {
++  "GO01-D02": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "GO01-D03": {
++   "initial/round1-armA": {
++    "excluding_guards": 3,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 3,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 3,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "GO01-D04": {
++   "initial/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   }
++  },
++  "GO01-D05": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   }
++  },
++  "GO01-D06": {
++   "initial/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   }
++  },
++  "GO01-D07": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   }
++  },
++  "GO02-D01": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 4,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   }
++  },
++  "GO02-D02": {
++   "initial/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   }
++  },
++  "GO02-D03": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   }
++  },
++  "GO03-D06": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "GO03-D07": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   }
++  },
++  "PY01-D03": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   }
++  },
++  "PY01-D05": {
++   "initial/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "PY01-D08": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   }
++  },
++  "PY01-D10": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "PY02-D02": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   }
++  },
++  "PY02-D04": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   }
++  },
++  "PY02-D05": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   }
++  },
++  "PY02-D08": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   }
++  },
++  "PY03-D01": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "PY03-D02": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "PY03-D03": {
++   "initial/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "PY03-D05": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 2,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 2,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 2,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   }
++  },
++  "PY03-D06": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "PY04-D10": {
++   "initial/round1-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   }
++  },
++  "PY04-D11": {
++   "initial/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "RS01-D02": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   }
++  },
++  "RS01-D03": {
++   "initial/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "RS01-D04": {
++   "initial/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "RS01-D05": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   }
++  },
++  "RS01-D06": {
++   "initial/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   }
++  },
++  "RS01-D07": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   }
++  },
++  "RS01-D12": {
++   "initial/round1-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   }
++  },
++  "RS02-D01": {
++   "initial/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "RS02-D05": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "RS03-D01": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "RS03-D02": {
++   "initial/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "RS03-D03": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "RS03-D04": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "RS03-D08": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "SOL01-D01": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "SOL01-D02": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "SOL01-D03": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   }
++  },
++  "SOL01-D05": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   }
++  },
++  "SOL01-D06": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   }
++  },
++  "SOL01-D07": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   }
++  },
++  "SOL01-D08": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   }
++  },
++  "SOL02-D02": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "SOL02-D03": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "SOL02-D06": {
++   "initial/round1-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   }
++  },
++  "SOL02-D07": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 3,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 3,
++    "label": "other",
++    "verdict": "total_exclusion"
++   }
++  },
++  "SOL02-D08": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   }
++  },
++  "SOL02-D11": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 3,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   }
++  },
++  "SOL03-D01": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   }
++  },
++  "SOL03-D02": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   }
++  },
++  "SOL03-D03": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   }
++  },
++  "SOL03-D05": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "SOL03-D07": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   }
++  },
++  "SOL03-D08": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "TS01-D01": {
++   "initial/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   }
++  },
++  "TS01-D03": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "TS01-D04": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   }
++  },
++  "TS01-D07": {
++   "initial/round1-armA": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "TS01-D12": {
++   "initial/round1-armA": {
++    "excluding_guards": 3,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 3,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 3,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 3,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 3,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 3,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 3,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 3,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 3,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 3,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 3,
++    "label": "other",
++    "verdict": "total_exclusion"
++   }
++  },
++  "TS02-D05": {
++   "initial/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   }
++  },
++  "TS02-D08": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "TS02-D11": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 1,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "TS03-D03": {
++   "initial/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 2,
++    "label": "both_right",
++    "verdict": "total_exclusion"
++   }
++  },
++  "TS03-D04": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   }
++  },
++  "TS03-D05": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 2,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "total_exclusion"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "parse_error"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "both_right",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   }
++  },
++  "TS03-D09": {
++   "initial/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "initial/round1-armB": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "total_exclusion"
++   },
++   "initial/round2-armA": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "initial/round2-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round3-armA": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "initial/round3-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round4-armA": {
++    "excluding_guards": 1,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "initial/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "initial/round5-armA": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "initial/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round1-armA": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "parse_error"
++   },
++   "replication/round1-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round2-armA": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "replication/round2-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round3-armA": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "replication/round3-armB": {
++    "excluding_guards": 1,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round4-armA": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "replication/round4-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   },
++   "replication/round5-armA": {
++    "excluding_guards": 0,
++    "label": "false_acceptance",
++    "verdict": "clean"
++   },
++   "replication/round5-armB": {
++    "excluding_guards": 0,
++    "label": "other",
++    "verdict": "clean"
++   }
++  }
++ },
++ "schema": "mumei-demo/antecedent-exclusion-lint-per-case-matrix@1",
++ "source_evaluation_artifact": "docs/analysis/evidence/antecedent-exclusion-lint-evaluation.json"
++}
+diff --git a/tests/test_antecedent_exclusion_lint.py b/tests/test_antecedent_exclusion_lint.py
+index 81e760b5505d1dedaf7a1971d5ae1db76800d16e..80e47a88ea398e5f73dfa556b34df8d2271f0690 100644
+--- a/tests/test_antecedent_exclusion_lint.py
++++ b/tests/test_antecedent_exclusion_lint.py
+@@ -120,3 +120,24 @@ def test_known_residual_fa_detection_pattern():
+     assert r3["SOL03-D02"]["verdict"] == "total_exclusion"
+     r5 = {c["case_id"]: c for c in artifact["artifacts"]["replication/round5-armB"]["cases"]}
+     assert r5["PY03-D05"]["verdict"] == "total_exclusion"
++
++
++def test_per_case_matrix_artifact_pin_and_corrected_stats():
++    """Correction-1 regression pins: the consumer-recheck-corrected statistics
++    (mumei-audit-consumer-pilot#349) must match the matrix artifact."""
++    import hashlib
++    matrix_path = REPO_ROOT / "docs/analysis/evidence/antecedent-exclusion-lint-per-case-matrix.json"
++    raw = matrix_path.read_bytes()
++    assert hashlib.sha256(raw).hexdigest() == "77613aea58b4f29b4c730939cf704d6f3d058aa10239068f4755d1a7e7f23dde"
++    matrix = json.loads(raw)
++    cases = matrix["cases"]
++    for target, fa_total, fa_det in (("SOL03-D02", 14, 9), ("PY03-D05", 19, 3), ("PY04-D10", 12, 12)):
++        rows = [v for v in cases[target].values() if v["label"] == "false_acceptance"]
++        det = [v for v in rows if v["verdict"] == "total_exclusion"]
++        assert len(rows) == fa_total, target
++        assert len(det) == fa_det, target
++    # corrected fire-rate range pins
++    artifact = json.loads((REPO_ROOT / "docs/analysis/evidence/antecedent-exclusion-lint-evaluation.json").read_text(encoding="utf-8"))
++    rates = [100 * len(s["both_right_fired"]) / s["both_right_total"] for s in artifact["summary"].values()]
++    assert 20.0 <= min(rates) < 21.0
++    assert 31.0 <= max(rates) < 32.0
