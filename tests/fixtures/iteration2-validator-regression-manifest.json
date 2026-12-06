@@ -70,7 +70,9 @@
       ],
       "stage1_rows": 60,
       "stage3_reports": 4,
-      "stage3_rows": 60
+      "stage3_rows": 60,
+      "stage5_refused_rows": 27,
+      "stage5_rows": 60
     },
     "round7/protection": {
       "persisted_verified": [
@@ -82,7 +84,9 @@
       ],
       "stage1_rows": 29,
       "stage3_reports": 3,
-      "stage3_rows": 29
+      "stage3_rows": 29,
+      "stage5_refused_rows": 58,
+      "stage5_rows": 29
     }
   },
   "schema": "mumei-audit-consumer-pilot.iteration2-validator-regression-fixture/v0"
