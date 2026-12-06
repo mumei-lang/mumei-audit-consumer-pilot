@@ -86,9 +86,11 @@
     {
       "element": "suppression_provenance",
       "evidence_references": [
-        "scripts/validate_suppression_provenance.py"
+        "scripts/validate_suppression_provenance.py",
+        "evidence/suppression-provenance-coverage/v0.json",
+        "scripts/validate_suppression_provenance_coverage.py"
       ],
-      "reason": "provenance schema/validator phase 1 exists; complete journal coverage not established",
+      "reason": "available suppression records are exhaustively coverage-indexed; original rationale evidence remains absent for all eight records and first execution governance input is absent",
       "state": "partial"
     },
     {
