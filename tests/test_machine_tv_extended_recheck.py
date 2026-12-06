@@ -27,3 +27,6 @@ def test_pinlist_complete():
  r=ROOT/'evidence/machine-tv-extended-recheck';a={str(p.relative_to(r)) for p in r.rglob('*') if p.is_file() and p.name!='CONSUMER_PINLIST.sha256'};l={x.split(maxsplit=2)[2] for x in (r/'CONSUMER_PINLIST.sha256').read_text().splitlines()};assert a==l
 def test_binary_evidence_rule():assert 'evidence/** binary' in (ROOT/'.gitattributes').read_text().splitlines()
 def test_clippy_prefix_boundary():x=v.validate(ROOT,ROOT/'metrics/machine-tv-extended-recheck/v0.json');assert 'clippy completion is not established' in x['not_established'][0]
+
+def test_duplicate_pinlist_entry_rejected(tmp_path):
+ w,a=build(tmp_path);p=w/'evidence/machine-tv-extended-recheck/CONSUMER_PINLIST.sha256';first=p.read_text().splitlines()[0];p.write_text(first+'\n'+p.read_text());assert v.validate(w,a)['problems']

@@ -28,7 +28,9 @@ def statusmap(x):
 def compute(repo):
  root=repo/R;problems=[];pin={}
  for line in (root/'CONSUMER_PINLIST.sha256').read_text().splitlines():
-  h,b,rel=line.split(maxsplit=2);pin[rel]=(h,int(b))
+  h,b,rel=line.split(maxsplit=2)
+  if rel in pin:problems.append('duplicate consumer pinlist entry '+rel)
+  pin[rel]=(h,int(b))
  actual={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and p.name!='CONSUMER_PINLIST.sha256'}
  if set(pin)!=actual:problems.append('consumer pinlist file set mismatch')
  for rel,(h,b) in pin.items():

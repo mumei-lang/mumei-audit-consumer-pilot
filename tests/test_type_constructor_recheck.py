@@ -24,3 +24,6 @@ def test_duplicate_key_rejected(tmp_path):
 def test_binary_attributes():assert (ROOT/'evidence/type-constructor-recheck/.gitattributes').read_text()=='* binary\n'
 def test_pinlist_complete():
  r=ROOT/'evidence/type-constructor-recheck';a={str(p.relative_to(r)) for p in r.rglob('*') if p.is_file() and p.name not in {'CONSUMER_PINLIST.sha256','.gitattributes'}};l={x.split(maxsplit=2)[2] for x in (r/'CONSUMER_PINLIST.sha256').read_text().splitlines()};assert a==l
+
+def test_duplicate_pinlist_entry_rejected(tmp_path):
+ w,a=build(tmp_path);p=w/'evidence/type-constructor-recheck/CONSUMER_PINLIST.sha256';first=p.read_text().splitlines()[0];p.write_text(first+'\n'+p.read_text());assert v.validate(w,a)['problems']
