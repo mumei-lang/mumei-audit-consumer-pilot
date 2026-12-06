@@ -7,6 +7,7 @@
         "measurement-replay-stage3-result.json"
       ],
       "stage1_rows": 26,
+      "stage3_reports": 4,
       "stage3_rows": 26
     },
     "round2": {
@@ -17,6 +18,7 @@
         "measurement-result.json"
       ],
       "stage1_rows": 20,
+      "stage3_reports": 4,
       "stage3_rows": 20
     },
     "round3": {
@@ -30,6 +32,7 @@
         "replay-sidecar-v2-result.json"
       ],
       "stage1_rows": 26,
+      "stage3_reports": 4,
       "stage3_rows": 26
     },
     "round4": {
@@ -41,6 +44,7 @@
         "measurement-replay-stage3-result.json"
       ],
       "stage1_rows": 34,
+      "stage3_reports": 4,
       "stage3_rows": 34
     },
     "round5": {
@@ -53,7 +57,32 @@
         "measurement-replay-stage5-result.json"
       ],
       "stage1_rows": 31,
+      "stage3_reports": 4,
       "stage3_rows": 31
+    },
+    "round7/naturalistic": {
+      "persisted_verified": [
+        "stage0-result.json",
+        "stage1-result.json",
+        "stage2-result.json",
+        "stage3-result.json",
+        "stage5-result.json"
+      ],
+      "stage1_rows": 60,
+      "stage3_reports": 4,
+      "stage3_rows": 60
+    },
+    "round7/protection": {
+      "persisted_verified": [
+        "stage0-result.json",
+        "stage1-result.json",
+        "stage2-result.json",
+        "stage3-result.json",
+        "stage5-result.json"
+      ],
+      "stage1_rows": 29,
+      "stage3_reports": 3,
+      "stage3_rows": 29
     }
   },
   "schema": "mumei-audit-consumer-pilot.iteration2-validator-regression-fixture/v0"

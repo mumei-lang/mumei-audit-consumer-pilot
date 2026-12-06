@@ -22,7 +22,7 @@ def check(root=Path('.'),fixture_path=None):
         except Exception as e: problems.append(f'{rnd}: stage1 exception {e.__class__.__name__}')
         try:
             s3,c3=stage3.replay_stage3(bundle); rr['stage3']=s3.get('outcome')
-            if c3!=0 or s3.get('outcome')!='verified' or s3.get('rows_reconstructed')!=exp.get('stage3_rows') or s3.get('reports_reconstructed')!=4 or s3.get('problems'):
+            if c3!=0 or s3.get('outcome')!='verified' or s3.get('rows_reconstructed')!=exp.get('stage3_rows') or s3.get('reports_reconstructed')!=exp.get('stage3_reports',4) or s3.get('problems'):
                 problems.append(f'{rnd}: stage3 regression')
         except Exception as e: problems.append(f'{rnd}: stage3 exception {e.__class__.__name__}')
         for name in exp.get('persisted_verified',[]):
