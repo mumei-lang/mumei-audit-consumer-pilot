@@ -1,0 +1,237 @@
+{
+  "lanes": {
+    "round4": {
+      "byte_reverification": {
+        "absent": 0,
+        "digest_marker_match": 0,
+        "digest_marker_mismatch": 0,
+        "match": 242,
+        "mismatch": 0,
+        "no_digest": 0,
+        "non_file_digest_marker": 0,
+        "pin_backed_match": 242
+      },
+      "consumer_pin_files": 224,
+      "events_match_producer": true,
+      "events_total": 176,
+      "generation_rows": 34,
+      "generation_to_measurement_closure": {
+        "candidate_digests_total": 28,
+        "complete": true,
+        "referenced_in_measurement": 28
+      },
+      "measurement_access_entries": 139,
+      "mismatch_references": [],
+      "missing_references": [],
+      "producer_closure_hit": 28,
+      "producer_reported_byte_absent": 0,
+      "producer_reported_byte_mismatches": 0,
+      "producer_reported_events": 176,
+      "source_evidence_pin": {
+        "checked_files": [
+          "freeze_handoff.json",
+          "generation_evidence.json",
+          "measurement_manifest.json"
+        ],
+        "complete": true,
+        "matches": 3,
+        "total": 3
+      },
+      "unrecoverable_fields": {
+        "llm_request_id_fields_present": 0,
+        "llm_request_ids_unrecoverable": true,
+        "row_timestamp_fields_present": 0
+      }
+    },
+    "round5": {
+      "byte_reverification": {
+        "absent": 0,
+        "digest_marker_match": 0,
+        "digest_marker_mismatch": 0,
+        "match": 221,
+        "mismatch": 0,
+        "no_digest": 0,
+        "non_file_digest_marker": 0,
+        "pin_backed_match": 221
+      },
+      "consumer_pin_files": 209,
+      "events_match_producer": true,
+      "events_total": 161,
+      "generation_rows": 31,
+      "generation_to_measurement_closure": {
+        "candidate_digests_total": 27,
+        "complete": true,
+        "referenced_in_measurement": 27
+      },
+      "measurement_access_entries": 127,
+      "mismatch_references": [],
+      "missing_references": [],
+      "producer_closure_hit": 27,
+      "producer_reported_byte_absent": 0,
+      "producer_reported_byte_mismatches": 0,
+      "producer_reported_events": 161,
+      "source_evidence_pin": {
+        "checked_files": [
+          "freeze_handoff.json",
+          "generation_evidence.json",
+          "measurement_manifest.json"
+        ],
+        "complete": true,
+        "matches": 3,
+        "total": 3
+      },
+      "unrecoverable_fields": {
+        "llm_request_id_fields_present": 0,
+        "llm_request_ids_unrecoverable": true,
+        "row_timestamp_fields_present": 0
+      }
+    },
+    "round6": {
+      "byte_reverification": {
+        "absent": 0,
+        "digest_marker_match": 0,
+        "digest_marker_mismatch": 0,
+        "match": 221,
+        "mismatch": 0,
+        "no_digest": 0,
+        "non_file_digest_marker": 0,
+        "pin_backed_match": 221
+      },
+      "consumer_pin_files": 241,
+      "events_match_producer": true,
+      "events_total": 161,
+      "generation_rows": 31,
+      "generation_to_measurement_closure": {
+        "candidate_digests_total": 31,
+        "complete": true,
+        "referenced_in_measurement": 31
+      },
+      "measurement_access_entries": 127,
+      "mismatch_references": [],
+      "missing_references": [],
+      "producer_closure_hit": 31,
+      "producer_reported_byte_absent": 0,
+      "producer_reported_byte_mismatches": 0,
+      "producer_reported_events": 161,
+      "source_evidence_pin": {
+        "checked_files": [
+          "freeze_handoff.json",
+          "generation_evidence.json",
+          "measurement_manifest.json"
+        ],
+        "complete": true,
+        "matches": 3,
+        "total": 3
+      },
+      "unrecoverable_fields": {
+        "llm_request_id_fields_present": 0,
+        "llm_request_ids_unrecoverable": true,
+        "row_timestamp_fields_present": 0
+      }
+    },
+    "round7_naturalistic": {
+      "byte_reverification": {
+        "absent": 0,
+        "digest_marker_match": 1,
+        "digest_marker_mismatch": 0,
+        "match": 423,
+        "mismatch": 0,
+        "no_digest": 0,
+        "non_file_digest_marker": 1,
+        "pin_backed_match": 423
+      },
+      "consumer_pin_files": 400,
+      "events_match_producer": true,
+      "events_total": 306,
+      "generation_rows": 60,
+      "generation_to_measurement_closure": {
+        "candidate_digests_total": 58,
+        "complete": true,
+        "referenced_in_measurement": 58
+      },
+      "measurement_access_entries": 243,
+      "mismatch_references": [],
+      "missing_references": [],
+      "producer_closure_hit": 58,
+      "producer_reported_byte_absent": 423,
+      "producer_reported_byte_mismatches": 0,
+      "producer_reported_events": 306,
+      "source_evidence_pin": {
+        "checked_files": [
+          "freeze_handoff.json",
+          "generation_evidence.json",
+          "measurement_manifest.json"
+        ],
+        "complete": true,
+        "matches": 3,
+        "total": 3
+      },
+      "unrecoverable_fields": {
+        "llm_request_id_fields_present": 0,
+        "llm_request_ids_unrecoverable": true,
+        "row_timestamp_fields_present": 0
+      }
+    },
+    "round7_protection": {
+      "byte_reverification": {
+        "absent": 0,
+        "digest_marker_match": 1,
+        "digest_marker_mismatch": 0,
+        "match": 206,
+        "mismatch": 0,
+        "no_digest": 0,
+        "non_file_digest_marker": 1,
+        "pin_backed_match": 206
+      },
+      "consumer_pin_files": 244,
+      "events_match_producer": true,
+      "events_total": 151,
+      "generation_rows": 29,
+      "generation_to_measurement_closure": {
+        "candidate_digests_total": 29,
+        "complete": true,
+        "referenced_in_measurement": 29
+      },
+      "measurement_access_entries": 119,
+      "mismatch_references": [],
+      "missing_references": [],
+      "producer_closure_hit": 29,
+      "producer_reported_byte_absent": 206,
+      "producer_reported_byte_mismatches": 0,
+      "producer_reported_events": 151,
+      "source_evidence_pin": {
+        "checked_files": [
+          "freeze_handoff.json",
+          "generation_evidence.json",
+          "measurement_manifest.json"
+        ],
+        "complete": true,
+        "matches": 3,
+        "total": 3
+      },
+      "unrecoverable_fields": {
+        "llm_request_id_fields_present": 0,
+        "llm_request_ids_unrecoverable": true,
+        "row_timestamp_fields_present": 0
+      }
+    }
+  },
+  "producer_claim_assessment": {
+    "boundary": "chain-of-custody linkage evidence only; byte availability in a pinned consumer bundle is not original-capture truth; never correctness, measurement truth, approval, semantic equivalence, or outcome-quality evidence",
+    "consumer_additional_finding": "round7 prompt/draft/candidate and measurement-referenced file bytes are present and pin-backed in the consumer-pilot vendored bundle even though they are absent from the producer mumei-demo round directories; the sole non-file reference per lane is a synthetic freeze-input digest marker, not a missing artifact file",
+    "llm_request_ids": "never captured at origin; consumer reimplementation confirms the row artifacts carry no request-id fields",
+    "producer_output_bytes_available_for_comparison": false,
+    "round7_consumer_pin_byte_availability": {
+      "file_reference_absent_total": 0,
+      "file_reference_mismatch_total": 0,
+      "naturalistic_file_reference_matches": 423,
+      "non_file_digest_marker_total": 2,
+      "protection_file_reference_matches": 206
+    },
+    "round7_metadata_closure_supported": true,
+    "round7_producer_absence_interpretation": "producer absence reporting is scoped to mumei-demo round directories; this consumer re-check does not treat it as absence from every pinned consumer channel",
+    "rounds4_6_complete_file_byte_closure_supported": true
+  },
+  "schema": "mumei-audit-consumer-pilot.execution-log-chain-recheck/v0",
+  "surface": "iteration2 execution-log chain assembly"
+}

@@ -1,0 +1,18 @@
+{
+  "boundary": "byte-vendored producer description/script for independent consumer chain reimplementation review only; producer script is never executed by the consumer validator; never correctness, measurement truth, approval, semantic equivalence, or outcome-quality evidence",
+  "files": [
+    {
+      "byte_count": 3090,
+      "path": "producer-docs/2026-12-06-execution-log-chain-assembly.md",
+      "sha256": "a42b1e83a7b97313624df0eb174a7cd05c52dd55d7c27f1f2d95636c3c5b9b0a"
+    },
+    {
+      "byte_count": 8144,
+      "path": "producer-scripts/assemble_execution_log_chain.py",
+      "sha256": "8fc8116dad54f7c883a293b40ab440a8e3379953572de30bf27354b7ba9a6bba"
+    }
+  ],
+  "producer_commit": "581c6e592f56ffdfa1bf67c126281686aef57f4c",
+  "producer_repo": "mumei-lang/mumei-demo",
+  "schema": "mumei-audit-consumer-pilot.execution-log-chain-recheck-pin/v0"
+}
