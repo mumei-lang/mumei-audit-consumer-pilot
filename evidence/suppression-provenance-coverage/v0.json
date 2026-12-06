@@ -1,0 +1,109 @@
+{
+  "boundary": "suppression provenance coverage structure only; original rationale evidence remains not_established where absent; never correctness, adequacy, approval, justification, defect truth, detection, resolution, semantic equivalence, or outcome-quality evidence",
+  "coverage": {
+    "complete_for_available_records": true,
+    "executions_scanned": [
+      "t7-first",
+      "t7-second",
+      "t7-third",
+      "t7-fourth",
+      "t7-fifth"
+    ],
+    "original_rationale_evidence_state": "not_established",
+    "suppression_governance_inputs_missing": [
+      "t7-first"
+    ],
+    "suppression_governance_inputs_present": [
+      "t7-second",
+      "t7-third",
+      "t7-fourth",
+      "t7-fifth"
+    ],
+    "suppression_records_observed": 8,
+    "suppression_records_represented": 8,
+    "unique_fingerprints": 2
+  },
+  "entries": [
+    {
+      "entry_index": 0,
+      "evidence_byte_count": 1666,
+      "evidence_path": "evidence/t7-second-execution/raw/suppression-governance.json",
+      "evidence_sha256": "91a5f3d276969123cb4c8df151b2378781675081772664dd6c452716202dc669",
+      "execution": "t7-second",
+      "fingerprint": "14af895896ff9da02688a9337b68f4732ea35a7abd47a93ff91223e716099b9e",
+      "journal_state": "represented_missing_original_rationale",
+      "rationale_evidence_state": "not_established"
+    },
+    {
+      "entry_index": 1,
+      "evidence_byte_count": 1666,
+      "evidence_path": "evidence/t7-second-execution/raw/suppression-governance.json",
+      "evidence_sha256": "91a5f3d276969123cb4c8df151b2378781675081772664dd6c452716202dc669",
+      "execution": "t7-second",
+      "fingerprint": "9d5474d383a466942e485284f7ed9a34337f6677520eb7d05b64ea0e9bc1078b",
+      "journal_state": "represented_missing_original_rationale",
+      "rationale_evidence_state": "not_established"
+    },
+    {
+      "entry_index": 0,
+      "evidence_byte_count": 1666,
+      "evidence_path": "evidence/t7-third-execution/raw/suppression-governance.json",
+      "evidence_sha256": "91a5f3d276969123cb4c8df151b2378781675081772664dd6c452716202dc669",
+      "execution": "t7-third",
+      "fingerprint": "14af895896ff9da02688a9337b68f4732ea35a7abd47a93ff91223e716099b9e",
+      "journal_state": "represented_missing_original_rationale",
+      "rationale_evidence_state": "not_established"
+    },
+    {
+      "entry_index": 1,
+      "evidence_byte_count": 1666,
+      "evidence_path": "evidence/t7-third-execution/raw/suppression-governance.json",
+      "evidence_sha256": "91a5f3d276969123cb4c8df151b2378781675081772664dd6c452716202dc669",
+      "execution": "t7-third",
+      "fingerprint": "9d5474d383a466942e485284f7ed9a34337f6677520eb7d05b64ea0e9bc1078b",
+      "journal_state": "represented_missing_original_rationale",
+      "rationale_evidence_state": "not_established"
+    },
+    {
+      "entry_index": 0,
+      "evidence_byte_count": 1686,
+      "evidence_path": "evidence/t7-fourth-execution/raw/suppression-governance.json",
+      "evidence_sha256": "7c828bb243e5f02507643d7d9cf6dab255364829767440188cc088bf0c5fa1fe",
+      "execution": "t7-fourth",
+      "fingerprint": "14af895896ff9da02688a9337b68f4732ea35a7abd47a93ff91223e716099b9e",
+      "journal_state": "represented_missing_original_rationale",
+      "rationale_evidence_state": "not_established"
+    },
+    {
+      "entry_index": 1,
+      "evidence_byte_count": 1686,
+      "evidence_path": "evidence/t7-fourth-execution/raw/suppression-governance.json",
+      "evidence_sha256": "7c828bb243e5f02507643d7d9cf6dab255364829767440188cc088bf0c5fa1fe",
+      "execution": "t7-fourth",
+      "fingerprint": "9d5474d383a466942e485284f7ed9a34337f6677520eb7d05b64ea0e9bc1078b",
+      "journal_state": "represented_missing_original_rationale",
+      "rationale_evidence_state": "not_established"
+    },
+    {
+      "entry_index": 0,
+      "evidence_byte_count": 1680,
+      "evidence_path": "evidence/t7-fifth-execution/raw/suppression-governance.json",
+      "evidence_sha256": "0fa802bac7a2b1dbf4c82144faeb142cb3f41fb9247bc91a8d09b8b29258a06f",
+      "execution": "t7-fifth",
+      "fingerprint": "14af895896ff9da02688a9337b68f4732ea35a7abd47a93ff91223e716099b9e",
+      "journal_state": "represented_missing_original_rationale",
+      "rationale_evidence_state": "not_established"
+    },
+    {
+      "entry_index": 1,
+      "evidence_byte_count": 1680,
+      "evidence_path": "evidence/t7-fifth-execution/raw/suppression-governance.json",
+      "evidence_sha256": "0fa802bac7a2b1dbf4c82144faeb142cb3f41fb9247bc91a8d09b8b29258a06f",
+      "execution": "t7-fifth",
+      "fingerprint": "9d5474d383a466942e485284f7ed9a34337f6677520eb7d05b64ea0e9bc1078b",
+      "journal_state": "represented_missing_original_rationale",
+      "rationale_evidence_state": "not_established"
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.suppression-provenance-coverage/v0"
+}
