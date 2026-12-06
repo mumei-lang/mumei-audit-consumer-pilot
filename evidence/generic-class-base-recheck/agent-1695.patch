@@ -1,0 +1,387 @@
+diff --git a/agent/adoption_edge_patterns.py b/agent/adoption_edge_patterns.py
+index fe4794042e33b8107902e7768a6f735e106e0019..d85bdc21caf07678931540cde9d6a5220eb436fc 100644
+--- a/agent/adoption_edge_patterns.py
++++ b/agent/adoption_edge_patterns.py
+@@ -107,7 +107,9 @@ CATALOG: tuple[EdgePattern, ...] = (
+             "shapes are modeled elsewhere, but general key presence, KeyError boundaries and aliasing "
+             "between keys remain outside bounded contract semantics. Builtin, typing, typing_extensions "
+             "and collections.abc type-constructor subscripts are not runtime container lookups; they are "
+-            "excluded only when the type name is not lexically rebound in the scanned module. Exact "
++            "excluded only when the type name is not lexically rebound in the scanned module. Module-local "
++            "generic class parameterization in class bases is likewise excluded only when the class is "
++            "generic-capable and not lexically rebound. Exact "
+             "`self[...]` reads in direct instance methods of classes directly inheriting builtin "
+             "list/tuple are sequence accesses rather than Mapping/sequence-indistinguishable rows."
+         ),
+@@ -390,6 +392,151 @@ def scan_python_source(code: str) -> list[dict[str, object]]:
+             return receiver
+         return ""
+ 
++    def module_binding_target_names(target: ast.AST) -> set[str]:
++        if isinstance(target, ast.Name):
++            return {target.id}
++        if isinstance(target, (ast.Tuple, ast.List)):
++            return {name for element in target.elts for name in module_binding_target_names(element)}
++        if isinstance(target, ast.Starred):
++            return module_binding_target_names(target.value)
++        return set()
++
++    module_binding_counts: dict[str, int] = {}
++
++    def count_module_binding(name: str) -> None:
++        module_binding_counts[name] = module_binding_counts.get(name, 0) + 1
++
++    module_scan_stack = list(tree.body)
++    while module_scan_stack:
++        node = module_scan_stack.pop()
++        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
++            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
++                count_module_binding(node.name)
++            continue
++        if isinstance(node, ast.Assign):
++            for target in node.targets:
++                for name in module_binding_target_names(target):
++                    count_module_binding(name)
++        elif isinstance(node, ast.AnnAssign) and node.value is not None:
++            for name in module_binding_target_names(node.target):
++                count_module_binding(name)
++        elif isinstance(node, ast.AugAssign):
++            for name in module_binding_target_names(node.target):
++                count_module_binding(name)
++        elif isinstance(node, (ast.For, ast.AsyncFor)):
++            for name in module_binding_target_names(node.target):
++                count_module_binding(name)
++        elif isinstance(node, (ast.With, ast.AsyncWith)):
++            for item in node.items:
++                if item.optional_vars is not None:
++                    for name in module_binding_target_names(item.optional_vars):
++                        count_module_binding(name)
++        elif isinstance(node, ast.NamedExpr):
++            for name in module_binding_target_names(node.target):
++                count_module_binding(name)
++        elif isinstance(node, ast.ExceptHandler) and node.name:
++            count_module_binding(node.name)
++        elif isinstance(node, ast.Delete):
++            for target in node.targets:
++                for name in module_binding_target_names(target):
++                    count_module_binding(name)
++        elif isinstance(node, ast.Import):
++            for alias in node.names:
++                count_module_binding(alias.asname or alias.name.split(".", 1)[0])
++        elif isinstance(node, ast.ImportFrom):
++            for alias in node.names:
++                count_module_binding(alias.asname or alias.name)
++        elif isinstance(node, (ast.MatchAs, ast.MatchStar)) and node.name:
++            count_module_binding(node.name)
++        elif isinstance(node, ast.MatchMapping) and node.rest:
++            count_module_binding(node.rest)
++        module_scan_stack.extend(ast.iter_child_nodes(node))
++
++    module_global_names = {
++        name
++        for node in ast.walk(tree)
++        if isinstance(node, ast.Global)
++        for name in node.names
++    }
++
++    def module_level_rebinds(name: str, defining_class: ast.ClassDef) -> bool:
++        return name in module_global_names or module_binding_counts.get(name, 0) > 1
++
++    def base_receiver_leaf(base: ast.AST) -> str:
++        receiver_node = base.value if isinstance(base, ast.Subscript) else base
++        if not isinstance(receiver_node, ast.Name):
++            return ""
++        return receiver_node.id
++
++    abc_module_aliases: set[str] = set()
++    abc_type_names: set[str] = set()
++    for statement in tree.body:
++        if isinstance(statement, ast.Import):
++            for alias in statement.names:
++                if alias.name == "abc":
++                    abc_module_aliases.add(alias.asname or "abc")
++        elif isinstance(statement, ast.ImportFrom) and statement.level == 0 and statement.module == "abc":
++            for alias in statement.names:
++                if alias.name == "ABC":
++                    abc_type_names.add(alias.asname or alias.name)
++
++    def safe_non_generic_base(base: ast.AST) -> bool:
++        receiver_node = base.value if isinstance(base, ast.Subscript) else base
++        receiver = dotted_name(receiver_node)
++        if receiver == "object":
++            return not receiver_name_shadowed(base, "object")
++        if receiver in abc_type_names:
++            return module_binding_counts.get(receiver, 0) == 1
++        if receiver.rsplit(".", 1)[-1] != "ABC":
++            return False
++        first, dot, rest = receiver.partition(".")
++        return bool(dot) and first in abc_module_aliases and rest == "ABC" and module_binding_counts.get(first, 0) == 1
++
++    module_generic_classes: dict[str, ast.ClassDef] = {}
++    module_generic_tainted: set[str] = set()
++    for statement in tree.body:
++        if not isinstance(statement, ast.ClassDef):
++            continue
++        defines_class_getitem = any(
++            isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)) and child.name == "__class_getitem__"
++            for child in statement.body
++        )
++        inherits_generic = False
++        tainted = any(keyword.arg == "metaclass" for keyword in statement.keywords)
++        for base in statement.bases:
++            local_leaf = base_receiver_leaf(base)
++            canonical_leaf = canonical_type_receiver(
++                dotted_name(base.value if isinstance(base, ast.Subscript) else base),
++                base,
++            ).rsplit(".", 1)[-1]
++            if local_leaf in module_generic_classes:
++                inherits_generic = True
++                tainted = tainted or local_leaf in module_generic_tainted
++            elif canonical_leaf == "Generic":
++                inherits_generic = True
++            elif not safe_non_generic_base(base):
++                tainted = True
++        if not (defines_class_getitem or inherits_generic):
++            continue
++        if module_level_rebinds(statement.name, statement):
++            continue
++        module_generic_classes[statement.name] = statement
++        if tainted:
++            module_generic_tainted.add(statement.name)
++
++    def local_generic_class_receiver(node: ast.AST) -> bool:
++        if not isinstance(node, ast.Subscript) or not isinstance(node.value, ast.Name):
++            return False
++        owner_class = nearest_scope(node)
++        if not isinstance(owner_class, ast.ClassDef) or nearest_scope(owner_class) is not None:
++            return False
++        defining_class = module_generic_classes.get(node.value.id)
++        return (
++            defining_class is not None
++            and node.value.id not in module_generic_tainted
++            and not module_level_rebinds(node.value.id, defining_class)
++        )
++
+     generic_base_receivers = {
+         "Callable",
+         "Generic",
+@@ -419,7 +566,9 @@ def scan_python_source(code: str) -> list[dict[str, object]]:
+         leaf = receiver.rsplit(".", 1)[-1]
+         if receiver.startswith(("typing.", "typing_extensions.", "collections.abc.")):
+             return True
+-        return "." not in receiver and leaf in generic_base_receivers
++        if "." not in receiver and leaf in generic_base_receivers:
++            return True
++        return local_generic_class_receiver(node)
+ 
+     def annotations_evaluated(node: ast.AST) -> bool:
+         return not isinstance(nearest_scope(node), (ast.FunctionDef, ast.AsyncFunctionDef))
+diff --git a/docs/analysis/2026-12-06-generic-class-base-dynamic-key-noise.md b/docs/analysis/2026-12-06-generic-class-base-dynamic-key-noise.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4abb9ae11830a0977afbc5b3d4e94c50c5393297
+--- /dev/null
++++ b/docs/analysis/2026-12-06-generic-class-base-dynamic-key-noise.md
+@@ -0,0 +1,20 @@
++# Generic class-base dynamic-key noise refinement (2026-12-06)
++
++## Scope
++
++`python_mapping_dynamic_keys` rows are for runtime container subscripts whose mapping/sequence nature cannot be lexically distinguished. A parameterized class base such as `class Child(Base[T])` is class-parameterization syntax, not an instance container lookup, when `Base` is a module-local generic-capable class.
++
++This change excludes only the outer base subscript when the receiver is a module-local class that:
++
++- is defined before use in the same module;
++- directly defines `__class_getitem__`, directly inherits `Generic`, or inherits from an earlier module-local generic-capable class;
++- is not lexically rebound at module scope; and
++- is used from another module-level class, not a nested scope where a parameter or local binding can shadow it.
++
++Nested type arguments remain independently visible: `class Child(Base[registry[key]])` still emits a row for `registry[key]`.
++
++## Conservative boundary
++
++Rows remain for unknown receivers, non-generic local classes, imported classes whose generic capability is not lexically visible, module-level or `global` rebinding, explicit or inherited custom metaclasses, nested scopes, and runtime base expressions such as `registry[key]`. Only direct standard-library `abc.ABC` base evidence is treated as metaclass-safe; mutation of imported module bindings remains outside the lexical model. Assignment-based `__class_getitem__` bindings and imported user-defined generic classes are not inferred.
++
++This suppresses no defect finding and weakens no specification. It is a finite lexical row-classification refinement only, not a correctness, adequacy, precision, recall, or defect-absence claim.
+diff --git a/tests/test_adoption_edge_patterns.py b/tests/test_adoption_edge_patterns.py
+index 065febecf000b48f270c87f1b45a3b31520f6b0f..d07d7d7fff83a27f9229b3f6123e310fa863dc9c 100644
+--- a/tests/test_adoption_edge_patterns.py
++++ b/tests/test_adoption_edge_patterns.py
+@@ -70,6 +70,178 @@ class TestFixtureMatrix:
+         rows = scan("def f(d):\n    return d['fixed']\n")
+         assert "python_mapping_dynamic_keys" not in patterns(rows)
+ 
++
++    def test_local_generic_class_base_is_not_mapping_row(self):
++        rows = scan(
++            "from typing import Generic, TypeVar\n"
++            "T = TypeVar('T')\n"
++            "class Base(Generic[T]):\n"
++            "    pass\n"
++            "class Child(Base[T]):\n"
++            "    pass\n"
++        )
++        assert "python_mapping_dynamic_keys" not in patterns(rows)
++
++    def test_local_class_getitem_base_is_not_mapping_row(self):
++        rows = scan(
++            "class Base:\n"
++            "    def __class_getitem__(cls, params):\n"
++            "        return cls\n"
++            "class Child(Base[params]):\n"
++            "    pass\n"
++        )
++        assert "python_mapping_dynamic_keys" not in patterns(rows)
++
++    def test_transitive_local_generic_base_is_not_mapping_row(self):
++        rows = scan(
++            "from typing import Generic, TypeVar\n"
++            "T = TypeVar('T')\n"
++            "class Base(Generic[T]):\n"
++            "    pass\n"
++            "class Middle(Base[T]):\n"
++            "    pass\n"
++            "class Child(Middle[T]):\n"
++            "    pass\n"
++        )
++        assert "python_mapping_dynamic_keys" not in patterns(rows)
++
++    def test_unknown_class_base_remains_mapping_row(self):
++        rows = scan("class Child(registry[key]):\n    pass\n")
++        assert "python_mapping_dynamic_keys" in patterns(rows)
++
++    def test_non_generic_local_class_base_remains_mapping_row(self):
++        rows = scan(
++            "class Base:\n"
++            "    pass\n"
++            "class Child(Base[key]):\n"
++            "    pass\n"
++        )
++        assert "python_mapping_dynamic_keys" in patterns(rows)
++
++    def test_rebound_local_generic_class_remains_mapping_row(self):
++        rows = scan(
++            "from typing import Generic, TypeVar\n"
++            "T = TypeVar('T')\n"
++            "class Base(Generic[T]):\n"
++            "    pass\n"
++            "Base = registry\n"
++            "class Child(Base[key]):\n"
++            "    pass\n"
++        )
++        assert "python_mapping_dynamic_keys" in patterns(rows)
++
++
++    def test_nested_class_shadowed_generic_base_remains_mapping_row(self):
++        rows = scan(
++            "from typing import Generic, TypeVar\n"
++            "T = TypeVar('T')\n"
++            "class Base(Generic[T]):\n"
++            "    pass\n"
++            "def factory(Base):\n"
++            "    class Child(Base[T]):\n"
++            "        pass\n"
++            "    return Child\n"
++        )
++        assert "python_mapping_dynamic_keys" in patterns(rows)
++
++
++    def test_global_rebound_generic_class_remains_mapping_row(self):
++        rows = scan(
++            "from typing import Generic, TypeVar\n"
++            "T = TypeVar('T')\n"
++            "class Base(Generic[T]):\n"
++            "    pass\n"
++            "def initialize(mapping):\n"
++            "    global Base\n"
++            "    Base = mapping\n"
++            "class Child(Base[key]):\n"
++            "    pass\n"
++        )
++        assert "python_mapping_dynamic_keys" in patterns(rows)
++
++    def test_rebound_generic_parent_is_not_transitive_evidence(self):
++        rows = scan(
++            "from typing import Generic, TypeVar\n"
++            "T = TypeVar('T')\n"
++            "class Base(Generic[T]):\n"
++            "    pass\n"
++            "Base = lookup_type\n"
++            "class Middle(Base):\n"
++            "    pass\n"
++            "class Child(Middle[key]):\n"
++            "    pass\n"
++        )
++        assert "python_mapping_dynamic_keys" in patterns(rows)
++
++    def test_explicit_metaclass_generic_base_remains_mapping_row(self):
++        rows = scan(
++            "from typing import Generic, TypeVar\n"
++            "T = TypeVar('T')\n"
++            "class Meta(type):\n"
++            "    def __getitem__(cls, key):\n"
++            "        return registry[key]\n"
++            "class Base(Generic[T], metaclass=Meta):\n"
++            "    pass\n"
++            "class Child(Base[key]):\n"
++            "    pass\n"
++        )
++        assert "python_mapping_dynamic_keys" in patterns(rows)
++
++    def test_inherited_metaclass_generic_base_remains_mapping_row(self):
++        rows = scan(
++            "from typing import Generic, TypeVar\n"
++            "T = TypeVar('T')\n"
++            "class Meta(type):\n"
++            "    def __getitem__(cls, key):\n"
++            "        return registry[key]\n"
++            "class Base(Generic[T], metaclass=Meta):\n"
++            "    pass\n"
++            "class Middle(Base):\n"
++            "    pass\n"
++            "class Child(Middle[key]):\n"
++            "    pass\n"
++        )
++        assert "python_mapping_dynamic_keys" in patterns(rows)
++
++
++    def test_abc_alias_base_does_not_block_generic_evidence(self):
++        rows = scan(
++            "from abc import ABC as AbstractBase\n"
++            "from typing import Generic, TypeVar\n"
++            "T = TypeVar('T')\n"
++            "class Base(Generic[T], AbstractBase):\n"
++            "    pass\n"
++            "class Child(Base[T]):\n"
++            "    pass\n"
++        )
++        assert "python_mapping_dynamic_keys" not in patterns(rows)
++
++
++    def test_rebound_abc_alias_blocks_generic_evidence(self):
++        rows = scan(
++            "from abc import ABC as AbstractBase\n"
++            "from typing import Generic, TypeVar\n"
++            "T = TypeVar('T')\n"
++            "AbstractBase = CustomBase\n"
++            "class Base(Generic[T], AbstractBase):\n"
++            "    pass\n"
++            "class Child(Base[T]):\n"
++            "    pass\n"
++        )
++        assert "python_mapping_dynamic_keys" in patterns(rows)
++
++    def test_generic_base_type_argument_lookup_remains_visible(self):
++        rows = scan(
++            "from typing import Generic, TypeVar\n"
++            "T = TypeVar('T')\n"
++            "class Base(Generic[T]):\n"
++            "    pass\n"
++            "class Child(Base[registry[key]]):\n"
++            "    pass\n"
++        )
++        matching = [row for row in rows if row["pattern"] == "python_mapping_dynamic_keys"]
++        assert len(matching) == 1
++
+     def test_direct_list_subclass_self_subscript_is_not_mapping_row(self):
+         rows = scan("class Items(list):\n    def first_dynamic(self, index):\n        return self[index]\n")
+         assert "python_mapping_dynamic_keys" not in patterns(rows)
