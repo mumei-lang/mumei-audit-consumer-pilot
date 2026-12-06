@@ -5,7 +5,9 @@ ROOT=Path(__file__).resolve().parents[1];A=ROOT/'metrics/specimen-1713-recheck/v
 def metric():return json.loads(A.read_text())
 def validate(x):return v.validate(ROOT,A.parent/'tmp.json') if False else v.validate(ROOT,A)
 def mutation(key,value):
- x=metric();x['inventory'][key]=value;p=Path(tempfile.gettempdir())/'specimen1713-mutation.json';p.write_text(json.dumps(x,sort_keys=True));return v.validate(ROOT,p)
+ x=metric();x['inventory'][key]=value
+ with tempfile.TemporaryDirectory() as d:
+  p=Path(d)/'mutation.json';p.write_text(json.dumps(x,sort_keys=True));return v.validate(ROOT,p)
 def test_golden_verified():assert validate(metric())['outcome']=='verified'
 def test_115_internal_entries():assert metric()['inventory']['internal_entries']==115
 def test_16_specimens():assert metric()['inventory']['specimen_count']==16 and len(metric()['rows'])==16
