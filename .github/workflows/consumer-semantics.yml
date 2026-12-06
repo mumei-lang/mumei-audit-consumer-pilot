@@ -75,6 +75,7 @@ jobs:
           python3 -m pytest
           tests/test_acceptance_vocabulary_mapping.py
           tests/test_acceptance_vocabulary_canonicalization.py
+          tests/test_acceptance_vocabulary_audit.py
           tests/test_adoption_noise_gate.py
           tests/test_adoption_noise_longitudinal.py
           tests/test_adoption_noise_threshold_preregistration.py
