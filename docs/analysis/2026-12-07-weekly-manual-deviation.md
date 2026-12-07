@@ -29,10 +29,10 @@ The capture was created with the existing capture machinery and a separate manua
 
 | artifact | sha256 | bytes |
 |---|---:|---:|
-| capture manifest `capture-manifest.json` | `fae2620d55fbfabc89885b4536c2fe2a143afa548589d279f322dcf2d077194e` | 1361 |
+| capture manifest `capture-manifest.json` | `faa5bdfe7c64c98630856e182c860258a6b9e8478895b9dbde6f3624ffbb6dc7` | 1361 |
 | workflow metadata `workflow-run.json` | `d707a2a7604d7c41f186204daf286eaf4a047b729a7712893cda59f87c5c0371` | 474 |
 | jobs metadata `jobs.json` | `ccc58af1a9d660499c2744a139c2bb64dd24d38e4784b473429cbf57719fb3f9` | 163 |
-| deviation pre-record `deviation-record.json` | `eedd0916d7935363f6a20a58bf5c8e4f13d2d08c1e6a067bb9759715878a5daa` | 1049 |
+| deviation pre-record `deviation-record.json` | `1f3d0706e1aef61baeb0e847f0e108a54c236d215acdf0dc085ee6cc83b20726` | 1049 |
 | workflow source `workflow.yml` | `2739c0109e1a2cf91e042818f1b1b1f00655f8a41ff2a935da4fb46c43068774` | 5278 |
 | artifact inventory `artifact-inventory.json` | `95ac3c857fd2c100979923e78c037178cc35506f6d8170c663fd2721214bd1c4` | 459 |
 | artifact zip `artifacts/16067348968-execution-chain-lane-evidence.zip` | `ecdbc480b1a2f227e8f2d0b7b732fbdfb4329dffd722605666e954edc83df95c` | 1523 |
@@ -56,7 +56,7 @@ The zip was not extracted and its file contents were not interpreted. Structural
 | file | sha256 | bytes |
 |---|---:|---:|
 | `scripts/capture_weekly_lane_observation.py` | `2e1bc5530bc7506b084b25fb203b033ab2f115ccdcb6809f40f24d409029dde8` | 7082 |
-| `scripts/validate_weekly_manual_deviation.py` | `7f95a87b481c8113d0d0a33727d621c3c12b58ca57d3461567fea1a0a17dfea1` | 9426 |
+| `scripts/validate_weekly_manual_deviation.py` | `2eaa0be08e719d92d451fffb36379249e2c4003fdc42dec2eda694072615249c` | 9426 |
 | `tests/test_weekly_manual_deviation.py` | `2c6f94ec028d852ec1b7a41ac113b788f22f541a0b0f16ac7c91e5a16cb13965` | 6403 |
 
 ## Interpretation

@@ -40,7 +40,7 @@ def script_digest(repo,rel):
  return sha_bytes(p.read_bytes()) if p.is_file() else None
 
 def validate(root:Path,repo_root:Path|None=None):
- problems=[];inventory={}
+ problems=[];inventory={};required_artifact_manifest_paths=[]
  rec=load(root/'deviation-record.json',problems,'deviation-record')
  wr=load(root/'workflow-run.json',problems,'workflow-run')
  jobs=load(root/'jobs.json',problems,'jobs')
@@ -72,6 +72,7 @@ def validate(root:Path,repo_root:Path|None=None):
  if not isinstance(jobs,dict) or not isinstance(jobs.get('jobs'),list):problems.append('jobs malformed')
  else:
   inventory['jobs']=len(jobs['jobs'])
+  if not jobs['jobs']:problems.append('jobs empty')
   for i,j in enumerate(jobs['jobs']):
    if not isinstance(j,dict) or j.get('status')!='completed':problems.append(f'jobs[{i}] is not completed')
  if exact(logs,LOG_CAPTURE_KEYS,'logs-capture',problems):
@@ -96,13 +97,19 @@ def validate(root:Path,repo_root:Path|None=None):
     if extra!={'path','sha256','byte_count','inventory_path'}:problems.append(f'{label}: non-expired artifact digest fields required');continue
     rel=a['path']
     if not isinstance(rel,str) or Path(rel).is_absolute() or '..' in Path(rel).parts:problems.append(f'{label}: unsafe artifact path');continue
+    invrel=a['inventory_path']
+    if not isinstance(invrel,str) or Path(invrel).is_absolute() or '..' in Path(invrel).parts:problems.append(f'{label}: unsafe inventory path');continue
+    required_artifact_manifest_paths.extend([rel,invrel])
     target=(root/rel).resolve()
     try:target.relative_to(base)
     except ValueError:problems.append(f'{label}: artifact path escapes root');continue
     if not target.is_file():problems.append(f'{label}: artifact bytes missing');continue
     h,n=digest(target)
     if h!=a['sha256'] or n!=a['byte_count']:problems.append(f'{label}: artifact digest or byte count mismatch')
-    z=load(root/a.get('inventory_path',''),problems,f'{label}.inventory')
+    invtarget=(root/invrel).resolve()
+    try:invtarget.relative_to(base)
+    except ValueError:problems.append(f'{label}: inventory path escapes root');continue
+    z=load(invtarget,problems,f'{label}.inventory')
     if exact(z,ZIP_INVENTORY_KEYS,f'{label}.inventory',problems):
      if z['schema']!='mumei-audit-consumer-pilot.weekly-artifact-zip-inventory/v0':problems.append(f'{label}.inventory schema mismatch')
      if z['artifact_path']!=rel or z['classification']!='structural_inventory_only':problems.append(f'{label}.inventory binding mismatch')
@@ -129,6 +136,8 @@ def validate(root:Path,repo_root:Path|None=None):
      if h!=f['sha256'] or n!=f['byte_count']:problems.append(f'files[{i}]: digest or byte count mismatch')
    inventory['manifested_files']=len(names)
    for req in sorted(REQUIRED):
+    if req not in names:problems.append(f'manifest missing {req}')
+   for req in required_artifact_manifest_paths:
     if req not in names:problems.append(f'manifest missing {req}')
  return {'schema':'mumei-audit-consumer-pilot.weekly-lane-manual-deviation-validation/v0','outcome':'verified' if not problems else 'not_established','problems':problems,'inventory':inventory,'boundary':BOUNDARY}
 
