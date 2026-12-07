@@ -45,3 +45,10 @@ def test_jobs_not_completed_rejected(tmp_path):repo,root=fixture(tmp_path);mutat
 def test_empty_jobs_rejected(tmp_path):repo,root=fixture(tmp_path);mutate(root,'jobs.json',lambda x:x.update(jobs=[]));assert 'jobs empty' in validate(root,repo)['problems']
 def test_artifact_zip_absent_from_manifest_rejected(tmp_path):repo,root=fixture(tmp_path);man=json.loads((root/'capture-manifest.json').read_text());man['files']=[x for x in man['files'] if x['path']!='artifacts/1-art.zip'];write(root,'capture-manifest.json',man);assert 'manifest missing artifacts/1-art.zip' in validate(root,repo)['problems']
 def test_zip_inventory_absent_from_manifest_rejected(tmp_path):repo,root=fixture(tmp_path);man=json.loads((root/'capture-manifest.json').read_text());man['files']=[x for x in man['files'] if x['path']!='artifact-inventories/1-art.json'];write(root,'capture-manifest.json',man);assert 'manifest missing artifact-inventories/1-art.json' in validate(root,repo)['problems']
+def test_artifact_path_backslash_rejected(tmp_path):repo,root=fixture(tmp_path);mutate(root,'artifact-inventory.json',lambda x:x['artifacts'][0].update(path='artifacts\\1-art.zip'));assert 'artifacts[0]: unsafe artifact path' in validate(root,repo)['problems']
+def test_inventory_path_backslash_rejected(tmp_path):repo,root=fixture(tmp_path);mutate(root,'artifact-inventory.json',lambda x:x['artifacts'][0].update(inventory_path='artifact-inventories\\1-art.json'));assert 'artifacts[0]: unsafe inventory path' in validate(root,repo)['problems']
+def test_manifest_path_backslash_normalized(tmp_path):
+ repo,root=fixture(tmp_path);man=json.loads((root/'capture-manifest.json').read_text())
+ for x in man['files']:
+  if x['path']=='artifacts/1-art.zip':x['path']='artifacts\\1-art.zip'
+ write(root,'capture-manifest.json',man);assert validate(root,repo)['outcome']=='verified'

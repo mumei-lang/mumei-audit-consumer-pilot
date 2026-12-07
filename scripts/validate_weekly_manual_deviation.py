@@ -96,9 +96,9 @@ def validate(root:Path,repo_root:Path|None=None):
      continue
     if extra!={'path','sha256','byte_count','inventory_path'}:problems.append(f'{label}: non-expired artifact digest fields required');continue
     rel=a['path']
-    if not isinstance(rel,str) or Path(rel).is_absolute() or '..' in Path(rel).parts:problems.append(f'{label}: unsafe artifact path');continue
+    if not isinstance(rel,str) or '\\' in rel or Path(rel).is_absolute() or '..' in Path(rel).parts:problems.append(f'{label}: unsafe artifact path');continue
     invrel=a['inventory_path']
-    if not isinstance(invrel,str) or Path(invrel).is_absolute() or '..' in Path(invrel).parts:problems.append(f'{label}: unsafe inventory path');continue
+    if not isinstance(invrel,str) or '\\' in invrel or Path(invrel).is_absolute() or '..' in Path(invrel).parts:problems.append(f'{label}: unsafe inventory path');continue
     required_artifact_manifest_paths.extend([rel,invrel])
     target=(root/rel).resolve()
     try:target.relative_to(base)
@@ -126,7 +126,9 @@ def validate(root:Path,repo_root:Path|None=None):
    names=[];base=root.resolve()
    for i,f in enumerate(man['files']):
     if exact(f,FILE_KEYS,f'files[{i}]',problems):
-     rel=f['path'];names.append(rel)
+     rel=f['path']
+     if isinstance(rel,str):rel=rel.replace('\\','/')
+     names.append(rel)
      if not isinstance(rel,str) or Path(rel).is_absolute() or '..' in Path(rel).parts:problems.append(f'files[{i}]: missing or unsafe path');continue
      target=(root/rel).resolve()
      try:target.relative_to(base)
