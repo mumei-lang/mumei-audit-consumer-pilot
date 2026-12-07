@@ -30,8 +30,11 @@ on:
       - scripts/recheck_decision_application.py
       - scripts/capture_weekly_lane_observation.py
       - scripts/validate_weekly_lane_observation.py
+      - scripts/validate_weekly_manual_deviation.py
       - evidence/weekly-lane-capture-rehearsal/**
       - evidence/weekly-lane-observations/**
+      - evidence/weekly-lane-deviations/**
+      - docs/analysis/2026-12-07-weekly-manual-deviation.md
       - evidence/weekly-capture-machinery-fix/**
       - profiles/weekly-capture-preflight/v0.json
       - docs/analysis/2026-12-07-weekly-capture-machinery-contract-fix.md
@@ -409,6 +412,7 @@ jobs:
           tests/test_suppression_governance.py
           tests/test_unified_recheck.py
           tests/test_weekly_lane_observation.py
+          tests/test_weekly_manual_deviation.py
           tests/test_ymd2ord_r11_consumer_recheck.py
           -q
       - run: python3 scripts/run_consumer_recheck.py --report unified-recheck-report.json
