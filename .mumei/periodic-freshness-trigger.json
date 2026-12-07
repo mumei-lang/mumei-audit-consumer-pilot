@@ -1,1 +1,1 @@
-{"nonce": "1796486889372044825", "purpose": "transparent push-trigger fallback when workflow_dispatch is forbidden; never measurement or correctness evidence", "schema": "mumei-audit-consumer-pilot.periodic-freshness-trigger/v0"}
+{"nonce": "1796664206996342305", "purpose": "transparent push-trigger fallback when workflow_dispatch is forbidden; never measurement or correctness evidence", "schema": "mumei-audit-consumer-pilot.periodic-freshness-trigger/v0"}
