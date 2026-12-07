@@ -1,0 +1,15 @@
+{
+  "boundary": "reviewer-time process evidence only \u2014 never correctness, adequacy, approval, productivity, defect absence, detection, resolution, separation, or semantic-equivalence evidence",
+  "event_count": 13,
+  "events_byte_count": 7638,
+  "events_sha256": "ee7adf39680b434dc39047e46c804093e2246022781117933355dbb0694f342f",
+  "friction_event_count": 4,
+  "schema": "mumei-audit-consumer-pilot.reviewer-time-closeout/v0",
+  "section_actor_elapsed_seconds": [
+    {
+      "actor_role": "automation",
+      "elapsed_seconds": 889,
+      "runbook_section": "candidate-review"
+    }
+  ]
+}

@@ -28,6 +28,8 @@ on:
       - evidence/replacement-measurement/**
       - scripts/run_consumer_recheck.py
       - scripts/recheck_decision_application.py
+      - evidence/t7-sixth-execution/**
+      - docs/analysis/2026-12-07-t7-sixth-real-consumer-execution.md
       - scripts/capture_weekly_lane_observation.py
       - scripts/validate_weekly_lane_observation.py
       - scripts/validate_weekly_manual_deviation.py
