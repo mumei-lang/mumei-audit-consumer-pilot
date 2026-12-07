@@ -220,6 +220,7 @@ on:
       - metrics/prompt-round2-recheck/**
       - docs/analysis/2026-12-06-prompt-round2-consumer-recheck.md
       - docs/analysis/2026-12-06-series-closure-final-integration.md
+      - docs/analysis/2026-12-07-series-closure-postclosure-evidence-addendum.md
       - evidence/lane-c-round2-recheck/**
       - metrics/lane-c-round2-recheck/**
       - docs/analysis/2026-12-06-lane-c-round2-consumer-recheck.md
