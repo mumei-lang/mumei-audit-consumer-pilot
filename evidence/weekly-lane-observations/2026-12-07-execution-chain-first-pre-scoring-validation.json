@@ -1,0 +1,1 @@
+{"boundary": "observation artifact structure only; never lane correctness, reliability, adequacy, detection, or operational success evidence", "inventory": {"manifested_files": 9, "pre_scoring": true}, "outcome": "verified", "problems": [], "schema": "mumei-audit-consumer-pilot.weekly-observation-validation/v0"}
