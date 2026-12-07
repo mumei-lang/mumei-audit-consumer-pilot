@@ -6,7 +6,7 @@ def load():return json.loads(A.read_text())
 def mutate(d):
  with tempfile.NamedTemporaryFile('w',suffix='.json') as f:json.dump(d,f);f.flush();return validate(Path('.'),Path(f.name))
 def test_committed_audit_verified():
- r=validate(Path('.'),A);assert r['outcome']=='verified',r['problems'];assert r['inventory']['acceptance_canonical']==92;assert r['inventory']['legacy_domain_outcome']==3;assert r['inventory']['unclassified_outcome']==0;assert r['inventory']['acceptance_alias']==0
+ r=validate(Path('.'),A);assert r['outcome']=='verified',r['problems'];assert r['inventory']['acceptance_canonical']==96;assert r['inventory']['legacy_domain_outcome']==3;assert r['inventory']['unclassified_outcome']==0;assert r['inventory']['acceptance_alias']==0
 def test_canonical_count_mutation_fails():
  d=load();d['counts']['acceptance_canonical']=85;assert mutate(d)['outcome']=='not_established'
 def test_alias_count_mutation_fails():

@@ -1,0 +1,12 @@
+{
+  "split_cents": {
+    "proof_hash": "051e796cc09bd5184b312a3ec9c6ae4a805d9d5bfe72a2412c1fafe35fb81724",
+    "z3_version": "4.14.1.0",
+    "result": "verified",
+    "dependencies": [],
+    "type_deps": [],
+    "timestamp": "1796664053s",
+    "skipped_clauses": 0,
+    "inferred_invariants": []
+  }
+}

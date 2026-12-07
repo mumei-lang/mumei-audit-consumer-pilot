@@ -1,0 +1,7 @@
+{
+  "boundary": "periodic freshness process evidence only \u2014 never correctness, adequacy, approval, detection, resolution, separation, defect absence, or semantic-equivalence evidence",
+  "freshness": "execution-start-or-later",
+  "outcome": "verified",
+  "problems": [],
+  "schema": "mumei-audit-consumer-pilot.periodic-freshness-validation/v0"
+}

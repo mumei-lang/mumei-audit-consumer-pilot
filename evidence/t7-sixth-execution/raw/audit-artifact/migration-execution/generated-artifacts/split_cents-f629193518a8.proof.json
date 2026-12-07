@@ -1,0 +1,102 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-07T17:20:53Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/.mumei-audit/migration_execution.migration-execution/split_cents-f629193518a8.mm",
+  "atoms": [
+    {
+      "name": "split_cents",
+      "z3_check_result": "unsat",
+      "content_hash": "9868403b80014a6b6ce1bb736b64f80b7ebd3dfa137d46b78c3ebd127e6e5221",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/.mumei-audit/migration_execution.migration-execution/split_cents-f629193518a8.mm"
+        },
+        "traceability_hash": "440ef46f2a2a1706f4b9e463caad1616c5e96a0b92997fc32d3f021fe926b855",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 0,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "051e796cc09bd5184b312a3ec9c6ae4a805d9d5bfe72a2412c1fafe35fb81724",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "recipient_count != 0",
+      "ensures": "true",
+      "forall_constraints": [],
+      "body_expr": "{ 0 }",
+      "body_summary": "{ 0 }",
+      "z3_result_class": "unsat",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "amount_cents": "amount_cents",
+        "recipient_count": "recipient_count",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "amount_cents",
+            "lean_name": "amount_cents",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "recipient_count",
+            "lean_name": "recipient_count",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(recipient_count != 0) -> (true)",
+        "provenance_span": {
+          "file": "/home/runner/work/mumei-audit-consumer-pilot/mumei-audit-consumer-pilot/.mumei-audit/migration_execution.migration-execution/split_cents-f629193518a8.mm",
+          "line": 1,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "c8dd3eaa8c9d3b27e2062a36614447acb49731c5759ca1d392c2cdb22e713205",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-07T17:20:53Z"
+      }
+    }
+  ],
+  "certificate_hash": "53c2441087886d78818dd4fe34435797f59ed355eeee0c79ca4c215727932321",
+  "all_verified": true
+}
