@@ -68,6 +68,7 @@ on:
       - evidence/demo-evidence-pack/v0/pack/**
       - evidence/release-artifact-v0.7.3/extracted-json/**
       - scripts/validate_acceptance_vocabulary_audit.py
+      - docs/analysis/2026-12-07-acceptance-vocabulary-unified-audit.md
       - scripts/validate_lane_c_runner_log_recheck.py
       - scripts/validate_lane_c_round2_recheck.py
       - scripts/validate_prompt_strengthening_recheck.py
