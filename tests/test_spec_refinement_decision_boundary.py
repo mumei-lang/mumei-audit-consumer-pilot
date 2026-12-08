@@ -119,7 +119,20 @@ def test_tampered_human_approved_and_unhashable_fields_fail_closed() -> None:
         {"adequacy_status": "not_established"},
         {"strength_relation": ["monotone_strengthening"]},
         {"failure_classification": {"nested": True}},
+        {"after_spec_sha256": _BEFORE + "\n"},
+        {"block_reasons": ["unresolved blocker"]},
     ):
         tampered = {**base, **mutation}
         verdict = recheck_decision_record(tampered)
         assert verdict["status"] == "rejected_malformed", f"mutation {mutation!r} was not rejected"
+
+    pending = {
+        **_base_auto_provisional(),
+        "decision_mode": "human_required",
+        "approval_mode": "pending_human",
+        "human_reviewer": {"approved": True},
+        "external_reference": {"url": "https://example.com"},
+    }
+    assert recheck_decision_record(pending)["status"] == "rejected_malformed"
+    assert recheck_decision_record({**_base_auto_provisional(), "block_reasons": ["blocked"]}, allow_auto_provisional=True)["status"] == "rejected_malformed"
+    assert recheck_decision_record({**_base_auto_provisional(), "after_spec_sha256": _BEFORE + "\n"}, allow_auto_provisional=True)["status"] == "rejected_malformed"

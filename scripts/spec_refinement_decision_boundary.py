@@ -80,8 +80,8 @@ REQUIRED_KEYS = frozenset({
     "promotable_to_production_acceptance",
 })
 
-_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
-_URI_SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*$")
+_SHA256_RE = re.compile(r"\A[0-9a-f]{64}\Z")
+_URI_SCHEME_RE = re.compile(r"\A[a-zA-Z][a-zA-Z0-9+.-]*\Z")
 
 
 def _is_nonempty_str(value: object) -> bool:
@@ -89,7 +89,7 @@ def _is_nonempty_str(value: object) -> bool:
 
 
 def _is_sha256(value: object) -> bool:
-    return isinstance(value, str) and bool(_SHA256_RE.match(value))
+    return isinstance(value, str) and bool(_SHA256_RE.fullmatch(value))
 
 
 def _valid_external_reference(value: object) -> bool:
@@ -167,11 +167,20 @@ def validate_decision_record(record: object) -> list[str]:
     ):
         problems.append("block_reasons must be a list of strings")
 
+    if record.get("human_reviewer") is not None and not _is_nonempty_str(record.get("human_reviewer")):
+        problems.append("human_reviewer must be a non-empty string or null")
+    if record.get("external_reference") is not None and not _valid_external_reference(
+        record.get("external_reference")
+    ):
+        problems.append("external_reference must be a valid URI string or null")
+
     if approval_mode == "auto_provisional":
         if decision_mode != "auto_provisional":
             problems.append("auto_provisional requires decision_mode='auto_provisional'")
         if record.get("before_spec_sha256") == record.get("after_spec_sha256"):
             problems.append("auto_provisional requires distinct before and after digests")
+        if record.get("block_reasons") != []:
+            problems.append("auto_provisional MUST NOT carry non-empty block_reasons")
         if promotable is not False:
             problems.append("auto_provisional MUST NOT set promotable_to_production_acceptance=True")
         if adequacy_status != "not_established":
@@ -196,6 +205,8 @@ def validate_decision_record(record: object) -> list[str]:
     elif approval_mode == "human_approved":
         if record.get("before_spec_sha256") == record.get("after_spec_sha256"):
             problems.append("human_approved requires distinct before and after digests")
+        if record.get("block_reasons") != []:
+            problems.append("human_approved MUST NOT carry non-empty block_reasons")
         if not _is_nonempty_str(record.get("human_reviewer")):
             problems.append("human_approved requires non-empty human_reviewer")
         if not _valid_external_reference(record.get("external_reference")):
