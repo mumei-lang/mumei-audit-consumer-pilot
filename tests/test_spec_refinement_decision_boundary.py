@@ -1,0 +1,125 @@
+"""Consumer boundary tests for mumei.spec-refinement-decision/v0 (Slice C)."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+
+from spec_refinement_decision_boundary import (  # noqa: E402
+    SCHEMA,
+    recheck_decision_record,
+    validate_decision_record,
+)
+
+_BEFORE = "1" * 64
+_AFTER = "2" * 64
+
+
+def _base_auto_provisional() -> dict:
+    return {
+        "schema": SCHEMA,
+        "atom": "split_cents",
+        "before_spec_sha256": _BEFORE,
+        "after_spec_sha256": _AFTER,
+        "failure_classification": "missing_assumption",
+        "strength_relation": "domain_narrowing_with_guard",
+        "vacuity_checked": True,
+        "vacuous": False,
+        "contract_satisfiable": True,
+        "decision_mode": "auto_provisional",
+        "approval_mode": "auto_provisional",
+        "human_reviewer": None,
+        "external_reference": None,
+        "rationale": "Explicit non-zero divisor guard from counterexample",
+        "block_reasons": [],
+        "adequacy_status": "not_established",
+        "promotable_to_production_acceptance": False,
+    }
+
+
+def _base_human_approved() -> dict:
+    return {
+        "schema": SCHEMA,
+        "atom": "split_cents",
+        "before_spec_sha256": _BEFORE,
+        "after_spec_sha256": _AFTER,
+        "failure_classification": "spec_error",
+        "strength_relation": "policy_tradeoff",
+        "vacuity_checked": True,
+        "vacuous": False,
+        "contract_satisfiable": True,
+        "decision_mode": "human_required",
+        "approval_mode": "human_approved",
+        "human_reviewer": "AkiraTamai",
+        "external_reference": "https://github.com/mumei-lang/mumei-demo/issues/582#issuecomment-1",
+        "rationale": "Domain owner selected floor rounding",
+        "block_reasons": [],
+        "adequacy_status": "human_attested",
+        "promotable_to_production_acceptance": True,
+    }
+
+
+def test_auto_provisional_defaults_to_needs_human_review() -> None:
+    record = _base_auto_provisional()
+    assert validate_decision_record(record) == []
+
+    default_verdict = recheck_decision_record(record)
+    assert default_verdict["status"] == "needs_human_review"
+    assert default_verdict["requires_human_review"] is True
+    assert default_verdict["promotable_to_production_acceptance"] is False
+    assert default_verdict["adequacy_status"] == "not_established"
+
+    opt_in_verdict = recheck_decision_record(record, allow_auto_provisional=True)
+    assert opt_in_verdict["status"] == "accepted_provisional_only"
+    assert opt_in_verdict["requires_human_review"] is True
+    assert opt_in_verdict["promotable_to_production_acceptance"] is False
+
+
+def test_human_approved_is_accepted_independently() -> None:
+    record = _base_human_approved()
+    assert validate_decision_record(record) == []
+
+    verdict = recheck_decision_record(record)
+    assert verdict["status"] == "accepted_human_approved"
+    assert verdict["requires_human_review"] is False
+    assert verdict["promotable_to_production_acceptance"] is True
+    assert verdict["adequacy_status"] == "human_attested"
+
+
+def test_tampered_auto_provisional_promotions_fail_closed() -> None:
+    base = _base_auto_provisional()
+    for mutation in (
+        {"promotable_to_production_acceptance": True},
+        {"adequacy_status": "human_attested"},
+        {"strength_relation": "weakening"},
+        {"strength_relation": "policy_tradeoff"},
+        {"failure_classification": "solver_limitation"},
+        {"failure_classification": "implementation_bug"},
+        {"decision_mode": "human_required"},
+        {"human_reviewer": "spoofed"},
+        {"external_reference": "https://example.com/pr/1"},
+        {"vacuous": True},
+        {"vacuity_checked": False},
+        {"after_spec_sha256": _BEFORE},
+    ):
+        tampered = {**base, **mutation}
+        verdict = recheck_decision_record(tampered, allow_auto_provisional=True)
+        assert verdict["status"] == "rejected_malformed", f"mutation {mutation!r} was not rejected"
+        assert verdict["promotable_to_production_acceptance"] is False
+
+
+def test_tampered_human_approved_and_unhashable_fields_fail_closed() -> None:
+    base = _base_human_approved()
+    for mutation in (
+        {"human_reviewer": None},
+        {"external_reference": "not-a-uri"},
+        {"promotable_to_production_acceptance": False},
+        {"adequacy_status": "not_established"},
+        {"strength_relation": ["monotone_strengthening"]},
+        {"failure_classification": {"nested": True}},
+    ):
+        tampered = {**base, **mutation}
+        verdict = recheck_decision_record(tampered)
+        assert verdict["status"] == "rejected_malformed", f"mutation {mutation!r} was not rejected"
