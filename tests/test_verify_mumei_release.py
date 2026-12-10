@@ -132,6 +132,21 @@ def test_parse_sha256sums_rejects_duplicate_names() -> None:
     assert any("duplicate artifact name" in problem for problem in problems)
 
 
+def test_parse_sha256sums_rejects_duplicate_digest() -> None:
+    text = f"{'a' * 64}  one.tar.gz\n{'a' * 64}  two.tar.gz\n"
+    _rows, problems = parse_sha256sums(text)
+    assert any("duplicate digest" in problem for problem in problems)
+
+
+def test_inventory_rejects_non_utf8_sha256sums(tmp_path: Path) -> None:
+    root = tmp_path / "artifacts"
+    root.mkdir()
+    (root / "SHA256SUMS.txt").write_bytes(b"\xff\xfe\n")
+    result = verify_artifact_inventory(root)
+    assert result["problems"] == ["SHA256SUMS.txt is not UTF-8"]
+    assert result["sha256sums_sha256"] is not None
+
+
 def test_inventory_verifies_complete_artifact_digests(tmp_path: Path) -> None:
     root = write_artifact_dir(tmp_path, {"one.tar.gz": b"one", "two.zip": b"two"})
     result = verify_artifact_inventory(root)
@@ -284,6 +299,27 @@ def test_tag_target_must_be_on_origin_main(signed_repo: Path) -> None:
     )
     _details, problems = verify_signed_tag(signed_repo, "v0.7.6")
     assert any("not on origin/main" in problem for problem in problems)
+
+
+@pytest.mark.parametrize("tag", ["0.7.5", "v0.7", "v0.7.5/../x", "v0.7.5\x00"])
+def test_invalid_tag_shape_fails_before_git_lookup(tag: str, signed_repo: Path) -> None:
+    _details, problems = verify_signed_tag(signed_repo, tag)
+    assert problems == [f"tag {tag} is not a semantic version tag"]
+
+
+def test_missing_trusted_signers_fail(signed_repo: Path) -> None:
+    (signed_repo / ".github" / "release-signing-keys").unlink()
+    main_commit = commit_all(signed_repo)
+    git(signed_repo, "update-ref", "refs/remotes/origin/main", main_commit)
+    _details, problems = verify_signed_tag(signed_repo, "v0.7.5")
+    assert any("trusted release signing keys are missing" in problem for problem in problems)
+
+
+def test_lightweight_tag_fails(signed_repo: Path) -> None:
+    git(signed_repo, "tag", "-d", "v0.7.5")
+    git(signed_repo, "tag", "v0.7.5")
+    _details, problems = verify_signed_tag(signed_repo, "v0.7.5")
+    assert any("lightweight" in problem for problem in problems)
 
 
 def test_unsigned_tag_fails(signed_repo: Path) -> None:
