@@ -1,6 +1,5 @@
 import json
 import shutil
-import tempfile
 from pathlib import Path
 
 import scripts.recompute_domain_lint_baseline as baseline
@@ -95,6 +94,24 @@ def test_preflight_boundary():
     assert data['credential_like_headers_omitted'] is True
 
 
+def test_forward_preflight_integration():
+    data = metric()['openrouter_preflight']['forward_capture']
+    assert data['sha256'] == 'c1c23ab5231f83e3e512e7d891a943ddffd6fae86870c578e8b51ede4b3c5555'
+    assert data['bytes'] == 8523
+    assert data['pinlist_sha256'] == 'ce01a9c74db40c1e9c206f01da4256a85782c4e24edec24bb87c30f531528e77'
+    assert data['pinlist_bytes'] == 770
+    assert all(data['checks'].values())
+    assert data['capture_order'] == ['lane-c-round5-2026-12-10', 'prompt-round3-2026-12-10', 'lane-c-provenance-live-2026-12-11']
+    assert data['capture_count'] == 3
+    assert data['http_statuses'] == [200, 200, 200]
+    assert data['response_id_present'] == [True, True, True]
+    assert data['request_id_present'] == [False, False, False]
+    assert data['request_id_reading'] == 'unresolved_provider_or_capture'
+    assert data['historical_preflights']['lane_c_round4_http200'] == 'never_recorded_unrecoverable_producer_reported'
+    assert 'producer chain-of-custody remains a boundary' in data['boundary']
+    assert 'not cryptographically prove' in data['not_established']['network_authenticity']
+
+
 def test_domain_baseline_boundary():
     data = metric()['domain_lint_baseline']
     assert [row['raw_false_acceptance_count'] for row in data['rounds']] == [4, 4, 3]
@@ -112,10 +129,13 @@ def test_domain_baseline_boundary():
 
 def test_remaining_not_established_exact():
     items = metric()['remaining_not_established']
-    assert len(items) == 8
+    assert len(items) == 11
     assert any('llm_request_id' in item for item in items)
     assert any('0.67/71' in item for item in items)
-    assert any('HTTP 401' in item for item in items)
+    assert any('consumer-controlled OpenRouter HTTP 200 probe' in item and 'HTTP 401' in item for item in items)
+    assert any('network authenticity / producer chain-of-custody' in item for item in items)
+    assert any('per-audit-call wire completeness' in item for item in items)
+    assert any('request_id absence cause' in item for item in items)
 
 
 def test_exact_mutation_fails(tmp_path):
@@ -128,6 +148,14 @@ def test_vacuity_mutation_fails(tmp_path):
 
 def test_preflight_mutation_fails(tmp_path):
     assert mismatch(tmp_path, lambda x: x['openrouter_preflight'].__setitem__('http_status', 200))
+
+
+def test_forward_capture_mutation_fails(tmp_path):
+    assert mismatch(tmp_path, lambda x: x['openrouter_preflight']['forward_capture'].__setitem__('capture_count', 2))
+
+
+def test_forward_capture_boundary_mutation_fails(tmp_path):
+    assert mismatch(tmp_path, lambda x: x['openrouter_preflight']['forward_capture']['not_established'].__setitem__('network_authenticity', 'established'))
 
 
 def test_baseline_mutation_fails(tmp_path):
@@ -152,12 +180,22 @@ def test_invalid_json_not_established(tmp_path):
 
 def copy_evidence(tmp):
     work = tmp / 'repo'
-    for rel in ['evidence/iteration2-exact-environment-replay', 'evidence/prompt-round2-antecedent-vacuity-recheck', 'evidence/openrouter-preflight-capture', 'evidence/domain-lint-baseline-recheck']:
+    for rel in [
+        'evidence/iteration2-exact-environment-replay',
+        'evidence/prompt-round2-antecedent-vacuity-recheck',
+        'evidence/openrouter-preflight-capture',
+        'evidence/openrouter-preflight-forward-capture',
+        'evidence/domain-lint-baseline-recheck',
+    ]:
         shutil.copytree(ROOT / rel, work / rel)
-    target = work / 'metrics/independent-reverification-edge-reduction'
-    target.mkdir(parents=True)
-    target.joinpath('v0.json').write_text(json.dumps(metric(), sort_keys=True))
-    return work, target / 'v0.json'
+    for rel in ['metrics/independent-reverification-edge-reduction', 'metrics/openrouter-preflight-forward-capture']:
+        target = work / rel
+        target.mkdir(parents=True)
+    (work / 'metrics/independent-reverification-edge-reduction/v0.json').write_text(json.dumps(metric(), sort_keys=True))
+    shutil.copy2(ROOT / 'metrics/openrouter-preflight-forward-capture/v0.json', work / 'metrics/openrouter-preflight-forward-capture/v0.json')
+    artifact = work / 'metrics/independent-reverification-edge-reduction/v0.json'
+    assert v.validate(work, artifact)['outcome'] == 'verified'
+    return work, artifact
 
 
 def test_exact_artifact_mutation_detected(tmp_path):
@@ -194,6 +232,25 @@ def test_missing_pinlist_detected(tmp_path):
     assert v.validate(work, artifact)['problems']
 
 
+def test_forward_capture_raw_artifact_mutation_detected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    path = work / 'evidence/openrouter-preflight-forward-capture/lane-c-round5-2026-12-10/response-body.bin'
+    path.write_bytes(path.read_bytes() + b' ')
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert result['problems']
+
+
+def test_nested_pinlist_name_is_not_escape_hole(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    nested = work / 'evidence/prompt-round2-antecedent-vacuity-recheck/nested'
+    nested.mkdir()
+    (nested / 'CONSUMER_PINLIST.sha256').write_text('junk')
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert any('pinlist file set mismatch' in problem for problem in result['problems'])
+
+
 def test_evidence_has_no_secret_or_cookie_material():
     for root in ['evidence/openrouter-preflight-capture']:
         for path in (ROOT / root).rglob('*'):
@@ -222,9 +279,44 @@ def test_analysis_doc_pins_and_commands():
     assert 'Exact remaining `not_established` list' in text
 
 
+
+
+def test_final_integration_addendum_digest_pins():
+    import hashlib
+    doc = (ROOT / 'docs/analysis/2026-12-11-independent-reverification-edge-final-integration.md').read_text()
+    for rel in [
+        'metrics/independent-reverification-edge-reduction/v0.json',
+        'metrics/consumer-trust-report/v1.json',
+        'metrics/openrouter-preflight-forward-capture/v0.json',
+        'evidence/openrouter-preflight-forward-capture/CONSUMER_PINLIST.sha256',
+        'scripts/validate_independent_reverification_edge_reduction.py',
+        'scripts/build_consumer_trust_report_v1.py',
+        'docs/analysis/2026-12-11-openrouter-preflight-forward-capture-final-state.md',
+    ]:
+        data = (ROOT / rel).read_bytes()
+        assert hashlib.sha256(data).hexdigest() in doc
+        assert str(len(data)) in doc
+
+
+def test_final_integration_addendum_boundary():
+    text = ' '.join((ROOT / 'docs/analysis/2026-12-11-independent-reverification-edge-final-integration.md').read_text().split())
+    for phrase in [
+        'edge **reduction**, not complete erasure',
+        'producer-captured** bytes',
+        'do not cryptographically establish network authenticity',
+        'not per-audit-call wire evidence',
+        'never recorded and remain unrecoverable',
+        '`fully_closed_without_residual_boundary` remains zero',
+        'does not establish measurement truth',
+    ]:
+        assert phrase in text
+    assert 'current fresh consumer-controlled OpenRouter HTTP 200 probe' in text
+
+
 def test_workflow_coverage():
     text = (ROOT / '.github/workflows/consumer-semantics.yml').read_text()
     assert 'scripts/validate_independent_reverification_edge_reduction.py' in text
     assert 'tests/test_independent_reverification_edge_reduction.py' in text
     assert 'metrics/independent-reverification-edge-reduction/**' in text
     assert 'docs/analysis/2026-12-10-independent-reverification-edge-reduction.md' in text
+    assert 'docs/analysis/2026-12-11-independent-reverification-edge-final-integration.md' in text

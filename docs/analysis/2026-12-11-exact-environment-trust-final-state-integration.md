@@ -58,7 +58,10 @@ state before this integration and are not rewritten. For current trust-report
 state, this document and the regenerated `metrics/consumer-trust-report/v1.json`
 supersede only the stale final-state conclusion that fresh exact-environment
 re-execution was absent. They do not supersede any historical measurement row,
-original artifact digest, or boundary statement.
+original artifact digest, or boundary statement. A later mechanical digest
+rebinding in this table reflects integration of forward preflight evidence into
+`metrics/independent-reverification-edge-reduction/v0.json`; it does not change
+any exact-environment replay row, resolution state, or residual boundary.
 
 ## Digest pins
 
@@ -66,8 +69,8 @@ Raw artifact pins use sha256 with byte length in parentheses.
 
 | artifact | sha256 (bytes) |
 |---|---|
-| `metrics/consumer-trust-report/v1.json` | `ed3a3b6fe0e33c58bd309b4c050fabda5e7a4f38bbf528f7919f585f6ec7c7bd` (34686) |
-| `metrics/independent-reverification-edge-reduction/v0.json` | `8a11430b140240ee4bc6f01e5c93b146d73c6929f04fcb0d2926116f8911e7f3` (18646) |
+| `metrics/consumer-trust-report/v1.json` | `f2ba4f648894577b8c27d765713b6a48afb75016b5ec0a72e60eeb006b44f107` (34686) |
+| `metrics/independent-reverification-edge-reduction/v0.json` | `f686d9212a1abb8d19f6d48d7b593739cafd414538a5ff8495b30e60191b3b8c` (21704) |
 | `evidence/iteration2-exact-environment-replay/SUMMARY.json` | `cc2e2aaaccc7b04dedf0c4a5684e118386ba9b0910d15f44ac75145f00407c4a` (812) |
 | `evidence/iteration2-exact-environment-replay/round4.json` | `7e4d33f76a679e164772b7873aa31280be982c4fe8767bd72b1bb18030581bd3` (26820) |
 | `evidence/iteration2-exact-environment-replay/round5.json` | `a1f419ec1a28f4464663872ba4fabc5beabf3eb9ed3dc2980ba0a7018dd1c340` (24588) |

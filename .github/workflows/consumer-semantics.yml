@@ -247,6 +247,7 @@ on:
       - metrics/domain-lint-baseline-recheck/**
       - metrics/independent-reverification-edge-reduction/**
       - docs/analysis/2026-12-10-independent-reverification-edge-reduction.md
+      - docs/analysis/2026-12-11-independent-reverification-edge-final-integration.md
       - docs/analysis/2026-12-06-series-closure-final-integration.md
       - docs/analysis/2026-12-07-series-closure-postclosure-evidence-addendum.md
       - evidence/lane-c-round2-recheck/**
