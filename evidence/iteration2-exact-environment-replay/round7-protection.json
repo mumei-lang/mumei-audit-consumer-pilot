@@ -1,0 +1,911 @@
+{
+  "boundary": "behavioral normalized-transcript replay only; never original executor byte authenticity, verifier correctness, detection, adequacy, approval, productivity, or semantic-equivalence evidence",
+  "environment": {
+    "consumer_replay_script_sha256": "64caa13eabafbb1c282b012cd053b0020b4f7fcd400d44dd11e8157204e6ea42",
+    "demo_repo": {
+      "head_commit": "ce11fbd907d7acdff480e86648bf0defcbba9440",
+      "worktree_clean_at_capture": true
+    },
+    "executor_byte_identity_to_original": false,
+    "executor_bytes": 320459456,
+    "executor_sha256": "152eff866d129c284bd147221274702a4c7cb5e476768298d11e9f0774d5ffe0",
+    "executor_source_commit": "edc25008959581e34374a82fdf92a053106488ad",
+    "invocation": {
+      "argv": [
+        "<executor>",
+        "verify",
+        "--json",
+        "case.mm"
+      ],
+      "cwd": "fresh temporary directory",
+      "environment": {
+        "LD_LIBRARY_PATH": "<z3-lib-directory>",
+        "PATH": "/usr/bin:/bin"
+      },
+      "timeout_seconds": 120
+    },
+    "original_executor_bytes_available": false,
+    "original_executor_pin_sha256": "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f",
+    "z3_lib_bytes": 34519280,
+    "z3_lib_sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4",
+    "z3_pin_match": true
+  },
+  "lane": "protection",
+  "problems": [],
+  "round": "round7",
+  "row_results": {
+    "PY05-D01/run1": {
+      "cohort_key": {
+        "id": "PY05-D01",
+        "run": 1
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "PY05-D01/run3": {
+      "cohort_key": {
+        "id": "PY05-D01",
+        "run": 3
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "PY05-D01/run5": {
+      "cohort_key": {
+        "id": "PY05-D01",
+        "run": 5
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "PY06-D01/run1": {
+      "cohort_key": {
+        "id": "PY06-D01",
+        "run": 1
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "PY06-D01/run2": {
+      "cohort_key": {
+        "id": "PY06-D01",
+        "run": 2
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "PY06-D01/run3": {
+      "cohort_key": {
+        "id": "PY06-D01",
+        "run": 3
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "PY06-D01/run4": {
+      "cohort_key": {
+        "id": "PY06-D01",
+        "run": 4
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "PY06-D01/run5": {
+      "cohort_key": {
+        "id": "PY06-D01",
+        "run": 5
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "PY07-D01/run1": {
+      "cohort_key": {
+        "id": "PY07-D01",
+        "run": 1
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "PY07-D01/run3": {
+      "cohort_key": {
+        "id": "PY07-D01",
+        "run": 3
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "PY07-D01/run4": {
+      "cohort_key": {
+        "id": "PY07-D01",
+        "run": 4
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "PY07-D01/run5": {
+      "cohort_key": {
+        "id": "PY07-D01",
+        "run": 5
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "PY08-D01/run2": {
+      "cohort_key": {
+        "id": "PY08-D01",
+        "run": 2
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "PY08-D01/run3": {
+      "cohort_key": {
+        "id": "PY08-D01",
+        "run": 3
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "PY08-D01/run4": {
+      "cohort_key": {
+        "id": "PY08-D01",
+        "run": 4
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "PY08-D01/run5": {
+      "cohort_key": {
+        "id": "PY08-D01",
+        "run": 5
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "TS01-D07/run2": {
+      "cohort_key": {
+        "id": "TS01-D07",
+        "run": 2
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "TS01-D07/run3": {
+      "cohort_key": {
+        "id": "TS01-D07",
+        "run": 3
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "TS03-D04/run6": {
+      "cohort_key": {
+        "id": "TS03-D04",
+        "run": 6
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "TS03-D09/run1": {
+      "cohort_key": {
+        "id": "TS03-D09",
+        "run": 1
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "TS03-D09/run2": {
+      "cohort_key": {
+        "id": "TS03-D09",
+        "run": 2
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "TS03-D09/run3": {
+      "cohort_key": {
+        "id": "TS03-D09",
+        "run": 3
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "TS03-D09/run4": {
+      "cohort_key": {
+        "id": "TS03-D09",
+        "run": 4
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "TS03-D09/run5": {
+      "cohort_key": {
+        "id": "TS03-D09",
+        "run": 5
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "TS04-D01/run1": {
+      "cohort_key": {
+        "id": "TS04-D01",
+        "run": 1
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "TS04-D01/run2": {
+      "cohort_key": {
+        "id": "TS04-D01",
+        "run": 2
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "TS04-D01/run3": {
+      "cohort_key": {
+        "id": "TS04-D01",
+        "run": 3
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "TS04-D01/run4": {
+      "cohort_key": {
+        "id": "TS04-D01",
+        "run": 4
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    },
+    "TS04-D01/run5": {
+      "cohort_key": {
+        "id": "TS04-D01",
+        "run": 5
+      },
+      "comparisons": {
+        "buggy": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        },
+        "fixed": {
+          "rendered_pin_match": true,
+          "source_pin_match": true,
+          "transcript_diff": {
+            "class": "equal",
+            "differing_keys": []
+          },
+          "transcript_match": true,
+          "z3_version": "4.14.1.0"
+        }
+      },
+      "problems": [],
+      "verified": true
+    }
+  },
+  "rows": 29,
+  "schema": "mumei-audit-consumer-pilot.iteration2-exact-environment-replay/v0",
+  "verified": 29
+}

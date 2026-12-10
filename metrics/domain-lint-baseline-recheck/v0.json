@@ -1,0 +1,368 @@
+{
+  "boundary": "byte recovery, raw false-acceptance row recomputation and syntactic lint-row recomputation only; no semantic adequacy, consumer acceptance decision, correctness, or outcome-quality verdict",
+  "derivation_gap": {
+    "consequence": "producer-reported 0.67/71 remains not_established; under the pinned #746 presence rule the recomputed evidence-surviving mean is 0/71",
+    "pinned_presence_rule_established": true,
+    "pinned_rule": "mumei-demo#746 defines the secondary metric as the count of buggy-proven rows flagged by domain evidence; evidence-surviving rows are unflagged rows",
+    "producer_report_rule_established": false,
+    "reason": "the 0.67/71 report applies an undocumented narrower relevance judgment instead of the pinned any-domain-evidence-row rule",
+    "reported_survivors_with_visible_lint_rows": {
+      "PY04-D10": "rounds 2 and 3 rows have one guarded_ensures_exclusion row each",
+      "RS01-D12": "round 2 row has one domain_shrinking_precondition row"
+    }
+  },
+  "input_artifact": {
+    "bytes": 417201,
+    "expected_bytes_match": true,
+    "expected_sha256_match": true,
+    "git_recovery": {
+      "command": "git show 2c19af7eb969aa699906bf5dfb838b715a3956ec:proofs/results/llm-contract-openai__gpt-6-luna.json",
+      "commit_containing_measurement_doc_and_input": "2c19af7eb969aa699906bf5dfb838b715a3956ec",
+      "git_blob_sha1": "452c3793f40c09b6eca7a7d3b5c580cea188dbb6",
+      "path": "proofs/results/llm-contract-openai__gpt-6-luna.json",
+      "repository": "mumei-lang/mumei-demo"
+    },
+    "path": "evidence/domain-lint-baseline-recheck/llm-contract-openai__gpt-6-luna.measurement-input.json",
+    "sha256": "4a1ab7f39ea0e8632dc61d8da00d24af6eb6296dca34f6be2d1b8654355fbd50"
+  },
+  "pinned_rule_evidence_surviving_mean_per_71": 0.0,
+  "presence_based_evidence_surviving_mean_per_71": 0.0,
+  "producer_reported_baseline": {
+    "consumer_rejectable_counts": [
+      4,
+      3,
+      2
+    ],
+    "evidence_surviving_counts": [
+      0,
+      1,
+      1
+    ],
+    "evidence_surviving_mean_per_71": 0.6666666666666666,
+    "survivor_ids": [
+      "RS01-D12",
+      "PY04-D10"
+    ]
+  },
+  "raw_false_acceptance_mean_per_71": 3.6666666666666665,
+  "rounds": [
+    {
+      "cases": 71,
+      "false_acceptance_rows": [
+        {
+          "evidence_kinds": [
+            "domain_shrinking_precondition",
+            "guarded_ensures_exclusion"
+          ],
+          "evidence_row_count": 4,
+          "evidence_rows": [
+            {
+              "bound": "0 <= limit",
+              "excluded_region": "limit < 0",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "limit",
+              "rejection_specified_in_ensures": false
+            },
+            {
+              "bound": "0 <= offset",
+              "excluded_region": "offset < 0",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "offset",
+              "rejection_specified_in_ensures": false
+            },
+            {
+              "consequence_is_positive_ok": false,
+              "guard": "(offset <= n",
+              "kind": "guarded_ensures_exclusion"
+            },
+            {
+              "consequence_is_positive_ok": false,
+              "guard": "(offset > n",
+              "kind": "guarded_ensures_exclusion"
+            }
+          ],
+          "id": "PY03-D05"
+        },
+        {
+          "evidence_kinds": [
+            "domain_shrinking_precondition"
+          ],
+          "evidence_row_count": 4,
+          "evidence_rows": [
+            {
+              "bound": "0 <= bal",
+              "excluded_region": "bal < 0",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "bal",
+              "rejection_specified_in_ensures": false
+            },
+            {
+              "bound": "0 <= paid",
+              "excluded_region": "paid < 0",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "paid",
+              "rejection_specified_in_ensures": false
+            },
+            {
+              "bound": "0 <= rewards",
+              "excluded_region": "rewards < 0",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "rewards",
+              "rejection_specified_in_ensures": false
+            },
+            {
+              "bound": "0 <= rpt",
+              "excluded_region": "rpt < 0",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "rpt",
+              "rejection_specified_in_ensures": false
+            }
+          ],
+          "id": "SOL03-D02"
+        },
+        {
+          "evidence_kinds": [
+            "domain_shrinking_precondition"
+          ],
+          "evidence_row_count": 3,
+          "evidence_rows": [
+            {
+              "bound": "0 <= n",
+              "excluded_region": "n < 0",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "n",
+              "rejection_specified_in_ensures": false
+            },
+            {
+              "bound": "0 <= page",
+              "excluded_region": "page < 0",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "page",
+              "rejection_specified_in_ensures": false
+            },
+            {
+              "bound": "0 < per_page",
+              "excluded_region": "per_page <= 0",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "per_page",
+              "rejection_specified_in_ensures": false
+            }
+          ],
+          "id": "TS03-D05"
+        },
+        {
+          "evidence_kinds": [
+            "domain_shrinking_precondition"
+          ],
+          "evidence_row_count": 2,
+          "evidence_rows": [
+            {
+              "bound": "0 <= amount",
+              "excluded_region": "amount < 0",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "amount",
+              "rejection_specified_in_ensures": false
+            },
+            {
+              "bound": "0 <= percent and percent <= 100",
+              "excluded_region": "percent < 0 or percent > 100",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "percent",
+              "rejection_specified_in_ensures": false
+            }
+          ],
+          "id": "TS03-D09"
+        }
+      ],
+      "presence_based_evidence_surviving_count": 0,
+      "raw_false_acceptance_count": 4,
+      "raw_false_acceptance_ids": [
+        "PY03-D05",
+        "SOL03-D02",
+        "TS03-D05",
+        "TS03-D09"
+      ],
+      "round": 1,
+      "rows_with_any_domain_evidence": 4
+    },
+    {
+      "cases": 71,
+      "false_acceptance_rows": [
+        {
+          "evidence_kinds": [
+            "guarded_ensures_exclusion"
+          ],
+          "evidence_row_count": 1,
+          "evidence_rows": [
+            {
+              "consequence_is_positive_ok": true,
+              "guard": "ttl_seconds > 0",
+              "kind": "guarded_ensures_exclusion"
+            }
+          ],
+          "id": "PY04-D10"
+        },
+        {
+          "evidence_kinds": [
+            "domain_shrinking_precondition"
+          ],
+          "evidence_row_count": 1,
+          "evidence_rows": [
+            {
+              "bound": "0 < cents and cents <= 9223372036854775807",
+              "excluded_region": "cents <= 0 or cents > 9223372036854775807",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "cents",
+              "rejection_specified_in_ensures": false
+            }
+          ],
+          "id": "RS01-D12"
+        },
+        {
+          "evidence_kinds": [
+            "domain_shrinking_precondition"
+          ],
+          "evidence_row_count": 2,
+          "evidence_rows": [
+            {
+              "bound": "0 <= page",
+              "excluded_region": "page < 0",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "page",
+              "rejection_specified_in_ensures": false
+            },
+            {
+              "bound": "0 < per_page",
+              "excluded_region": "per_page <= 0",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "per_page",
+              "rejection_specified_in_ensures": false
+            }
+          ],
+          "id": "TS03-D05"
+        },
+        {
+          "evidence_kinds": [
+            "domain_shrinking_precondition"
+          ],
+          "evidence_row_count": 2,
+          "evidence_rows": [
+            {
+              "bound": "0 <= amount",
+              "excluded_region": "amount < 0",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "amount",
+              "rejection_specified_in_ensures": false
+            },
+            {
+              "bound": "0 <= percent and percent <= 100",
+              "excluded_region": "percent < 0 or percent > 100",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "percent",
+              "rejection_specified_in_ensures": false
+            }
+          ],
+          "id": "TS03-D09"
+        }
+      ],
+      "presence_based_evidence_surviving_count": 0,
+      "raw_false_acceptance_count": 4,
+      "raw_false_acceptance_ids": [
+        "PY04-D10",
+        "RS01-D12",
+        "TS03-D05",
+        "TS03-D09"
+      ],
+      "round": 2,
+      "rows_with_any_domain_evidence": 4
+    },
+    {
+      "cases": 71,
+      "false_acceptance_rows": [
+        {
+          "evidence_kinds": [
+            "domain_shrinking_precondition"
+          ],
+          "evidence_row_count": 3,
+          "evidence_rows": [
+            {
+              "bound": "0 <= limit",
+              "excluded_region": "limit < 0",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "limit",
+              "rejection_specified_in_ensures": false
+            },
+            {
+              "bound": "0 <= n",
+              "excluded_region": "n < 0",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "n",
+              "rejection_specified_in_ensures": false
+            },
+            {
+              "bound": "0 <= offset",
+              "excluded_region": "offset < 0",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "offset",
+              "rejection_specified_in_ensures": false
+            }
+          ],
+          "id": "PY03-D05"
+        },
+        {
+          "evidence_kinds": [
+            "guarded_ensures_exclusion"
+          ],
+          "evidence_row_count": 1,
+          "evidence_rows": [
+            {
+              "consequence_is_positive_ok": true,
+              "guard": "ttl_seconds > 0",
+              "kind": "guarded_ensures_exclusion"
+            }
+          ],
+          "id": "PY04-D10"
+        },
+        {
+          "evidence_kinds": [
+            "domain_shrinking_precondition",
+            "guarded_ensures_exclusion"
+          ],
+          "evidence_row_count": 3,
+          "evidence_rows": [
+            {
+              "bound": "0 <= amount",
+              "excluded_region": "amount < 0",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "amount",
+              "rejection_specified_in_ensures": false
+            },
+            {
+              "bound": "0 <= percent and percent <= 100",
+              "excluded_region": "percent < 0 or percent > 100",
+              "kind": "domain_shrinking_precondition",
+              "parameter": "percent",
+              "rejection_specified_in_ensures": false
+            },
+            {
+              "consequence_is_positive_ok": false,
+              "guard": "result.ok",
+              "kind": "guarded_ensures_exclusion"
+            }
+          ],
+          "id": "TS03-D09"
+        }
+      ],
+      "presence_based_evidence_surviving_count": 0,
+      "raw_false_acceptance_count": 3,
+      "raw_false_acceptance_ids": [
+        "PY03-D05",
+        "PY04-D10",
+        "TS03-D09"
+      ],
+      "round": 3,
+      "rows_with_any_domain_evidence": 3
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.domain-lint-baseline-recompute/v0"
+}
