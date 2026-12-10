@@ -280,6 +280,7 @@ on:
       - scripts/validate_consumer_trust_report_v1.py
       - metrics/consumer-trust-report/v1.json
       - docs/analysis/2026-12-06-links-not-established-final-state.md
+      - docs/analysis/2026-12-11-exact-environment-trust-final-state-integration.md
       - docs/analysis/2026-12-06-acceptance-vocabulary-consumer-audit.md
       - tests/**
   workflow_dispatch:

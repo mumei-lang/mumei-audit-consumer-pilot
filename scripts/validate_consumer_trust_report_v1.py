@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
 from build_consumer_trust_report_v1 import build
 from build_consumer_trust_report import strict
-S='mumei-audit-consumer-pilot.consumer-trust-report/v1';ROOT={'schema','target_scope','source_matrix','independent_recomputation','producer_declaration','not_established','links_not_established','assumed_correspondence_policy','inventory','boundary','links_not_established_final_state','final_state_evidence','final_state_inventory'};FS={'link_id','join_id','link_class','resolution_state','counts_as_current_gap','supporting_evidence','residual_boundary','remaining_required_evidence'};PIN={'path','sha256','byte_count'};INV={'original_links_not_established','resolved_at_posthoc_chain_linkage_level','narrowed_but_gap_remains','insufficient_support_gap_remains','current_gap_count','fully_closed_without_residual_boundary'}
+S='mumei-audit-consumer-pilot.consumer-trust-report/v1';ROOT={'schema','target_scope','source_matrix','independent_recomputation','producer_declaration','not_established','links_not_established','assumed_correspondence_policy','inventory','boundary','links_not_established_final_state','final_state_evidence','final_state_inventory'};FS={'link_id','join_id','link_class','resolution_state','counts_as_current_gap','supporting_evidence','residual_boundary','remaining_required_evidence'};PIN={'path','sha256','byte_count'};INV={'original_links_not_established','resolved_at_posthoc_chain_linkage_level','resolved_at_behavioral_replay_level','narrowed_but_gap_remains','insufficient_support_gap_remains','current_gap_count','fully_closed_without_residual_boundary'}
 def validate(repo,p):
  pr=[]
  try:d=strict(p)
