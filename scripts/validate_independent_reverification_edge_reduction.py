@@ -256,7 +256,7 @@ def compute(repo):
         'fresh_probe_http200_established': metadata.get('http_status') == 200,
         'historical_lane_c_round4_http200': 'producer_reported_not_independently_byte_established',
         'historical_prompt_round2_http200': 'producer_reported_not_independently_byte_established',
-        'credential_like_headers_omitted': not any(k.lower() in {'set-cookie', 'authorization', 'proxy-authorization'} for k, _v in metadata.get('response_headers', [])),
+        'credential_like_headers_omitted': not any(k.lower() in {'set-cookie', 'authorization', 'proxy-authorization', 'cookie', 'payment-receipt', 'payment-response', 'x-api-key'} for k, _v in metadata.get('response_headers', [])),
     }
     if metadata.get('http_status') != 401 or body_json.get('error', {}).get('message') != 'API key expired.' or not preflight['credential_like_headers_omitted']:
         problems.append('openrouter-preflight: capture content mismatch')

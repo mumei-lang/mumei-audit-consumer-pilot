@@ -42,7 +42,7 @@ The comparison is the normalized transcript stored in row evidence: outcome, sta
 | round7 protection | 29/29 | `e034408965d611fe3caef8ed39ebbc69199e731bad04e3cbbe1262ff4f25986b` | 23,099 |
 | **total** | **185/185** | summary `cc2e2aaaccc7b04dedf0c4a5684e118386ba9b0910d15f44ac75145f00407c4a` | 812 |
 
-Every row in the five artifacts has matching source-port digest, rendered-substitution digest, z3 version `4.14.1.0`, and normalized transcript. This establishes deterministic behavioral replay under the rebuilt environment. It does **not** establish original executor byte authenticity: the rebuilt executor digest differs from the original pin and the original bytes are unavailable.
+Every row in the five artifacts has matching source-port digest, rendered-substitution digest, z3 version `4.14.1.0`, and normalized transcript. This establishes normalized-transcript behavioral replay under the rebuilt environment. It does **not** establish original executor byte authenticity: the rebuilt executor digest differs from the original pin and the original bytes are unavailable.
 
 ### Reproduction commands
 
@@ -58,14 +58,15 @@ LIBCLANG_PATH=/usr/lib/x86_64-linux-gnu \
 CARGO_TARGET_DIR="$PWD/target-replay" \
 cargo build --bin mumei
 cd ../mumei-demo && git checkout ce11fbd907d7acdff480e86648bf0defcbba9440
-cd ../mumei-audit-consumer-pilot
-sha256sum /opt/z3-4.14.1/lib/libz3.so.4
+bash scripts/fetch_z3_runtime.sh /tmp/z3-runtime
+sha256sum /tmp/z3-runtime/lib/libz3.so.4
 # must print a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4
+cd ../mumei-audit-consumer-pilot
 python3 scripts/replay_iteration2_exact_environment.py \
   --repo "$PWD" \
   --demo-repo ../mumei-demo \
   --executor ../mumei/target-replay/debug/mumei \
-  --z3-lib /opt/z3-4.14.1/lib/libz3.so.4 \
+  --z3-lib /tmp/z3-runtime/lib/libz3.so.4 \
   --output-dir /tmp/iteration2-exact-environment-replay \
   --workers 8
 sha256sum /tmp/iteration2-exact-environment-replay/*.json
@@ -101,25 +102,25 @@ Even a future HTTP 200 capture would establish only the new probe. It cannot ret
 
 ## 3. Prompt round2 secondary antecedent-vacuity survival
 
-The original prompt-round2 mutation output bytes were not vendored and remain unrecoverable. New offline replay was executed against the ten digest-pinned prompt-round2 benchmark artifacts using the unchanged producer mutation machinery, the consumer-controlled pinned executor rebuild, and pinned z3 runtime. The generated raw outputs are now vendored under `evidence/prompt-round2-antecedent-vacuity-recheck/raw/` and byte-pinned.
+The original prompt-round2 mutation output bytes were not vendored and remain unrecoverable. New offline replay was executed against the ten digest-pinned prompt-round2 benchmark artifacts using consumer-controlled orchestration and environment selection but the unchanged producer mutation machinery, the pinned executor rebuild, and pinned z3 runtime. The generated raw outputs are now vendored under `evidence/prompt-round2-antecedent-vacuity-recheck/raw/` and byte-pinned.
 
-A determinism control reran the pinned replication round3-armB input and produced bytes identical to the historical vendored replication artifact: sha256 `0e53436a1fd3c09dfb3861efed2e7e69602d67fac3de3135cefcec3c007c0231`, 29,279 bytes. This supports environment fidelity for the offline runner; it does not prove mutation-operator correctness or completeness.
+A determinism control reran the pinned replication round3-armB input and produced bytes identical to the historical vendored replication artifact: sha256 `0e53436a1fd3c09dfb3861efed2e7e69602d67fac3de3135cefcec3c007c0231`, 29,279 bytes. This is one-control evidence for offline-runner output stability; it does not prove mutation-operator correctness or completeness.
 
 The replay environment inventory is `evidence/prompt-round2-antecedent-vacuity-recheck/replay-environment.json`, sha256 `e77ce73031f9127a301cd21ce32c27d5168f98509e4b7e0f57361dce7498db57`, 2,330 bytes: executor source/input pins, z3 pin, mutation machinery script pin, limits, and all ten benchmark input pins. Operator correctness and mutation completeness remain explicitly `not_established`.
 
-| artifact | sha256 | bytes | replay antecedent survived/killed | producer-reported survived/killed |
+| artifact | sha256 | bytes | replay survived/killed/invalid | producer-reported survived/killed |
 | --- | --- | ---: | ---: | ---: |
-| round1-armA | `5112f0aad237fcea834406f60b0c8c6981b1e872d4fe1cf1cbb2da6a55c9b0fb` | 32,804 | 3/21 | 2/18 |
-| round1-armB | `0e8f19a8ae5d433a35d10811cb3e707302c1517def8beeab475de290e4c522a9` | 27,054 | 4/16 | 3/13 |
-| round2-armA | `5dc86ddb0ba4b274506570a6a16f213bc1868d1bc4e4d7314fe74001c4072516` | 33,527 | 4/17 | 4/17 |
-| round2-armB | `c34fb7448517baab544df0c4d9e23889ccaf352ba07472838ffbd1ec9f897a3b` | 25,613 | 2/10 | 2/9 |
-| round3-armA | `a3754c2c448c0e3c539f158147b03f87a679e5f673d0f5dd1fe7c1a25bb3352f` | 27,445 | 3/11 | 2/8 |
-| round3-armB | `9e23ccda54414474512b963d3844fa198002b8860437ff58b3f7d62850132173` | 22,248 | 2/12 | 2/12 |
-| round4-armA | `3d068b89688f5e9bbaa804b052cbd31cc4966fa2d2da74f7bcf37a1e5bc8ac7c` | 31,497 | 5/15 | 5/15 |
-| round4-armB | `de07049947a07c3ab1bf5665e75ae48455c6edb0001af20177222f803606bc16` | 26,185 | 3/11 | 3/10 |
-| round5-armA | `a6dd3f9214fd9916ab63ba30954e5a1da525e7abdab9eec10d3d71cf17d8e28c` | 32,220 | 3/15 | 2/12 |
-| round5-armB | `022e4b2cad596e1005c7c786ee2834b62e94c88261f7dd6b3fdec3e3eece998a` | 26,973 | 5/12 | 4/9 |
-| **total** | — | — | **A 18/79; B 16/61** | **A 15/70; B 14/53** |
+| round1-armA | `5112f0aad237fcea834406f60b0c8c6981b1e872d4fe1cf1cbb2da6a55c9b0fb` | 32,804 | 3/21/13 | 2/18 |
+| round1-armB | `0e8f19a8ae5d433a35d10811cb3e707302c1517def8beeab475de290e4c522a9` | 27,054 | 4/16/3 | 3/13 |
+| round2-armA | `5dc86ddb0ba4b274506570a6a16f213bc1868d1bc4e4d7314fe74001c4072516` | 33,527 | 4/17/4 | 4/17 |
+| round2-armB | `c34fb7448517baab544df0c4d9e23889ccaf352ba07472838ffbd1ec9f897a3b` | 25,613 | 2/10/5 | 2/9 |
+| round3-armA | `a3754c2c448c0e3c539f158147b03f87a679e5f673d0f5dd1fe7c1a25bb3352f` | 27,445 | 3/11/4 | 2/8 |
+| round3-armB | `9e23ccda54414474512b963d3844fa198002b8860437ff58b3f7d62850132173` | 22,248 | 2/12/1 | 2/12 |
+| round4-armA | `3d068b89688f5e9bbaa804b052cbd31cc4966fa2d2da74f7bcf37a1e5bc8ac7c` | 31,497 | 5/15/7 | 5/15 |
+| round4-armB | `de07049947a07c3ab1bf5665e75ae48455c6edb0001af20177222f803606bc16` | 26,185 | 3/11/10 | 3/10 |
+| round5-armA | `a6dd3f9214fd9916ab63ba30954e5a1da525e7abdab9eec10d3d71cf17d8e28c` | 32,220 | 3/15/6 | 2/12 |
+| round5-armB | `022e4b2cad596e1005c7c786ee2834b62e94c88261f7dd6b3fdec3e3eece998a` | 26,973 | 5/12/3 | 4/9 |
+| **total** | — | — | **A 18/79/34; B 16/61/22** | **A 15/70; B 14/53** |
 
 Every generated artifact binds back to the correct prompt-round2 benchmark digest, has schema `mumei-demo.negative-domain-mutation-sensitivity/v0`, status `measured`, `report_only: true`, cap 24 mutants per case, timeout 30 seconds, and 8 parallel workers.
 
@@ -132,7 +133,7 @@ cd mumei-demo && git checkout ce11fbd907d7acdff480e86648bf0defcbba9440
 mkdir -p /tmp/prompt-round2-vacuity
 for f in ../mumei-audit-consumer-pilot/evidence/prompt-round2-recheck/producer/artifacts/round*.json; do
   n="$(basename "$f")"
-  LD_LIBRARY_PATH=/opt/z3-4.14.1/lib \
+  LD_LIBRARY_PATH=/tmp/z3-runtime/lib \
   python3 scripts/measure_negative_domain_mutation.py \
     --results "$f" \
     --mumei-bin ../mumei/target-replay/debug/mumei \
@@ -147,7 +148,7 @@ python3 ../mumei-audit-consumer-pilot/scripts/validate_independent_reverificatio
 
 ## 4. Evidence-surviving baseline 0.67/71
 
-The correction log said the input artifact had been overwritten and continuity could not be established. Git history does preserve the exact measurement-time bytes. The artifact at `mumei-demo` commit `2c19af7eb969aa699906bf5dfb838b715a3956ec`, path `proofs/results/llm-contract-openai__gpt-6-luna.json`, git blob `452c3793f40c09b6eca7a7d3b5c580cea188dbb6`, has sha256 `4a1ab7f39ea0e8632dc61d8da00d24af6eb6296dca34f6be2d1b8654355fbd50` and 417,201 bytes. It is vendored byte-for-byte at `evidence/domain-lint-baseline-recheck/llm-contract-openai__gpt-6-luna.measurement-input.json`.
+The correction log said the input artifact had been overwritten and continuity could not be established. Git history preserves the byte artifact producer documentation pins as the secondary-metric derivation input. The artifact at `mumei-demo` commit `2c19af7eb969aa699906bf5dfb838b715a3956ec`, path `proofs/results/llm-contract-openai__gpt-6-luna.json`, git blob `452c3793f40c09b6eca7a7d3b5c580cea188dbb6`, has sha256 `4a1ab7f39ea0e8632dc61d8da00d24af6eb6296dca34f6be2d1b8654355fbd50` and 417,201 bytes. It is vendored byte-for-byte at `evidence/domain-lint-baseline-recheck/llm-contract-openai__gpt-6-luna.measurement-input.json`.
 
 Independent recomputation with `scripts/recompute_domain_lint_baseline.py` gives:
 
@@ -159,7 +160,7 @@ Independent recomputation with `scripts/recompute_domain_lint_baseline.py` gives
 
 Raw mean: 3.6666666666666665/71. Presence-based survivor mean: 0/71. The producer-reported evidence-surviving baseline was 0.67/71 with survivors RS01-D12 and PY04-D10.
 
-The decisive point is the pinned secondary-metric rule in `2026-12-06-domain-shrinking-evidence-lint.md`: consumer-rejectable false acceptance is the count of buggy-proven rows **flagged by domain evidence**. Under that rule, all 11 raw false-acceptance rows are flagged, so the byte-recomputed evidence-surviving baseline is **0/71**, not 0.67/71. The remeasurement report's 0/1/1 counts use an additional relevance/adequacy judgment that is not byte-pinned: both reported survivor rows have visible syntactic lint rows in the recomputation (RS01-D12 has a `domain_shrinking_precondition` row, and PY04-D10 has a `guarded_ensures_exclusion` row). Therefore producer-reported 0.67/71 remains `not_established`, while the narrower pinned-rule baseline 0/71 is now byte-established as syntactic evidence only. The circularity caveat from #746 remains operative: this is coverage of the known population, not predictive power.
+The decisive point is the pinned secondary-metric rule in `2026-12-06-domain-shrinking-evidence-lint.md`: consumer-rejectable false acceptance is the count of buggy-proven rows **flagged by domain evidence**. Under that rule, all 11 raw false-acceptance rows are flagged, so the byte-recomputed evidence-surviving baseline is **0/71**, not 0.67/71. The remeasurement report's 0/1/1 counts use an additional relevance/adequacy judgment that is not byte-pinned: both reported survivor rows have visible syntactic lint rows in the recomputation (RS01-D12 has a `domain_shrinking_precondition` row, and PY04-D10 has a `guarded_ensures_exclusion` row). Therefore producer-reported 0.67/71 remains `not_established`, while the pinned-rule syntactic baseline 0/71 is now byte-established as syntactic evidence only. The circularity caveat from #746 remains operative: this is coverage of the known population, not predictive power.
 
 Producer-document bytes vendored for this binding:
 

@@ -16,6 +16,15 @@ from pathlib import Path
 
 ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions'
 MODEL = 'openai/gpt-6-luna'
+OMITTED_CREDENTIAL_LIKE_HEADERS = {
+    'authorization',
+    'proxy-authorization',
+    'set-cookie',
+    'cookie',
+    'payment-receipt',
+    'payment-response',
+    'x-api-key',
+}
 
 
 def sha_bytes(data):
@@ -52,12 +61,12 @@ def main():
         with urllib.request.urlopen(request, timeout=30) as response:
             status = response.status
             reason = response.reason
-            headers = [(k, v) for k, v in response.headers.items() if k.lower() not in {'set-cookie', 'authorization', 'proxy-authorization'}]
+            headers = [(k, v) for k, v in response.headers.items() if k.lower() not in OMITTED_CREDENTIAL_LIKE_HEADERS]
             body = response.read()
     except urllib.error.HTTPError as exc:
         status = exc.code
         reason = exc.reason
-        headers = [(k, v) for k, v in exc.headers.items() if k.lower() not in {'set-cookie', 'authorization', 'proxy-authorization'}]
+        headers = [(k, v) for k, v in exc.headers.items() if k.lower() not in OMITTED_CREDENTIAL_LIKE_HEADERS]
         body = exc.read()
 
     out = args.output_dir

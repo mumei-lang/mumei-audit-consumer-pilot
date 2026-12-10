@@ -3,6 +3,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
+import scripts.recompute_domain_lint_baseline as baseline
 import scripts.validate_independent_reverification_edge_reduction as v
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,6 +75,14 @@ def test_vacuity_bindings():
             assert all(arm_data['binding'].values())
     assert all(row['pin_match'] and row['pinlist_match'] for row in data['artifact_pins'].values())
     assert all(data['replay_environment'].values())
+
+
+def test_domain_baseline_metrics_file_exactly_matches_recompute(monkeypatch):
+    monkeypatch.chdir(ROOT)
+    artifact = Path('evidence/domain-lint-baseline-recheck/llm-contract-openai__gpt-6-luna.measurement-input.json')
+    recomputed = baseline.recompute(artifact)
+    committed = json.loads((ROOT / 'metrics/domain-lint-baseline-recheck/v0.json').read_text())
+    assert committed == recomputed
 
 
 def test_preflight_boundary():
@@ -193,6 +202,9 @@ def test_evidence_has_no_secret_or_cookie_material():
                 assert b'sk-' not in data
                 assert b'__cf_bm' not in data
                 assert b'set-cookie' not in data.lower()
+    metadata = json.loads((ROOT / 'evidence/openrouter-preflight-capture/org-key-2026-12-10/metadata.json').read_text())
+    header_names = {k.lower() for k, _v in metadata['response_headers']}
+    assert not {'authorization', 'proxy-authorization', 'set-cookie', 'cookie', 'payment-receipt', 'payment-response', 'x-api-key'} & header_names
 
 
 def test_analysis_doc_pins_and_commands():
