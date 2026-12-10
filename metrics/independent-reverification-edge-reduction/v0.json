@@ -185,6 +185,61 @@
     },
     "credential_like_headers_omitted": true,
     "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+    "forward_capture": {
+      "artifact": "metrics/openrouter-preflight-forward-capture/v0.json",
+      "boundary": "byte pinning and internal consistency validation only; producer chain-of-custody remains a boundary, and no historical missing byte is recovered",
+      "bytes": 8523,
+      "capture_count": 3,
+      "capture_order": [
+        "lane-c-round5-2026-12-10",
+        "prompt-round3-2026-12-10",
+        "lane-c-provenance-live-2026-12-11"
+      ],
+      "checks": {
+        "aggregate_consistency": true,
+        "all_status_200": true,
+        "capture_count_three": true,
+        "capture_order_match": true,
+        "historical_boundaries_preserved": true,
+        "metric_pin_match": true,
+        "pinlist_pin_match": true,
+        "request_id_unresolved": true,
+        "validator_verified": true
+      },
+      "established": "three later producer-captured preflight response bodies and metadata files are vendored byte-for-byte and internally digest/identifier consistent",
+      "historical_preflights": {
+        "lane_c_round4_http200": "never_recorded_unrecoverable_producer_reported",
+        "prompt_round2_http200": "never_recorded_unrecoverable_producer_reported"
+      },
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "not_established": {
+        "audit_call_wire_completeness": "preflight probes use a different client/request shape and are not per-audit-call wire evidence",
+        "correctness_or_acceptance": "preflight bytes are never correctness, extraction quality, adequacy, semantic-equivalence, approval, or production-acceptance evidence",
+        "historical_lane_c_round4_bytes": "the historical round4 preflight response bytes were never recorded and cannot be recovered",
+        "historical_prompt_round2_bytes": "the historical prompt-round2 preflight response bytes were never recorded and cannot be recovered",
+        "network_authenticity": "these vendored bytes do not cryptographically prove the producer actually received them from OpenRouter",
+        "provider_determinism": "temperature 0 and repeated response-id presence are not provider determinism evidence",
+        "request_id_cause": "the vendored captures do not establish whether request_id absence is provider non-emission, SDK exposure behavior, or capture-path limitation"
+      },
+      "pinlist_bytes": 770,
+      "pinlist_sha256": "ce01a9c74db40c1e9c206f01da4256a85782c4e24edec24bb87c30f531528e77",
+      "request_id_present": [
+        false,
+        false,
+        false
+      ],
+      "request_id_reading": "unresolved_provider_or_capture",
+      "response_id_present": [
+        true,
+        true,
+        true
+      ],
+      "sha256": "c1c23ab5231f83e3e512e7d891a943ddffd6fae86870c578e8b51ede4b3c5555"
+    },
     "fresh_probe_http200_established": false,
     "historical_lane_c_round4_http200": "producer_reported_not_independently_byte_established",
     "historical_prompt_round2_http200": "producer_reported_not_independently_byte_established",
@@ -587,7 +642,10 @@
   "remaining_not_established": [
     "historical Lane C round4 preflight HTTP 200 response bytes",
     "historical prompt round2 preflight HTTP 200 response bytes",
-    "current fresh OpenRouter HTTP 200 probe (captured probe returned HTTP 401 API key expired)",
+    "current fresh consumer-controlled OpenRouter HTTP 200 probe (captured probe returned HTTP 401 API key expired)",
+    "network authenticity / producer chain-of-custody for vendored forward preflight bytes",
+    "per-audit-call wire completeness for audit LLM interactions",
+    "request_id absence cause (provider non-emission, SDK exposure behavior, or capture-path limitation)",
     "original prompt-round2 antecedent-vacuity mutation output bytes and producer table derivation",
     "producer-reported evidence-surviving baseline 0.67/71 as a byte-derived metric",
     "original iteration2 executor byte authenticity",

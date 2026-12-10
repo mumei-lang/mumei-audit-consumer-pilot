@@ -7,8 +7,12 @@ from pathlib import Path
 
 try:
     from scripts import recompute_domain_lint_baseline as baseline
+    from scripts import (
+        validate_openrouter_preflight_forward_capture as forward_preflight,
+    )
 except ModuleNotFoundError:
     import recompute_domain_lint_baseline as baseline
+    import validate_openrouter_preflight_forward_capture as forward_preflight
 
 S = 'mumei-audit-consumer-pilot.independent-reverification-edge-reduction/v0'
 VS = 'mumei-audit-consumer-pilot.independent-reverification-edge-reduction-validation/v0'
@@ -106,7 +110,11 @@ def check_pinset(root, expected, label, problems):
         if rel in pins:
             problems.append(label + ': duplicate pinlist entry ' + rel)
         pins[rel] = (digest, int(size))
-    actual = {str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and p.name != 'CONSUMER_PINLIST.sha256'}
+    actual = {
+        str(p.relative_to(root))
+        for p in root.rglob('*')
+        if p.is_file() and str(p.relative_to(root)) != 'CONSUMER_PINLIST.sha256'
+    }
     if set(pins) != actual:
         problems.append(label + ': pinlist file set mismatch')
     if set(pins) != set(expected):
@@ -261,6 +269,45 @@ def compute(repo):
     if metadata.get('http_status') != 401 or body_json.get('error', {}).get('message') != 'API key expired.' or not preflight['credential_like_headers_omitted']:
         problems.append('openrouter-preflight: capture content mismatch')
 
+    forward_metric_path = repo / 'metrics/openrouter-preflight-forward-capture/v0.json'
+    forward_metric = strict(forward_metric_path)
+    forward_validation = forward_preflight.validate(repo, forward_metric_path)
+    forward_pinlist = repo / 'evidence/openrouter-preflight-forward-capture/CONSUMER_PINLIST.sha256'
+    forward_checks = {
+        'validator_verified': forward_validation.get('outcome') == 'verified' and forward_validation.get('problems') == [],
+        'metric_pin_match': (sha_file(forward_metric_path), len(forward_metric_path.read_bytes())) == ('c1c23ab5231f83e3e512e7d891a943ddffd6fae86870c578e8b51ede4b3c5555', 8523),
+        'pinlist_pin_match': (sha_file(forward_pinlist), len(forward_pinlist.read_bytes())) == ('ce01a9c74db40c1e9c206f01da4256a85782c4e24edec24bb87c30f531528e77', 770),
+        'capture_order_match': forward_metric.get('capture_order') == ['lane-c-round5-2026-12-10', 'prompt-round3-2026-12-10', 'lane-c-provenance-live-2026-12-11'],
+        'capture_count_three': forward_metric.get('capture_count') == 3,
+        'all_status_200': all(forward_metric['captures'][cid]['facts']['status'] == 200 for cid in forward_metric['capture_order']),
+        'aggregate_consistency': all(forward_metric['aggregate'].values()),
+        'historical_boundaries_preserved': forward_metric.get('historical_preflights') == {
+            'lane_c_round4_http200': 'never_recorded_unrecoverable_producer_reported',
+            'prompt_round2_http200': 'never_recorded_unrecoverable_producer_reported',
+        },
+        'request_id_unresolved': forward_metric.get('request_id_reading') == 'unresolved_provider_or_capture',
+    }
+    if not all(forward_checks.values()):
+        problems.append('openrouter-preflight: forward capture integration mismatch')
+    preflight['forward_capture'] = {
+        'artifact': 'metrics/openrouter-preflight-forward-capture/v0.json',
+        'sha256': sha_file(forward_metric_path),
+        'bytes': len(forward_metric_path.read_bytes()),
+        'pinlist_sha256': sha_file(forward_pinlist),
+        'pinlist_bytes': len(forward_pinlist.read_bytes()),
+        'checks': forward_checks,
+        'capture_order': forward_metric['capture_order'],
+        'capture_count': forward_metric['capture_count'],
+        'http_statuses': [forward_metric['captures'][cid]['facts']['status'] for cid in forward_metric['capture_order']],
+        'response_id_present': [forward_metric['captures'][cid]['facts']['response_id_present'] for cid in forward_metric['capture_order']],
+        'request_id_present': [forward_metric['captures'][cid]['facts']['request_id_present'] for cid in forward_metric['capture_order']],
+        'established': forward_metric['established'],
+        'historical_preflights': forward_metric['historical_preflights'],
+        'request_id_reading': forward_metric['request_id_reading'],
+        'not_established': forward_metric['not_established'],
+        'boundary': forward_metric['boundary'],
+    }
+
     base_artifact = repo / 'evidence/domain-lint-baseline-recheck/llm-contract-openai__gpt-6-luna.measurement-input.json'
     base_pins = check_pinset(repo / 'evidence/domain-lint-baseline-recheck', {
         'llm-contract-openai__gpt-6-luna.measurement-input.json': ('4a1ab7f39ea0e8632dc61d8da00d24af6eb6296dca34f6be2d1b8654355fbd50', 417201),
@@ -339,7 +386,10 @@ def compute(repo):
         'remaining_not_established': [
             'historical Lane C round4 preflight HTTP 200 response bytes',
             'historical prompt round2 preflight HTTP 200 response bytes',
-            'current fresh OpenRouter HTTP 200 probe (captured probe returned HTTP 401 API key expired)',
+            'current fresh consumer-controlled OpenRouter HTTP 200 probe (captured probe returned HTTP 401 API key expired)',
+            'network authenticity / producer chain-of-custody for vendored forward preflight bytes',
+            'per-audit-call wire completeness for audit LLM interactions',
+            'request_id absence cause (provider non-emission, SDK exposure behavior, or capture-path limitation)',
             'original prompt-round2 antecedent-vacuity mutation output bytes and producer table derivation',
             'producer-reported evidence-surviving baseline 0.67/71 as a byte-derived metric',
             'original iteration2 executor byte authenticity',
@@ -354,11 +404,11 @@ def compute(repo):
 def validate(repo, artifact):
     try:
         candidate = strict(artifact)
-    except Exception:
+    except Exception:  # noqa: BLE001 — malformed candidate evidence is fail-closed, never fatal
         return {'outcome': 'not_established', 'problems': ['strict json unreadable']}
     try:
         problems, expected = compute(repo)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 — malformed vendored evidence is fail-closed, never fatal
         return {'outcome': 'not_established', 'problems': ['vendored evidence unreadable: ' + type(exc).__name__]}
     problems = list(problems)
     if not exact(candidate, expected):
