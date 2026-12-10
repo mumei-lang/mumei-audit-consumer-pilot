@@ -28,3 +28,9 @@ def test_scan_root_narrowing_has_no_integration_gaps_after_resolution(tmp_path):
  assert r['outcome']=='verified'
  assert not [x for x in r['entries'] if x['classification']=='integration_gap']
 def test_boundary_present():assert 'never schema correctness' in result()['boundary']
+
+def test_openrouter_preflight_literal_registered_in_refreshed_registry():
+ r=result();entry=next(x for x in r['entries'] if x['schema_literal']=='mumei-demo.openrouter-preflight/v0')
+ assert entry['classification']=='registered'
+ assert 'scripts/validate_openrouter_preflight_forward_capture.py' in entry['reference_paths']
+ profile=json.loads(PROFILE.read_text());assert profile['producer_commit']=='d5b88abe8352f52924029a5fa5ccc67430c5df80'
