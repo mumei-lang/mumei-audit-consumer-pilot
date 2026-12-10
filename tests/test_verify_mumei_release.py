@@ -311,6 +311,8 @@ def test_report_is_verified_only_when_all_lanes_pass(tmp_path: Path, signed_repo
     assert report["schema"] == "mumei-audit-consumer-pilot.release-authenticity-verification/v0"
     assert report["digest_pins"]["artifacts"]["one.tar.gz"]["bytes"] == 3
     assert report["inventory_scope"] == "complete"
+    assert report["cargo_version"] == "0.7.5"
+    assert "cargo_version" not in report["digest_pins"]
     assert report["attestation_attempt_count"] == 2
     assert "not semantic correctness" in report["boundary"]
 

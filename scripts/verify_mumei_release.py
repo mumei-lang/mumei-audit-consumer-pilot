@@ -319,10 +319,11 @@ def build_report(
         "problems": problems,
         "artifact_row_count": inventory["row_count"],
         "attestation_attempt_count": len(attestation_paths),
+        "cargo_version": tag_details.get("cargo_version"),
         "digest_pins": {
             "sha256sums_sha256": inventory["sha256sums_sha256"],
             "artifacts": inventory["artifacts"],
-            **tag_details,
+            **{key: value for key, value in tag_details.items() if key != "cargo_version"},
         },
         "boundary": BOUNDARY,
     }
