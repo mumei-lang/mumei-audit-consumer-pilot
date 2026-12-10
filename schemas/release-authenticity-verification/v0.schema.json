@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mumei-lang/mumei-audit-consumer-pilot/schemas/release-authenticity-verification/v0.schema.json",
+  "title": "release-authenticity-verification/v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "release_tag",
+    "inventory_scope",
+    "outcome",
+    "problems",
+    "artifact_row_count",
+    "attestation_attempt_count",
+    "cargo_version",
+    "verifier",
+    "digest_pins",
+    "boundary"
+  ],
+  "properties": {
+    "schema": {"const": "mumei-audit-consumer-pilot.release-authenticity-verification/v0"},
+    "release_tag": {"type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"},
+    "inventory_scope": {"enum": ["complete", "partial"]},
+    "outcome": {"enum": ["verified", "not_established"]},
+    "problems": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "artifact_row_count": {"type": "integer", "minimum": 0},
+    "attestation_attempt_count": {"type": "integer", "minimum": 0},
+    "cargo_version": {"type": ["string", "null"], "minLength": 1},
+    "verifier": {
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["script_sha256", "script_bytes"],
+          "properties": {
+            "script_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "script_bytes": {"type": "integer", "minimum": 0}
+          }
+        }
+      ]
+    },
+    "digest_pins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256sums_sha256", "artifacts"],
+      "properties": {
+        "sha256sums_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+        "artifacts": {
+          "type": "object",
+          "propertyNames": {"pattern": "^[A-Za-z0-9._-]+\\.(?:tar\\.gz|zip)$"},
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["sha256", "bytes"],
+            "properties": {
+              "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "bytes": {"type": "integer", "minimum": 0}
+            }
+          }
+        },
+        "tag_target_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "origin_main_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "release_signers_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "release_signers_bytes": {"type": "integer", "minimum": 0}
+      }
+    },
+    "boundary": {"const": "release artifact integrity, GitHub Actions provenance, and SSH tag authenticity only; not semantic correctness, review completeness, reproducible-build equivalence, key-holder identity beyond the repository key-pinning policy, provenance of the supplied mumei checkout, verifier correctness, defect absence, or production acceptance"}
+  },
+  "$comment": "Cross-field count correlations and cargo-version/tag equality are enforced fail-closed by scripts/validate_release_authenticity_report.py.",
+  "allOf": [
+    {
+      "if": {"properties": {"outcome": {"const": "verified"}}},
+      "then": {
+        "properties": {
+          "problems": {"maxItems": 0},
+          "cargo_version": {"type": "string", "minLength": 1},
+          "verifier": {"type": "object"},
+          "digest_pins": {
+            "required": [
+              "sha256sums_sha256",
+              "artifacts",
+              "tag_target_commit",
+              "origin_main_commit",
+              "release_signers_sha256",
+              "release_signers_bytes"
+            ],
+            "properties": {
+              "sha256sums_sha256": {"type": "string"},
+              "artifacts": {"minItems": 1}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"outcome": {"const": "not_established"}}},
+      "then": {
+        "properties": {
+          "problems": {"minItems": 1}
+        }
+      }
+    }
+  ]
+}

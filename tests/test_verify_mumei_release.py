@@ -8,6 +8,9 @@ from pathlib import Path
 
 import pytest
 
+from scripts.validate_release_authenticity_report import (
+    validate as validate_release_report,
+)
 from scripts.verify_mumei_release import (
     attestation_command,
     build_report,
@@ -160,6 +163,14 @@ def test_inventory_rejects_digest_mismatch(tmp_path: Path) -> None:
     (root / "one.tar.gz").write_bytes(b"tampered")
     result = verify_artifact_inventory(root)
     assert any("digest does not match" in problem for problem in result["problems"])
+
+
+def test_inventory_rejects_empty_sha256sums_rows(tmp_path: Path) -> None:
+    root = tmp_path / "artifacts"
+    root.mkdir()
+    (root / "SHA256SUMS.txt").write_text("", encoding="utf-8")
+    result = verify_artifact_inventory(root)
+    assert "SHA256SUMS.txt contains no release artifact rows" in result["problems"]
 
 
 def test_inventory_requires_all_rows_by_default(tmp_path: Path) -> None:
@@ -423,3 +434,45 @@ def test_cli_writes_machine_readable_report(tmp_path: Path, signed_repo: Path) -
     file_report = json.loads(output.read_text(encoding="utf-8"))
     assert stdout_report == file_report
     assert file_report["outcome"] == "verified"
+
+
+def test_real_success_report_passes_closed_world_structural_validation(tmp_path: Path, signed_repo: Path) -> None:
+    root = write_artifact_dir(tmp_path, {"one.tar.gz": b"one"})
+    report = build_report("v0.7.5", root, signed_repo, runner=ok_runner)
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps(report) + "\n", encoding="utf-8")
+    result = validate_release_report(path)
+    assert result["outcome"] == "verified", result
+
+
+def test_real_failure_report_passes_closed_world_structural_validation(tmp_path: Path, signed_repo: Path) -> None:
+    root = write_artifact_dir(tmp_path, {"one.tar.gz": b"one"})
+    report = build_report("v0.7.5", root, signed_repo, runner=failing_runner)
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps(report) + "\n", encoding="utf-8")
+    result = validate_release_report(path)
+    assert result["outcome"] == "verified", result
+
+
+def test_real_partial_report_passes_closed_world_structural_validation(tmp_path: Path, signed_repo: Path) -> None:
+    root = write_artifact_dir(tmp_path, {"one.tar.gz": b"one", "two.zip": b"two"})
+    (root / "two.zip").unlink()
+    report = build_report("v0.7.5", root, signed_repo, allow_partial=True, runner=ok_runner)
+    assert report["outcome"] == "verified"
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps(report) + "\n", encoding="utf-8")
+    result = validate_release_report(path)
+    assert result["outcome"] == "verified", result
+
+
+def test_empty_inventory_report_fails_closed_and_remains_structurally_valid(tmp_path: Path, signed_repo: Path) -> None:
+    root = tmp_path / "artifacts"
+    root.mkdir()
+    (root / "SHA256SUMS.txt").write_text("", encoding="utf-8")
+    report = build_report("v0.7.5", root, signed_repo, runner=ok_runner)
+    assert report["outcome"] == "not_established"
+    assert "SHA256SUMS.txt contains no release artifact rows" in report["problems"]
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps(report) + "\n", encoding="utf-8")
+    result = validate_release_report(path)
+    assert result["outcome"] == "verified", result

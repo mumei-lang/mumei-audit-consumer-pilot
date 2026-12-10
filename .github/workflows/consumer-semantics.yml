@@ -16,10 +16,13 @@ on:
       - .github/workflows/consumer-semantics.yml
       - scripts/spec_validation_boundary.py
       - scripts/verify_mumei_release.py
+      - scripts/validate_release_authenticity_report.py
+      - schemas/release-authenticity-verification/v0.schema.json
       - scripts/refinement_candidates_boundary.py
       - scripts/spec_refinement_decision_boundary.py
       - tests/test_spec_refinement_decision_boundary.py
       - tests/test_verify_mumei_release.py
+      - tests/test_validate_release_authenticity_report.py
       - scripts/recheck_reqlinked_validation.py
       - evidence/reqlinked-validation/**
       - scripts/recheck_refinement_candidates.py
@@ -347,6 +350,7 @@ jobs:
           tests/test_prompt_round2_recheck.py
           tests/test_independent_reverification_edge_reduction.py
           tests/test_verify_mumei_release.py
+          tests/test_validate_release_authenticity_report.py
           tests/test_consumer_mutation_operators.py
           tests/test_noise_remeasurement_recheck.py
           tests/test_provider_fail_closed_recheck.py

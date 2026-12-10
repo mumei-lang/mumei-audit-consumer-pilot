@@ -112,6 +112,8 @@ def verify_artifact_inventory(artifact_dir: Path, allow_partial: bool = False) -
         }
     rows, parse_problems = parse_sha256sums(text)
     problems.extend(parse_problems)
+    if not rows:
+        problems.append("SHA256SUMS.txt contains no release artifact rows")
     for name in sorted(rows):
         path = artifact_dir / name
         if path.is_symlink():
