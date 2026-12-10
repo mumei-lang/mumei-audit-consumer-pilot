@@ -101,7 +101,7 @@ def timeout_runner(command, **kwargs):
 def test_ci_lane_registration() -> None:
     workflow = Path(".github/workflows/consumer-semantics.yml").read_text(encoding="utf-8")
     assert "scripts/verify_mumei_release.py" in workflow
-    assert "tests/test_verify_mumei_release.py" in workflow
+    assert workflow.count("tests/test_verify_mumei_release.py") >= 2
 
 
 def test_parse_sha256sums_accepts_exact_gnu_rows() -> None:
@@ -311,8 +311,18 @@ def test_report_is_verified_only_when_all_lanes_pass(tmp_path: Path, signed_repo
     assert report["schema"] == "mumei-audit-consumer-pilot.release-authenticity-verification/v0"
     assert report["digest_pins"]["artifacts"]["one.tar.gz"]["bytes"] == 3
     assert report["inventory_scope"] == "complete"
-    assert report["attestation_file_count"] == 2
+    assert report["attestation_attempt_count"] == 2
     assert "not semantic correctness" in report["boundary"]
+
+
+def test_partial_report_is_explicitly_scoped(tmp_path: Path, signed_repo: Path) -> None:
+    root = write_artifact_dir(tmp_path, {"one.tar.gz": b"one", "two.zip": b"two"})
+    (root / "two.zip").unlink()
+    report = build_report("v0.7.5", root, signed_repo, allow_partial=True, runner=ok_runner)
+    assert report["outcome"] == "verified"
+    assert report["inventory_scope"] == "partial"
+    assert report["artifact_row_count"] == 2
+    assert report["attestation_attempt_count"] == 2
 
 
 def test_report_binds_attestation_to_signed_tag_target(tmp_path: Path, signed_repo: Path) -> None:

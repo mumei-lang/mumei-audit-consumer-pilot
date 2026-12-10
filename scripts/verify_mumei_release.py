@@ -318,7 +318,7 @@ def build_report(
         "outcome": "verified" if not problems else "not_established",
         "problems": problems,
         "artifact_row_count": inventory["row_count"],
-        "attestation_file_count": len(attestation_paths),
+        "attestation_attempt_count": len(attestation_paths),
         "digest_pins": {
             "sha256sums_sha256": inventory["sha256sums_sha256"],
             "artifacts": inventory["artifacts"],
