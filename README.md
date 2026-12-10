@@ -33,7 +33,13 @@ python3 scripts/verify_mumei_release.py \
 
 The checker requires `git` plus a current `gh` CLI with `gh attestation verify` support, network access to GitHub, and any GitHub authentication needed to read the public attestation API. It explicitly pins the SLSA provenance predicate, GitHub Actions OIDC issuer, signer workflow, tag ref, signed tag target commit, and rejection of self-hosted-runner attestations.
 
-The default requires a complete local archive inventory; `--allow-partial-inventory` is only for explicitly partial consumer checks and still requires at least one covered local artifact. The JSON report digest-pins the verifier script bytes, `SHA256SUMS.txt`, covered artifact bytes, signing-key bytes, and relevant commit object IDs. A `verified` result establishes only archive integrity, GitHub Actions provenance, and SSH tag authenticity under the repository key-pinning policy. It does not establish semantic correctness, review completeness, reproducible-build equivalence, verifier correctness, provenance of the supplied mumei checkout, defect absence, or production acceptance. Use a checkout you obtained directly from the official `mumei-lang/mumei` remote and include its tags. No real v0.7.5 release verification is claimed here before such a release exists.
+The default requires a complete local archive inventory; `--allow-partial-inventory` is only for explicitly partial consumer checks and still requires at least one covered local artifact. The JSON report digest-pins the verifier script bytes, `SHA256SUMS.txt`, covered artifact bytes, signing-key bytes, and relevant commit object IDs. The report shape is closed-world documented in `schemas/release-authenticity-verification/v0.schema.json` and can be structurally rechecked fail-closed with:
+
+```bash
+python3 scripts/validate_release_authenticity_report.py release-authenticity-report.json
+```
+
+A `verified` result establishes only archive integrity, GitHub Actions provenance, and SSH tag authenticity under the repository key-pinning policy. It does not establish semantic correctness, review completeness, reproducible-build equivalence, verifier correctness, provenance of the supplied mumei checkout, defect absence, or production acceptance. The structural validator likewise validates report shape only; it never re-verifies release correctness or attestations. Use a checkout you obtained directly from the official `mumei-lang/mumei` remote and include its tags. No real v0.7.5 release verification is claimed here before such a release exists.
 
 ## Ten-minute path
 
