@@ -4,7 +4,7 @@
 
 This lane implements the finite negative-domain / antecedent-vacuity mutation operator family as consumer-owned code in `scripts/consumer_mutation_operators.py`. The implementation does not import or execute producer mutation machinery. It is validated by synthetic operator oracles and by exact structural comparison against the vendored prompt-round2 mutation rows.
 
-Result: **verified within the documented finite grammar and measured population**.
+Result: **verified as bounded sequence-level structural consistency and measured-population enumeration completeness**.
 
 - vendored reference corpus: 71 cases, 213 raw input files;
 - benchmark/mutation artifact pairs: 10 rounds × arms A/B;
@@ -20,7 +20,7 @@ This reduces the prior `mutation operator correctness/completeness` edge from wh
 
 ## Independent operator specification
 
-The consumer implementation recognizes only validation branches with an `ok: false` rejection payload and a non-rejection happy payload. It handles both rejection form (`if bad { reject }`) and acceptance form (`if good { happy } else { reject }`), including one leading negation wrapper. Within those branches it recognizes simple `name <constant-op> integer` clauses joined by `&&` or `||`.
+The consumer implementation recognizes only validation branches with an `ok: false` rejection payload and a non-rejection happy payload. It handles both rejection form (`if bad { reject }`) and acceptance form (`if good { happy } else { reject }`), including one leading negation wrapper. Within those branches it recognizes simple `name <constant-op> integer` clauses in conditions split structurally on `&&` or `||`; non-comparison operands are tolerated as part of the historical finite operator approximation described below.
 
 Operators:
 
@@ -33,6 +33,8 @@ Operators:
 `result`-conditional implication antecedents are excluded because they describe outcome reachability rather than input-domain exclusion. Mutant families are interleaved round-robin before the finite cap. The cap is 24 per case in the vendored measurement, but no measured case reached it.
 
 Completeness means: every site matching this exact structural grammar in the vendored reference bodies is enumerated, in the specified order. It does not mean mutation completeness across all possible programs, grammars, operators, or semantic fault classes.
+
+Boolean connectives are handled as structure, not as a full logical normalization pass. Non-comparison operands do not block transformation: for example `has_limit && limit < 0` is still mutated through its `limit < 0` comparison, and a single comparison triggers the historical whole-branch removal form even when a non-comparison conjunct is present. Consequently a drop operator is a faithfully reproduced structural probe, not a guarantee that every connective/polarity combination weakens rejection in boolean semantics. This approximation is part of the finite operator specification and is one reason the lane does not claim universal mutation correctness.
 
 ## Why this is independent evidence
 
@@ -57,7 +59,7 @@ python3 scripts/validate_consumer_mutation_operators.py . metrics/consumer-mutat
 
 Observed local results:
 
-- `32 passed`;
+- `33 passed`;
 - builder exit `0`, assessment `status=verified`;
 - validator outcome `verified`, problems `[]`.
 
@@ -67,14 +69,14 @@ Assessment metric:
 
 | artifact | sha256 | bytes |
 |---|---:|---:|
-| `metrics/consumer-mutation-operators/v0.json` | `4dd67f25d87a063d051472e911e5740bfc97e68ba293207d880bec6a360aee61` | 18308 |
+| `metrics/consumer-mutation-operators/v0.json` | `f33f0e368f871a2f60b482e05569721c661f7bd5cae2d558a71650ea62207cfc` | 18529 |
 
 Implementation and corpus pins recorded inside the assessment:
 
 | input | sha256 | bytes |
 |---|---:|---:|
-| `scripts/consumer_mutation_operators.py` | `7fb72a361b797f589efc208e0c9172f07cf371d932ad1b695a97e83155ed6400` | 14724 |
-| `scripts/build_consumer_mutation_operators.py` | `cc67d6ff078a0829957f3b9c7cad3266ddae78ff29fddd8da75e931c174c42ac` | 17609 |
+| `scripts/consumer_mutation_operators.py` | `24bb84d001216bc242f5c5b6ed9caf4301bd4751833df48105275bafcdf21a95` | 15044 |
+| `scripts/build_consumer_mutation_operators.py` | `75973c7a627357a0aeab3a31d9fae5310a6de154efe9de8c58c28d650d95129a` | 17883 |
 | `scripts/validate_consumer_mutation_operators.py` | `b3b17d1722fdf9e102c9990d343e1721b1151f57881010172e94c540717a9337` | 2772 |
 | `evidence/consumer-mutation-operators/CONSUMER_PINLIST.sha256` | `8625a16e3497c23697108a4cb28904f2b5c43ff30ae3e8628e8b889efbbfea52` | 24374 |
 

@@ -5,6 +5,7 @@ This module is an independent implementation of the finite operator family used
 for the prompt-round2 antecedent-vacuity recheck. It never imports or executes
 producer mutation machinery. The operators are syntactic transformations of a
 reference port body, scoped to validation branches and implication antecedents.
+Boolean connectives are matched structurally rather than logically normalized.
 
 Boundary: mutant generation is structural evidence machinery only. A generated
 or surviving mutant is not semantic-equivalence, correctness, extraction
@@ -49,10 +50,13 @@ def split_port(text: str, atom: str) -> tuple[str, str, str] | None:
     whose body is introduced by literal ``body:``. It intentionally does not
     parse full Mumei syntax.
     """
-    match = re.search(rf"^(?:trusted\s+)?atom\s+{re.escape(atom)}\s*\(", text, re.MULTILINE)
-    if not match:
+    matches = list(re.finditer(rf"^(?:trusted\s+)?atom\s+{re.escape(atom)}\s*\(", text, re.MULTILINE))
+    if not matches:
         return None
-    body_at = text.find("body:", match.start())
+    match = matches[-1]
+    next_atom = re.search(r"^(?:trusted\s+)?atom\s+[A-Za-z_][\w.]*\s*\(", text[match.end():], re.MULTILINE)
+    search_end = len(text) if next_atom is None else match.end() + next_atom.start()
+    body_at = text.find("body:", match.start(), search_end)
     if body_at < 0:
         return None
     return text[:match.start()], text[match.start():body_at], text[body_at:]

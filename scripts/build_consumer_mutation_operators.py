@@ -158,7 +158,7 @@ def assess_round(repo: Path, name: str, corpus: dict[str, dict], problems: list[
         seen_mutation_case_ids.add(case_id)
         status = outcome_case.get("status")
         raw_rows = outcome_case.get("rows")
-        if status not in exact_cases_by_status:
+        if not isinstance(status, str) or status not in exact_cases_by_status:
             problems.append(f"{name}: unexpected mutation case status for {case_id}")
         if raw_rows is not None and not isinstance(raw_rows, list):
             problems.append(f"{name}: mutation rows malformed for {case_id}")
@@ -203,7 +203,8 @@ def assess_round(repo: Path, name: str, corpus: dict[str, dict], problems: list[
         rows_compared += len(expected_rows)
         if mutant_pairs(mutants) == row_pairs(expected_rows):
             exact += 1
-            exact_cases_by_status[status] = exact_cases_by_status.get(status, 0) + 1
+            if status in exact_cases_by_status:
+                exact_cases_by_status[status] += 1
             if expected_rows:
                 exact_nonempty_cases += 1
             else:
@@ -309,7 +310,8 @@ def compute(repo: Path) -> tuple[list[str], dict]:
         "operator_specification": {
             "operators": operators.OPERATORS,
             "selection": "validation branches with a rejection payload plus implication antecedents in generated ensures",
-            "completeness_scope": "all sites matching the documented simple comparison/if-else grammar in the vendored reference bodies; not all possible Mumei programs or mutation operators",
+            "connective_semantics": "structural clause matching only: non-comparison operands do not block transformation, and dropping/widening is not logically normalized for every boolean-connective polarity combination",
+            "completeness_scope": "all sites matching the documented structural comparison/if-else grammar in the vendored reference bodies; not all possible Mumei programs or mutation operators",
             "ordering": "round-robin across negative-domain and antecedent-vacuity families, then the pre-registered finite cap",
         },
         "rounds": rounds,

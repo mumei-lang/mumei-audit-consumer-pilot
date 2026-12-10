@@ -340,3 +340,30 @@ def test_corpus_pinlist_is_exact_sorted_regeneration():
         lines.append(f"{hashlib.sha256(payload).hexdigest()} {len(payload)} {rel}")
     expected = ("\n".join(lines) + "\n").encode()
     assert (ROOT / "evidence/consumer-mutation-operators/CONSUMER_PINLIST.sha256").read_bytes() == expected
+
+
+def test_split_port_uses_final_target_atom_and_does_not_cross_into_next_atom():
+    text = (
+        "atom target(x: i64) -> R\n    body: { R { ok: false } }\n"
+        "atom helper(x: i64) -> R\n    body: { R { ok: true } }\n"
+        "atom target(x: i64) -> R\n    body: { R { ok: true } }\n"
+    )
+    prelude, _header, body = cm.split_port(text, "target")
+    assert prelude.count("atom target") == 1
+    assert body == "body: { R { ok: true } }\n"
+
+    malformed = (
+        "atom target(x: i64) -> R\n    requires: true;\n"
+        "atom helper(x: i64) -> R\n    body: { R { ok: true } }\n"
+    )
+    assert cm.split_port(malformed, "target") is None
+
+
+def test_non_comparison_conjunct_is_structural_approximation_not_logical_normalization():
+    body = validation_body("has_limit && limit < 0")
+    mutants = cm.negative_domain_mutants(body)
+    drops = [m for m in mutants if m["op"] == "drop-lower-bound"]
+    assert len(drops) == 1
+    assert "single-clause validation branch 'limit < 0' removed" in drops[0]["mutant"]
+    assert drops[0]["replacement"].strip().startswith("Stock { ok: true")
+    assert any(m["op"] == "widen-bound" and m["replacement"] == "-1" for m in mutants)

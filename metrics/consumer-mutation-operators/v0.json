@@ -5,11 +5,11 @@
     "operator enumeration completeness for the measured population is established only within the documented grammar and only because no case hit the finite cap"
   ],
   "implementation": {
-    "builder_bytes": 17609,
-    "builder_sha256": "cc67d6ff078a0829957f3b9c7cad3266ddae78ff29fddd8da75e931c174c42ac",
+    "builder_bytes": 17883,
+    "builder_sha256": "75973c7a627357a0aeab3a31d9fae5310a6de154efe9de8c58c28d650d95129a",
     "module": "scripts/consumer_mutation_operators.py",
-    "module_bytes": 14724,
-    "module_sha256": "7fb72a361b797f589efc208e0c9172f07cf371d932ad1b695a97e83155ed6400",
+    "module_bytes": 15044,
+    "module_sha256": "24bb84d001216bc242f5c5b6ed9caf4301bd4751833df48105275bafcdf21a95",
     "producer_modules_imported": false,
     "producer_mutation_machinery_executed": false,
     "validator_bytes": 2772,
@@ -119,7 +119,8 @@
     "correctness of the verifier or of any mutation outcome not replayed here"
   ],
   "operator_specification": {
-    "completeness_scope": "all sites matching the documented simple comparison/if-else grammar in the vendored reference bodies; not all possible Mumei programs or mutation operators",
+    "completeness_scope": "all sites matching the documented structural comparison/if-else grammar in the vendored reference bodies; not all possible Mumei programs or mutation operators",
+    "connective_semantics": "structural clause matching only: non-comparison operands do not block transformation, and dropping/widening is not logically normalized for every boolean-connective polarity combination",
     "operators": [
       "drop-lower-bound",
       "drop-upper-bound",
