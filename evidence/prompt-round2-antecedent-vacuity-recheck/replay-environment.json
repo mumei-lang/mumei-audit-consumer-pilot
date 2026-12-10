@@ -1,0 +1,42 @@
+{
+  "benchmark_input_sha256": {
+    "round1-armA": "3aa246285314a23e57b103796b013ca67b183aa0cad78bda1523493ec274acb3",
+    "round1-armB": "beee643d5ee1e9f6c0680632fff145df5c46596610deeaa8ea6aa76296e1781c",
+    "round2-armA": "2d96f729fe00eb1f8ca93c2ca6c4d0e792a1260c3b3cdbb6ec732f1499c4b924",
+    "round2-armB": "741e1ef9801b3fb3a51fdae957945f3f8d2ec95d7393649da8df50868ce34a9c",
+    "round3-armA": "8659cf67c74e3fe33bcbc852867d087c937f184d8ef428cbb5e3e8e135afc257",
+    "round3-armB": "ee1d12d81e02c2d7332edb54cd46395a972f4356ab598359f0d264c1c0decde5",
+    "round4-armA": "874e951ff9bc30d53aae8df1bb7eb7872510114e93503bce82f1b51b10d998cf",
+    "round4-armB": "905b70f4dc1b1c32214a559de0e92819755a57d74588e755b0368431b4a716cc",
+    "round5-armA": "8ca9fb67953f20bea93e0294010ffb6859df95e1ff03dc80f55e2332f93a6aa8",
+    "round5-armB": "8e78a84ce7a9077a195d405be4bb599796a4d8b5106edaf558a27099d27aafdf"
+  },
+  "boundary": "offline replay environment inventory only; never mutation correctness, mutation completeness, semantic equivalence or outcome-quality evidence",
+  "executor": {
+    "byte_identity_to_original": false,
+    "bytes": 320459456,
+    "original_pin_sha256": "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f",
+    "sha256": "152eff866d129c284bd147221274702a4c7cb5e476768298d11e9f0774d5ffe0",
+    "source_commit": "edc25008959581e34374a82fdf92a053106488ad"
+  },
+  "mutation_completeness": "not_established",
+  "mutation_machinery": {
+    "checkout_commit": "ce11fbd907d7acdff480e86648bf0defcbba9440",
+    "last_content_commit": "5eb94d7a526e1756a47b3b8603750dc204bcfa63",
+    "max_mutants_per_case": 24,
+    "parallel_workers": 8,
+    "repository": "mumei-lang/mumei-demo",
+    "script_bytes": 24705,
+    "script_git_blob_sha1": "fca2e02ad4b79f34f8d4cb72fde8e52da1f05de8",
+    "script_path": "scripts/measure_negative_domain_mutation.py",
+    "script_sha256": "abe686e76780524907275f500ec89aa2199153645d929eb26300e99254774296",
+    "verify_timeout_seconds": 30
+  },
+  "operator_correctness": "not_established",
+  "schema": "mumei-audit-consumer-pilot.prompt-round2-vacuity-replay-environment/v0",
+  "z3_runtime": {
+    "bytes": 34519280,
+    "libz3_so_4_sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4",
+    "loader_environment": "LD_LIBRARY_PATH=/opt/z3-4.14.1/lib"
+  }
+}

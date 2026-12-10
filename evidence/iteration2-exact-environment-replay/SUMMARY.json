@@ -1,0 +1,36 @@
+{
+  "boundary": "inventory of replay result artifacts only; no correctness or adequacy verdict",
+  "lanes": {
+    "round4": {
+      "path": "round4.json",
+      "problems": 0,
+      "rows": 34,
+      "verified": 34
+    },
+    "round5": {
+      "path": "round5.json",
+      "problems": 0,
+      "rows": 31,
+      "verified": 31
+    },
+    "round6": {
+      "path": "round6.json",
+      "problems": 0,
+      "rows": 31,
+      "verified": 31
+    },
+    "round7-naturalistic": {
+      "path": "round7-naturalistic.json",
+      "problems": 0,
+      "rows": 60,
+      "verified": 60
+    },
+    "round7-protection": {
+      "path": "round7-protection.json",
+      "problems": 0,
+      "rows": 29,
+      "verified": 29
+    }
+  },
+  "schema": "mumei-audit-consumer-pilot.iteration2-exact-environment-replay-summary/v0"
+}

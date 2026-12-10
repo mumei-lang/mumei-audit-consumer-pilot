@@ -221,6 +221,17 @@ on:
       - evidence/prompt-round2-recheck/**
       - metrics/prompt-round2-recheck/**
       - docs/analysis/2026-12-06-prompt-round2-consumer-recheck.md
+      - scripts/capture_openrouter_preflight.py
+      - scripts/recompute_domain_lint_baseline.py
+      - scripts/replay_iteration2_exact_environment.py
+      - scripts/validate_independent_reverification_edge_reduction.py
+      - evidence/domain-lint-baseline-recheck/**
+      - evidence/iteration2-exact-environment-replay/**
+      - evidence/openrouter-preflight-capture/**
+      - evidence/prompt-round2-antecedent-vacuity-recheck/**
+      - metrics/domain-lint-baseline-recheck/**
+      - metrics/independent-reverification-edge-reduction/**
+      - docs/analysis/2026-12-10-independent-reverification-edge-reduction.md
       - docs/analysis/2026-12-06-series-closure-final-integration.md
       - docs/analysis/2026-12-07-series-closure-postclosure-evidence-addendum.md
       - evidence/lane-c-round2-recheck/**
@@ -326,6 +337,7 @@ jobs:
           tests/test_lane_c_round2_doc_pins.py
           tests/test_prompt_strengthening_recheck.py
           tests/test_prompt_round2_recheck.py
+          tests/test_independent_reverification_edge_reduction.py
           tests/test_noise_remeasurement_recheck.py
           tests/test_provider_fail_closed_recheck.py
           tests/test_type_constructor_recheck.py

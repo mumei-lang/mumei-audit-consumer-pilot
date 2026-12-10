@@ -1,0 +1,598 @@
+{
+  "boundary": "independent byte pinning, behavioral replay, offline mutation replay and syntactic recomputation only; never measurement truth, implementation correctness, semantic equivalence, adequacy, approval, productivity, or outcome-quality evidence",
+  "domain_lint_baseline": {
+    "baseline_0_67_byte_established": false,
+    "boundary_change": "input bytes, raw rows and the pinned presence-rule baseline 0/71 are now byte-established; producer-reported 0.67/71 remains not_established because it uses an undocumented narrower relevance judgment and reported survivors have visible lint rows",
+    "corrected_presence_rule_baseline_0_byte_established": true,
+    "git_recovery": {
+      "command": "git show 2c19af7eb969aa699906bf5dfb838b715a3956ec:proofs/results/llm-contract-openai__gpt-6-luna.json",
+      "commit_containing_measurement_doc_and_input": "2c19af7eb969aa699906bf5dfb838b715a3956ec",
+      "git_blob_sha1": "452c3793f40c09b6eca7a7d3b5c580cea188dbb6",
+      "path": "proofs/results/llm-contract-openai__gpt-6-luna.json",
+      "repository": "mumei-lang/mumei-demo"
+    },
+    "input_artifact_pin": {
+      "bytes": 417201,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "4a1ab7f39ea0e8632dc61d8da00d24af6eb6296dca34f6be2d1b8654355fbd50"
+    },
+    "pinned_presence_rule_established": true,
+    "pinned_rule_evidence_surviving_mean_per_71": 0.0,
+    "presence_based_evidence_surviving_mean_per_71": 0.0,
+    "producer_doc_checks": {
+      "correction_not_established_doc_present": true,
+      "pinned_rule_doc_present": true,
+      "raw_input_digest_doc_present": true,
+      "reported_baseline_doc_present": true
+    },
+    "producer_report_rule_established": false,
+    "producer_reported_evidence_surviving_mean_per_71": 0.6666666666666666,
+    "raw_false_acceptance_mean_per_71": 3.6666666666666665,
+    "rounds": [
+      {
+        "presence_based_evidence_surviving_count": 0,
+        "raw_false_acceptance_count": 4,
+        "raw_false_acceptance_ids": [
+          "PY03-D05",
+          "SOL03-D02",
+          "TS03-D05",
+          "TS03-D09"
+        ],
+        "round": 1,
+        "rows_with_any_domain_evidence": 4
+      },
+      {
+        "presence_based_evidence_surviving_count": 0,
+        "raw_false_acceptance_count": 4,
+        "raw_false_acceptance_ids": [
+          "PY04-D10",
+          "RS01-D12",
+          "TS03-D05",
+          "TS03-D09"
+        ],
+        "round": 2,
+        "rows_with_any_domain_evidence": 4
+      },
+      {
+        "presence_based_evidence_surviving_count": 0,
+        "raw_false_acceptance_count": 3,
+        "raw_false_acceptance_ids": [
+          "PY03-D05",
+          "PY04-D10",
+          "TS03-D09"
+        ],
+        "round": 3,
+        "rows_with_any_domain_evidence": 3
+      }
+    ]
+  },
+  "exact_environment_replay": {
+    "artifact_pins": {
+      "SUMMARY.json": {
+        "bytes": 812,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "cc2e2aaaccc7b04dedf0c4a5684e118386ba9b0910d15f44ac75145f00407c4a"
+      },
+      "round4.json": {
+        "bytes": 26820,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "7e4d33f76a679e164772b7873aa31280be982c4fe8767bd72b1bb18030581bd3"
+      },
+      "round5.json": {
+        "bytes": 24588,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "a1f419ec1a28f4464663872ba4fabc5beabf3eb9ed3dc2980ba0a7018dd1c340"
+      },
+      "round6.json": {
+        "bytes": 24584,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "dbc6141f164d6fa02a35bc9fa939c3317c8e41f656fc771b32b31bdd42bc4817"
+      },
+      "round7-naturalistic.json": {
+        "bytes": 46179,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "d3b40cb9680e519957e8b14331c48fdcf09e1227b52a1d174f1ebac272cc639f"
+      },
+      "round7-protection.json": {
+        "bytes": 23099,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "e034408965d611fe3caef8ed39ebbc69199e731bad04e3cbbe1262ff4f25986b"
+      }
+    },
+    "environment": {
+      "consistent_across_lanes": true,
+      "demo_repo_head": "ce11fbd907d7acdff480e86648bf0defcbba9440",
+      "executor_byte_identity_to_original_false": true,
+      "executor_sha256": "152eff866d129c284bd147221274702a4c7cb5e476768298d11e9f0774d5ffe0",
+      "executor_source_commit_match": true,
+      "original_executor_bytes_unavailable": true,
+      "script_sha256": "64caa13eabafbb1c282b012cd053b0020b4f7fcd400d44dd11e8157204e6ea42",
+      "z3_pin_match": true
+    },
+    "established": "behavioral normalized-transcript replay for 185/185 measured rows under the pinned source-rebuild executor and pinned z3 runtime",
+    "lanes": {
+      "round4": {
+        "all_row_comparisons_verified": true,
+        "problems": 0,
+        "rows": 34,
+        "rows_valid": true,
+        "verified": 34
+      },
+      "round5": {
+        "all_row_comparisons_verified": true,
+        "problems": 0,
+        "rows": 31,
+        "rows_valid": true,
+        "verified": 31
+      },
+      "round6": {
+        "all_row_comparisons_verified": true,
+        "problems": 0,
+        "rows": 31,
+        "rows_valid": true,
+        "verified": 31
+      },
+      "round7-naturalistic": {
+        "all_row_comparisons_verified": true,
+        "problems": 0,
+        "rows": 60,
+        "rows_valid": true,
+        "verified": 60
+      },
+      "round7-protection": {
+        "all_row_comparisons_verified": true,
+        "problems": 0,
+        "rows": 29,
+        "rows_valid": true,
+        "verified": 29
+      }
+    },
+    "not_established": {
+      "correctness_or_adequacy": "never established by transcript replay",
+      "original_executor_byte_authenticity": "original executor bytes unavailable; rebuilt executor sha256 differs from the original pin",
+      "original_full_stdout_bytes": "row evidence stores normalized transcripts, not complete raw stdout bytes"
+    },
+    "total_rows": 185,
+    "total_verified": 185
+  },
+  "openrouter_preflight": {
+    "artifact_pins": {
+      "org-key-2026-12-10/metadata.json": {
+        "bytes": 2334,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "57e49e600e0b507b7ec777218cc3cd42862a9a2f8bdcdfa2cb198f35e1643e9b"
+      },
+      "org-key-2026-12-10/request-body.json": {
+        "bytes": 111,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "62ba8b66f943565f6c25c0a027b1da60bb835b4c7e023e988489b0eebc7199e2"
+      },
+      "org-key-2026-12-10/response-body.bin": {
+        "bytes": 167,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "974194a4844daee103f1eb9c501cd130978252ca65ea74742abd314142b8563a"
+      }
+    },
+    "credential_like_headers_omitted": true,
+    "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+    "fresh_probe_http200_established": false,
+    "historical_lane_c_round4_http200": "producer_reported_not_independently_byte_established",
+    "historical_prompt_round2_http200": "producer_reported_not_independently_byte_established",
+    "http_status": 401,
+    "model": "openai/gpt-6-luna",
+    "raw_response_body_established_for_new_probe": true,
+    "response_body_error": "API key expired.",
+    "response_body_sha256": "974194a4844daee103f1eb9c501cd130978252ca65ea74742abd314142b8563a",
+    "temperature": 0
+  },
+  "prompt_round2_antecedent_vacuity": {
+    "artifact_pins": {
+      "determinism-control-round3-armB-replication.json": {
+        "bytes": 29279,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "0e53436a1fd3c09dfb3861efed2e7e69602d67fac3de3135cefcec3c007c0231"
+      },
+      "raw/round1-armA.json": {
+        "bytes": 32804,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "5112f0aad237fcea834406f60b0c8c6981b1e872d4fe1cf1cbb2da6a55c9b0fb"
+      },
+      "raw/round1-armB.json": {
+        "bytes": 27054,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "0e8f19a8ae5d433a35d10811cb3e707302c1517def8beeab475de290e4c522a9"
+      },
+      "raw/round2-armA.json": {
+        "bytes": 33527,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "5dc86ddb0ba4b274506570a6a16f213bc1868d1bc4e4d7314fe74001c4072516"
+      },
+      "raw/round2-armB.json": {
+        "bytes": 25613,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "c34fb7448517baab544df0c4d9e23889ccaf352ba07472838ffbd1ec9f897a3b"
+      },
+      "raw/round3-armA.json": {
+        "bytes": 27445,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "a3754c2c448c0e3c539f158147b03f87a679e5f673d0f5dd1fe7c1a25bb3352f"
+      },
+      "raw/round3-armB.json": {
+        "bytes": 22248,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "9e23ccda54414474512b963d3844fa198002b8860437ff58b3f7d62850132173"
+      },
+      "raw/round4-armA.json": {
+        "bytes": 31497,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "3d068b89688f5e9bbaa804b052cbd31cc4966fa2d2da74f7bcf37a1e5bc8ac7c"
+      },
+      "raw/round4-armB.json": {
+        "bytes": 26185,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "de07049947a07c3ab1bf5665e75ae48455c6edb0001af20177222f803606bc16"
+      },
+      "raw/round5-armA.json": {
+        "bytes": 32220,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "a6dd3f9214fd9916ab63ba30954e5a1da525e7abdab9eec10d3d71cf17d8e28c"
+      },
+      "raw/round5-armB.json": {
+        "bytes": 26973,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "022e4b2cad596e1005c7c786ee2834b62e94c88261f7dd6b3fdec3e3eece998a"
+      },
+      "replay-environment.json": {
+        "bytes": 2330,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "e77ce73031f9127a301cd21ce32c27d5168f98509e4b7e0f57361dce7498db57"
+      }
+    },
+    "determinism_control": {
+      "antecedent_vacuity": {
+        "invalid": 3,
+        "killed": 21,
+        "survived": 7
+      },
+      "benchmark_digest": "376d292c523b4ad7287ba35f8473f4016ca4e1d21e4caeec1c4397baf2b77568",
+      "matches_historical_replication_pin": true,
+      "sha256": "0e53436a1fd3c09dfb3861efed2e7e69602d67fac3de3135cefcec3c007c0231"
+    },
+    "established": "new offline replay raw bytes are vendored and digest-pinned for all ten prompt-round2 benchmark artifacts",
+    "mismatches": [
+      {
+        "arm": "A",
+        "replay_survived_killed": [
+          3,
+          21
+        ],
+        "reported_survived_killed": [
+          2,
+          18
+        ],
+        "round": 1
+      },
+      {
+        "arm": "B",
+        "replay_survived_killed": [
+          4,
+          16
+        ],
+        "reported_survived_killed": [
+          3,
+          13
+        ],
+        "round": 1
+      },
+      {
+        "arm": "B",
+        "replay_survived_killed": [
+          2,
+          10
+        ],
+        "reported_survived_killed": [
+          2,
+          9
+        ],
+        "round": 2
+      },
+      {
+        "arm": "A",
+        "replay_survived_killed": [
+          3,
+          11
+        ],
+        "reported_survived_killed": [
+          2,
+          8
+        ],
+        "round": 3
+      },
+      {
+        "arm": "B",
+        "replay_survived_killed": [
+          3,
+          11
+        ],
+        "reported_survived_killed": [
+          3,
+          10
+        ],
+        "round": 4
+      },
+      {
+        "arm": "A",
+        "replay_survived_killed": [
+          3,
+          15
+        ],
+        "reported_survived_killed": [
+          2,
+          12
+        ],
+        "round": 5
+      },
+      {
+        "arm": "B",
+        "replay_survived_killed": [
+          5,
+          12
+        ],
+        "reported_survived_killed": [
+          4,
+          9
+        ],
+        "round": 5
+      }
+    ],
+    "not_established": "original prompt-round2 mutation output bytes remain unrecoverable; operator implementation correctness and mutation completeness remain outside the boundary",
+    "producer_report_reproduced": false,
+    "producer_reported_totals": {
+      "A": {
+        "killed": 70,
+        "survived": 15
+      },
+      "B": {
+        "killed": 53,
+        "survived": 14
+      }
+    },
+    "replay_environment": {
+      "benchmark_inputs_complete": true,
+      "executor_not_original_bytes": true,
+      "executor_sha256_match": true,
+      "executor_source_commit_match": true,
+      "mutation_completeness_not_established": true,
+      "mutation_script_sha256_match": true,
+      "operator_correctness_not_established": true,
+      "z3_pin_match": true
+    },
+    "rounds": {
+      "1": {
+        "A": {
+          "artifact": "round1-armA.json",
+          "binding": {
+            "benchmark_digest_match": true,
+            "limits_match": true,
+            "report_only": true,
+            "schema_match": true,
+            "status_measured": true
+          },
+          "cases": 22,
+          "invalid": 13,
+          "killed": 21,
+          "matches_producer_report": false,
+          "reported_killed": 18,
+          "reported_survived": 2,
+          "survived": 3
+        },
+        "B": {
+          "artifact": "round1-armB.json",
+          "binding": {
+            "benchmark_digest_match": true,
+            "limits_match": true,
+            "report_only": true,
+            "schema_match": true,
+            "status_measured": true
+          },
+          "cases": 21,
+          "invalid": 3,
+          "killed": 16,
+          "matches_producer_report": false,
+          "reported_killed": 13,
+          "reported_survived": 3,
+          "survived": 4
+        }
+      },
+      "2": {
+        "A": {
+          "artifact": "round2-armA.json",
+          "binding": {
+            "benchmark_digest_match": true,
+            "limits_match": true,
+            "report_only": true,
+            "schema_match": true,
+            "status_measured": true
+          },
+          "cases": 27,
+          "invalid": 4,
+          "killed": 17,
+          "matches_producer_report": true,
+          "reported_killed": 17,
+          "reported_survived": 4,
+          "survived": 4
+        },
+        "B": {
+          "artifact": "round2-armB.json",
+          "binding": {
+            "benchmark_digest_match": true,
+            "limits_match": true,
+            "report_only": true,
+            "schema_match": true,
+            "status_measured": true
+          },
+          "cases": 21,
+          "invalid": 5,
+          "killed": 10,
+          "matches_producer_report": false,
+          "reported_killed": 9,
+          "reported_survived": 2,
+          "survived": 2
+        }
+      },
+      "3": {
+        "A": {
+          "artifact": "round3-armA.json",
+          "binding": {
+            "benchmark_digest_match": true,
+            "limits_match": true,
+            "report_only": true,
+            "schema_match": true,
+            "status_measured": true
+          },
+          "cases": 21,
+          "invalid": 4,
+          "killed": 11,
+          "matches_producer_report": false,
+          "reported_killed": 8,
+          "reported_survived": 2,
+          "survived": 3
+        },
+        "B": {
+          "artifact": "round3-armB.json",
+          "binding": {
+            "benchmark_digest_match": true,
+            "limits_match": true,
+            "report_only": true,
+            "schema_match": true,
+            "status_measured": true
+          },
+          "cases": 18,
+          "invalid": 1,
+          "killed": 12,
+          "matches_producer_report": true,
+          "reported_killed": 12,
+          "reported_survived": 2,
+          "survived": 2
+        }
+      },
+      "4": {
+        "A": {
+          "artifact": "round4-armA.json",
+          "binding": {
+            "benchmark_digest_match": true,
+            "limits_match": true,
+            "report_only": true,
+            "schema_match": true,
+            "status_measured": true
+          },
+          "cases": 23,
+          "invalid": 7,
+          "killed": 15,
+          "matches_producer_report": true,
+          "reported_killed": 15,
+          "reported_survived": 5,
+          "survived": 5
+        },
+        "B": {
+          "artifact": "round4-armB.json",
+          "binding": {
+            "benchmark_digest_match": true,
+            "limits_match": true,
+            "report_only": true,
+            "schema_match": true,
+            "status_measured": true
+          },
+          "cases": 20,
+          "invalid": 10,
+          "killed": 11,
+          "matches_producer_report": false,
+          "reported_killed": 10,
+          "reported_survived": 3,
+          "survived": 3
+        }
+      },
+      "5": {
+        "A": {
+          "artifact": "round5-armA.json",
+          "binding": {
+            "benchmark_digest_match": true,
+            "limits_match": true,
+            "report_only": true,
+            "schema_match": true,
+            "status_measured": true
+          },
+          "cases": 25,
+          "invalid": 6,
+          "killed": 15,
+          "matches_producer_report": false,
+          "reported_killed": 12,
+          "reported_survived": 2,
+          "survived": 3
+        },
+        "B": {
+          "artifact": "round5-armB.json",
+          "binding": {
+            "benchmark_digest_match": true,
+            "limits_match": true,
+            "report_only": true,
+            "schema_match": true,
+            "status_measured": true
+          },
+          "cases": 23,
+          "invalid": 3,
+          "killed": 12,
+          "matches_producer_report": false,
+          "reported_killed": 9,
+          "reported_survived": 4,
+          "survived": 5
+        }
+      }
+    },
+    "totals": {
+      "A": {
+        "invalid": 34,
+        "killed": 79,
+        "survived": 18
+      },
+      "B": {
+        "invalid": 22,
+        "killed": 61,
+        "survived": 16
+      }
+    }
+  },
+  "remaining_not_established": [
+    "historical Lane C round4 preflight HTTP 200 response bytes",
+    "historical prompt round2 preflight HTTP 200 response bytes",
+    "current fresh OpenRouter HTTP 200 probe (captured probe returned HTTP 401 API key expired)",
+    "original prompt-round2 antecedent-vacuity mutation output bytes and producer table derivation",
+    "producer-reported evidence-surviving baseline 0.67/71 as a byte-derived metric",
+    "original iteration2 executor byte authenticity",
+    "complete original verifier stdout bytes for iteration2 rows",
+    "llm_request_id generation-to-measurement execution-log chain"
+  ],
+  "schema": "mumei-audit-consumer-pilot.independent-reverification-edge-reduction/v0"
+}
