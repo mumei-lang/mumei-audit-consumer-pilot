@@ -312,9 +312,15 @@ def test_report_is_verified_only_when_all_lanes_pass(tmp_path: Path, signed_repo
     assert report["digest_pins"]["artifacts"]["one.tar.gz"]["bytes"] == 3
     assert report["inventory_scope"] == "complete"
     assert report["cargo_version"] == "0.7.5"
+    script_bytes = Path("scripts/verify_mumei_release.py").read_bytes()
+    assert report["verifier"] == {
+        "script_sha256": hashlib.sha256(script_bytes).hexdigest(),
+        "script_bytes": len(script_bytes),
+    }
     assert "cargo_version" not in report["digest_pins"]
     assert report["attestation_attempt_count"] == 2
     assert "not semantic correctness" in report["boundary"]
+    assert "verifier correctness" in report["boundary"]
 
 
 def test_partial_report_is_explicitly_scoped(tmp_path: Path, signed_repo: Path) -> None:

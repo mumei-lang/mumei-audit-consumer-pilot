@@ -25,10 +25,18 @@ BOUNDARY = (
     "release artifact integrity, GitHub Actions provenance, and SSH tag authenticity only; "
     "not semantic correctness, review completeness, reproducible-build equivalence, key-holder "
     "identity beyond the repository key-pinning policy, provenance of the supplied mumei checkout, "
-    "defect absence, or production acceptance"
+    "verifier correctness, defect absence, or production acceptance"
 )
 
 Runner = Callable[..., subprocess.CompletedProcess[str]]
+
+
+def verifier_pin() -> dict[str, Any] | None:
+    try:
+        data = Path(__file__).read_bytes()
+    except OSError:
+        return None
+    return {"script_sha256": hashlib.sha256(data).hexdigest(), "script_bytes": len(data)}
 
 
 def sha256_file(path: Path) -> tuple[str, int]:
@@ -311,6 +319,9 @@ def build_report(
         tag_details.get("tag_target_commit"),
     )
     problems = inventory["problems"] + tag_problems + attestation_problems
+    verifier = verifier_pin()
+    if verifier is None:
+        problems.append("verifier script bytes are unavailable for digest pinning")
     return {
         "schema": SCHEMA,
         "release_tag": tag,
@@ -320,6 +331,7 @@ def build_report(
         "artifact_row_count": inventory["row_count"],
         "attestation_attempt_count": len(attestation_paths),
         "cargo_version": tag_details.get("cargo_version"),
+        "verifier": verifier,
         "digest_pins": {
             "sha256sums_sha256": inventory["sha256sums_sha256"],
             "artifacts": inventory["artifacts"],
