@@ -1,0 +1,202 @@
+{
+  "aggregate": {
+    "compatibility_dropped_empty_all": true,
+    "credential_like_headers_absent_all": true,
+    "metadata_body_digest_consistent_all": true,
+    "metadata_status_200_all": true,
+    "model_and_endpoint_match_all": true,
+    "ok_true_all": true,
+    "raw_response_bytes_vendored_all": true,
+    "request_id_absent_all": true,
+    "response_id_matches_body_all": true,
+    "response_id_present_all": true
+  },
+  "boundary": "byte pinning and internal consistency validation only; producer chain-of-custody remains a boundary, and no historical missing byte is recovered",
+  "capture_count": 3,
+  "capture_order": [
+    "lane-c-round5-2026-12-10",
+    "prompt-round3-2026-12-10",
+    "lane-c-provenance-live-2026-12-11"
+  ],
+  "captures": {
+    "lane-c-provenance-live-2026-12-11": {
+      "artifact_pins": {
+        "lane-c-provenance-live-2026-12-11/metadata.json": {
+          "bytes": 712,
+          "pin_match": true,
+          "pinlist_match": true,
+          "sha256": "3c45030f0b4a825023556481dbe384e211ac7df84ddd18d4ae3d67ef8227e316"
+        },
+        "lane-c-provenance-live-2026-12-11/response-body.bin": {
+          "bytes": 822,
+          "pin_match": true,
+          "pinlist_match": true,
+          "sha256": "976a57958f3ccc470663e70fd1dbe6935042703b27f30f7b4a58cc4e45945b79"
+        }
+      },
+      "consistency": {
+        "attempts_positive": true,
+        "body_digest_match": true,
+        "body_shape_match": true,
+        "compatibility_dropped_empty": true,
+        "created_integer": true,
+        "credential_headers_absent": true,
+        "endpoint_model_match": true,
+        "error_null": true,
+        "headers_safe_subset": true,
+        "key_booleans_match": true,
+        "metadata_exact_keys": true,
+        "metadata_schema_match": true,
+        "ok_true": true,
+        "request_id_absent": true,
+        "response_id_matches_body": true,
+        "status_200": true
+      },
+      "facts": {
+        "base_url_host": "openrouter.ai",
+        "compatibility_dropped": [],
+        "model": "openai/gpt-6-luna",
+        "ok": true,
+        "request_id_present": false,
+        "response_body_bytes": 822,
+        "response_body_sha256": "976a57958f3ccc470663e70fd1dbe6935042703b27f30f7b4a58cc4e45945b79",
+        "response_id_present": true,
+        "status": 200
+      },
+      "source": {
+        "commit": "67697e2925ef3d05bcc1cdeed5c91b5c7b7d36c9",
+        "metadata_git_blob": "ebb8798cf3b627f9ccfde45218526d286866b78a",
+        "metadata_path": "docs/analysis/evidence/lane-c-provenance-live-2026-12-11/preflight/metadata.json",
+        "repo": "mumei-lang/mumei-demo",
+        "response_body_git_blob": "df7b2a1c1f439f335d9cfe523625e79e0273679e",
+        "response_body_path": "docs/analysis/evidence/lane-c-provenance-live-2026-12-11/preflight/response-body.bin"
+      }
+    },
+    "lane-c-round5-2026-12-10": {
+      "artifact_pins": {
+        "lane-c-round5-2026-12-10/metadata.json": {
+          "bytes": 713,
+          "pin_match": true,
+          "pinlist_match": true,
+          "sha256": "91541e320ad6a94234b4e9f72290b0fd0313bb5eba039649e45b97b859da40f6"
+        },
+        "lane-c-round5-2026-12-10/response-body.bin": {
+          "bytes": 3751,
+          "pin_match": true,
+          "pinlist_match": true,
+          "sha256": "aaad4aea8af4892066ad887a86fbf7af524f8b8cbd793d0809557d0203668ab1"
+        }
+      },
+      "consistency": {
+        "attempts_positive": true,
+        "body_digest_match": true,
+        "body_shape_match": true,
+        "compatibility_dropped_empty": true,
+        "created_integer": true,
+        "credential_headers_absent": true,
+        "endpoint_model_match": true,
+        "error_null": true,
+        "headers_safe_subset": true,
+        "key_booleans_match": true,
+        "metadata_exact_keys": true,
+        "metadata_schema_match": true,
+        "ok_true": true,
+        "request_id_absent": true,
+        "response_id_matches_body": true,
+        "status_200": true
+      },
+      "facts": {
+        "base_url_host": "openrouter.ai",
+        "compatibility_dropped": [],
+        "model": "openai/gpt-6-luna",
+        "ok": true,
+        "request_id_present": false,
+        "response_body_bytes": 3751,
+        "response_body_sha256": "aaad4aea8af4892066ad887a86fbf7af524f8b8cbd793d0809557d0203668ab1",
+        "response_id_present": true,
+        "status": 200
+      },
+      "source": {
+        "commit": "f3669d3d97c9e96ce586f6568f349b5f3be6d63b",
+        "metadata_git_blob": "3993b6c510aaa5dd80691960a3402e4e850310e4",
+        "metadata_path": "docs/analysis/evidence/lane-c-round5-2026-12-10/preflight/metadata.json",
+        "repo": "mumei-lang/mumei-demo",
+        "response_body_git_blob": "79704c9dd295bdd6dddb0b7ea342a80df1e35356",
+        "response_body_path": "docs/analysis/evidence/lane-c-round5-2026-12-10/preflight/response-body.bin"
+      }
+    },
+    "prompt-round3-2026-12-10": {
+      "artifact_pins": {
+        "prompt-round3-2026-12-10/metadata.json": {
+          "bytes": 712,
+          "pin_match": true,
+          "pinlist_match": true,
+          "sha256": "df81315e1b6f72c520b36f99ae1b9996a048bf8212845aa8263c1a7054540705"
+        },
+        "prompt-round3-2026-12-10/response-body.bin": {
+          "bytes": 822,
+          "pin_match": true,
+          "pinlist_match": true,
+          "sha256": "9eb510557914ebbfc852b6ddc35ec9f53d077b0f684063d01b1ffb3aaf6d6429"
+        }
+      },
+      "consistency": {
+        "attempts_positive": true,
+        "body_digest_match": true,
+        "body_shape_match": true,
+        "compatibility_dropped_empty": true,
+        "created_integer": true,
+        "credential_headers_absent": true,
+        "endpoint_model_match": true,
+        "error_null": true,
+        "headers_safe_subset": true,
+        "key_booleans_match": true,
+        "metadata_exact_keys": true,
+        "metadata_schema_match": true,
+        "ok_true": true,
+        "request_id_absent": true,
+        "response_id_matches_body": true,
+        "status_200": true
+      },
+      "facts": {
+        "base_url_host": "openrouter.ai",
+        "compatibility_dropped": [],
+        "model": "openai/gpt-6-luna",
+        "ok": true,
+        "request_id_present": false,
+        "response_body_bytes": 822,
+        "response_body_sha256": "9eb510557914ebbfc852b6ddc35ec9f53d077b0f684063d01b1ffb3aaf6d6429",
+        "response_id_present": true,
+        "status": 200
+      },
+      "source": {
+        "commit": "542f9fadd6f63416ba827045635f3d55fd7b3694",
+        "metadata_git_blob": "80744977b2ae7f4eb8cbc750ef8ee76253cbc03d",
+        "metadata_path": "docs/analysis/evidence/prompt-round3/measurement/preflight/metadata.json",
+        "repo": "mumei-lang/mumei-demo",
+        "response_body_git_blob": "ed16338ef704dcc7c4d191fad996aa75ed4151e3",
+        "response_body_path": "docs/analysis/evidence/prompt-round3/measurement/preflight/response-body.bin"
+      }
+    }
+  },
+  "established": "three later producer-captured preflight response bodies and metadata files are vendored byte-for-byte and internally digest/identifier consistent",
+  "historical_preflights": {
+    "lane_c_round4_http200": "never_recorded_unrecoverable_producer_reported",
+    "prompt_round2_http200": "never_recorded_unrecoverable_producer_reported"
+  },
+  "not_established": {
+    "audit_call_wire_completeness": "preflight probes use a different client/request shape and are not per-audit-call wire evidence",
+    "correctness_or_acceptance": "preflight bytes are never correctness, extraction quality, adequacy, semantic-equivalence, approval, or production-acceptance evidence",
+    "historical_lane_c_round4_bytes": "the historical round4 preflight response bytes were never recorded and cannot be recovered",
+    "historical_prompt_round2_bytes": "the historical prompt-round2 preflight response bytes were never recorded and cannot be recovered",
+    "network_authenticity": "these vendored bytes do not cryptographically prove the producer actually received them from OpenRouter",
+    "provider_determinism": "temperature 0 and repeated response-id presence are not provider determinism evidence",
+    "request_id_cause": "the vendored captures do not establish whether request_id absence is provider non-emission, SDK exposure behavior, or capture-path limitation"
+  },
+  "request_id_reading": "unresolved_provider_or_capture",
+  "schema": "mumei-audit-consumer-pilot.openrouter-preflight-forward-capture/v0",
+  "source_manifest": {
+    "capture_sources_match": true,
+    "schema_match": true
+  }
+}

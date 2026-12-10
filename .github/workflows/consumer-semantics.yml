@@ -230,6 +230,10 @@ on:
       - scripts/recompute_domain_lint_baseline.py
       - scripts/replay_iteration2_exact_environment.py
       - scripts/validate_independent_reverification_edge_reduction.py
+      - scripts/validate_openrouter_preflight_forward_capture.py
+      - evidence/openrouter-preflight-forward-capture/**
+      - metrics/openrouter-preflight-forward-capture/**
+      - docs/analysis/2026-12-11-openrouter-preflight-forward-capture-final-state.md
       - scripts/consumer_mutation_operators.py
       - scripts/build_consumer_mutation_operators.py
       - scripts/validate_consumer_mutation_operators.py
@@ -276,6 +280,12 @@ on:
       - docs/analysis/2026-12-06-lane-c-runner-log-consumer-recheck.md
       - profiles/acceptance-vocabulary-taxonomy/**
       - metrics/acceptance-vocabulary-audit/**
+      - evidence/schema-registry/**
+      - profiles/schema-registry-crosscheck/**
+      - metrics/schema-registry-crosscheck-tracking/**
+      - profiles/v074-readiness-inventory-drift/**
+      - metrics/v074-release-readiness-inventory/**
+      - metrics/v074-tag-decision-evidence-index/**
       - scripts/build_consumer_trust_report_v1.py
       - scripts/validate_consumer_trust_report_v1.py
       - metrics/consumer-trust-report/v1.json
@@ -350,6 +360,7 @@ jobs:
           tests/test_prompt_strengthening_recheck.py
           tests/test_prompt_round2_recheck.py
           tests/test_independent_reverification_edge_reduction.py
+          tests/test_openrouter_preflight_forward_capture.py
           tests/test_verify_mumei_release.py
           tests/test_validate_release_authenticity_report.py
           tests/test_consumer_mutation_operators.py

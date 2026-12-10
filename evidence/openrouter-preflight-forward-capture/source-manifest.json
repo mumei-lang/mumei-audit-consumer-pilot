@@ -1,0 +1,69 @@
+{
+  "boundary": "source provenance metadata only; it binds copied bytes to producer repository commits and does not establish historical network truth, correctness, adequacy, or production acceptance",
+  "captures": [
+    {
+      "capture_id": "lane-c-round5-2026-12-10",
+      "files": [
+        {
+          "bytes": 713,
+          "copied_path": "lane-c-round5-2026-12-10/metadata.json",
+          "sha256": "91541e320ad6a94234b4e9f72290b0fd0313bb5eba039649e45b97b859da40f6",
+          "source_git_blob": "3993b6c510aaa5dd80691960a3402e4e850310e4",
+          "source_path": "docs/analysis/evidence/lane-c-round5-2026-12-10/preflight/metadata.json"
+        },
+        {
+          "bytes": 3751,
+          "copied_path": "lane-c-round5-2026-12-10/response-body.bin",
+          "sha256": "aaad4aea8af4892066ad887a86fbf7af524f8b8cbd793d0809557d0203668ab1",
+          "source_git_blob": "79704c9dd295bdd6dddb0b7ea342a80df1e35356",
+          "source_path": "docs/analysis/evidence/lane-c-round5-2026-12-10/preflight/response-body.bin"
+        }
+      ],
+      "source_commit": "f3669d3d97c9e96ce586f6568f349b5f3be6d63b",
+      "source_repo": "mumei-lang/mumei-demo"
+    },
+    {
+      "capture_id": "prompt-round3-2026-12-10",
+      "files": [
+        {
+          "bytes": 712,
+          "copied_path": "prompt-round3-2026-12-10/metadata.json",
+          "sha256": "df81315e1b6f72c520b36f99ae1b9996a048bf8212845aa8263c1a7054540705",
+          "source_git_blob": "80744977b2ae7f4eb8cbc750ef8ee76253cbc03d",
+          "source_path": "docs/analysis/evidence/prompt-round3/measurement/preflight/metadata.json"
+        },
+        {
+          "bytes": 822,
+          "copied_path": "prompt-round3-2026-12-10/response-body.bin",
+          "sha256": "9eb510557914ebbfc852b6ddc35ec9f53d077b0f684063d01b1ffb3aaf6d6429",
+          "source_git_blob": "ed16338ef704dcc7c4d191fad996aa75ed4151e3",
+          "source_path": "docs/analysis/evidence/prompt-round3/measurement/preflight/response-body.bin"
+        }
+      ],
+      "source_commit": "542f9fadd6f63416ba827045635f3d55fd7b3694",
+      "source_repo": "mumei-lang/mumei-demo"
+    },
+    {
+      "capture_id": "lane-c-provenance-live-2026-12-11",
+      "files": [
+        {
+          "bytes": 712,
+          "copied_path": "lane-c-provenance-live-2026-12-11/metadata.json",
+          "sha256": "3c45030f0b4a825023556481dbe384e211ac7df84ddd18d4ae3d67ef8227e316",
+          "source_git_blob": "ebb8798cf3b627f9ccfde45218526d286866b78a",
+          "source_path": "docs/analysis/evidence/lane-c-provenance-live-2026-12-11/preflight/metadata.json"
+        },
+        {
+          "bytes": 822,
+          "copied_path": "lane-c-provenance-live-2026-12-11/response-body.bin",
+          "sha256": "976a57958f3ccc470663e70fd1dbe6935042703b27f30f7b4a58cc4e45945b79",
+          "source_git_blob": "df7b2a1c1f439f335d9cfe523625e79e0273679e",
+          "source_path": "docs/analysis/evidence/lane-c-provenance-live-2026-12-11/preflight/response-body.bin"
+        }
+      ],
+      "source_commit": "67697e2925ef3d05bcc1cdeed5c91b5c7b7d36c9",
+      "source_repo": "mumei-lang/mumei-demo"
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.openrouter-preflight-forward-capture-source/v0"
+}
