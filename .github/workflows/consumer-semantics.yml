@@ -225,6 +225,12 @@ on:
       - scripts/recompute_domain_lint_baseline.py
       - scripts/replay_iteration2_exact_environment.py
       - scripts/validate_independent_reverification_edge_reduction.py
+      - scripts/consumer_mutation_operators.py
+      - scripts/build_consumer_mutation_operators.py
+      - scripts/validate_consumer_mutation_operators.py
+      - evidence/consumer-mutation-operators/**
+      - metrics/consumer-mutation-operators/**
+      - docs/analysis/2026-12-10-consumer-mutation-operators.md
       - evidence/domain-lint-baseline-recheck/**
       - evidence/iteration2-exact-environment-replay/**
       - evidence/openrouter-preflight-capture/**
@@ -338,6 +344,7 @@ jobs:
           tests/test_prompt_strengthening_recheck.py
           tests/test_prompt_round2_recheck.py
           tests/test_independent_reverification_edge_reduction.py
+          tests/test_consumer_mutation_operators.py
           tests/test_noise_remeasurement_recheck.py
           tests/test_provider_fail_closed_recheck.py
           tests/test_type_constructor_recheck.py

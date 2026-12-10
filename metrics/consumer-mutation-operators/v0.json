@@ -1,0 +1,577 @@
+{
+  "boundary": "structural operator-generation evidence only; finite mutation survival remains contract-sensitivity evidence, never proof or production acceptance",
+  "established": [
+    "the consumer-owned implementation reproduces the complete vendored (operator, description) sequence for all 220 digest-bound generation cases: 106 non-empty executed-row cases and 114 empty inapplicable cases",
+    "operator enumeration completeness for the measured population is established only within the documented grammar and only because no case hit the finite cap"
+  ],
+  "implementation": {
+    "builder_bytes": 17883,
+    "builder_sha256": "75973c7a627357a0aeab3a31d9fae5310a6de154efe9de8c58c28d650d95129a",
+    "module": "scripts/consumer_mutation_operators.py",
+    "module_bytes": 15044,
+    "module_sha256": "24bb84d001216bc242f5c5b6ed9caf4301bd4751833df48105275bafcdf21a95",
+    "producer_modules_imported": false,
+    "producer_mutation_machinery_executed": false,
+    "validator_bytes": 2772,
+    "validator_sha256": "b3b17d1722fdf9e102c9990d343e1721b1151f57881010172e94c540717a9337"
+  },
+  "inputs": {
+    "benchmark_artifacts": {
+      "round1-armA": {
+        "bytes": 183913,
+        "sha256": "3aa246285314a23e57b103796b013ca67b183aa0cad78bda1523493ec274acb3"
+      },
+      "round1-armB": {
+        "bytes": 182790,
+        "sha256": "beee643d5ee1e9f6c0680632fff145df5c46596610deeaa8ea6aa76296e1781c"
+      },
+      "round2-armA": {
+        "bytes": 176138,
+        "sha256": "2d96f729fe00eb1f8ca93c2ca6c4d0e792a1260c3b3cdbb6ec732f1499c4b924"
+      },
+      "round2-armB": {
+        "bytes": 177271,
+        "sha256": "741e1ef9801b3fb3a51fdae957945f3f8d2ec95d7393649da8df50868ce34a9c"
+      },
+      "round3-armA": {
+        "bytes": 179224,
+        "sha256": "8659cf67c74e3fe33bcbc852867d087c937f184d8ef428cbb5e3e8e135afc257"
+      },
+      "round3-armB": {
+        "bytes": 177107,
+        "sha256": "ee1d12d81e02c2d7332edb54cd46395a972f4356ab598359f0d264c1c0decde5"
+      },
+      "round4-armA": {
+        "bytes": 182674,
+        "sha256": "874e951ff9bc30d53aae8df1bb7eb7872510114e93503bce82f1b51b10d998cf"
+      },
+      "round4-armB": {
+        "bytes": 177893,
+        "sha256": "905b70f4dc1b1c32214a559de0e92819755a57d74588e755b0368431b4a716cc"
+      },
+      "round5-armA": {
+        "bytes": 181544,
+        "sha256": "8ca9fb67953f20bea93e0294010ffb6859df95e1ff03dc80f55e2332f93a6aa8"
+      },
+      "round5-armB": {
+        "bytes": 175961,
+        "sha256": "8e78a84ce7a9077a195d405be4bb599796a4d8b5106edaf558a27099d27aafdf"
+      }
+    },
+    "corpus": {
+      "digest_mismatches": [],
+      "file_set_exact": true,
+      "files": 213,
+      "pinlist": {
+        "bytes": 24374,
+        "pinned_sha256_match": true,
+        "sha256": "8625a16e3497c23697108a4cb28904f2b5c43ff30ae3e8628e8b889efbbfea52"
+      }
+    },
+    "mutation_artifacts": {
+      "round1-armA": {
+        "bytes": 32804,
+        "sha256": "5112f0aad237fcea834406f60b0c8c6981b1e872d4fe1cf1cbb2da6a55c9b0fb"
+      },
+      "round1-armB": {
+        "bytes": 27054,
+        "sha256": "0e8f19a8ae5d433a35d10811cb3e707302c1517def8beeab475de290e4c522a9"
+      },
+      "round2-armA": {
+        "bytes": 33527,
+        "sha256": "5dc86ddb0ba4b274506570a6a16f213bc1868d1bc4e4d7314fe74001c4072516"
+      },
+      "round2-armB": {
+        "bytes": 25613,
+        "sha256": "c34fb7448517baab544df0c4d9e23889ccaf352ba07472838ffbd1ec9f897a3b"
+      },
+      "round3-armA": {
+        "bytes": 27445,
+        "sha256": "a3754c2c448c0e3c539f158147b03f87a679e5f673d0f5dd1fe7c1a25bb3352f"
+      },
+      "round3-armB": {
+        "bytes": 22248,
+        "sha256": "9e23ccda54414474512b963d3844fa198002b8860437ff58b3f7d62850132173"
+      },
+      "round4-armA": {
+        "bytes": 31497,
+        "sha256": "3d068b89688f5e9bbaa804b052cbd31cc4966fa2d2da74f7bcf37a1e5bc8ac7c"
+      },
+      "round4-armB": {
+        "bytes": 26185,
+        "sha256": "de07049947a07c3ab1bf5665e75ae48455c6edb0001af20177222f803606bc16"
+      },
+      "round5-armA": {
+        "bytes": 32220,
+        "sha256": "a6dd3f9214fd9916ab63ba30954e5a1da525e7abdab9eec10d3d71cf17d8e28c"
+      },
+      "round5-armB": {
+        "bytes": 26973,
+        "sha256": "022e4b2cad596e1005c7c786ee2834b62e94c88261f7dd6b3fdec3e3eece998a"
+      }
+    }
+  },
+  "not_established": [
+    "replacement-byte equality with producer mutants, because vendored executed rows pin only operator and description",
+    "universal mutation correctness for every program inside or outside the documented grammar beyond the synthetic oracle cases and measured population",
+    "mutation correctness or completeness for arbitrary programs outside the documented grammar",
+    "semantic equivalence, implementation correctness, extraction fidelity, business adequacy, approval, productivity, or outcome quality",
+    "correctness of the verifier or of any mutation outcome not replayed here"
+  ],
+  "operator_specification": {
+    "completeness_scope": "all sites matching the documented structural comparison/if-else grammar in the vendored reference bodies; not all possible Mumei programs or mutation operators",
+    "connective_semantics": "structural clause matching only: non-comparison operands do not block transformation, and dropping/widening is not logically normalized for every boolean-connective polarity combination",
+    "operators": [
+      "drop-lower-bound",
+      "drop-upper-bound",
+      "widen-bound",
+      "drop-rejection-path",
+      "antecedent-vacuity"
+    ],
+    "ordering": "round-robin across negative-domain and antecedent-vacuity families, then the pre-registered finite cap",
+    "selection": "validation branches with a rejection payload plus implication antecedents in generated ensures"
+  },
+  "report_only": true,
+  "rounds": {
+    "round1-armA": {
+      "benchmark": {
+        "bytes": 183913,
+        "pin_match": true,
+        "sha256": "3aa246285314a23e57b103796b013ca67b183aa0cad78bda1523493ec274acb3"
+      },
+      "binding": {
+        "benchmark_digest_match": true,
+        "limits_match": true,
+        "report_only": true,
+        "schema_match": true,
+        "status_measured": true
+      },
+      "case_hash_mismatches": [],
+      "exact_cases_by_status": {
+        "inapplicable": 10,
+        "measured": 8,
+        "not_established": 3
+      },
+      "exact_empty_cases": 10,
+      "exact_mutant_sequence_cases": 21,
+      "exact_nonempty_cases": 11,
+      "generation_cases": 21,
+      "mismatch_cases": [],
+      "missing_contract_cases": [
+        "TS01-D12"
+      ],
+      "mutation_cases": 22,
+      "mutation_report": {
+        "bytes": 32804,
+        "pin_match": true,
+        "sha256": "5112f0aad237fcea834406f60b0c8c6981b1e872d4fe1cf1cbb2da6a55c9b0fb"
+      },
+      "operator_counts": {
+        "antecedent-vacuity": 37,
+        "drop-lower-bound": 12,
+        "drop-rejection-path": 16,
+        "widen-bound": 14
+      },
+      "rows_compared": 79,
+      "skipped_missing_contract": 1,
+      "truncated_cases": 0
+    },
+    "round1-armB": {
+      "benchmark": {
+        "bytes": 182790,
+        "pin_match": true,
+        "sha256": "beee643d5ee1e9f6c0680632fff145df5c46596610deeaa8ea6aa76296e1781c"
+      },
+      "binding": {
+        "benchmark_digest_match": true,
+        "limits_match": true,
+        "report_only": true,
+        "schema_match": true,
+        "status_measured": true
+      },
+      "case_hash_mismatches": [],
+      "exact_cases_by_status": {
+        "inapplicable": 11,
+        "measured": 9,
+        "not_established": 1
+      },
+      "exact_empty_cases": 11,
+      "exact_mutant_sequence_cases": 21,
+      "exact_nonempty_cases": 10,
+      "generation_cases": 21,
+      "mismatch_cases": [],
+      "missing_contract_cases": [],
+      "mutation_cases": 21,
+      "mutation_report": {
+        "bytes": 27054,
+        "pin_match": true,
+        "sha256": "0e8f19a8ae5d433a35d10811cb3e707302c1517def8beeab475de290e4c522a9"
+      },
+      "operator_counts": {
+        "antecedent-vacuity": 23,
+        "drop-lower-bound": 12,
+        "drop-rejection-path": 13,
+        "widen-bound": 14
+      },
+      "rows_compared": 62,
+      "skipped_missing_contract": 0,
+      "truncated_cases": 0
+    },
+    "round2-armA": {
+      "benchmark": {
+        "bytes": 176138,
+        "pin_match": true,
+        "sha256": "2d96f729fe00eb1f8ca93c2ca6c4d0e792a1260c3b3cdbb6ec732f1499c4b924"
+      },
+      "binding": {
+        "benchmark_digest_match": true,
+        "limits_match": true,
+        "report_only": true,
+        "schema_match": true,
+        "status_measured": true
+      },
+      "case_hash_mismatches": [],
+      "exact_cases_by_status": {
+        "inapplicable": 13,
+        "measured": 12,
+        "not_established": 2
+      },
+      "exact_empty_cases": 13,
+      "exact_mutant_sequence_cases": 27,
+      "exact_nonempty_cases": 14,
+      "generation_cases": 27,
+      "mismatch_cases": [],
+      "missing_contract_cases": [],
+      "mutation_cases": 27,
+      "mutation_report": {
+        "bytes": 33527,
+        "pin_match": true,
+        "sha256": "5dc86ddb0ba4b274506570a6a16f213bc1868d1bc4e4d7314fe74001c4072516"
+      },
+      "operator_counts": {
+        "antecedent-vacuity": 25,
+        "drop-lower-bound": 14,
+        "drop-rejection-path": 18,
+        "drop-upper-bound": 1,
+        "widen-bound": 17
+      },
+      "rows_compared": 75,
+      "skipped_missing_contract": 0,
+      "truncated_cases": 0
+    },
+    "round2-armB": {
+      "benchmark": {
+        "bytes": 177271,
+        "pin_match": true,
+        "sha256": "741e1ef9801b3fb3a51fdae957945f3f8d2ec95d7393649da8df50868ce34a9c"
+      },
+      "binding": {
+        "benchmark_digest_match": true,
+        "limits_match": true,
+        "report_only": true,
+        "schema_match": true,
+        "status_measured": true
+      },
+      "case_hash_mismatches": [],
+      "exact_cases_by_status": {
+        "inapplicable": 11,
+        "measured": 8,
+        "not_established": 2
+      },
+      "exact_empty_cases": 11,
+      "exact_mutant_sequence_cases": 21,
+      "exact_nonempty_cases": 10,
+      "generation_cases": 21,
+      "mismatch_cases": [],
+      "missing_contract_cases": [],
+      "mutation_cases": 21,
+      "mutation_report": {
+        "bytes": 25613,
+        "pin_match": true,
+        "sha256": "c34fb7448517baab544df0c4d9e23889ccaf352ba07472838ffbd1ec9f897a3b"
+      },
+      "operator_counts": {
+        "antecedent-vacuity": 17,
+        "drop-lower-bound": 12,
+        "drop-rejection-path": 13,
+        "widen-bound": 14
+      },
+      "rows_compared": 56,
+      "skipped_missing_contract": 0,
+      "truncated_cases": 0
+    },
+    "round3-armA": {
+      "benchmark": {
+        "bytes": 179224,
+        "pin_match": true,
+        "sha256": "8659cf67c74e3fe33bcbc852867d087c937f184d8ef428cbb5e3e8e135afc257"
+      },
+      "binding": {
+        "benchmark_digest_match": true,
+        "limits_match": true,
+        "report_only": true,
+        "schema_match": true,
+        "status_measured": true
+      },
+      "case_hash_mismatches": [],
+      "exact_cases_by_status": {
+        "inapplicable": 10,
+        "measured": 10,
+        "not_established": 1
+      },
+      "exact_empty_cases": 10,
+      "exact_mutant_sequence_cases": 21,
+      "exact_nonempty_cases": 11,
+      "generation_cases": 21,
+      "mismatch_cases": [],
+      "missing_contract_cases": [],
+      "mutation_cases": 21,
+      "mutation_report": {
+        "bytes": 27445,
+        "pin_match": true,
+        "sha256": "a3754c2c448c0e3c539f158147b03f87a679e5f673d0f5dd1fe7c1a25bb3352f"
+      },
+      "operator_counts": {
+        "antecedent-vacuity": 18,
+        "drop-lower-bound": 13,
+        "drop-rejection-path": 14,
+        "drop-upper-bound": 1,
+        "widen-bound": 16
+      },
+      "rows_compared": 62,
+      "skipped_missing_contract": 0,
+      "truncated_cases": 0
+    },
+    "round3-armB": {
+      "benchmark": {
+        "bytes": 177107,
+        "pin_match": true,
+        "sha256": "ee1d12d81e02c2d7332edb54cd46395a972f4356ab598359f0d264c1c0decde5"
+      },
+      "binding": {
+        "benchmark_digest_match": true,
+        "limits_match": true,
+        "report_only": true,
+        "schema_match": true,
+        "status_measured": true
+      },
+      "case_hash_mismatches": [],
+      "exact_cases_by_status": {
+        "inapplicable": 10,
+        "measured": 7,
+        "not_established": 1
+      },
+      "exact_empty_cases": 10,
+      "exact_mutant_sequence_cases": 18,
+      "exact_nonempty_cases": 8,
+      "generation_cases": 18,
+      "mismatch_cases": [],
+      "missing_contract_cases": [],
+      "mutation_cases": 18,
+      "mutation_report": {
+        "bytes": 22248,
+        "pin_match": true,
+        "sha256": "9e23ccda54414474512b963d3844fa198002b8860437ff58b3f7d62850132173"
+      },
+      "operator_counts": {
+        "antecedent-vacuity": 15,
+        "drop-lower-bound": 11,
+        "drop-rejection-path": 11,
+        "widen-bound": 13
+      },
+      "rows_compared": 50,
+      "skipped_missing_contract": 0,
+      "truncated_cases": 0
+    },
+    "round4-armA": {
+      "benchmark": {
+        "bytes": 182674,
+        "pin_match": true,
+        "sha256": "874e951ff9bc30d53aae8df1bb7eb7872510114e93503bce82f1b51b10d998cf"
+      },
+      "binding": {
+        "benchmark_digest_match": true,
+        "limits_match": true,
+        "report_only": true,
+        "schema_match": true,
+        "status_measured": true
+      },
+      "case_hash_mismatches": [],
+      "exact_cases_by_status": {
+        "inapplicable": 12,
+        "measured": 8,
+        "not_established": 3
+      },
+      "exact_empty_cases": 12,
+      "exact_mutant_sequence_cases": 23,
+      "exact_nonempty_cases": 11,
+      "generation_cases": 23,
+      "mismatch_cases": [],
+      "missing_contract_cases": [],
+      "mutation_cases": 23,
+      "mutation_report": {
+        "bytes": 31497,
+        "pin_match": true,
+        "sha256": "3d068b89688f5e9bbaa804b052cbd31cc4966fa2d2da74f7bcf37a1e5bc8ac7c"
+      },
+      "operator_counts": {
+        "antecedent-vacuity": 27,
+        "drop-lower-bound": 13,
+        "drop-rejection-path": 17,
+        "widen-bound": 14
+      },
+      "rows_compared": 71,
+      "skipped_missing_contract": 0,
+      "truncated_cases": 0
+    },
+    "round4-armB": {
+      "benchmark": {
+        "bytes": 177893,
+        "pin_match": true,
+        "sha256": "905b70f4dc1b1c32214a559de0e92819755a57d74588e755b0368431b4a716cc"
+      },
+      "binding": {
+        "benchmark_digest_match": true,
+        "limits_match": true,
+        "report_only": true,
+        "schema_match": true,
+        "status_measured": true
+      },
+      "case_hash_mismatches": [],
+      "exact_cases_by_status": {
+        "inapplicable": 11,
+        "measured": 7,
+        "not_established": 2
+      },
+      "exact_empty_cases": 11,
+      "exact_mutant_sequence_cases": 20,
+      "exact_nonempty_cases": 9,
+      "generation_cases": 20,
+      "mismatch_cases": [],
+      "missing_contract_cases": [],
+      "mutation_cases": 20,
+      "mutation_report": {
+        "bytes": 26185,
+        "pin_match": true,
+        "sha256": "de07049947a07c3ab1bf5665e75ae48455c6edb0001af20177222f803606bc16"
+      },
+      "operator_counts": {
+        "antecedent-vacuity": 24,
+        "drop-lower-bound": 11,
+        "drop-rejection-path": 12,
+        "widen-bound": 13
+      },
+      "rows_compared": 60,
+      "skipped_missing_contract": 0,
+      "truncated_cases": 0
+    },
+    "round5-armA": {
+      "benchmark": {
+        "bytes": 181544,
+        "pin_match": true,
+        "sha256": "8ca9fb67953f20bea93e0294010ffb6859df95e1ff03dc80f55e2332f93a6aa8"
+      },
+      "binding": {
+        "benchmark_digest_match": true,
+        "limits_match": true,
+        "report_only": true,
+        "schema_match": true,
+        "status_measured": true
+      },
+      "case_hash_mismatches": [],
+      "exact_cases_by_status": {
+        "inapplicable": 13,
+        "measured": 9,
+        "not_established": 3
+      },
+      "exact_empty_cases": 13,
+      "exact_mutant_sequence_cases": 25,
+      "exact_nonempty_cases": 12,
+      "generation_cases": 25,
+      "mismatch_cases": [],
+      "missing_contract_cases": [],
+      "mutation_cases": 25,
+      "mutation_report": {
+        "bytes": 32220,
+        "pin_match": true,
+        "sha256": "a6dd3f9214fd9916ab63ba30954e5a1da525e7abdab9eec10d3d71cf17d8e28c"
+      },
+      "operator_counts": {
+        "antecedent-vacuity": 24,
+        "drop-lower-bound": 14,
+        "drop-rejection-path": 17,
+        "drop-upper-bound": 1,
+        "widen-bound": 17
+      },
+      "rows_compared": 73,
+      "skipped_missing_contract": 0,
+      "truncated_cases": 0
+    },
+    "round5-armB": {
+      "benchmark": {
+        "bytes": 175961,
+        "pin_match": true,
+        "sha256": "8e78a84ce7a9077a195d405be4bb599796a4d8b5106edaf558a27099d27aafdf"
+      },
+      "binding": {
+        "benchmark_digest_match": true,
+        "limits_match": true,
+        "report_only": true,
+        "schema_match": true,
+        "status_measured": true
+      },
+      "case_hash_mismatches": [],
+      "exact_cases_by_status": {
+        "inapplicable": 13,
+        "measured": 9,
+        "not_established": 1
+      },
+      "exact_empty_cases": 13,
+      "exact_mutant_sequence_cases": 23,
+      "exact_nonempty_cases": 10,
+      "generation_cases": 23,
+      "mismatch_cases": [],
+      "missing_contract_cases": [],
+      "mutation_cases": 23,
+      "mutation_report": {
+        "bytes": 26973,
+        "pin_match": true,
+        "sha256": "022e4b2cad596e1005c7c786ee2834b62e94c88261f7dd6b3fdec3e3eece998a"
+      },
+      "operator_counts": {
+        "antecedent-vacuity": 20,
+        "drop-lower-bound": 12,
+        "drop-rejection-path": 13,
+        "widen-bound": 14
+      },
+      "rows_compared": 59,
+      "skipped_missing_contract": 0,
+      "truncated_cases": 0
+    }
+  },
+  "schema": "mumei-audit-consumer-pilot.consumer-mutation-operators/v0",
+  "status": "verified",
+  "totals": {
+    "exact_cases_by_status": {
+      "inapplicable": 114,
+      "measured": 87,
+      "not_established": 19
+    },
+    "exact_empty_cases": 114,
+    "exact_mutant_sequence_cases": 220,
+    "exact_nonempty_cases": 106,
+    "generation_cases": 220,
+    "mismatch_cases": 0,
+    "mutation_cases": 221,
+    "operator_counts": {
+      "antecedent-vacuity": 230,
+      "drop-lower-bound": 124,
+      "drop-rejection-path": 144,
+      "drop-upper-bound": 3,
+      "widen-bound": 146
+    },
+    "rows_compared": 647,
+    "skipped_missing_contract": 1,
+    "truncated_cases": 0
+  }
+}
