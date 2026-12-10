@@ -257,6 +257,16 @@ def test_extra_evidence_file_detected(tmp_path):
     assert v.validate(work, artifact)["outcome"] == "not_established"
 
 
+def test_nested_pinlist_name_is_not_an_escape_hole(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    nested = work / "evidence/openrouter-preflight-forward-capture/nested"
+    nested.mkdir()
+    (nested / "CONSUMER_PINLIST.sha256").write_text("junk")
+    result = v.validate(work, artifact)
+    assert result["outcome"] == "not_established"
+    assert "pinlist file set mismatch" in result["problems"]
+
+
 def test_malformed_pinlist_detected(tmp_path):
     work, artifact = copy_evidence(tmp_path)
     path = work / "evidence/openrouter-preflight-forward-capture/CONSUMER_PINLIST.sha256"

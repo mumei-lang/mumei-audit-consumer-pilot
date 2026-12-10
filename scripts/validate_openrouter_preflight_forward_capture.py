@@ -115,7 +115,11 @@ def check_pinset(root, problems):
         if rel in pins:
             problems.append('duplicate pinlist entry ' + rel)
         pins[rel] = (digest, int(size))
-    actual = {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and p.name != 'CONSUMER_PINLIST.sha256'}
+    actual = {
+        p.relative_to(root).as_posix()
+        for p in root.rglob('*')
+        if p.is_file() and p.relative_to(root).as_posix() != 'CONSUMER_PINLIST.sha256'
+    }
     if set(pins) != actual or set(pins) != set(PINS):
         problems.append('pinlist file set mismatch')
     out = {}
