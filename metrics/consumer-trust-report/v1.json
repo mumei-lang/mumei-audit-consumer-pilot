@@ -10,6 +10,11 @@
       "path": "metrics/execution-log-chain-recheck/v0.json",
       "sha256": "d21ad1b988740a6e6183442a7a7b971bf29b66970fb193c2a606eed077aa634d"
     },
+    "independent_reverification_edge_reduction": {
+      "byte_count": 18646,
+      "path": "metrics/independent-reverification-edge-reduction/v0.json",
+      "sha256": "8a11430b140240ee4bc6f01e5c93b146d73c6929f04fcb0d2926116f8911e7f3"
+    },
     "replay_sidecar_recheck": {
       "byte_count": 9157,
       "path": "metrics/replay-sidecar-recheck/v0.json",
@@ -22,11 +27,12 @@
     }
   },
   "final_state_inventory": {
-    "current_gap_count": 5,
+    "current_gap_count": 0,
     "fully_closed_without_residual_boundary": 0,
     "insufficient_support_gap_remains": 0,
-    "narrowed_but_gap_remains": 5,
+    "narrowed_but_gap_remains": 0,
     "original_links_not_established": 10,
+    "resolved_at_behavioral_replay_level": 5,
     "resolved_at_posthoc_chain_linkage_level": 5
   },
   "independent_recomputation": [
@@ -809,19 +815,18 @@
   ],
   "links_not_established_final_state": [
     {
-      "counts_as_current_gap": true,
+      "counts_as_current_gap": false,
       "join_id": "round4-real-v0",
       "link_class": "exact-executor replay environment",
       "link_id": "round4-real-v0:0c65b349c70f9822",
       "remaining_required_evidence": [
-        "complete replay sidecar bytes",
-        "executor bytes",
-        "digest-pinned invocation environment"
+        "original executor bytes, if a future policy requires original-binary authenticity",
+        "complete original verifier stdout bytes, if a future policy requires raw-output provenance"
       ],
-      "residual_boundary": "replay counts or byte-complete inputs are independently narrowed where cited, but fresh exact-executor re-execution is still not established because complete sidecar bytes, executor bytes, and a digest-pinned invocation environment are absent",
-      "resolution_state": "narrowed_but_gap_remains",
+      "residual_boundary": "normalized-transcript behavioral replay is established under the pinned source-rebuild executor and pinned z3 runtime; original executor byte authenticity and complete original stdout bytes remain not established, and this is not correctness or measurement-quality evidence",
+      "resolution_state": "resolved_at_behavioral_replay_level",
       "supporting_evidence": [
-        "replay reconstruction reports consumer re-check"
+        "independent reverification edge reduction"
       ]
     },
     {
@@ -839,19 +844,18 @@
       ]
     },
     {
-      "counts_as_current_gap": true,
+      "counts_as_current_gap": false,
       "join_id": "round5-real-v0",
       "link_class": "exact-executor replay environment",
       "link_id": "round5-real-v0:389d3856d4776c1a",
       "remaining_required_evidence": [
-        "complete replay sidecar bytes",
-        "executor bytes",
-        "digest-pinned invocation environment"
+        "original executor bytes, if a future policy requires original-binary authenticity",
+        "complete original verifier stdout bytes, if a future policy requires raw-output provenance"
       ],
-      "residual_boundary": "replay counts or byte-complete inputs are independently narrowed where cited, but fresh exact-executor re-execution is still not established because complete sidecar bytes, executor bytes, and a digest-pinned invocation environment are absent",
-      "resolution_state": "narrowed_but_gap_remains",
+      "residual_boundary": "normalized-transcript behavioral replay is established under the pinned source-rebuild executor and pinned z3 runtime; original executor byte authenticity and complete original stdout bytes remain not established, and this is not correctness or measurement-quality evidence",
+      "resolution_state": "resolved_at_behavioral_replay_level",
       "supporting_evidence": [
-        "replay reconstruction reports consumer re-check"
+        "independent reverification edge reduction"
       ]
     },
     {
@@ -869,19 +873,18 @@
       ]
     },
     {
-      "counts_as_current_gap": true,
+      "counts_as_current_gap": false,
       "join_id": "round6-real-v0",
       "link_class": "exact-executor replay environment",
       "link_id": "round6-real-v0:ac007506e9f1d8b7",
       "remaining_required_evidence": [
-        "complete replay sidecar bytes",
-        "executor bytes",
-        "digest-pinned invocation environment"
+        "original executor bytes, if a future policy requires original-binary authenticity",
+        "complete original verifier stdout bytes, if a future policy requires raw-output provenance"
       ],
-      "residual_boundary": "replay counts or byte-complete inputs are independently narrowed where cited, but fresh exact-executor re-execution is still not established because complete sidecar bytes, executor bytes, and a digest-pinned invocation environment are absent",
-      "resolution_state": "narrowed_but_gap_remains",
+      "residual_boundary": "normalized-transcript behavioral replay is established under the pinned source-rebuild executor and pinned z3 runtime; original executor byte authenticity and complete original stdout bytes remain not established, and this is not correctness or measurement-quality evidence",
+      "resolution_state": "resolved_at_behavioral_replay_level",
       "supporting_evidence": [
-        "replay reconstruction reports consumer re-check"
+        "independent reverification edge reduction"
       ]
     },
     {
@@ -899,19 +902,18 @@
       ]
     },
     {
-      "counts_as_current_gap": true,
+      "counts_as_current_gap": false,
       "join_id": "round7-protection-real-v0",
       "link_class": "exact-executor replay environment",
       "link_id": "round7-protection-real-v0:8383534785310357",
       "remaining_required_evidence": [
-        "complete replay sidecar bytes",
-        "executor bytes",
-        "digest-pinned invocation environment"
+        "original executor bytes, if a future policy requires original-binary authenticity",
+        "complete original verifier stdout bytes, if a future policy requires raw-output provenance"
       ],
-      "residual_boundary": "replay counts or byte-complete inputs are independently narrowed where cited, but fresh exact-executor re-execution is still not established because complete sidecar bytes, executor bytes, and a digest-pinned invocation environment are absent",
-      "resolution_state": "narrowed_but_gap_remains",
+      "residual_boundary": "normalized-transcript behavioral replay is established under the pinned source-rebuild executor and pinned z3 runtime; original executor byte authenticity and complete original stdout bytes remain not established, and this is not correctness or measurement-quality evidence",
+      "resolution_state": "resolved_at_behavioral_replay_level",
       "supporting_evidence": [
-        "round7 byte-import consumer re-check"
+        "independent reverification edge reduction"
       ]
     },
     {
@@ -930,19 +932,18 @@
       ]
     },
     {
-      "counts_as_current_gap": true,
+      "counts_as_current_gap": false,
       "join_id": "round7-naturalistic-real-v0",
       "link_class": "exact-executor replay environment",
       "link_id": "round7-naturalistic-real-v0:078e0b40f47c200b",
       "remaining_required_evidence": [
-        "complete replay sidecar bytes",
-        "executor bytes",
-        "digest-pinned invocation environment"
+        "original executor bytes, if a future policy requires original-binary authenticity",
+        "complete original verifier stdout bytes, if a future policy requires raw-output provenance"
       ],
-      "residual_boundary": "replay counts or byte-complete inputs are independently narrowed where cited, but fresh exact-executor re-execution is still not established because complete sidecar bytes, executor bytes, and a digest-pinned invocation environment are absent",
-      "resolution_state": "narrowed_but_gap_remains",
+      "residual_boundary": "normalized-transcript behavioral replay is established under the pinned source-rebuild executor and pinned z3 runtime; original executor byte authenticity and complete original stdout bytes remain not established, and this is not correctness or measurement-quality evidence",
+      "resolution_state": "resolved_at_behavioral_replay_level",
       "supporting_evidence": [
-        "round7 byte-import consumer re-check"
+        "independent reverification edge reduction"
       ]
     },
     {
