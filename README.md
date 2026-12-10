@@ -19,6 +19,22 @@ For the first real consumer pilot, follow the [fresh consumer pilot runbook](htt
 
 This repository also vendors digest-pinned producer evidence packs and re-checks them consumer-side without executing producer scripts. See `docs/YMD2ORD_CONSUMER_RECHECK.md`, `docs/easter3-recheck.md`, and `docs/PAYMENT_LEDGER_CONSUMER_RECHECK.md` for what each lane establishes and what remains unestablished. `docs/REQLINKED_CONSUMER_RECHECK.md` covers the live validation of the regenerated requirement-linked validation artifacts. `docs/REFINEMENT_CANDIDATES_CONSUMER_RECHECK.md` covers the live validation of the refinement-candidate artifacts.
 
+## Mumei release authenticity verification
+
+`scripts/verify_mumei_release.py` is the consumer-side checker for post-v0.7.4 Mumei release downloads. It verifies the exact `SHA256SUMS.txt` row shape, artifact digest coverage, GitHub Artifact Attestation invocation against the pinned `mumei-lang/mumei` release workflow and tag ref, and the annotated SSH-signed tag against `.github/release-signing-keys` read from `origin/main` in a separately supplied mumei repository checkout:
+
+```bash
+python3 scripts/verify_mumei_release.py \
+  --release-tag v<version> \
+  --artifact-dir /path/to/downloaded-release-files \
+  --mumei-repo /path/to/mumei-checkout \
+  --output release-authenticity-report.json
+```
+
+The checker requires `git` plus a current `gh` CLI with `gh attestation verify` support, network access to GitHub, and any GitHub authentication needed to read the public attestation API. It explicitly pins the SLSA provenance predicate, GitHub Actions OIDC issuer, signer workflow, tag ref, signed tag target commit, and rejection of self-hosted-runner attestations.
+
+The default requires a complete local archive inventory; `--allow-partial-inventory` is only for explicitly partial consumer checks and still requires at least one covered local artifact. The JSON report digest-pins the verifier script bytes, `SHA256SUMS.txt`, covered artifact bytes, signing-key bytes, and relevant commit object IDs. A `verified` result establishes only archive integrity, GitHub Actions provenance, and SSH tag authenticity under the repository key-pinning policy. It does not establish semantic correctness, review completeness, reproducible-build equivalence, verifier correctness, provenance of the supplied mumei checkout, defect absence, or production acceptance. Use a checkout you obtained directly from the official `mumei-lang/mumei` remote and include its tags. No real v0.7.5 release verification is claimed here before such a release exists.
+
 ## Ten-minute path
 
 A maintainer can reach **evidence generation and review-handoff confirmation** in about ten minutes on a small repository. That does not mean the human migration review is complete in ten minutes; reviewing the candidate contract and deciding whether to migrate remains human work. The first uncached run can also take longer while Python, uv dependencies, and the mumei installer are populated.
