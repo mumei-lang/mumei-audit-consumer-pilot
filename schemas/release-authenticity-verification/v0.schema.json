@@ -28,7 +28,7 @@
     },
     "artifact_row_count": {"type": "integer", "minimum": 0},
     "attestation_attempt_count": {"type": "integer", "minimum": 0},
-    "cargo_version": {"type": ["string", "null"]},
+    "cargo_version": {"type": ["string", "null"], "minLength": 1},
     "verifier": {
       "anyOf": [
         {"type": "null"},
@@ -70,15 +70,30 @@
     },
     "boundary": {"const": "release artifact integrity, GitHub Actions provenance, and SSH tag authenticity only; not semantic correctness, review completeness, reproducible-build equivalence, key-holder identity beyond the repository key-pinning policy, provenance of the supplied mumei checkout, verifier correctness, defect absence, or production acceptance"}
   },
+  "$comment": "Cross-field count correlations and cargo-version/tag equality are enforced fail-closed by scripts/validate_release_authenticity_report.py.",
   "allOf": [
     {
       "if": {"properties": {"outcome": {"const": "verified"}}},
       "then": {
         "properties": {
           "problems": {"maxItems": 0},
-          "cargo_version": {"type": "string", "minLength": 1}
-        },
-        "required": ["verifier"]
+          "cargo_version": {"type": "string", "minLength": 1},
+          "verifier": {"type": "object"},
+          "digest_pins": {
+            "required": [
+              "sha256sums_sha256",
+              "artifacts",
+              "tag_target_commit",
+              "origin_main_commit",
+              "release_signers_sha256",
+              "release_signers_bytes"
+            ],
+            "properties": {
+              "sha256sums_sha256": {"type": "string"},
+              "artifacts": {"minItems": 1}
+            }
+          }
+        }
       }
     },
     {

@@ -49,7 +49,10 @@ def failure_report():
     report.update(
         {
             "outcome": "not_established",
-            "problems": ["archive.tar.gz has no SHA256SUMS.txt row"],
+            "problems": [
+                "archive.tar.gz has no SHA256SUMS.txt row",
+                "verifier script bytes are unavailable for digest pinning",
+            ],
             "artifact_row_count": 0,
             "attestation_attempt_count": 0,
             "cargo_version": None,
@@ -84,6 +87,30 @@ def test_duplicate_json_key_rejected(tmp_path):
     path = tmp_path / "dup.json"
     path.write_text('{"schema":"x","schema":"x"}', encoding="utf-8")
     assert validate(path)["outcome"] == "not_established"
+
+
+def test_non_json_constant_rejected(tmp_path):
+    path = tmp_path / "nan.json"
+    path.write_text('{"schema": NaN}', encoding="utf-8")
+    result = validate(path)
+    assert result["outcome"] == "not_established"
+    assert "artifact unreadable strict json" in result["problems"]
+
+
+def test_deep_nesting_fails_closed_without_crash(tmp_path):
+    path = tmp_path / "deep.json"
+    path.write_text("[" * 2000 + "0" + "]" * 2000, encoding="utf-8")
+    result = validate(path)
+    assert result["outcome"] == "not_established"
+    assert result["problems"]
+
+
+def test_oversized_report_rejected_before_parse(tmp_path):
+    path = tmp_path / "oversized.json"
+    path.write_bytes(b" " * 1_000_001)
+    result = validate(path)
+    assert result["outcome"] == "not_established"
+    assert "artifact exceeds maximum report byte size" in result["problems"]
 
 
 def test_top_level_extra_key_rejected(tmp_path):
@@ -123,6 +150,12 @@ def test_boolean_counts_rejected(tmp_path):
     assert any("artifact_row_count" in problem for problem in check(tmp_path, report)["problems"])
 
 
+def test_empty_cargo_version_rejected_even_when_not_verified(tmp_path):
+    report = failure_report()
+    report["cargo_version"] = ""
+    assert "cargo_version: null or non-empty string required" in check(tmp_path, report)["problems"]
+
+
 def test_artifact_row_count_below_digest_pin_count_rejected(tmp_path):
     report = valid_report()
     report["artifact_row_count"] = 1
@@ -151,6 +184,33 @@ def test_verified_cargo_version_must_match_tag(tmp_path):
     report = valid_report()
     report["cargo_version"] = "0.7.4"
     assert "verified outcome cargo_version does not match release tag" in check(tmp_path, report)["problems"]
+
+
+def test_missing_verifier_pin_requires_exact_problem_evidence(tmp_path):
+    report = failure_report()
+    report["problems"].remove("verifier script bytes are unavailable for digest pinning")
+    assert "missing verifier digest pin must retain its exact problem evidence" in check(tmp_path, report)["problems"]
+
+
+def test_complete_verified_inventory_must_cover_every_row(tmp_path):
+    report = valid_report()
+    report["artifact_row_count"] = 3
+    assert "complete verified inventory must digest-pin every SHA256SUMS artifact row" in check(tmp_path, report)["problems"]
+
+
+def test_sha256sums_pin_requires_checksum_attestation_attempt(tmp_path):
+    report = valid_report()
+    report["attestation_attempt_count"] = 2
+    problems = check(tmp_path, report)["problems"]
+    assert "attestation_attempt_count must equal artifact count plus optional SHA256SUMS attempt" in problems
+
+
+def test_non_list_problems_fails_closed_without_crash(tmp_path):
+    report = failure_report()
+    report["problems"] = None
+    result = check(tmp_path, report)
+    assert result["outcome"] == "not_established"
+    assert "problems: array of non-empty strings required" in result["problems"]
 
 
 def test_verifier_extra_key_rejected(tmp_path):

@@ -18,6 +18,7 @@ EXPECTED_BOUNDARY = (
     "verifier correctness, defect absence, or production acceptance"
 )
 VALIDATION_SCHEMA = "mumei-audit-consumer-pilot.release-authenticity-report-validation/v0"
+MAX_REPORT_BYTES = 1_000_000
 ARTIFACT_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+\.(?:tar\.gz|zip)$")
 TOP = {
     "schema",
@@ -52,9 +53,21 @@ def strict_json(path: Path, problems: list[str]) -> Any:
             out[key] = value
         return out
 
+    def reject_constant(value: str) -> None:
+        raise ValueError(f"non-JSON constant {value}")
+
     try:
-        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=hook)
-    except (OSError, UnicodeDecodeError, ValueError):
+        with path.open("rb") as handle:
+            raw = handle.read(MAX_REPORT_BYTES + 1)
+        if len(raw) > MAX_REPORT_BYTES:
+            problems.append("artifact exceeds maximum report byte size")
+            return None
+        return json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=hook,
+            parse_constant=reject_constant,
+        )
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
         problems.append("artifact unreadable strict json")
         return None
 
@@ -114,8 +127,8 @@ def validate_report(doc: Any, problems: list[str]) -> None:
         problems.append("artifact_row_count: non-negative integer required")
     if not non_negative_int(doc["attestation_attempt_count"]):
         problems.append("attestation_attempt_count: non-negative integer required")
-    if doc["cargo_version"] is not None and not isinstance(doc["cargo_version"], str):
-        problems.append("cargo_version: null or string required")
+    if doc["cargo_version"] is not None and (not isinstance(doc["cargo_version"], str) or not doc["cargo_version"]):
+        problems.append("cargo_version: null or non-empty string required")
     verifier = doc["verifier"]
     if verifier is not None and exact_keys(verifier, VERIFIER_KEYS, "verifier", problems):
         if not is_sha256(verifier["script_sha256"]):
@@ -148,8 +161,12 @@ def validate_report(doc: Any, problems: list[str]) -> None:
                     problems.append(f"digest_pins.artifacts.{name}.bytes: non-negative integer required")
     if is_int(doc["artifact_row_count"]) and doc["artifact_row_count"] < artifact_count:
         problems.append("artifact_row_count is smaller than digest-pinned artifact count")
-    if is_int(doc["attestation_attempt_count"]) and doc["attestation_attempt_count"] not in {artifact_count, artifact_count + 1}:
-        problems.append("attestation_attempt_count must equal artifact count plus optional SHA256SUMS attempt")
+    if is_int(doc["attestation_attempt_count"]):
+        valid_attempt_counts = {artifact_count, artifact_count + 1}
+        if digest_pins["sha256sums_sha256"] is not None:
+            valid_attempt_counts = {artifact_count + 1}
+        if doc["attestation_attempt_count"] not in valid_attempt_counts:
+            problems.append("attestation_attempt_count must equal artifact count plus optional SHA256SUMS attempt")
     for key in ("tag_target_commit", "origin_main_commit"):
         if key in digest_pins and not is_commit(digest_pins[key]):
             problems.append(f"digest_pins.{key}: lowercase commit object id required")
@@ -157,6 +174,9 @@ def validate_report(doc: Any, problems: list[str]) -> None:
         problems.append("digest_pins.release_signers_sha256: lowercase sha256 required")
     if "release_signers_bytes" in digest_pins and not non_negative_int(digest_pins["release_signers_bytes"]):
         problems.append("digest_pins.release_signers_bytes: non-negative integer required")
+    problem_entries = problems_value if isinstance(problems_value, list) else []
+    if verifier is None and "verifier script bytes are unavailable for digest pinning" not in problem_entries:
+        problems.append("missing verifier digest pin must retain its exact problem evidence")
     if doc["boundary"] != EXPECTED_BOUNDARY:
         problems.append("boundary mismatch")
     if doc["outcome"] == "verified":
@@ -173,6 +193,8 @@ def validate_report(doc: Any, problems: list[str]) -> None:
             problems.append("verified outcome requires SHA256SUMS.txt digest pin")
         if artifact_count == 0:
             problems.append("verified outcome requires at least one digest-pinned artifact")
+        if doc["inventory_scope"] == "complete" and is_int(doc["artifact_row_count"]) and doc["artifact_row_count"] != artifact_count:
+            problems.append("complete verified inventory must digest-pin every SHA256SUMS artifact row")
         if is_int(doc["attestation_attempt_count"]) and doc["attestation_attempt_count"] != artifact_count + 1:
             problems.append("verified outcome requires SHA256SUMS plus every covered artifact attestation attempt")
 

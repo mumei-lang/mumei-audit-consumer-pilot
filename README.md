@@ -39,7 +39,7 @@ The default requires a complete local archive inventory; `--allow-partial-invent
 python3 scripts/validate_release_authenticity_report.py release-authenticity-report.json
 ```
 
-A `verified` result establishes only archive integrity, GitHub Actions provenance, and SSH tag authenticity under the repository key-pinning policy. It does not establish semantic correctness, review completeness, reproducible-build equivalence, verifier correctness, provenance of the supplied mumei checkout, defect absence, or production acceptance. The structural validator likewise validates report shape only; it never re-verifies release correctness or attestations. Use a checkout you obtained directly from the official `mumei-lang/mumei` remote and include its tags. No real v0.7.5 release verification is claimed here before such a release exists.
+The structural validator bounds input at 1 MiB, rejects duplicate JSON keys and non-JSON constants, and fails closed on malformed or internally inconsistent reports. A `verified` result establishes only archive integrity, GitHub Actions provenance, and SSH tag authenticity under the repository key-pinning policy. It does not establish semantic correctness, review completeness, reproducible-build equivalence, verifier correctness, provenance of the supplied mumei checkout, defect absence, or production acceptance. The structural validator likewise validates report shape only; it never re-verifies release correctness or attestations. Use a checkout you obtained directly from the official `mumei-lang/mumei` remote and include its tags. No real v0.7.5 release verification is claimed here before such a release exists.
 
 ## Ten-minute path
 
