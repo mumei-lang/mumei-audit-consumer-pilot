@@ -8,10 +8,14 @@ from pathlib import Path
 try:
     from scripts import recompute_domain_lint_baseline as baseline
     from scripts import (
+        validate_llm_provenance_capture_static as capture_static,
+    )
+    from scripts import (
         validate_openrouter_preflight_forward_capture as forward_preflight,
     )
 except ModuleNotFoundError:
     import recompute_domain_lint_baseline as baseline
+    import validate_llm_provenance_capture_static as capture_static
     import validate_openrouter_preflight_forward_capture as forward_preflight
 
 S = 'mumei-audit-consumer-pilot.independent-reverification-edge-reduction/v0'
@@ -337,7 +341,7 @@ def compute(repo):
     forward_pinlist = repo / 'evidence/openrouter-preflight-forward-capture/CONSUMER_PINLIST.sha256'
     forward_checks = {
         'validator_verified': forward_validation.get('outcome') == 'verified' and forward_validation.get('problems') == [],
-        'metric_pin_match': (sha_file(forward_metric_path), len(forward_metric_path.read_bytes())) == ('d6b283a8816ec7f040941f70395b89c5e87ee58846c024316580354f8016fb2b', 10998),
+        'metric_pin_match': (sha_file(forward_metric_path), len(forward_metric_path.read_bytes())) == ('0ebbe5ba7c3885dfde726c54064e97d80bfe8d161604268d264862087ff19362', 10995),
         'pinlist_pin_match': (sha_file(forward_pinlist), len(forward_pinlist.read_bytes())) == ('ce01a9c74db40c1e9c206f01da4256a85782c4e24edec24bb87c30f531528e77', 770),
         'capture_order_match': forward_metric.get('capture_order') == ['lane-c-round5-2026-12-10', 'prompt-round3-2026-12-10', 'lane-c-provenance-live-2026-12-11'],
         'capture_count_three': forward_metric.get('capture_count') == 3,
@@ -370,6 +374,40 @@ def compute(repo):
         'request_id_body_channel': forward_metric['request_id_body_channel'],
         'not_established': forward_metric['not_established'],
         'boundary': forward_metric['boundary'],
+    }
+
+    capture_metric_path = repo / 'metrics/llm-provenance-capture-static/v0.json'
+    capture_metric = strict(capture_metric_path)
+    capture_validation = capture_static.validate(repo, capture_metric_path)
+    capture_pinlist = repo / 'evidence/mumei-agent-llm-provenance-capture/CONSUMER_PINLIST.sha256'
+    capture_static_sections = capture_metric.get('static_analysis', {})
+    capture_check_values = []
+    for section in ['agent_config', 'llm_provenance', 'upstream_report']:
+        capture_check_values.extend((capture_static_sections.get(section) or {}).values())
+    capture_check_values.append(capture_static_sections.get('no_secret_shape_literals'))
+    capture_checks = {
+        'validator_verified': capture_validation.get('outcome') == 'verified' and capture_validation.get('problems') == [],
+        'metric_pin_match': (sha_file(capture_metric_path), len(capture_metric_path.read_bytes())) == ('33f43d4207f6e271d901b8ba42b42e7f70153316b99270977e18c187bd1ae7e5', 4472),
+        'pinlist_pin_match': (sha_file(capture_pinlist), len(capture_pinlist.read_bytes())) == ('f25989e2db12ee477bfa5561418071aab1449f2477e53052c9c3b482bb16ffb8', 412),
+        'source_commit_match': capture_metric.get('source', {}).get('commit') == 'b0cd42a6d65469e655913cb3bcdac06797dd3d0c',
+        'source_repo_match': capture_metric.get('source', {}).get('repo') == 'mumei-lang/mumei-agent',
+        'request_id_header_names_match': capture_validation.get('inventory', {}).get('request_id_header_names') == ['x-request-id', 'request-id'],
+        'static_checks_true': all(value is True for value in capture_check_values),
+        'boundary_explicit': 'not live network evidence' in capture_metric.get('boundary', '') and 'not execution correctness proof' in capture_metric.get('boundary', ''),
+    }
+    if not all(capture_checks.values()):
+        problems.append('llm provenance capture static integration mismatch')
+    audit_llm_capture_path = {
+        'artifact': 'metrics/llm-provenance-capture-static/v0.json',
+        'sha256': sha_file(capture_metric_path),
+        'bytes': len(capture_metric_path.read_bytes()),
+        'pinlist_sha256': sha_file(capture_pinlist),
+        'pinlist_bytes': len(capture_pinlist.read_bytes()),
+        'checks': capture_checks,
+        'source': capture_metric['source'],
+        'established': capture_metric['established'],
+        'not_established': capture_metric['not_established'],
+        'boundary': capture_metric['boundary'],
     }
 
     base_artifact = repo / 'evidence/domain-lint-baseline-recheck/llm-contract-openai__gpt-6-luna.measurement-input.json'
@@ -446,13 +484,14 @@ def compute(repo):
             'not_established': 'original prompt-round2 mutation output bytes remain unrecoverable; operator implementation correctness and mutation completeness remain outside the boundary',
         },
         'openrouter_preflight': preflight,
+        'audit_llm_capture_path': audit_llm_capture_path,
         'domain_lint_baseline': domain_baseline,
         'remaining_not_established': [
             'historical Lane C round4 preflight HTTP 200 response bytes',
             'historical prompt round2 preflight HTTP 200 response bytes',
             'network authenticity / producer chain-of-custody for vendored forward preflight bytes',
             'per-audit-call wire completeness for audit LLM interactions',
-            'request_id absence cause in the audit SDK/capture path (one fresh direct-HTTP probe observed no request ID in response-body top-level keys or captured non-credential headers; audit SDK behavior and per-audit-call wire completeness unresolved)',
+            'request_id absence cause for pre-change audit captures (pinned post-change capture-path source statically reads both x-request-id and request-id prospectively; historical sidecars predate the change, and live provider emission plus per-audit-call wire completeness remain unresolved)',
             'original prompt-round2 antecedent-vacuity mutation output bytes and producer table derivation',
             'producer-reported evidence-surviving baseline 0.67/71 as a byte-derived metric',
             'original iteration2 executor byte authenticity',

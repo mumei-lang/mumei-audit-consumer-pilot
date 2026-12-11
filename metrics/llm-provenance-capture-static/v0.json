@@ -1,0 +1,100 @@
+{
+  "artifact_pins": {
+    "agent/config.py": {
+      "bytes": 17285,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "fa34ffe2cf15aae663b2be2e91155a90b3c3398d53b52835bc21b4d0561a00ce"
+    },
+    "agent/llm_provenance.py": {
+      "bytes": 18486,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "f0ef11fb761a3dcf9a314d21c5d75a5a267e55f55577294ab0469bed4ea4b0de"
+    },
+    "docs/analysis/2026-12-11-llm-provenance-request-id-header-capture.md": {
+      "bytes": 4934,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "760985e5a2c919352219adaf9b222b9c197479fb21856eae394165312fce9038"
+    },
+    "source-manifest.json": {
+      "bytes": 1230,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "13faccf0f2297a32d92eaf63f4130536b10fc1258b7fe9615ba1bbcc5285d24c"
+    }
+  },
+  "boundary": "static byte-pinned implementation-shape evidence only; it narrows the prospective capture-path cause but is not live network evidence, not execution correctness proof, and not measurement truth",
+  "established": "the pinned post-change implementation source statically contains a capture path that observes only the x-request-id and request-id response-header names for request-ID capture, accepts matching values across the two distinct header names, fails conflicting or malformed values closed to null, excludes direct raw accessors and successful streaming rows, and passes final response headers into the existing request_id field without adding a raw-response control header",
+  "not_established": [
+    "runtime correctness beyond the pinned static source shape and upstream test evidence",
+    "live provider emission of request-id or x-request-id in audit calls",
+    "historical audit-call request IDs or wire completeness for pre-change captures",
+    "universal provider behavior",
+    "network authenticity",
+    "correctness, extraction quality, adequacy, semantic equivalence, approval, or production acceptance"
+  ],
+  "schema": "mumei-audit-consumer-pilot.llm-provenance-capture-static/v0",
+  "source": {
+    "commit": "b0cd42a6d65469e655913cb3bcdac06797dd3d0c",
+    "files": {
+      "agent/config.py": "agent/config.py",
+      "agent/llm_provenance.py": "agent/llm_provenance.py",
+      "docs/analysis/2026-12-11-llm-provenance-request-id-header-capture.md": "docs/analysis/2026-12-11-llm-provenance-request-id-header-capture.md"
+    },
+    "pull_request": 1730,
+    "repo": "mumei-lang/mumei-agent"
+  },
+  "source_manifest": {
+    "commit_match": true,
+    "file_entries_match": true,
+    "repo_match": true,
+    "schema_match": true
+  },
+  "static_analysis": {
+    "agent_config": {
+      "capture_wrapper_does_not_add_raw_response_control_header": true,
+      "duplicate_response_hook_guarded": true,
+      "error_capture_consumed_without_header_recording": true,
+      "raw_accessor_excluded_from_capture_path": true,
+      "raw_response_control_header_detected": true,
+      "response_hook_passive_header_read": true,
+      "response_hook_registered_on_response_event": true,
+      "streaming_success_rows_excluded": true,
+      "success_capture_consumes_headers": true,
+      "success_recording_receives_captured_headers": true,
+      "syntax_valid": true,
+      "thread_capture_cleared_before_call": true
+    },
+    "llm_provenance": {
+      "conflicting_distinct_values_fail_closed": true,
+      "error_conflict_invalid_precedes_sdk_fallback": true,
+      "hook_bounds_retained_values": true,
+      "hook_iterates_only_allowlist": true,
+      "malformed_values_fail_closed": true,
+      "printable_ascii_length_bound": true,
+      "request_id_header_names_exact": true,
+      "retry_collapse_limitation_documented": true,
+      "state_reads_allowlist": true,
+      "streaming_and_alternate_accessor_limitations_documented": true,
+      "success_conflict_invalid_precedes_sdk_fallback": true,
+      "success_record_uses_hook_headers": true,
+      "syntax_valid": true,
+      "thread_local_capture_state_present": true
+    },
+    "no_secret_shape_literals": true,
+    "upstream_report": {
+      "no_live_provider_claim": true,
+      "no_production_acceptance_claim": true,
+      "no_wire_completeness_claim": true,
+      "openrouter_token_not_emission_present": true,
+      "sdk_x_only_fact_present": true,
+      "status_boundary_present": true
+    }
+  }
+}

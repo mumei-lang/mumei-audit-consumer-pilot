@@ -231,6 +231,10 @@ on:
       - scripts/replay_iteration2_exact_environment.py
       - scripts/validate_independent_reverification_edge_reduction.py
       - scripts/validate_openrouter_preflight_forward_capture.py
+      - scripts/validate_llm_provenance_capture_static.py
+      - evidence/mumei-agent-llm-provenance-capture/**
+      - metrics/llm-provenance-capture-static/**
+      - docs/analysis/2026-12-11-llm-provenance-capture-static-edge-integration.md
       - evidence/openrouter-preflight-forward-capture/**
       - metrics/openrouter-preflight-forward-capture/**
       - docs/analysis/2026-12-11-openrouter-preflight-forward-capture-final-state.md
@@ -363,6 +367,7 @@ jobs:
           tests/test_prompt_round2_recheck.py
           tests/test_independent_reverification_edge_reduction.py
           tests/test_openrouter_preflight_forward_capture.py
+          tests/test_llm_provenance_capture_static.py
           tests/test_verify_mumei_release.py
           tests/test_validate_release_authenticity_report.py
           tests/test_consumer_mutation_operators.py

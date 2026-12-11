@@ -138,8 +138,8 @@ def test_fresh_probe_exact():
 
 def test_forward_preflight_integration():
     data = metric()['openrouter_preflight']['forward_capture']
-    assert data['sha256'] == 'd6b283a8816ec7f040941f70395b89c5e87ee58846c024316580354f8016fb2b'
-    assert data['bytes'] == 10998
+    assert data['sha256'] == '0ebbe5ba7c3885dfde726c54064e97d80bfe8d161604268d264862087ff19362'
+    assert data['bytes'] == 10995
     assert data['pinlist_sha256'] == 'ce01a9c74db40c1e9c206f01da4256a85782c4e24edec24bb87c30f531528e77'
     assert data['pinlist_bytes'] == 770
     assert all(data['checks'].values())
@@ -169,6 +169,23 @@ def test_forward_preflight_integration():
     assert 'not cryptographically prove' in data['not_established']['network_authenticity']
 
 
+def test_audit_llm_capture_path_integration():
+    data = metric()['audit_llm_capture_path']
+    assert data['artifact'] == 'metrics/llm-provenance-capture-static/v0.json'
+    assert data['sha256'] == '33f43d4207f6e271d901b8ba42b42e7f70153316b99270977e18c187bd1ae7e5'
+    assert data['bytes'] == 4472
+    assert data['pinlist_sha256'] == 'f25989e2db12ee477bfa5561418071aab1449f2477e53052c9c3b482bb16ffb8'
+    assert data['pinlist_bytes'] == 412
+    assert all(data['checks'].values())
+    assert data['source']['repo'] == 'mumei-lang/mumei-agent'
+    assert data['source']['commit'] == 'b0cd42a6d65469e655913cb3bcdac06797dd3d0c'
+    assert 'x-request-id and request-id' in data['established']
+    assert 'statically contains' in data['established']
+    assert 'live provider emission of request-id or x-request-id in audit calls' in data['not_established']
+    assert 'not live network evidence' in data['boundary']
+    assert 'not execution correctness proof' in data['boundary']
+
+
 def test_domain_baseline_boundary():
     data = metric()['domain_lint_baseline']
     assert [row['raw_false_acceptance_count'] for row in data['rounds']] == [4, 4, 3]
@@ -192,7 +209,7 @@ def test_remaining_not_established_exact():
     assert not any('consumer-controlled OpenRouter HTTP 200 probe' in item for item in items)
     assert any('network authenticity / producer chain-of-custody' in item for item in items)
     assert any('per-audit-call wire completeness' in item for item in items)
-    assert any('request_id absence cause in the audit SDK/capture path' in item and 'one fresh direct-HTTP probe' in item for item in items)
+    assert any('request_id absence cause for pre-change audit captures' in item and 'historical sidecars predate the change' in item for item in items)
 
 
 def test_exact_mutation_fails(tmp_path):
@@ -239,6 +256,14 @@ def test_forward_capture_body_channel_check_mutation_fails(tmp_path):
     assert mismatch(tmp_path, lambda x: x['openrouter_preflight']['forward_capture']['checks'].__setitem__('body_channel_partial_resolution', False))
 
 
+def test_capture_path_integration_mutation_fails(tmp_path):
+    assert mismatch(tmp_path, lambda x: x['audit_llm_capture_path']['checks'].__setitem__('static_checks_true', False))
+
+
+def test_capture_path_boundary_mutation_fails(tmp_path):
+    assert mismatch(tmp_path, lambda x: x['audit_llm_capture_path'].__setitem__('boundary', 'live network evidence'))
+
+
 def test_baseline_mutation_fails(tmp_path):
     assert mismatch(tmp_path, lambda x: x['domain_lint_baseline'].__setitem__('baseline_0_67_byte_established', True))
 
@@ -267,13 +292,15 @@ def copy_evidence(tmp):
         'evidence/openrouter-preflight-capture',
         'evidence/openrouter-preflight-forward-capture',
         'evidence/domain-lint-baseline-recheck',
+        'evidence/mumei-agent-llm-provenance-capture',
     ]:
         shutil.copytree(ROOT / rel, work / rel)
-    for rel in ['metrics/independent-reverification-edge-reduction', 'metrics/openrouter-preflight-forward-capture']:
+    for rel in ['metrics/independent-reverification-edge-reduction', 'metrics/openrouter-preflight-forward-capture', 'metrics/llm-provenance-capture-static']:
         target = work / rel
         target.mkdir(parents=True)
     (work / 'metrics/independent-reverification-edge-reduction/v0.json').write_text(json.dumps(metric(), sort_keys=True))
     shutil.copy2(ROOT / 'metrics/openrouter-preflight-forward-capture/v0.json', work / 'metrics/openrouter-preflight-forward-capture/v0.json')
+    shutil.copy2(ROOT / 'metrics/llm-provenance-capture-static/v0.json', work / 'metrics/llm-provenance-capture-static/v0.json')
     artifact = work / 'metrics/independent-reverification-edge-reduction/v0.json'
     assert v.validate(work, artifact)['outcome'] == 'verified'
     return work, artifact
@@ -316,6 +343,15 @@ def test_missing_pinlist_detected(tmp_path):
 def test_forward_capture_raw_artifact_mutation_detected(tmp_path):
     work, artifact = copy_evidence(tmp_path)
     path = work / 'evidence/openrouter-preflight-forward-capture/lane-c-round5-2026-12-10/response-body.bin'
+    path.write_bytes(path.read_bytes() + b' ')
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert result['problems']
+
+
+def test_capture_static_raw_artifact_mutation_detected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    path = work / 'evidence/mumei-agent-llm-provenance-capture/agent/config.py'
     path.write_bytes(path.read_bytes() + b' ')
     result = v.validate(work, artifact)
     assert result['outcome'] == 'not_established'
