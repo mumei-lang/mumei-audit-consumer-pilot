@@ -11,9 +11,9 @@
       "sha256": "d21ad1b988740a6e6183442a7a7b971bf29b66970fb193c2a606eed077aa634d"
     },
     "independent_reverification_edge_reduction": {
-      "byte_count": 29546,
+      "byte_count": 32557,
       "path": "metrics/independent-reverification-edge-reduction/v0.json",
-      "sha256": "490caff834cec691b52f5ae987df0fbf6dd5dc6842023ffad1ed846ec2f2e63e"
+      "sha256": "dc3d3fd82cc5a8f725c0959780d4f7c5a43ae57a8fb7dcbbce6afb2c191d9dd9"
     },
     "replay_sidecar_recheck": {
       "byte_count": 9157,

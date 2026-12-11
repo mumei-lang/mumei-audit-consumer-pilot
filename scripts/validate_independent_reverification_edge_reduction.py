@@ -8,6 +8,9 @@ from pathlib import Path
 try:
     from scripts import recompute_domain_lint_baseline as baseline
     from scripts import (
+        validate_lane_c_schema_v2_provenance_live as schema_v2_live,
+    )
+    from scripts import (
         validate_llm_provenance_capture_static as capture_static,
     )
     from scripts import (
@@ -15,6 +18,7 @@ try:
     )
 except ModuleNotFoundError:
     import recompute_domain_lint_baseline as baseline
+    import validate_lane_c_schema_v2_provenance_live as schema_v2_live
     import validate_llm_provenance_capture_static as capture_static
     import validate_openrouter_preflight_forward_capture as forward_preflight
 
@@ -410,6 +414,51 @@ def compute(repo):
         'boundary': capture_metric['boundary'],
     }
 
+    schema_v2_metric_path = repo / 'metrics/lane-c-schema-v2-provenance-live/v0.json'
+    schema_v2_metric = strict(schema_v2_metric_path)
+    schema_v2_validation = schema_v2_live.validate(repo, schema_v2_metric_path)
+    schema_v2_pinlist = repo / 'evidence/lane-c-schema-v2-provenance-live/CONSUMER_PINLIST.sha256'
+    schema_v2_check_values = []
+    for section in ['run_protocol', 'cache_policy', 'preflight', 'coverage_binding', 'audit', 'invocation', 'report']:
+        schema_v2_check_values.extend((schema_v2_metric.get(section, {}).get('checks') or {}).values())
+    for sidecar in schema_v2_metric.get('sidecars', {}).values():
+        schema_v2_check_values.extend((sidecar.get('shape_checks') or {}).values())
+        schema_v2_check_values.extend((sidecar.get('semantic_checks') or {}).values())
+    schema_v2_checks = {
+        'validator_verified': schema_v2_validation.get('outcome') == 'verified' and schema_v2_validation.get('problems') == [],
+        'metric_pin_match': (sha_file(schema_v2_metric_path), len(schema_v2_metric_path.read_bytes())) == ('eceff2a49a0e5573ce1bcd2d0aa1ba6e7c293c0e04ba252013a9f83658b3a629', 14472),
+        'pinlist_pin_match': (sha_file(schema_v2_pinlist), len(schema_v2_pinlist.read_bytes())) == ('4cd32b2149b102e5d4538988f90cb3550cbf5f4350ad1b6dd3e3d5bcbe2d3527', 1802),
+        'source_commit_match': schema_v2_metric.get('source', {}).get('commit') == '20812652fd13adf93c67c148e5b20d92a00e12cd',
+        'source_repo_match': schema_v2_metric.get('source', {}).get('repo') == 'mumei-lang/mumei-demo',
+        'capture_state_summary_exact': schema_v2_metric.get('capture_state_summary') == {
+            'observed_success_events_across_two_sidecars': 4,
+            'per_sidecar_success_events': 2,
+            'response_id_captured_across_two_sidecars': 4,
+            'request_id_null_across_two_sidecars': 4,
+            'state_counts': {'absent': 4, 'unobserved': 0, 'unambiguous': 0, 'conflict': 0, 'invalid': 0},
+            'source_counts': {'none': 4, 'response_header': 0, 'sdk_fallback': 0},
+            'header_name_rows': {'[]': 4, '[x-request-id]': 0, '[request-id]': 0, '[x-request-id,request-id]': 0},
+            'null_only_capture_state_reading': 'all_null_absent',
+        },
+        'all_checks_true': all(value is True for value in schema_v2_check_values),
+        'boundary_explicit': 'capture-path facts' in schema_v2_metric.get('boundary', '') and 'never wire truth' in schema_v2_metric.get('boundary', ''),
+    }
+    if not all(schema_v2_checks.values()):
+        problems.append('schema v2 live provenance integration mismatch')
+    schema_v2_live_provenance = {
+        'artifact': 'metrics/lane-c-schema-v2-provenance-live/v0.json',
+        'sha256': sha_file(schema_v2_metric_path),
+        'bytes': len(schema_v2_metric_path.read_bytes()),
+        'pinlist_sha256': sha_file(schema_v2_pinlist),
+        'pinlist_bytes': len(schema_v2_pinlist.read_bytes()),
+        'checks': schema_v2_checks,
+        'source': schema_v2_metric['source'],
+        'capture_state_summary': schema_v2_metric['capture_state_summary'],
+        'established': schema_v2_metric['established'],
+        'not_established': schema_v2_metric['not_established'],
+        'boundary': schema_v2_metric['boundary'],
+    }
+
     base_artifact = repo / 'evidence/domain-lint-baseline-recheck/llm-contract-openai__gpt-6-luna.measurement-input.json'
     base_pins = check_pinset(repo / 'evidence/domain-lint-baseline-recheck', {
         'llm-contract-openai__gpt-6-luna.measurement-input.json': ('4a1ab7f39ea0e8632dc61d8da00d24af6eb6296dca34f6be2d1b8654355fbd50', 417201),
@@ -485,6 +534,7 @@ def compute(repo):
         },
         'openrouter_preflight': preflight,
         'audit_llm_capture_path': audit_llm_capture_path,
+        'schema_v2_live_provenance': schema_v2_live_provenance,
         'domain_lint_baseline': domain_baseline,
         'remaining_not_established': [
             'historical Lane C round4 preflight HTTP 200 response bytes',
@@ -492,6 +542,7 @@ def compute(repo):
             'network authenticity / producer chain-of-custody for vendored forward preflight bytes',
             'per-audit-call wire completeness for audit LLM interactions',
             'request_id absence cause for pre-change audit captures (pinned post-change capture-path source statically reads both x-request-id and request-id prospectively; historical sidecars predate the change, and live provider emission plus per-audit-call wire completeness remain unresolved)',
+            'wire-level request_id absence cause for schema-v2 measured audit calls (capture-path absent/none/empty-header rows are vendored for the measured success events, but provider non-emission and complete wire visibility remain unresolved)',
             'original prompt-round2 antecedent-vacuity mutation output bytes and producer table derivation',
             'producer-reported evidence-surviving baseline 0.67/71 as a byte-derived metric',
             'original iteration2 executor byte authenticity',
@@ -525,6 +576,7 @@ def validate(repo, artifact):
             'preflight_status': expected['openrouter_preflight']['http_status'],
             'fresh_preflight_status': expected['openrouter_preflight']['fresh_probe_http_status'],
             'baseline_raw_fa': [row['raw_false_acceptance_count'] for row in expected['domain_lint_baseline']['rounds']],
+            'schema_v2_null_only_reading': expected['schema_v2_live_provenance']['capture_state_summary']['null_only_capture_state_reading'],
         },
         'boundary': expected['boundary'],
     }

@@ -1,7 +1,7 @@
 {
   "boundary": "schema-registry cross-reference inventory only; never schema correctness, producer registry completeness, consumer correctness, adequacy, approval, semantic equivalence, measurement truth, or outcome-quality evidence",
   "missing_entry_policy": "integration gaps are recorded as not_established integration state, never hidden and never treated as producer or consumer correctness failure",
-  "producer_commit": "d5b88abe8352f52924029a5fa5ccc67430c5df80",
+  "producer_commit": "03119518d3f73078de9e60499018443c9217bc5d",
   "producer_registry_path": "schemas/registry.json",
   "producer_repository": "mumei-lang/mumei-demo",
   "profile_version": "v0",
@@ -25,7 +25,7 @@
   ],
   "schema": "mumei-audit-consumer-pilot.schema-registry-crosscheck/v0",
   "test_surface_policy": "unregistered literals occurring only under tests/ are enumerated as test_surface_only_not_integration_gap because mutation/negative tests intentionally use future or invented schemas",
-  "vendored_registry": "evidence/schema-registry/mumei-demo-registry-d5b88abe8352f52924029a5fa5ccc67430c5df80.json",
-  "vendored_registry_byte_count": 51297,
-  "vendored_registry_sha256": "8b673f658f5fdb4a55e8af12e6dbf1faab01ceb327fb4cd87ef22c33c5bc4249"
+  "vendored_registry": "evidence/schema-registry/mumei-demo-registry-03119518d3f73078de9e60499018443c9217bc5d.json",
+  "vendored_registry_byte_count": 52447,
+  "vendored_registry_sha256": "0d20170288db4421e76b4a6d70c81ff8a7d6ae597e12b6ff226f9093cd68105e"
 }

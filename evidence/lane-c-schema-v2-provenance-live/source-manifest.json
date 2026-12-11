@@ -1,0 +1,111 @@
+{
+  "boundary": "source provenance metadata only; it binds copied bytes to one producer repository revision and does not establish measurement truth, runtime correctness, provider behavior, wire completeness, adequacy, approval, or production acceptance",
+  "files": [
+    {
+      "bytes": 18495,
+      "copied_path": "docs/2026-12-11-lane-c-schema-v2-provenance-validation-preregistration.md",
+      "sha256": "3a2f707d4d3fac4abdd9d98f231d8567a6090f8b20d4cb89720b3889ef8e3331",
+      "source_git_blob": "b254191223211b5954973594519dcf5102c787ea",
+      "source_path": "docs/analysis/2026-12-11-lane-c-schema-v2-provenance-validation-preregistration.md"
+    },
+    {
+      "bytes": 12774,
+      "copied_path": "docs/2026-12-11-lane-c-schema-v2-provenance-validation.md",
+      "sha256": "f14f86a57448c23097f1a1aab569b727f6f8805f2c4f91f590952771698adb19",
+      "source_git_blob": "e77fdab9ad47ae8f836b14c5a509fa91a97b48c8",
+      "source_path": "docs/analysis/2026-12-11-lane-c-schema-v2-provenance-validation.md"
+    },
+    {
+      "bytes": 11836,
+      "copied_path": "raw/artifacts/specimens/python/py-05-intutils/audit.json",
+      "sha256": "b6442ab457150c3b377199b66d85e9ee203543d2869a5f33f3e7fc089082425d",
+      "source_git_blob": "dbeeacb8c5f82e5514bcc574fd1356ae53d4038a",
+      "source_path": "docs/analysis/evidence/lane-c-provenance-live-schema-v2-2026-12-11/artifacts/specimens/python/py-05-intutils/audit.json"
+    },
+    {
+      "bytes": 1567,
+      "copied_path": "raw/artifacts/specimens/python/py-05-intutils/audit.md",
+      "sha256": "e25c50b92caee8d22114da924d3f930d097e1601681f285fe8f579743609253d",
+      "source_git_blob": "bef69259647f0e075603040598f4a31a9029d769",
+      "source_path": "docs/analysis/evidence/lane-c-provenance-live-schema-v2-2026-12-11/artifacts/specimens/python/py-05-intutils/audit.md"
+    },
+    {
+      "bytes": 2607,
+      "copied_path": "raw/artifacts/specimens/python/py-05-intutils/coverage.json",
+      "sha256": "d72eb2521fbeffb99f9bfee6e6c13e1acac27d6a190752293de35749e4dcbee0",
+      "source_git_blob": "b99d9fb28f73b5c3f3180492d8f6f32618894138",
+      "source_path": "docs/analysis/evidence/lane-c-provenance-live-schema-v2-2026-12-11/artifacts/specimens/python/py-05-intutils/coverage.json"
+    },
+    {
+      "bytes": 2464,
+      "copied_path": "raw/artifacts/specimens/python/py-05-intutils/llm-provenance.jsonl",
+      "sha256": "7bf54b00890168af93dac09e7b1ac7497da3155f875ab9fc006e7b66b0a7829e",
+      "source_git_blob": "c97fdcd56c1c9ee68284b12128ad4d79b0b05b80",
+      "source_path": "docs/analysis/evidence/lane-c-provenance-live-schema-v2-2026-12-11/artifacts/specimens/python/py-05-intutils/llm-provenance.jsonl"
+    },
+    {
+      "bytes": 2464,
+      "copied_path": "raw/artifacts/specimens/python/py-05-intutils/llm-provenance.markdown.jsonl",
+      "sha256": "ccc1bff6994fb6bec24ef707b5f76c9aabfcc01fb73455890508c35d9885e9b9",
+      "source_git_blob": "6dbcf614ee288fbd52c18554919b65e93c2f1eb3",
+      "source_path": "docs/analysis/evidence/lane-c-provenance-live-schema-v2-2026-12-11/artifacts/specimens/python/py-05-intutils/llm-provenance.markdown.jsonl"
+    },
+    {
+      "bytes": 650,
+      "copied_path": "raw/cache-policy.json",
+      "sha256": "20a42b46c81450bf2befeee8a4614d57cebff7961aa2cc9378dde21694e3559b",
+      "source_git_blob": "b8641dae37b254ffbf0a30ee8b00e3ae713536ef",
+      "source_path": "docs/analysis/evidence/lane-c-provenance-live-schema-v2-2026-12-11/cache-policy.json"
+    },
+    {
+      "bytes": 0,
+      "copied_path": "raw/invocations/specimens/python/py-05-intutils/attempt-01.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "source_path": "docs/analysis/evidence/lane-c-provenance-live-schema-v2-2026-12-11/invocations/specimens/python/py-05-intutils/attempt-01.stderr"
+    },
+    {
+      "bytes": 99,
+      "copied_path": "raw/invocations/specimens/python/py-05-intutils/attempt-01.stdout",
+      "sha256": "b48e74bb92701f38a24dfc319bf297ea292ec8b8efb305618992bb367888ce25",
+      "source_git_blob": "fc0853557e576217741c964ef14325f212c8ee3e",
+      "source_path": "docs/analysis/evidence/lane-c-provenance-live-schema-v2-2026-12-11/invocations/specimens/python/py-05-intutils/attempt-01.stdout"
+    },
+    {
+      "bytes": 388,
+      "copied_path": "raw/invocations/specimens/python/py-05-intutils/attempts.jsonl",
+      "sha256": "0b77aad8b209a2399fdad0daea0929728aa9deede53b56aa72d83077b92ddca7",
+      "source_git_blob": "a0c1eac6e3e001e5cc81c2079c290a51c6a8a421",
+      "source_path": "docs/analysis/evidence/lane-c-provenance-live-schema-v2-2026-12-11/invocations/specimens/python/py-05-intutils/attempts.jsonl"
+    },
+    {
+      "bytes": 712,
+      "copied_path": "raw/preflight/metadata.json",
+      "sha256": "d6ff126b8a3f5e24bbd429def07820d4b3a03bd3f31e8cb402f3d10173f3dd37",
+      "source_git_blob": "e1654eab5123a685b272e8411a9c867ba4035923",
+      "source_path": "docs/analysis/evidence/lane-c-provenance-live-schema-v2-2026-12-11/preflight/metadata.json"
+    },
+    {
+      "bytes": 822,
+      "copied_path": "raw/preflight/response-body.bin",
+      "sha256": "a4b7de88221dfb34355cdfd470903d4fc364ae82d99e2e6cfec869024149dbdc",
+      "source_git_blob": "7229d3868aa9bc3a2f54ee5577ccdb38cf5b1115",
+      "source_path": "docs/analysis/evidence/lane-c-provenance-live-schema-v2-2026-12-11/preflight/response-body.bin"
+    },
+    {
+      "bytes": 1359,
+      "copied_path": "raw/run.json",
+      "sha256": "b704d1dad3792e36ca73b2204db8d5efb1232a1892132f3e13a60146de43dd1e",
+      "source_git_blob": "e5a258eeed0ab104119deee25aed34a2a30215eb",
+      "source_path": "docs/analysis/evidence/lane-c-provenance-live-schema-v2-2026-12-11/run.json"
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.lane-c-schema-v2-provenance-live-source/v0",
+  "source_commit": "20812652fd13adf93c67c148e5b20d92a00e12cd",
+  "source_pull_requests": [
+    842,
+    843,
+    844
+  ],
+  "source_repo": "mumei-lang/mumei-demo"
+}

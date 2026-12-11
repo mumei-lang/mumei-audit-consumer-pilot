@@ -831,11 +831,79 @@
     "network authenticity / producer chain-of-custody for vendored forward preflight bytes",
     "per-audit-call wire completeness for audit LLM interactions",
     "request_id absence cause for pre-change audit captures (pinned post-change capture-path source statically reads both x-request-id and request-id prospectively; historical sidecars predate the change, and live provider emission plus per-audit-call wire completeness remain unresolved)",
+    "wire-level request_id absence cause for schema-v2 measured audit calls (capture-path absent/none/empty-header rows are vendored for the measured success events, but provider non-emission and complete wire visibility remain unresolved)",
     "original prompt-round2 antecedent-vacuity mutation output bytes and producer table derivation",
     "producer-reported evidence-surviving baseline 0.67/71 as a byte-derived metric",
     "original iteration2 executor byte authenticity",
     "complete original verifier stdout bytes for iteration2 rows",
     "llm_request_id generation-to-measurement execution-log chain"
   ],
-  "schema": "mumei-audit-consumer-pilot.independent-reverification-edge-reduction/v0"
+  "schema": "mumei-audit-consumer-pilot.independent-reverification-edge-reduction/v0",
+  "schema_v2_live_provenance": {
+    "artifact": "metrics/lane-c-schema-v2-provenance-live/v0.json",
+    "boundary": "consumer byte pinning and structural recomputation only; schema-v2 capture-state rows are capture-path facts, never wire truth, implementation correctness proof, provider-behavior proof, measurement truth, or production-acceptance evidence",
+    "bytes": 14472,
+    "capture_state_summary": {
+      "header_name_rows": {
+        "[]": 4,
+        "[request-id]": 0,
+        "[x-request-id,request-id]": 0,
+        "[x-request-id]": 0
+      },
+      "null_only_capture_state_reading": "all_null_absent",
+      "observed_success_events_across_two_sidecars": 4,
+      "per_sidecar_success_events": 2,
+      "request_id_null_across_two_sidecars": 4,
+      "response_id_captured_across_two_sidecars": 4,
+      "source_counts": {
+        "none": 4,
+        "response_header": 0,
+        "sdk_fallback": 0
+      },
+      "state_counts": {
+        "absent": 4,
+        "conflict": 0,
+        "invalid": 0,
+        "unambiguous": 0,
+        "unobserved": 0
+      }
+    },
+    "checks": {
+      "all_checks_true": true,
+      "boundary_explicit": true,
+      "capture_state_summary_exact": true,
+      "metric_pin_match": true,
+      "pinlist_pin_match": true,
+      "source_commit_match": true,
+      "source_repo_match": true,
+      "validator_verified": true
+    },
+    "established": "within the vendored schema-v2 bytes, all four observed successful audit events across the two sidecars recorded response IDs, null request IDs, capture state absent, source none, and empty canonical header-name rows; the v1 binding to capture schema v2 is byte-consistent",
+    "not_established": [
+      "provider non-emission or any other wire-level cause of request-ID absence",
+      "complete wire visibility or universal provider behavior",
+      "pre-change audit-call capture behavior or historical sidecar reinterpretation",
+      "correctness, defect absence, finding truth or falsity, extraction quality, semantic equivalence, adequacy, approval, or production acceptance",
+      "network authenticity or producer chain-of-custody beyond source-repository byte pinning"
+    ],
+    "pinlist_bytes": 1802,
+    "pinlist_sha256": "4cd32b2149b102e5d4538988f90cb3550cbf5f4350ad1b6dd3e3d5bcbe2d3527",
+    "sha256": "eceff2a49a0e5573ce1bcd2d0aa1ba6e7c293c0e04ba252013a9f83658b3a629",
+    "source": {
+      "commit": "20812652fd13adf93c67c148e5b20d92a00e12cd",
+      "manifest": {
+        "commit_match": true,
+        "file_entries_match": true,
+        "pull_requests_match": true,
+        "repo_match": true,
+        "schema_match": true
+      },
+      "pull_requests": [
+        842,
+        843,
+        844
+      ],
+      "repo": "mumei-lang/mumei-demo"
+    }
+  }
 }

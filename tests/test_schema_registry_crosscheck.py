@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
+
 from scripts.validate_schema_registry_crosscheck import validate
+
 ROOT=Path(__file__).resolve().parents[1];PROFILE=ROOT/'profiles/schema-registry-crosscheck/v0.json'
 def result():return validate(ROOT,PROFILE)
 def test_committed_crosscheck_machine_validation_verified():
@@ -33,4 +35,12 @@ def test_openrouter_preflight_literal_registered_in_refreshed_registry():
  r=result();entry=next(x for x in r['entries'] if x['schema_literal']=='mumei-demo.openrouter-preflight/v0')
  assert entry['classification']=='registered'
  assert 'scripts/validate_openrouter_preflight_forward_capture.py' in entry['reference_paths']
- profile=json.loads(PROFILE.read_text());assert profile['producer_commit']=='d5b88abe8352f52924029a5fa5ccc67430c5df80'
+ profile=json.loads(PROFILE.read_text());assert profile['producer_commit']=='03119518d3f73078de9e60499018443c9217bc5d'
+
+
+def test_schema_v2_integration_literals_registered_in_refreshed_registry():
+ r=result()
+ for literal in ['mumei-demo.lane-c-cache-policy/v0','mumei-demo.lane-c-llm-provenance-binding/v1']:
+  entry=next(x for x in r['entries'] if x['schema_literal']==literal)
+  assert entry['classification']=='registered'
+  assert 'scripts/validate_lane_c_schema_v2_provenance_live.py' in entry['reference_paths']
