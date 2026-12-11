@@ -1,4 +1,41 @@
 {
+  "audit_llm_capture_path": {
+    "artifact": "metrics/llm-provenance-capture-static/v0.json",
+    "boundary": "static byte-pinned implementation-shape evidence only; it narrows the prospective capture-path cause but is not live network evidence, not execution correctness proof, and not measurement truth",
+    "bytes": 4472,
+    "checks": {
+      "boundary_explicit": true,
+      "metric_pin_match": true,
+      "pinlist_pin_match": true,
+      "request_id_header_names_match": true,
+      "source_commit_match": true,
+      "source_repo_match": true,
+      "static_checks_true": true,
+      "validator_verified": true
+    },
+    "established": "the pinned post-change implementation source statically contains a capture path that observes only the x-request-id and request-id response-header names for request-ID capture, accepts matching values across the two distinct header names, fails conflicting or malformed values closed to null, excludes direct raw accessors and successful streaming rows, and passes final response headers into the existing request_id field without adding a raw-response control header",
+    "not_established": [
+      "runtime correctness beyond the pinned static source shape and upstream test evidence",
+      "live provider emission of request-id or x-request-id in audit calls",
+      "historical audit-call request IDs or wire completeness for pre-change captures",
+      "universal provider behavior",
+      "network authenticity",
+      "correctness, extraction quality, adequacy, semantic equivalence, approval, or production acceptance"
+    ],
+    "pinlist_bytes": 412,
+    "pinlist_sha256": "f25989e2db12ee477bfa5561418071aab1449f2477e53052c9c3b482bb16ffb8",
+    "sha256": "33f43d4207f6e271d901b8ba42b42e7f70153316b99270977e18c187bd1ae7e5",
+    "source": {
+      "commit": "b0cd42a6d65469e655913cb3bcdac06797dd3d0c",
+      "files": {
+        "agent/config.py": "agent/config.py",
+        "agent/llm_provenance.py": "agent/llm_provenance.py",
+        "docs/analysis/2026-12-11-llm-provenance-request-id-header-capture.md": "docs/analysis/2026-12-11-llm-provenance-request-id-header-capture.md"
+      },
+      "pull_request": 1730,
+      "repo": "mumei-lang/mumei-agent"
+    }
+  },
   "boundary": "independent byte pinning, behavioral replay, offline mutation replay and syntactic recomputation only; never measurement truth, implementation correctness, semantic equivalence, adequacy, approval, productivity, or outcome-quality evidence",
   "domain_lint_baseline": {
     "baseline_0_67_byte_established": false,
@@ -207,7 +244,7 @@
     "forward_capture": {
       "artifact": "metrics/openrouter-preflight-forward-capture/v0.json",
       "boundary": "byte pinning and internal consistency validation only; producer chain-of-custody remains a boundary, and no historical missing byte is recovered",
-      "bytes": 10998,
+      "bytes": 10995,
       "capture_count": 3,
       "capture_order": [
         "lane-c-round5-2026-12-10",
@@ -243,7 +280,7 @@
         "historical_prompt_round2_bytes": "the historical prompt-round2 preflight response bytes were never recorded and cannot be recovered",
         "network_authenticity": "these vendored bytes do not cryptographically prove the producer actually received them from OpenRouter",
         "provider_determinism": "temperature 0 and repeated response-id presence are not provider determinism evidence",
-        "request_id_cause": "response-body top-level key absence is established only for the three vendored captures; universal provider behavior, header-channel emission, SDK exposure behavior, capture-path limitation, and per-audit-call wire behavior remain unresolved"
+        "request_id_cause": "response-body top-level key absence is established only for the three vendored captures; universal provider behavior, header-channel emission, SDK exposure behavior in the preflight capture path, and per-audit-call wire behavior remain unresolved"
       },
       "pinlist_bytes": 770,
       "pinlist_sha256": "ce01a9c74db40c1e9c206f01da4256a85782c4e24edec24bb87c30f531528e77",
@@ -289,7 +326,7 @@
           true,
           true
         ],
-        "not_established": "universal provider behavior, header-channel emission, SDK exposure behavior, capture-path behavior in audit calls, and per-audit-call wire completeness remain unresolved",
+        "not_established": "universal provider behavior, header-channel emission, SDK exposure behavior in the preflight capture path, and per-audit-call wire completeness remain unresolved",
         "request_id_key_present": [
           false,
           false,
@@ -307,7 +344,7 @@
         true,
         true
       ],
-      "sha256": "d6b283a8816ec7f040941f70395b89c5e87ee58846c024316580354f8016fb2b"
+      "sha256": "0ebbe5ba7c3885dfde726c54064e97d80bfe8d161604268d264862087ff19362"
     },
     "fresh_probe": {
       "artifact_pins": {
@@ -793,7 +830,7 @@
     "historical prompt round2 preflight HTTP 200 response bytes",
     "network authenticity / producer chain-of-custody for vendored forward preflight bytes",
     "per-audit-call wire completeness for audit LLM interactions",
-    "request_id absence cause in the audit SDK/capture path (one fresh direct-HTTP probe observed no request ID in response-body top-level keys or captured non-credential headers; audit SDK behavior and per-audit-call wire completeness unresolved)",
+    "request_id absence cause for pre-change audit captures (pinned post-change capture-path source statically reads both x-request-id and request-id prospectively; historical sidecars predate the change, and live provider emission plus per-audit-call wire completeness remain unresolved)",
     "original prompt-round2 antecedent-vacuity mutation output bytes and producer table derivation",
     "producer-reported evidence-surviving baseline 0.67/71 as a byte-derived metric",
     "original iteration2 executor byte authenticity",

@@ -1,0 +1,4 @@
+fa34ffe2cf15aae663b2be2e91155a90b3c3398d53b52835bc21b4d0561a00ce 17285 agent/config.py
+f0ef11fb761a3dcf9a314d21c5d75a5a267e55f55577294ab0469bed4ea4b0de 18486 agent/llm_provenance.py
+760985e5a2c919352219adaf9b222b9c197479fb21856eae394165312fce9038 4934 docs/analysis/2026-12-11-llm-provenance-request-id-header-capture.md
+13faccf0f2297a32d92eaf63f4130536b10fc1258b7fe9615ba1bbcc5285d24c 1230 source-manifest.json

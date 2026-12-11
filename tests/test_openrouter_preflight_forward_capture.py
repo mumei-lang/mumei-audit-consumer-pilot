@@ -113,7 +113,7 @@ def test_aggregate_and_boundary_exact():
         "body_top_level_keys": [keys, keys, keys],
         "request_id_key_present": [False, False, False],
         "id_is_response_id": [True, True, True],
-        "not_established": "universal provider behavior, header-channel emission, SDK exposure behavior, capture-path behavior in audit calls, and per-audit-call wire completeness remain unresolved",
+        "not_established": "universal provider behavior, header-channel emission, SDK exposure behavior in the preflight capture path, and per-audit-call wire completeness remain unresolved",
     }
     assert data["historical_preflights"] == {
         "lane_c_round4_http200": "never_recorded_unrecoverable_producer_reported",

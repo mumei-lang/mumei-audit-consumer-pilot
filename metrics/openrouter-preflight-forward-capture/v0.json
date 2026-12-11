@@ -235,7 +235,7 @@
     "historical_prompt_round2_bytes": "the historical prompt-round2 preflight response bytes were never recorded and cannot be recovered",
     "network_authenticity": "these vendored bytes do not cryptographically prove the producer actually received them from OpenRouter",
     "provider_determinism": "temperature 0 and repeated response-id presence are not provider determinism evidence",
-    "request_id_cause": "response-body top-level key absence is established only for the three vendored captures; universal provider behavior, header-channel emission, SDK exposure behavior, capture-path limitation, and per-audit-call wire behavior remain unresolved"
+    "request_id_cause": "response-body top-level key absence is established only for the three vendored captures; universal provider behavior, header-channel emission, SDK exposure behavior in the preflight capture path, and per-audit-call wire behavior remain unresolved"
   },
   "request_id_body_channel": {
     "body_top_level_keys": [
@@ -279,7 +279,7 @@
       true,
       true
     ],
-    "not_established": "universal provider behavior, header-channel emission, SDK exposure behavior, capture-path behavior in audit calls, and per-audit-call wire completeness remain unresolved",
+    "not_established": "universal provider behavior, header-channel emission, SDK exposure behavior in the preflight capture path, and per-audit-call wire completeness remain unresolved",
     "request_id_key_present": [
       false,
       false,
