@@ -1,0 +1,449 @@
+{
+  "artifact_pins": {
+    "docs/2026-12-11-lane-c-schema-v2-provenance-validation-preregistration.md": {
+      "bytes": 18495,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "3a2f707d4d3fac4abdd9d98f231d8567a6090f8b20d4cb89720b3889ef8e3331"
+    },
+    "docs/2026-12-11-lane-c-schema-v2-provenance-validation.md": {
+      "bytes": 12774,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "f14f86a57448c23097f1a1aab569b727f6f8805f2c4f91f590952771698adb19"
+    },
+    "raw/artifacts/specimens/python/py-05-intutils/audit.json": {
+      "bytes": 11836,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "b6442ab457150c3b377199b66d85e9ee203543d2869a5f33f3e7fc089082425d"
+    },
+    "raw/artifacts/specimens/python/py-05-intutils/audit.md": {
+      "bytes": 1567,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "e25c50b92caee8d22114da924d3f930d097e1601681f285fe8f579743609253d"
+    },
+    "raw/artifacts/specimens/python/py-05-intutils/coverage.json": {
+      "bytes": 2607,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "d72eb2521fbeffb99f9bfee6e6c13e1acac27d6a190752293de35749e4dcbee0"
+    },
+    "raw/artifacts/specimens/python/py-05-intutils/llm-provenance.jsonl": {
+      "bytes": 2464,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "7bf54b00890168af93dac09e7b1ac7497da3155f875ab9fc006e7b66b0a7829e"
+    },
+    "raw/artifacts/specimens/python/py-05-intutils/llm-provenance.markdown.jsonl": {
+      "bytes": 2464,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "ccc1bff6994fb6bec24ef707b5f76c9aabfcc01fb73455890508c35d9885e9b9"
+    },
+    "raw/cache-policy.json": {
+      "bytes": 650,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "20a42b46c81450bf2befeee8a4614d57cebff7961aa2cc9378dde21694e3559b"
+    },
+    "raw/invocations/specimens/python/py-05-intutils/attempt-01.stderr": {
+      "bytes": 0,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "raw/invocations/specimens/python/py-05-intutils/attempt-01.stdout": {
+      "bytes": 99,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "b48e74bb92701f38a24dfc319bf297ea292ec8b8efb305618992bb367888ce25"
+    },
+    "raw/invocations/specimens/python/py-05-intutils/attempts.jsonl": {
+      "bytes": 388,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "0b77aad8b209a2399fdad0daea0929728aa9deede53b56aa72d83077b92ddca7"
+    },
+    "raw/preflight/metadata.json": {
+      "bytes": 712,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "d6ff126b8a3f5e24bbd429def07820d4b3a03bd3f31e8cb402f3d10173f3dd37"
+    },
+    "raw/preflight/response-body.bin": {
+      "bytes": 822,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "a4b7de88221dfb34355cdfd470903d4fc364ae82d99e2e6cfec869024149dbdc"
+    },
+    "raw/run.json": {
+      "bytes": 1359,
+      "git_blob_match": true,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "b704d1dad3792e36ca73b2204db8d5efb1232a1892132f3e13a60146de43dd1e"
+    },
+    "source-manifest.json": {
+      "bytes": 6041,
+      "git_blob_match": null,
+      "pin_match": true,
+      "pinlist_match": true,
+      "sha256": "3c3fd920219945d5bd500eedf17b523055ab74372386d9e1c8c51db881d942fa"
+    }
+  },
+  "audit": {
+    "checks": {
+      "errors_empty": true,
+      "findings_empty": true,
+      "lower_bound_holds": true,
+      "success_true": true,
+      "usage_exact": true,
+      "verification_status_verified": true
+    },
+    "llm_usage": {
+      "calls": 2,
+      "completion_tokens": 1745,
+      "prompt_tokens": 3946,
+      "total_tokens": 5691
+    }
+  },
+  "boundary": "consumer byte pinning and structural recomputation only; schema-v2 capture-state rows are capture-path facts, never wire truth, implementation correctness proof, provider-behavior proof, measurement truth, or production-acceptance evidence",
+  "cache_policy": {
+    "checks": {
+      "blob_pins_exact": true,
+      "cache_dir_present_empty": true,
+      "cache_disabled_by_empty_value": true,
+      "cache_timestamp_exact": true,
+      "dotenv_absent": true,
+      "override_absent": true,
+      "schema_exact": true,
+      "schema_version_four": true
+    }
+  },
+  "capture_state_summary": {
+    "header_name_rows": {
+      "[]": 4,
+      "[request-id]": 0,
+      "[x-request-id,request-id]": 0,
+      "[x-request-id]": 0
+    },
+    "null_only_capture_state_reading": "all_null_absent",
+    "observed_success_events_across_two_sidecars": 4,
+    "per_sidecar_success_events": 2,
+    "request_id_null_across_two_sidecars": 4,
+    "response_id_captured_across_two_sidecars": 4,
+    "source_counts": {
+      "none": 4,
+      "response_header": 0,
+      "sdk_fallback": 0
+    },
+    "state_counts": {
+      "absent": 4,
+      "conflict": 0,
+      "invalid": 0,
+      "unambiguous": 0,
+      "unobserved": 0
+    }
+  },
+  "coverage_binding": {
+    "artifacts": {
+      "audit.json": {
+        "checks": {
+          "bytes_match": true,
+          "event_count_exact": true,
+          "path_exact": true,
+          "run_id_exact": true,
+          "sha256_match": true
+        },
+        "row": {
+          "bytes": 2464,
+          "event_count": 2,
+          "output": "audit.json",
+          "path": "llm-provenance.jsonl",
+          "run_id": "04d72105ea1d4c9988f333e5769a6fc3",
+          "sha256": "7bf54b00890168af93dac09e7b1ac7497da3155f875ab9fc006e7b66b0a7829e"
+        }
+      },
+      "audit.md": {
+        "checks": {
+          "bytes_match": true,
+          "event_count_exact": true,
+          "path_exact": true,
+          "run_id_exact": true,
+          "sha256_match": true
+        },
+        "row": {
+          "bytes": 2464,
+          "event_count": 2,
+          "output": "audit.md",
+          "path": "llm-provenance.markdown.jsonl",
+          "run_id": "8f50dd44978f442c9f70824724d61f4b",
+          "sha256": "ccc1bff6994fb6bec24ef707b5f76c9aabfcc01fb73455890508c35d9885e9b9"
+        }
+      }
+    },
+    "checks": {
+      "artifact_outputs_exact": true,
+      "audit.json_row_exact": true,
+      "audit.md_row_exact": true,
+      "capture_meta_exact": true,
+      "capture_schema_v2_exact": true,
+      "exactly_two_artifacts": true,
+      "operational_boundary_present": true,
+      "schema_v1_exact": true
+    }
+  },
+  "established": "within the vendored schema-v2 bytes, all four observed successful audit events across the two sidecars recorded response IDs, null request IDs, capture state absent, source none, and empty canonical header-name rows; the v1 binding to capture schema v2 is byte-consistent",
+  "invocation": {
+    "attempt_count": 1,
+    "checks": {
+      "attempt_keys_exact": true,
+      "attempt_specimen_exact": true,
+      "attempt_times_exact": true,
+      "exactly_one_attempt": true,
+      "failure_signature_null": true,
+      "stderr_digest_match": true,
+      "stderr_empty": true,
+      "stdout_digest_match": true,
+      "success_exit_zero": true
+    }
+  },
+  "not_established": [
+    "provider non-emission or any other wire-level cause of request-ID absence",
+    "complete wire visibility or universal provider behavior",
+    "pre-change audit-call capture behavior or historical sidecar reinterpretation",
+    "correctness, defect absence, finding truth or falsity, extraction quality, semantic equivalence, adequacy, approval, or production acceptance",
+    "network authenticity or producer chain-of-custody beyond source-repository byte pinning"
+  ],
+  "preflight": {
+    "checks": {
+      "body_digest_match": true,
+      "compatibility_dropped_empty": true,
+      "endpoint_model_exact": true,
+      "error_null": true,
+      "key_booleans_exact": true,
+      "ok_true": true,
+      "preflight_cache_run_order": true,
+      "preflight_request_id_null": true,
+      "preflight_timestamp_exact": true,
+      "request_id_headers_absent": true,
+      "response_id_matches_body": true,
+      "status_200": true
+    },
+    "request_id_present": false,
+    "response_id_present": true,
+    "status": 200
+  },
+  "report": {
+    "checks": {
+      "capture_path_boundary_present": true,
+      "merge_patch_digest_present": true,
+      "no_wire_truth_claim": true,
+      "prereg_boundary_present": true,
+      "prereg_command_present": true,
+      "prereg_forward_input_gate_present": true,
+      "raw_digest_rows_present": true,
+      "unresolved_reading_present": true
+    }
+  },
+  "run_protocol": {
+    "checks": {
+      "attempt_policy_exact": true,
+      "binary_sha256_exact": true,
+      "capture_enabled_exact": true,
+      "command_schema_v2_exact": true,
+      "key_booleans_exact": true,
+      "measurement_input_commit_exact": true,
+      "mumei_agent_commit_exact": true,
+      "mumei_commit_exact": true,
+      "run_timestamps_exact": true,
+      "schema_version_exact": true,
+      "specimen_exact": true
+    },
+    "llm_provenance_schema_version": 2,
+    "measurement_input_commit": "a6b10a8d5369f830b2e61e3be2fe7392ce031d4d",
+    "mumei_agent_commit": "4bd93e39687621f74a34ffe72ec00b2a803249f3",
+    "mumei_commit": "becfff7bcabd343dc3539afed9efd8711ab5917d",
+    "specimens": [
+      "specimens/python/py-05-intutils"
+    ]
+  },
+  "schema": "mumei-audit-consumer-pilot.lane-c-schema-v2-provenance-live/v0",
+  "sidecars": {
+    "audit.json": {
+      "artifact": "raw/artifacts/specimens/python/py-05-intutils/llm-provenance.jsonl",
+      "capture_path_reading": "observed_success_events_absent_none_empty_header_rows",
+      "facts": {
+        "capture_sources": [
+          "none",
+          "none"
+        ],
+        "capture_states": [
+          "absent",
+          "absent"
+        ],
+        "error_count": 0,
+        "header_name_rows": [
+          [],
+          []
+        ],
+        "models": [
+          "openai/gpt-6-luna",
+          "openai/gpt-6-luna"
+        ],
+        "operations": [
+          "chat.completions.create",
+          "chat.completions.create"
+        ],
+        "providers": [
+          "openai-compatible",
+          "openai-compatible"
+        ],
+        "request_ids": [
+          null,
+          null
+        ],
+        "response_ids": [
+          "gen-1796971463-P85gXEaS7MBh1eIzQ8RA",
+          "gen-1796971467-yASRXRWpnDyE3eUE7Dld"
+        ],
+        "run_id": "04d72105ea1d4c9988f333e5769a6fc3",
+        "success_count": 2
+      },
+      "null_only_capture_state_reading": "all_null_absent",
+      "run_id": "04d72105ea1d4c9988f333e5769a6fc3",
+      "semantic_checks": {
+        "attribution_null": true,
+        "capture_sources_all_none": true,
+        "capture_states_all_absent": true,
+        "header_name_rows_all_empty": true,
+        "model_operation_provider_exact": true,
+        "request_ids_all_null": true,
+        "response_ids_distinct_nonempty": true,
+        "response_ids_exact": true,
+        "status_code_error_type_null": true,
+        "success_status_exact": true
+      },
+      "shape_checks": {
+        "capture_coverage_exact": true,
+        "capture_scope_exact": true,
+        "end_event_count_exact": true,
+        "end_keys_exact": true,
+        "event_keys_exact": true,
+        "limitations_nonempty": true,
+        "one_run_end": true,
+        "one_run_start": true,
+        "row_count_four": true,
+        "row_type_order_exact": true,
+        "run_id_exact": true,
+        "schema_v2_all_rows": true,
+        "sequence_exact": true,
+        "start_keys_exact": true,
+        "two_events": true
+      }
+    },
+    "audit.md": {
+      "artifact": "raw/artifacts/specimens/python/py-05-intutils/llm-provenance.markdown.jsonl",
+      "capture_path_reading": "observed_success_events_absent_none_empty_header_rows",
+      "facts": {
+        "capture_sources": [
+          "none",
+          "none"
+        ],
+        "capture_states": [
+          "absent",
+          "absent"
+        ],
+        "error_count": 0,
+        "header_name_rows": [
+          [],
+          []
+        ],
+        "models": [
+          "openai/gpt-6-luna",
+          "openai/gpt-6-luna"
+        ],
+        "operations": [
+          "chat.completions.create",
+          "chat.completions.create"
+        ],
+        "providers": [
+          "openai-compatible",
+          "openai-compatible"
+        ],
+        "request_ids": [
+          null,
+          null
+        ],
+        "response_ids": [
+          "gen-1796971477-6p32Y0v6dS0Iqaht9Nn1",
+          "gen-1796971480-wJKcwJ44w0urRRFbfgg7"
+        ],
+        "run_id": "8f50dd44978f442c9f70824724d61f4b",
+        "success_count": 2
+      },
+      "null_only_capture_state_reading": "all_null_absent",
+      "run_id": "8f50dd44978f442c9f70824724d61f4b",
+      "semantic_checks": {
+        "attribution_null": true,
+        "capture_sources_all_none": true,
+        "capture_states_all_absent": true,
+        "header_name_rows_all_empty": true,
+        "model_operation_provider_exact": true,
+        "request_ids_all_null": true,
+        "response_ids_distinct_nonempty": true,
+        "response_ids_exact": true,
+        "status_code_error_type_null": true,
+        "success_status_exact": true
+      },
+      "shape_checks": {
+        "capture_coverage_exact": true,
+        "capture_scope_exact": true,
+        "end_event_count_exact": true,
+        "end_keys_exact": true,
+        "event_keys_exact": true,
+        "limitations_nonempty": true,
+        "one_run_end": true,
+        "one_run_start": true,
+        "row_count_four": true,
+        "row_type_order_exact": true,
+        "run_id_exact": true,
+        "schema_v2_all_rows": true,
+        "sequence_exact": true,
+        "start_keys_exact": true,
+        "two_events": true
+      }
+    }
+  },
+  "source": {
+    "commit": "20812652fd13adf93c67c148e5b20d92a00e12cd",
+    "manifest": {
+      "commit_match": true,
+      "file_entries_match": true,
+      "pull_requests_match": true,
+      "repo_match": true,
+      "schema_match": true
+    },
+    "pull_requests": [
+      842,
+      843,
+      844
+    ],
+    "repo": "mumei-lang/mumei-demo"
+  }
+}

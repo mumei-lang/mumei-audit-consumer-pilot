@@ -45,6 +45,7 @@ def test_inventory():
     assert inventory['preflight_status'] == 401
     assert inventory['fresh_preflight_status'] == 200
     assert inventory['baseline_raw_fa'] == [4, 4, 3]
+    assert inventory['schema_v2_null_only_reading'] == 'all_null_absent'
 
 
 def test_exact_environment_counts():
@@ -186,6 +187,27 @@ def test_audit_llm_capture_path_integration():
     assert 'not execution correctness proof' in data['boundary']
 
 
+def test_schema_v2_live_provenance_integration():
+    data = metric()['schema_v2_live_provenance']
+    assert data['artifact'] == 'metrics/lane-c-schema-v2-provenance-live/v0.json'
+    assert data['sha256'] == 'eceff2a49a0e5573ce1bcd2d0aa1ba6e7c293c0e04ba252013a9f83658b3a629'
+    assert data['bytes'] == 14472
+    assert data['pinlist_sha256'] == '4cd32b2149b102e5d4538988f90cb3550cbf5f4350ad1b6dd3e3d5bcbe2d3527'
+    assert data['pinlist_bytes'] == 1802
+    assert all(data['checks'].values())
+    assert data['source']['repo'] == 'mumei-lang/mumei-demo'
+    assert data['source']['commit'] == '20812652fd13adf93c67c148e5b20d92a00e12cd'
+    assert data['capture_state_summary']['state_counts'] == {'absent': 4, 'unobserved': 0, 'unambiguous': 0, 'conflict': 0, 'invalid': 0}
+    assert data['capture_state_summary']['source_counts'] == {'none': 4, 'response_header': 0, 'sdk_fallback': 0}
+    assert data['capture_state_summary']['null_only_capture_state_reading'] == 'all_null_absent'
+    assert 'all four observed successful audit events' in data['established']
+    assert 'capture state absent' in data['established']
+    assert any('provider non-emission or any other wire-level cause' in item for item in data['not_established'])
+    assert any('pre-change audit-call capture behavior' in item for item in data['not_established'])
+    assert 'capture-path facts' in data['boundary']
+    assert 'never wire truth' in data['boundary']
+
+
 def test_domain_baseline_boundary():
     data = metric()['domain_lint_baseline']
     assert [row['raw_false_acceptance_count'] for row in data['rounds']] == [4, 4, 3]
@@ -203,13 +225,14 @@ def test_domain_baseline_boundary():
 
 def test_remaining_not_established_exact():
     items = metric()['remaining_not_established']
-    assert len(items) == 10
+    assert len(items) == 11
     assert any('llm_request_id' in item for item in items)
     assert any('0.67/71' in item for item in items)
     assert not any('consumer-controlled OpenRouter HTTP 200 probe' in item for item in items)
     assert any('network authenticity / producer chain-of-custody' in item for item in items)
     assert any('per-audit-call wire completeness' in item for item in items)
     assert any('request_id absence cause for pre-change audit captures' in item and 'historical sidecars predate the change' in item for item in items)
+    assert any('wire-level request_id absence cause for schema-v2 measured audit calls' in item and 'complete wire visibility remain unresolved' in item for item in items)
 
 
 def test_exact_mutation_fails(tmp_path):
@@ -264,6 +287,14 @@ def test_capture_path_boundary_mutation_fails(tmp_path):
     assert mismatch(tmp_path, lambda x: x['audit_llm_capture_path'].__setitem__('boundary', 'live network evidence'))
 
 
+def test_schema_v2_capture_summary_mutation_fails(tmp_path):
+    assert mismatch(tmp_path, lambda x: x['schema_v2_live_provenance']['capture_state_summary']['state_counts'].__setitem__('absent', 3))
+
+
+def test_schema_v2_boundary_mutation_fails(tmp_path):
+    assert mismatch(tmp_path, lambda x: x['schema_v2_live_provenance'].__setitem__('boundary', 'wire truth evidence'))
+
+
 def test_baseline_mutation_fails(tmp_path):
     assert mismatch(tmp_path, lambda x: x['domain_lint_baseline'].__setitem__('baseline_0_67_byte_established', True))
 
@@ -293,14 +324,16 @@ def copy_evidence(tmp):
         'evidence/openrouter-preflight-forward-capture',
         'evidence/domain-lint-baseline-recheck',
         'evidence/mumei-agent-llm-provenance-capture',
+        'evidence/lane-c-schema-v2-provenance-live',
     ]:
         shutil.copytree(ROOT / rel, work / rel)
-    for rel in ['metrics/independent-reverification-edge-reduction', 'metrics/openrouter-preflight-forward-capture', 'metrics/llm-provenance-capture-static']:
+    for rel in ['metrics/independent-reverification-edge-reduction', 'metrics/openrouter-preflight-forward-capture', 'metrics/llm-provenance-capture-static', 'metrics/lane-c-schema-v2-provenance-live']:
         target = work / rel
         target.mkdir(parents=True)
     (work / 'metrics/independent-reverification-edge-reduction/v0.json').write_text(json.dumps(metric(), sort_keys=True))
     shutil.copy2(ROOT / 'metrics/openrouter-preflight-forward-capture/v0.json', work / 'metrics/openrouter-preflight-forward-capture/v0.json')
     shutil.copy2(ROOT / 'metrics/llm-provenance-capture-static/v0.json', work / 'metrics/llm-provenance-capture-static/v0.json')
+    shutil.copy2(ROOT / 'metrics/lane-c-schema-v2-provenance-live/v0.json', work / 'metrics/lane-c-schema-v2-provenance-live/v0.json')
     artifact = work / 'metrics/independent-reverification-edge-reduction/v0.json'
     assert v.validate(work, artifact)['outcome'] == 'verified'
     return work, artifact
@@ -352,6 +385,15 @@ def test_forward_capture_raw_artifact_mutation_detected(tmp_path):
 def test_capture_static_raw_artifact_mutation_detected(tmp_path):
     work, artifact = copy_evidence(tmp_path)
     path = work / 'evidence/mumei-agent-llm-provenance-capture/agent/config.py'
+    path.write_bytes(path.read_bytes() + b' ')
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert result['problems']
+
+
+def test_schema_v2_raw_artifact_mutation_detected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    path = work / 'evidence/lane-c-schema-v2-provenance-live/raw/artifacts/specimens/python/py-05-intutils/llm-provenance.jsonl'
     path.write_bytes(path.read_bytes() + b' ')
     result = v.validate(work, artifact)
     assert result['outcome'] == 'not_established'
