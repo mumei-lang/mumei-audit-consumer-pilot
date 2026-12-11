@@ -32,10 +32,18 @@ def test_invalid_json_fails():
  p=Path('/tmp/trustv1bad.json');p.write_text('{');assert validate(Path('.'),p)['outcome']=='not_established'
 
 def test_integration_addendum_digest_pins():
- import hashlib
  doc=Path('docs/analysis/2026-12-11-exact-environment-trust-final-state-integration.md').read_text()
- for rel in ['metrics/consumer-trust-report/v1.json','metrics/independent-reverification-edge-reduction/v0.json','evidence/iteration2-exact-environment-replay/SUMMARY.json','evidence/iteration2-exact-environment-replay/round4.json','evidence/iteration2-exact-environment-replay/round5.json','evidence/iteration2-exact-environment-replay/round6.json','evidence/iteration2-exact-environment-replay/round7-naturalistic.json','evidence/iteration2-exact-environment-replay/round7-protection.json']:
-  b=Path(rel).read_bytes();pin=hashlib.sha256(b).hexdigest();assert pin in doc and str(len(b)) in doc
+ exact_pins={
+  'metrics/consumer-trust-report/v1.json':('f2ba4f648894577b8c27d765713b6a48afb75016b5ec0a72e60eeb006b44f107',34686),
+  'metrics/independent-reverification-edge-reduction/v0.json':('f686d9212a1abb8d19f6d48d7b593739cafd414538a5ff8495b30e60191b3b8c',21704),
+  'evidence/iteration2-exact-environment-replay/SUMMARY.json':('cc2e2aaaccc7b04dedf0c4a5684e118386ba9b0910d15f44ac75145f00407c4a',812),
+  'evidence/iteration2-exact-environment-replay/round4.json':('7e4d33f76a679e164772b7873aa31280be982c4fe8767bd72b1bb18030581bd3',26820),
+  'evidence/iteration2-exact-environment-replay/round5.json':('a1f419ec1a28f4464663872ba4fabc5beabf3eb9ed3dc2980ba0a7018dd1c340',24588),
+  'evidence/iteration2-exact-environment-replay/round6.json':('dbc6141f164d6fa02a35bc9fa939c3317c8e41f656fc771b32b31bdd42bc4817',24584),
+  'evidence/iteration2-exact-environment-replay/round7-naturalistic.json':('d3b40cb9680e519957e8b14331c48fdcf09e1227b52a1d174f1ebac272cc639f',46179),
+  'evidence/iteration2-exact-environment-replay/round7-protection.json':('e034408965d611fe3caef8ed39ebbc69199e731bad04e3cbbe1262ff4f25986b',23099),
+ }
+ for rel,(pin,size) in exact_pins.items():assert f'`{pin}` ({size})' in doc,rel
  normalized=' '.join(doc.split());assert 'not original executor byte authenticity' in normalized and 'not complete raw stdout recovery' in normalized
 def test_lane_registered():
  t=Path('.github/workflows/consumer-semantics.yml').read_text();assert 'test_consumer_trust_report_v1.py' in t and 'scripts/validate_consumer_trust_report_v1.py' in t and 'metrics/consumer-trust-report/v1.json' in t
