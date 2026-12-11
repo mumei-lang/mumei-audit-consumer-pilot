@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "metrics/openrouter-preflight-forward-capture/v0.json"
 DOC = ROOT / "docs/analysis/2026-12-11-openrouter-preflight-forward-capture-final-state.md"
 EVIDENCE = ROOT / "evidence/openrouter-preflight-forward-capture"
+PREFLIGHT_EVIDENCE = ROOT / "evidence/openrouter-preflight-capture"
+REPORT = ROOT / "docs/analysis/2026-12-11-openrouter-request-id-fresh-probe-partial-resolution.md"
 
 
 def metric():
@@ -66,6 +68,17 @@ def test_capture_order_and_sources_exact():
 
 
 def test_capture_facts_exact():
+    keys = [
+        "choices",
+        "created",
+        "id",
+        "model",
+        "object",
+        "provider",
+        "service_tier",
+        "system_fingerprint",
+        "usage",
+    ]
     for row in metric()["captures"].values():
         assert row["facts"]["status"] == 200
         assert row["facts"]["ok"] is True
@@ -73,20 +86,42 @@ def test_capture_facts_exact():
         assert row["facts"]["base_url_host"] == "openrouter.ai"
         assert row["facts"]["response_id_present"] is True
         assert row["facts"]["request_id_present"] is False
+        assert row["facts"]["body_request_id_key_present"] is False
+        assert row["facts"]["body_id_is_response_id"] is True
+        assert row["facts"]["body_top_level_keys"] == keys
         assert row["facts"]["compatibility_dropped"] == []
         assert all(row["consistency"].values())
 
 
 def test_aggregate_and_boundary_exact():
     data = metric()
+    keys = [
+        "choices",
+        "created",
+        "id",
+        "model",
+        "object",
+        "provider",
+        "service_tier",
+        "system_fingerprint",
+        "usage",
+    ]
     assert all(data["aggregate"].values())
     assert data["request_id_reading"] == "unresolved_provider_or_capture"
+    assert data["request_id_body_channel"] == {
+        "established": "for these three vendored HTTP 200 response bodies, no top-level request_id/x-request-id/requestId key is present and the top-level id field is the captured response_id",
+        "body_top_level_keys": [keys, keys, keys],
+        "request_id_key_present": [False, False, False],
+        "id_is_response_id": [True, True, True],
+        "not_established": "universal provider behavior, header-channel emission, SDK exposure behavior, capture-path behavior in audit calls, and per-audit-call wire completeness remain unresolved",
+    }
     assert data["historical_preflights"] == {
         "lane_c_round4_http200": "never_recorded_unrecoverable_producer_reported",
         "prompt_round2_http200": "never_recorded_unrecoverable_producer_reported",
     }
     for text in data["not_established"].values():
         assert text
+    assert "response-body top-level key absence is established only for the three vendored captures" in data["not_established"]["request_id_cause"]
     assert "producer chain-of-custody remains a boundary" in data["boundary"]
     assert "no historical missing byte is recovered" in data["boundary"]
 
@@ -204,12 +239,13 @@ def test_evidence_has_no_secret_or_sensitive_headers():
         assert set(metadata["response_headers"]) <= v.SAFE_HEADERS
 
 
-def test_analysis_doc_pins_every_evidence_and_metric_file():
+def test_historical_analysis_doc_pins_are_exact():
     text = DOC.read_text()
-    files = [p for p in EVIDENCE.rglob("*") if p.is_file()] + [ART]
+    files = [p for p in EVIDENCE.rglob("*") if p.is_file()]
     for path in files:
         digest, size = sha(path)
         assert f"| `{path.relative_to(ROOT)}` | `{digest}` | {size} |" in text
+    assert "| `metrics/openrouter-preflight-forward-capture/v0.json` | `c1c23ab5231f83e3e512e7d891a943ddffd6fae86870c578e8b51ede4b3c5555` | 8523 |" in text
 
 
 def test_analysis_doc_boundary_words():
@@ -222,6 +258,47 @@ def test_analysis_doc_boundary_words():
     assert "never" in text and "production-acceptance evidence" in text
 
 
+def test_request_id_fresh_probe_addendum_pins():
+    text = REPORT.read_text()
+    exact_pins = {
+        "metrics/openrouter-preflight-forward-capture/v0.json": ("d6b283a8816ec7f040941f70395b89c5e87ee58846c024316580354f8016fb2b", 10998),
+        "metrics/independent-reverification-edge-reduction/v0.json": ("395b5bdcc9d346dbfe60f1232e796bb2dd96477cbd4b42fc446905ceea7bef61", 27287),
+        "metrics/consumer-trust-report/v1.json": ("c3ff4d88b30c89e9387e2f336831147ff43a9ccfb252056bbb5db380e89a28a2", 34686),
+        "scripts/capture_openrouter_preflight.py": ("421b7af50550da220bd51d4b00a990b1653c3248aacfbf6c91acad84343eeaa5", 3433),
+        "scripts/validate_openrouter_preflight_forward_capture.py": ("325ce5c6feb5c04f85405fa0e9797c81eeee2261ed362a8853640eeed5c4b0e0", 17671),
+        "scripts/validate_independent_reverification_edge_reduction.py": ("ff68d015f8b410a4037d31dc0052c24c930884bb133fb1709362a812a44226ad", 32419),
+        "scripts/build_consumer_trust_report_v1.py": ("83245e511e5d05c33bdea8cfcbcc8cc8ff45c5bf0c8e48404f241d358d283e10", 9319),
+        "scripts/validate_consumer_trust_report_v1.py": ("0cc2287bde62e61371a1b4c91b58fc4c6328afdd7833b22afc4e0234bfe3fe02", 3285),
+    }
+    for rel, (digest, size) in exact_pins.items():
+        assert f"| `{rel}` | `{digest}` | {size} |" in text
+    for root in [EVIDENCE, PREFLIGHT_EVIDENCE]:
+        for path in root.rglob("*"):
+            if path.is_file():
+                digest, size = sha(path)
+                assert f"| `{path.relative_to(ROOT)}` | `{digest}` | {size} |" in text
+
+
+def test_request_id_fresh_probe_addendum_boundary():
+    text = " ".join(REPORT.read_text().split())
+    for phrase in [
+        "fresh consumer-controlled HTTP 200 probe established",
+        "partially resolved for one direct-HTTP response",
+        "audit SDK/capture-path cause remains unresolved",
+        "exactly one direct-HTTP chat-completion request",
+        "exact reproduction of the producer preflight request shape",
+        "not an audit-quality measurement",
+        "not cryptographic proof of network truth",
+        "not itself an emitted request-ID header",
+        "producer-generated filtered views rather than raw wire-header captures",
+        "per-audit-call wire completeness",
+        "network authenticity or producer chain-of-custody",
+        "production acceptance",
+        "narrowed, not erased",
+    ]:
+        assert phrase in text
+
+
 def test_workflow_coverage():
     text = (ROOT / ".github/workflows/consumer-semantics.yml").read_text()
     assert "scripts/validate_openrouter_preflight_forward_capture.py" in text
@@ -229,6 +306,7 @@ def test_workflow_coverage():
     assert "evidence/openrouter-preflight-forward-capture/**" in text
     assert "metrics/openrouter-preflight-forward-capture/**" in text
     assert "docs/analysis/2026-12-11-openrouter-preflight-forward-capture-final-state.md" in text
+    assert "docs/analysis/2026-12-11-openrouter-request-id-fresh-probe-partial-resolution.md" in text
 
 
 def test_capture_order_mutation_fails(tmp_path):
@@ -249,6 +327,18 @@ def test_not_established_boundary_mutation_fails(tmp_path):
 
 def test_historical_boundary_mutation_fails(tmp_path):
     assert mismatch(tmp_path, lambda x: x["historical_preflights"].__setitem__("lane_c_round4_http200", "recovered"))
+
+
+def test_body_channel_fact_mutation_fails(tmp_path):
+    assert mismatch(tmp_path, lambda x: x["captures"]["lane-c-round5-2026-12-10"]["facts"].__setitem__("body_request_id_key_present", True))
+
+
+def test_body_channel_section_mutation_fails(tmp_path):
+    assert mismatch(tmp_path, lambda x: x["request_id_body_channel"].__setitem__("request_id_key_present", [True, False, False]))
+
+
+def test_body_channel_boundary_mutation_fails(tmp_path):
+    assert mismatch(tmp_path, lambda x: x["request_id_body_channel"].__setitem__("not_established", "provider non-emission established"))
 
 
 def test_extra_evidence_file_detected(tmp_path):

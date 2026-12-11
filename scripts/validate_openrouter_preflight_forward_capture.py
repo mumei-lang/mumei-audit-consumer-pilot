@@ -60,7 +60,8 @@ METADATA_KEYS = {
     'llm_request_id', 'response_headers', 'attempts', 'compatibility_dropped', 'error',
 }
 SENSITIVE_HEADERS = {'authorization', 'proxy-authorization', 'cookie', 'set-cookie', 'x-api-key', 'payment-receipt', 'payment-response'}
-SAFE_HEADERS = {'content-type', 'date', 'server', 'x-request-id', 'cf-ray'}
+SAFE_HEADERS = {'content-type', 'date', 'server', 'request-id', 'x-request-id', 'cf-ray'}
+REQUEST_ID_BODY_KEYS = {'request_id', 'requestid', 'request-id', 'x_request_id', 'x-request-id'}
 
 
 def strict_bytes(raw):
@@ -178,6 +179,8 @@ def check_capture(root, cid, pins, problems):
     metadata = strict(metadata_path)
     body_raw = body_path.read_bytes()
     body = strict_bytes(body_raw)
+    body_keys = sorted(body)
+    body_request_id_key_present = any(str(key).lower() in REQUEST_ID_BODY_KEYS for key in body)
     header_keys = {str(k).lower() for k in metadata.get('response_headers', {})}
     credential_headers_absent = not (header_keys & SENSITIVE_HEADERS)
     headers_safe_subset = header_keys <= SAFE_HEADERS
@@ -193,7 +196,8 @@ def check_capture(root, cid, pins, problems):
         'key_booleans_match': metadata.get('llm_api_key_set') is True and metadata.get('openai_api_key_set') is False,
         'body_digest_match': metadata.get('response_body_sha256') == sha_bytes(body_raw) and metadata.get('response_body_bytes') == len(body_raw),
         'response_id_matches_body': isinstance(metadata.get('llm_response_id'), str) and metadata.get('llm_response_id') == body.get('id'),
-        'request_id_absent': metadata.get('llm_request_id') is None and 'x-request-id' not in header_keys,
+        'request_id_absent': metadata.get('llm_request_id') is None and 'x-request-id' not in header_keys and 'request-id' not in header_keys,
+        'body_request_id_key_absent': not body_request_id_key_present,
         'credential_headers_absent': credential_headers_absent,
         'headers_safe_subset': headers_safe_subset,
         'body_shape_match': body.get('object') == 'chat.completion' and body.get('model') == metadata.get('model') and isinstance(body.get('choices'), list) and len(body.get('choices')) == 1 and isinstance(body.get('usage'), dict),
@@ -219,6 +223,9 @@ def check_capture(root, cid, pins, problems):
             'base_url_host': metadata.get('base_url_host'),
             'response_id_present': isinstance(metadata.get('llm_response_id'), str) and bool(metadata.get('llm_response_id')),
             'request_id_present': metadata.get('llm_request_id') is not None,
+            'body_request_id_key_present': body_request_id_key_present,
+            'body_id_is_response_id': isinstance(metadata.get('llm_response_id'), str) and isinstance(body.get('id'), str) and metadata.get('llm_response_id') == body.get('id'),
+            'body_top_level_keys': body_keys,
             'compatibility_dropped': metadata.get('compatibility_dropped'),
             'response_body_sha256': sha_bytes(body_raw),
             'response_body_bytes': len(body_raw),
@@ -241,6 +248,8 @@ def compute(repo):
         'raw_response_bytes_vendored_all': all(x['facts']['response_body_bytes'] > 0 for x in captures.values()),
         'response_id_present_all': all(x['facts']['response_id_present'] for x in captures.values()),
         'request_id_absent_all': not any(x['facts']['request_id_present'] for x in captures.values()),
+        'body_request_id_key_absent_all': not any(x['facts']['body_request_id_key_present'] for x in captures.values()),
+        'body_id_is_response_id_all': all(x['facts']['body_id_is_response_id'] for x in captures.values()),
         'metadata_body_digest_consistent_all': all(x['consistency']['body_digest_match'] for x in captures.values()),
         'response_id_matches_body_all': all(x['consistency']['response_id_matches_body'] for x in captures.values()),
         'model_and_endpoint_match_all': all(x['consistency']['endpoint_model_match'] for x in captures.values()),
@@ -259,12 +268,19 @@ def compute(repo):
             'prompt_round2_http200': 'never_recorded_unrecoverable_producer_reported',
         },
         'request_id_reading': 'unresolved_provider_or_capture',
+        'request_id_body_channel': {
+            'established': 'for these three vendored HTTP 200 response bodies, no top-level request_id/x-request-id/requestId key is present and the top-level id field is the captured response_id',
+            'body_top_level_keys': [captures[cid]['facts']['body_top_level_keys'] for cid in CAPTURE_ORDER],
+            'request_id_key_present': [captures[cid]['facts']['body_request_id_key_present'] for cid in CAPTURE_ORDER],
+            'id_is_response_id': [captures[cid]['facts']['body_id_is_response_id'] for cid in CAPTURE_ORDER],
+            'not_established': 'universal provider behavior, header-channel emission, SDK exposure behavior, capture-path behavior in audit calls, and per-audit-call wire completeness remain unresolved',
+        },
         'not_established': {
             'historical_lane_c_round4_bytes': 'the historical round4 preflight response bytes were never recorded and cannot be recovered',
             'historical_prompt_round2_bytes': 'the historical prompt-round2 preflight response bytes were never recorded and cannot be recovered',
             'network_authenticity': 'these vendored bytes do not cryptographically prove the producer actually received them from OpenRouter',
             'audit_call_wire_completeness': 'preflight probes use a different client/request shape and are not per-audit-call wire evidence',
-            'request_id_cause': 'the vendored captures do not establish whether request_id absence is provider non-emission, SDK exposure behavior, or capture-path limitation',
+            'request_id_cause': 'response-body top-level key absence is established only for the three vendored captures; universal provider behavior, header-channel emission, SDK exposure behavior, capture-path limitation, and per-audit-call wire behavior remain unresolved',
             'provider_determinism': 'temperature 0 and repeated response-id presence are not provider determinism evidence',
             'correctness_or_acceptance': 'preflight bytes are never correctness, extraction quality, adequacy, semantic-equivalence, approval, or production-acceptance evidence',
         },

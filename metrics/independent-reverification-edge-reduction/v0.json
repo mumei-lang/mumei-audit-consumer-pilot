@@ -181,14 +181,33 @@
         "pin_match": true,
         "pinlist_match": true,
         "sha256": "974194a4844daee103f1eb9c501cd130978252ca65ea74742abd314142b8563a"
+      },
+      "valid-openrouter-key-2026-12-11/metadata.json": {
+        "bytes": 2325,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "f70dad585427928b233824d99b1c5422e2c2fe9c2ac72fad8e34c5c89393dd61"
+      },
+      "valid-openrouter-key-2026-12-11/request-body.json": {
+        "bytes": 111,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "62ba8b66f943565f6c25c0a027b1da60bb835b4c7e023e988489b0eebc7199e2"
+      },
+      "valid-openrouter-key-2026-12-11/response-body.bin": {
+        "bytes": 3540,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "1f95719b281c2c026b7915443ec7c1d8b6f6d3c8bc489acb7a849b2497ba4c3c"
       }
     },
     "credential_like_headers_omitted": true,
     "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+    "failed_probe_http_status": 401,
     "forward_capture": {
       "artifact": "metrics/openrouter-preflight-forward-capture/v0.json",
       "boundary": "byte pinning and internal consistency validation only; producer chain-of-custody remains a boundary, and no historical missing byte is recovered",
-      "bytes": 8523,
+      "bytes": 10998,
       "capture_count": 3,
       "capture_order": [
         "lane-c-round5-2026-12-10",
@@ -198,6 +217,7 @@
       "checks": {
         "aggregate_consistency": true,
         "all_status_200": true,
+        "body_channel_partial_resolution": true,
         "capture_count_three": true,
         "capture_order_match": true,
         "historical_boundaries_preserved": true,
@@ -223,10 +243,59 @@
         "historical_prompt_round2_bytes": "the historical prompt-round2 preflight response bytes were never recorded and cannot be recovered",
         "network_authenticity": "these vendored bytes do not cryptographically prove the producer actually received them from OpenRouter",
         "provider_determinism": "temperature 0 and repeated response-id presence are not provider determinism evidence",
-        "request_id_cause": "the vendored captures do not establish whether request_id absence is provider non-emission, SDK exposure behavior, or capture-path limitation"
+        "request_id_cause": "response-body top-level key absence is established only for the three vendored captures; universal provider behavior, header-channel emission, SDK exposure behavior, capture-path limitation, and per-audit-call wire behavior remain unresolved"
       },
       "pinlist_bytes": 770,
       "pinlist_sha256": "ce01a9c74db40c1e9c206f01da4256a85782c4e24edec24bb87c30f531528e77",
+      "request_id_body_channel": {
+        "body_top_level_keys": [
+          [
+            "choices",
+            "created",
+            "id",
+            "model",
+            "object",
+            "provider",
+            "service_tier",
+            "system_fingerprint",
+            "usage"
+          ],
+          [
+            "choices",
+            "created",
+            "id",
+            "model",
+            "object",
+            "provider",
+            "service_tier",
+            "system_fingerprint",
+            "usage"
+          ],
+          [
+            "choices",
+            "created",
+            "id",
+            "model",
+            "object",
+            "provider",
+            "service_tier",
+            "system_fingerprint",
+            "usage"
+          ]
+        ],
+        "established": "for these three vendored HTTP 200 response bodies, no top-level request_id/x-request-id/requestId key is present and the top-level id field is the captured response_id",
+        "id_is_response_id": [
+          true,
+          true,
+          true
+        ],
+        "not_established": "universal provider behavior, header-channel emission, SDK exposure behavior, capture-path behavior in audit calls, and per-audit-call wire completeness remain unresolved",
+        "request_id_key_present": [
+          false,
+          false,
+          false
+        ]
+      },
       "request_id_present": [
         false,
         false,
@@ -238,9 +307,89 @@
         true,
         true
       ],
-      "sha256": "c1c23ab5231f83e3e512e7d891a943ddffd6fae86870c578e8b51ede4b3c5555"
+      "sha256": "d6b283a8816ec7f040941f70395b89c5e87ee58846c024316580354f8016fb2b"
     },
-    "fresh_probe_http200_established": false,
+    "fresh_probe": {
+      "artifact_pins": {
+        "valid-openrouter-key-2026-12-11/metadata.json": {
+          "bytes": 2325,
+          "pin_match": true,
+          "pinlist_match": true,
+          "sha256": "f70dad585427928b233824d99b1c5422e2c2fe9c2ac72fad8e34c5c89393dd61"
+        },
+        "valid-openrouter-key-2026-12-11/request-body.json": {
+          "bytes": 111,
+          "pin_match": true,
+          "pinlist_match": true,
+          "sha256": "62ba8b66f943565f6c25c0a027b1da60bb835b4c7e023e988489b0eebc7199e2"
+        },
+        "valid-openrouter-key-2026-12-11/response-body.bin": {
+          "bytes": 3540,
+          "pin_match": true,
+          "pinlist_match": true,
+          "sha256": "1f95719b281c2c026b7915443ec7c1d8b6f6d3c8bc489acb7a849b2497ba4c3c"
+        }
+      },
+      "body_request_id_key_present": false,
+      "body_top_level_keys": [
+        "choices",
+        "created",
+        "id",
+        "model",
+        "object",
+        "provider",
+        "service_tier",
+        "system_fingerprint",
+        "usage"
+      ],
+      "capture_id": "valid-openrouter-key-2026-12-11",
+      "captured_noncredential_header_names": [
+        "access-control-allow-origin",
+        "access-control-expose-headers",
+        "alt-svc",
+        "cf-ray",
+        "connection",
+        "content-type",
+        "date",
+        "permissions-policy",
+        "referrer-policy",
+        "server",
+        "server-timing",
+        "strict-transport-security",
+        "transfer-encoding",
+        "x-content-type-options",
+        "x-generation-id",
+        "x-openrouter-release"
+      ],
+      "checks": {
+        "body_shape_match": true,
+        "boundary_match": true,
+        "credential_like_headers_omitted": true,
+        "endpoint_method_model_match": true,
+        "http_200_ok": true,
+        "key_env_shape_match": true,
+        "metadata_exact_keys": true,
+        "metadata_schema_match": true,
+        "request_body_digest_match": true,
+        "request_id_absent_from_body_keys": true,
+        "request_id_absent_from_captured_headers": true,
+        "request_id_expose_token_not_misread_as_emission": true,
+        "response_body_digest_match": true,
+        "x_generation_id_matches_body_id": true
+      },
+      "credential_like_headers_omitted": true,
+      "established": "one fresh consumer-controlled direct-HTTP OpenRouter probe returned HTTP 200; neither the response-body top-level keys nor the captured non-credential response headers contain an emitted request-id/x-request-id header; request-id appears only as an Access-Control-Expose-Headers token",
+      "expose_headers_request_id_token_present": true,
+      "http_reason": "OK",
+      "http_status": 200,
+      "not_established": "single direct-HTTP probe with the pinned consumer request shape only; universal provider behavior, exact producer-preflight request-shape reproduction, audit SDK exposure behavior, per-audit-call wire completeness, historical preflights, and cryptographic network authenticity remain unresolved",
+      "request_id_header_present": false,
+      "response_body_bytes": 3540,
+      "response_body_sha256": "1f95719b281c2c026b7915443ec7c1d8b6f6d3c8bc489acb7a849b2497ba4c3c",
+      "x_generation_id_matches_body_id": true
+    },
+    "fresh_probe_http200_established": true,
+    "fresh_probe_http_status": 200,
     "historical_lane_c_round4_http200": "producer_reported_not_independently_byte_established",
     "historical_prompt_round2_http200": "producer_reported_not_independently_byte_established",
     "http_status": 401,
@@ -642,10 +791,9 @@
   "remaining_not_established": [
     "historical Lane C round4 preflight HTTP 200 response bytes",
     "historical prompt round2 preflight HTTP 200 response bytes",
-    "current fresh consumer-controlled OpenRouter HTTP 200 probe (captured probe returned HTTP 401 API key expired)",
     "network authenticity / producer chain-of-custody for vendored forward preflight bytes",
     "per-audit-call wire completeness for audit LLM interactions",
-    "request_id absence cause (provider non-emission, SDK exposure behavior, or capture-path limitation)",
+    "request_id absence cause in the audit SDK/capture path (one fresh direct-HTTP probe observed no request ID in response-body top-level keys or captured non-credential headers; audit SDK behavior and per-audit-call wire completeness unresolved)",
     "original prompt-round2 antecedent-vacuity mutation output bytes and producer table derivation",
     "producer-reported evidence-surviving baseline 0.67/71 as a byte-derived metric",
     "original iteration2 executor byte authenticity",

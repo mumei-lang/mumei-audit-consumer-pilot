@@ -234,6 +234,7 @@ on:
       - evidence/openrouter-preflight-forward-capture/**
       - metrics/openrouter-preflight-forward-capture/**
       - docs/analysis/2026-12-11-openrouter-preflight-forward-capture-final-state.md
+      - docs/analysis/2026-12-11-openrouter-request-id-fresh-probe-partial-resolution.md
       - scripts/consumer_mutation_operators.py
       - scripts/build_consumer_mutation_operators.py
       - scripts/validate_consumer_mutation_operators.py

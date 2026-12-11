@@ -1,0 +1,83 @@
+{
+  "boundary": "new raw-response-body capture only; credential-like headers are omitted; not evidence about historical preflights whose response bytes were never recorded",
+  "captured_at": "2026-12-11T00:32:33.583136Z",
+  "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+  "http_reason": "OK",
+  "http_status": 200,
+  "key_env": "OPENROUTER_API_KEY",
+  "key_present": true,
+  "method": "POST",
+  "model": "openai/gpt-6-luna",
+  "request_body_bytes": 111,
+  "request_body_sha256": "62ba8b66f943565f6c25c0a027b1da60bb835b4c7e023e988489b0eebc7199e2",
+  "response_body_bytes": 3540,
+  "response_body_sha256": "1f95719b281c2c026b7915443ec7c1d8b6f6d3c8bc489acb7a849b2497ba4c3c",
+  "response_headers": [
+    [
+      "Date",
+      "Fri, 11 Dec 2026 00:32:33 GMT"
+    ],
+    [
+      "Content-Type",
+      "application/json"
+    ],
+    [
+      "Transfer-Encoding",
+      "chunked"
+    ],
+    [
+      "Connection",
+      "close"
+    ],
+    [
+      "Server-Timing",
+      "cfEdge;dur=2,cfOrigin;dur=0,cfWorker;dur=1688"
+    ],
+    [
+      "Access-Control-Allow-Origin",
+      "*"
+    ],
+    [
+      "X-Generation-Id",
+      "gen-1796949152-Rb1dNn9miGqkk4fPRQXV"
+    ],
+    [
+      "access-control-expose-headers",
+      "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray"
+    ],
+    [
+      "x-openrouter-release",
+      "api;f45f2b6f-7e68-450a-ae0d-2b00be13109f"
+    ],
+    [
+      "Permissions-Policy",
+      "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")"
+    ],
+    [
+      "Referrer-Policy",
+      "no-referrer, strict-origin-when-cross-origin"
+    ],
+    [
+      "X-Content-Type-Options",
+      "nosniff"
+    ],
+    [
+      "Strict-Transport-Security",
+      "max-age=63072000; includeSubDomains"
+    ],
+    [
+      "Server",
+      "cloudflare"
+    ],
+    [
+      "CF-RAY",
+      "a68064874a22abbf-PDX"
+    ],
+    [
+      "alt-svc",
+      "h3=\":443\"; ma=86400"
+    ]
+  ],
+  "schema": "mumei-audit-consumer-pilot.openrouter-preflight-capture/v0",
+  "temperature": 0
+}

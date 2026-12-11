@@ -55,7 +55,17 @@ PREFLIGHT_PINS = {
     'org-key-2026-12-10/metadata.json': ('57e49e600e0b507b7ec777218cc3cd42862a9a2f8bdcdfa2cb198f35e1643e9b', 2334),
     'org-key-2026-12-10/request-body.json': ('62ba8b66f943565f6c25c0a027b1da60bb835b4c7e023e988489b0eebc7199e2', 111),
     'org-key-2026-12-10/response-body.bin': ('974194a4844daee103f1eb9c501cd130978252ca65ea74742abd314142b8563a', 167),
+    'valid-openrouter-key-2026-12-11/metadata.json': ('f70dad585427928b233824d99b1c5422e2c2fe9c2ac72fad8e34c5c89393dd61', 2325),
+    'valid-openrouter-key-2026-12-11/request-body.json': ('62ba8b66f943565f6c25c0a027b1da60bb835b4c7e023e988489b0eebc7199e2', 111),
+    'valid-openrouter-key-2026-12-11/response-body.bin': ('1f95719b281c2c026b7915443ec7c1d8b6f6d3c8bc489acb7a849b2497ba4c3c', 3540),
 }
+PREFLIGHT_METADATA_KEYS = {
+    'schema', 'captured_at', 'endpoint', 'method', 'model', 'temperature', 'key_env', 'key_present',
+    'request_body_sha256', 'request_body_bytes', 'http_status', 'http_reason', 'response_headers',
+    'response_body_sha256', 'response_body_bytes', 'boundary',
+}
+PREFLIGHT_SENSITIVE_HEADERS = {'authorization', 'proxy-authorization', 'set-cookie', 'cookie', 'payment-receipt', 'payment-response', 'x-api-key'}
+PREFLIGHT_REQUEST_ID_HEADERS = {'request-id', 'x-request-id'}
 REPORTED_VACUITY = {
     1: {'A': [2, 18], 'B': [3, 13]},
     2: {'A': [4, 17], 'B': [2, 9]},
@@ -73,7 +83,10 @@ def strict_bytes(raw):
                 raise ValueError('duplicate key')
             out[key] = value
         return out
-    return json.loads(raw.decode(), object_pairs_hook=hook)
+    def constant(value):
+        raise ValueError('non-finite constant ' + value)
+
+    return json.loads(raw.decode('utf-8'), object_pairs_hook=hook, parse_constant=constant)
 
 
 def strict(path):
@@ -252,6 +265,35 @@ def compute(repo):
     metadata = strict(pre_root / 'org-key-2026-12-10/metadata.json')
     body = (pre_root / 'org-key-2026-12-10/response-body.bin').read_bytes()
     body_json = strict_bytes(body)
+    fresh_metadata = strict(pre_root / 'valid-openrouter-key-2026-12-11/metadata.json')
+    fresh_body = (pre_root / 'valid-openrouter-key-2026-12-11/response-body.bin').read_bytes()
+    fresh_body_json = strict_bytes(fresh_body)
+    fresh_request_body = (pre_root / 'valid-openrouter-key-2026-12-11/request-body.json').read_bytes()
+    fresh_header_map = {str(k).lower(): v for k, v in fresh_metadata.get('response_headers', [])}
+    fresh_header_names = set(fresh_header_map)
+    fresh_exposed_header_tokens = {x.strip().lower() for x in str(fresh_header_map.get('access-control-expose-headers', '')).split(',')}
+    fresh_body_keys = sorted(fresh_body_json)
+    fresh_body_request_id_key_present = any(str(key).lower() in forward_preflight.REQUEST_ID_BODY_KEYS for key in fresh_body_json)
+    fresh_request_id_header_present = bool(fresh_header_names & PREFLIGHT_REQUEST_ID_HEADERS)
+    fresh_credential_headers_omitted = not (fresh_header_names & PREFLIGHT_SENSITIVE_HEADERS)
+    fresh_checks = {
+        'metadata_schema_match': fresh_metadata.get('schema') == 'mumei-audit-consumer-pilot.openrouter-preflight-capture/v0',
+        'metadata_exact_keys': set(fresh_metadata) == PREFLIGHT_METADATA_KEYS,
+        'http_200_ok': fresh_metadata.get('http_status') == 200 and fresh_metadata.get('http_reason') == 'OK',
+        'endpoint_method_model_match': fresh_metadata.get('endpoint') == 'https://openrouter.ai/api/v1/chat/completions' and fresh_metadata.get('method') == 'POST' and fresh_metadata.get('model') == 'openai/gpt-6-luna' and fresh_metadata.get('temperature') == 0,
+        'key_env_shape_match': fresh_metadata.get('key_env') == 'OPENROUTER_API_KEY' and fresh_metadata.get('key_present') is True,
+        'request_body_digest_match': fresh_metadata.get('request_body_sha256') == sha_bytes(fresh_request_body) and fresh_metadata.get('request_body_bytes') == len(fresh_request_body),
+        'response_body_digest_match': fresh_metadata.get('response_body_sha256') == sha_bytes(fresh_body) and fresh_metadata.get('response_body_bytes') == len(fresh_body),
+        'body_shape_match': fresh_body_json.get('object') == 'chat.completion' and fresh_body_json.get('model') == 'openai/gpt-6-luna' and isinstance(fresh_body_json.get('choices'), list) and len(fresh_body_json.get('choices')) == 1,
+        'x_generation_id_matches_body_id': isinstance(fresh_header_map.get('x-generation-id'), str) and isinstance(fresh_body_json.get('id'), str) and fresh_header_map.get('x-generation-id') == fresh_body_json.get('id'),
+        'request_id_absent_from_body_keys': not fresh_body_request_id_key_present,
+        'request_id_absent_from_captured_headers': not fresh_request_id_header_present,
+        'request_id_expose_token_not_misread_as_emission': 'request-id' in fresh_exposed_header_tokens and not fresh_request_id_header_present,
+        'credential_like_headers_omitted': fresh_credential_headers_omitted,
+        'boundary_match': fresh_metadata.get('boundary') == 'new raw-response-body capture only; credential-like headers are omitted; not evidence about historical preflights whose response bytes were never recorded',
+    }
+    if not all(fresh_checks.values()):
+        problems.append('openrouter-preflight: fresh valid-key capture content mismatch')
     preflight = {
         'artifact_pins': pre_pins,
         'http_status': metadata.get('http_status'),
@@ -261,7 +303,27 @@ def compute(repo):
         'response_body_sha256': sha_bytes(body),
         'response_body_error': body_json.get('error', {}).get('message'),
         'raw_response_body_established_for_new_probe': True,
-        'fresh_probe_http200_established': metadata.get('http_status') == 200,
+        'fresh_probe_http200_established': fresh_metadata.get('http_status') == 200,
+        'failed_probe_http_status': metadata.get('http_status'),
+        'fresh_probe_http_status': fresh_metadata.get('http_status'),
+        'fresh_probe': {
+            'capture_id': 'valid-openrouter-key-2026-12-11',
+            'artifact_pins': {rel: pre_pins[rel] for rel in PREFLIGHT_PINS if rel.startswith('valid-openrouter-key-2026-12-11/')},
+            'http_status': fresh_metadata.get('http_status'),
+            'http_reason': fresh_metadata.get('http_reason'),
+            'response_body_sha256': sha_bytes(fresh_body),
+            'response_body_bytes': len(fresh_body),
+            'body_top_level_keys': fresh_body_keys,
+            'body_request_id_key_present': fresh_body_request_id_key_present,
+            'captured_noncredential_header_names': sorted(fresh_header_names),
+            'request_id_header_present': fresh_request_id_header_present,
+            'expose_headers_request_id_token_present': 'request-id' in fresh_exposed_header_tokens,
+            'x_generation_id_matches_body_id': fresh_checks['x_generation_id_matches_body_id'],
+            'credential_like_headers_omitted': fresh_credential_headers_omitted,
+            'checks': fresh_checks,
+            'established': 'one fresh consumer-controlled direct-HTTP OpenRouter probe returned HTTP 200; neither the response-body top-level keys nor the captured non-credential response headers contain an emitted request-id/x-request-id header; request-id appears only as an Access-Control-Expose-Headers token',
+            'not_established': 'single direct-HTTP probe with the pinned consumer request shape only; universal provider behavior, exact producer-preflight request-shape reproduction, audit SDK exposure behavior, per-audit-call wire completeness, historical preflights, and cryptographic network authenticity remain unresolved',
+        },
         'historical_lane_c_round4_http200': 'producer_reported_not_independently_byte_established',
         'historical_prompt_round2_http200': 'producer_reported_not_independently_byte_established',
         'credential_like_headers_omitted': not any(k.lower() in {'set-cookie', 'authorization', 'proxy-authorization', 'cookie', 'payment-receipt', 'payment-response', 'x-api-key'} for k, _v in metadata.get('response_headers', [])),
@@ -275,7 +337,7 @@ def compute(repo):
     forward_pinlist = repo / 'evidence/openrouter-preflight-forward-capture/CONSUMER_PINLIST.sha256'
     forward_checks = {
         'validator_verified': forward_validation.get('outcome') == 'verified' and forward_validation.get('problems') == [],
-        'metric_pin_match': (sha_file(forward_metric_path), len(forward_metric_path.read_bytes())) == ('c1c23ab5231f83e3e512e7d891a943ddffd6fae86870c578e8b51ede4b3c5555', 8523),
+        'metric_pin_match': (sha_file(forward_metric_path), len(forward_metric_path.read_bytes())) == ('d6b283a8816ec7f040941f70395b89c5e87ee58846c024316580354f8016fb2b', 10998),
         'pinlist_pin_match': (sha_file(forward_pinlist), len(forward_pinlist.read_bytes())) == ('ce01a9c74db40c1e9c206f01da4256a85782c4e24edec24bb87c30f531528e77', 770),
         'capture_order_match': forward_metric.get('capture_order') == ['lane-c-round5-2026-12-10', 'prompt-round3-2026-12-10', 'lane-c-provenance-live-2026-12-11'],
         'capture_count_three': forward_metric.get('capture_count') == 3,
@@ -286,6 +348,7 @@ def compute(repo):
             'prompt_round2_http200': 'never_recorded_unrecoverable_producer_reported',
         },
         'request_id_unresolved': forward_metric.get('request_id_reading') == 'unresolved_provider_or_capture',
+        'body_channel_partial_resolution': forward_metric.get('request_id_body_channel', {}).get('request_id_key_present') == [False, False, False] and forward_metric.get('request_id_body_channel', {}).get('id_is_response_id') == [True, True, True],
     }
     if not all(forward_checks.values()):
         problems.append('openrouter-preflight: forward capture integration mismatch')
@@ -304,6 +367,7 @@ def compute(repo):
         'established': forward_metric['established'],
         'historical_preflights': forward_metric['historical_preflights'],
         'request_id_reading': forward_metric['request_id_reading'],
+        'request_id_body_channel': forward_metric['request_id_body_channel'],
         'not_established': forward_metric['not_established'],
         'boundary': forward_metric['boundary'],
     }
@@ -386,10 +450,9 @@ def compute(repo):
         'remaining_not_established': [
             'historical Lane C round4 preflight HTTP 200 response bytes',
             'historical prompt round2 preflight HTTP 200 response bytes',
-            'current fresh consumer-controlled OpenRouter HTTP 200 probe (captured probe returned HTTP 401 API key expired)',
             'network authenticity / producer chain-of-custody for vendored forward preflight bytes',
             'per-audit-call wire completeness for audit LLM interactions',
-            'request_id absence cause (provider non-emission, SDK exposure behavior, or capture-path limitation)',
+            'request_id absence cause in the audit SDK/capture path (one fresh direct-HTTP probe observed no request ID in response-body top-level keys or captured non-credential headers; audit SDK behavior and per-audit-call wire completeness unresolved)',
             'original prompt-round2 antecedent-vacuity mutation output bytes and producer table derivation',
             'producer-reported evidence-surviving baseline 0.67/71 as a byte-derived metric',
             'original iteration2 executor byte authenticity',
@@ -421,6 +484,7 @@ def validate(repo, artifact):
             'exact_rows': [expected['exact_environment_replay']['total_verified'], expected['exact_environment_replay']['total_rows']],
             'vacuity_totals': expected['prompt_round2_antecedent_vacuity']['totals'],
             'preflight_status': expected['openrouter_preflight']['http_status'],
+            'fresh_preflight_status': expected['openrouter_preflight']['fresh_probe_http_status'],
             'baseline_raw_fa': [row['raw_false_acceptance_count'] for row in expected['domain_lint_baseline']['rounds']],
         },
         'boundary': expected['boundary'],

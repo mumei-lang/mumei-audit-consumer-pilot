@@ -1,5 +1,7 @@
 {
   "aggregate": {
+    "body_id_is_response_id_all": true,
+    "body_request_id_key_absent_all": true,
     "compatibility_dropped_empty_all": true,
     "credential_like_headers_absent_all": true,
     "metadata_body_digest_consistent_all": true,
@@ -37,6 +39,7 @@
       "consistency": {
         "attempts_positive": true,
         "body_digest_match": true,
+        "body_request_id_key_absent": true,
         "body_shape_match": true,
         "compatibility_dropped_empty": true,
         "created_integer": true,
@@ -54,6 +57,19 @@
       },
       "facts": {
         "base_url_host": "openrouter.ai",
+        "body_id_is_response_id": true,
+        "body_request_id_key_present": false,
+        "body_top_level_keys": [
+          "choices",
+          "created",
+          "id",
+          "model",
+          "object",
+          "provider",
+          "service_tier",
+          "system_fingerprint",
+          "usage"
+        ],
         "compatibility_dropped": [],
         "model": "openai/gpt-6-luna",
         "ok": true,
@@ -90,6 +106,7 @@
       "consistency": {
         "attempts_positive": true,
         "body_digest_match": true,
+        "body_request_id_key_absent": true,
         "body_shape_match": true,
         "compatibility_dropped_empty": true,
         "created_integer": true,
@@ -107,6 +124,19 @@
       },
       "facts": {
         "base_url_host": "openrouter.ai",
+        "body_id_is_response_id": true,
+        "body_request_id_key_present": false,
+        "body_top_level_keys": [
+          "choices",
+          "created",
+          "id",
+          "model",
+          "object",
+          "provider",
+          "service_tier",
+          "system_fingerprint",
+          "usage"
+        ],
         "compatibility_dropped": [],
         "model": "openai/gpt-6-luna",
         "ok": true,
@@ -143,6 +173,7 @@
       "consistency": {
         "attempts_positive": true,
         "body_digest_match": true,
+        "body_request_id_key_absent": true,
         "body_shape_match": true,
         "compatibility_dropped_empty": true,
         "created_integer": true,
@@ -160,6 +191,19 @@
       },
       "facts": {
         "base_url_host": "openrouter.ai",
+        "body_id_is_response_id": true,
+        "body_request_id_key_present": false,
+        "body_top_level_keys": [
+          "choices",
+          "created",
+          "id",
+          "model",
+          "object",
+          "provider",
+          "service_tier",
+          "system_fingerprint",
+          "usage"
+        ],
         "compatibility_dropped": [],
         "model": "openai/gpt-6-luna",
         "ok": true,
@@ -191,7 +235,56 @@
     "historical_prompt_round2_bytes": "the historical prompt-round2 preflight response bytes were never recorded and cannot be recovered",
     "network_authenticity": "these vendored bytes do not cryptographically prove the producer actually received them from OpenRouter",
     "provider_determinism": "temperature 0 and repeated response-id presence are not provider determinism evidence",
-    "request_id_cause": "the vendored captures do not establish whether request_id absence is provider non-emission, SDK exposure behavior, or capture-path limitation"
+    "request_id_cause": "response-body top-level key absence is established only for the three vendored captures; universal provider behavior, header-channel emission, SDK exposure behavior, capture-path limitation, and per-audit-call wire behavior remain unresolved"
+  },
+  "request_id_body_channel": {
+    "body_top_level_keys": [
+      [
+        "choices",
+        "created",
+        "id",
+        "model",
+        "object",
+        "provider",
+        "service_tier",
+        "system_fingerprint",
+        "usage"
+      ],
+      [
+        "choices",
+        "created",
+        "id",
+        "model",
+        "object",
+        "provider",
+        "service_tier",
+        "system_fingerprint",
+        "usage"
+      ],
+      [
+        "choices",
+        "created",
+        "id",
+        "model",
+        "object",
+        "provider",
+        "service_tier",
+        "system_fingerprint",
+        "usage"
+      ]
+    ],
+    "established": "for these three vendored HTTP 200 response bodies, no top-level request_id/x-request-id/requestId key is present and the top-level id field is the captured response_id",
+    "id_is_response_id": [
+      true,
+      true,
+      true
+    ],
+    "not_established": "universal provider behavior, header-channel emission, SDK exposure behavior, capture-path behavior in audit calls, and per-audit-call wire completeness remain unresolved",
+    "request_id_key_present": [
+      false,
+      false,
+      false
+    ]
   },
   "request_id_reading": "unresolved_provider_or_capture",
   "schema": "mumei-audit-consumer-pilot.openrouter-preflight-forward-capture/v0",
