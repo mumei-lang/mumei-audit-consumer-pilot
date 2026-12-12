@@ -147,6 +147,113 @@ def strict_pin_path_problems(path, index=None):
     return []
 
 
+def consumer_pinlist_verify(pin_root, problems, *, gate_root=None, pinlist_path=None,
+                            pinlist_name="CONSUMER_PINLIST.sha256", exempt=frozenset(),
+                            fileset=True, label="consumer pinlist", verify=True):
+    """Generic CONSUMER_PINLIST.sha256/MANIFEST.sha256-format pinlist validation
+    and read closure. Format per line: ``<sha256> <byte_count> <relative path>``.
+
+    Composition of independent mechanisms, never a decision/lane-c special case:
+
+    1. whole-root symlink/non-regular pregate on ``gate_root`` — contamination
+       raises ValueError before ANY byte under the root is read (hard-stop
+       no-read; detection is never read-and-judge).
+    2. pinlist read closure: the pinlist file itself is closed via
+       pin_read_problems before its first byte read — a symlinked or
+       non-regular pinlist raises, never parses.
+    3. strict lexical validation of every entry path (strict POSIX relpath):
+       absolute/traversal/backslash/drive/dot/empty/non-normalized carriers
+       are fail-closed problems, never resolved.
+    4. duplicate entry detection — ambiguous registrations never silently
+       overwrite.
+    5. optional file-set closedness: pin set must equal the actual regular
+       file set (minus the pinlist itself and ``exempt`` names).
+    6. per-entry pin_read_problems before every controlled byte read, then
+       sha256/byte-count verification. Ordinary absence/drift degrades to
+       problems (legacy semantics); planted carriers are problems and the
+       bytes are never read.
+
+    ``pin_root`` is the containment root entry paths resolve against.
+    ``gate_root`` defaults to pin_root but may be wider when the pinlist lives
+    outside pin_root inside a larger evidence tree (e.g. producer/ subtree
+    with the pinlist at the tree root). ``pinlist_path`` defaults to
+    pin_root/pinlist_name and must live inside gate_root.
+
+    Returns dict mapping relpath -> (sha256_hex, byte_count). Raises
+    ValueError on contamination/unreadable-pinlist — callers' existing
+    exception handling surfaces that as not_established, matching the
+    hard-stop no-read contract.
+    """
+    import hashlib as _hl
+
+    pin_root = Path(pin_root)
+    gate_root = Path(gate_root) if gate_root is not None else pin_root
+    if pinlist_path is None:
+        pinlist_path = pin_root / pinlist_name
+    pinlist_path = Path(pinlist_path)
+
+    # mechanism 1: whole-root pregate — hard-stop before any byte read
+    gate_problems: list = []
+    if bundle_entry_gate(gate_root, f"{label} tree", gate_problems):
+        raise ValueError(f"{label} tree contamination — zero bytes read: " + "; ".join(gate_problems[:3]))
+
+    # mechanism 2: pinlist read closure relative to the pinlist's own parent
+    plp = pin_read_problems(pinlist_path.parent, pinlist_path.name)
+    if plp:
+        raise ValueError(f"{label} unreadable fail-closed: " + "; ".join(plp))
+    if not pinlist_path.is_file():
+        raise ValueError(f"{label} absent — pinned evidence boundary missing")
+
+    entries: dict = {}
+    for line in pinlist_path.read_text().splitlines():
+        if not line.strip():
+            continue
+        parts = line.split(maxsplit=2)
+        if len(parts) != 3:
+            problems.append(f"{label} malformed line — fail closed")
+            continue
+        h, b, rel = parts
+        # mechanism 3: strict lexical closure
+        if strict_relpath(rel) is None:
+            problems.append(f"{label} entry path is not a confined POSIX relative normalized path: {rel!r} — out-of-tree pins bind nothing")
+            continue
+        # mechanism 4: duplicate detection
+        if rel in entries:
+            problems.append(f"duplicate {label} entry {rel}")
+            continue
+        try:
+            entries[rel] = (h, int(b))
+        except ValueError:
+            problems.append(f"{label} malformed byte count {rel}")
+    # mechanism 5: file-set closedness
+    if fileset:
+        exempt_names = set(exempt) | {pinlist_path.name}
+        actual = {
+            str(p.relative_to(pin_root))
+            for p in pin_root.rglob("*")
+            if p.is_file() and p.name not in exempt_names
+        }
+        if set(entries) != actual:
+            problems.append(f"{label} file set mismatch")
+    # mechanism 6: per-entry read closure + digest verification — skipped when
+    # entries use producer-virtual paths the caller resolves itself (verify=False);
+    # lexical/duplicate/pinlist closures above always apply
+    if verify:
+        for rel, (h, b) in entries.items():
+            erp = pin_read_problems(pin_root, rel)
+            if erp:
+                problems.extend(erp)
+                continue
+            p = pin_root / rel
+            if not p.is_file():
+                problems.append(f"{label} mismatch {rel}")
+                continue
+            data = p.read_bytes()
+            if _hl.sha256(data).hexdigest() != h or len(data) != b:
+                problems.append(f"{label} mismatch {rel}")
+    return entries
+
+
 def empty_pin_rows(expected, include_blob=False):
     """Return fail-closed pin rows when evidence must not be read."""
     rows = {}

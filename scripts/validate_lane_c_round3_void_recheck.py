@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
-import argparse,hashlib,json
+import argparse
+import hashlib
+import json
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.lane-c-round3-void-recheck/v0';R=Path('evidence/lane-c-round3-void-recheck');P=R/'producer'
 def strict(p):
  def hook(xs):
@@ -17,24 +26,14 @@ def exact(a,b):
  if isinstance(a,list):return len(a)==len(b) and all(exact(x,y) for x,y in zip(a,b))
  return a==b
 def compute(repo):
- root=repo/R;prod=root/'producer';problems=[];pin={}
- for line in (root/'CONSUMER_PINLIST.sha256').read_text().splitlines():
-  h,b,rel=line.split(maxsplit=2)
-  if rel in pin:problems.append('duplicate consumer pinlist entry '+rel)
-  pin[rel]=(h,int(b))
- actual={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and p.name!='CONSUMER_PINLIST.sha256'}
- if set(pin)!=actual:problems.append('consumer pinlist file set mismatch')
- for rel,(h,b) in pin.items():
-  p=root/rel
-  if not p.is_file() or sha(p)!=h or len(p.read_bytes())!=b:problems.append('consumer pinlist mismatch '+rel)
- man=prod/'MANIFEST.sha256';manifest={}
- for line in man.read_text().splitlines():
-  h,b,rel=line.split(maxsplit=2);manifest[rel]=(h,int(b))
- mactual={str(p.relative_to(prod)) for p in prod.rglob('*') if p.is_file() and p.name!='MANIFEST.sha256'}
- if set(manifest)!=mactual:problems.append('producer manifest file set mismatch')
- for rel,(h,b) in manifest.items():
-  p=prod/rel
-  if sha(p)!=h or len(p.read_bytes())!=b:problems.append('producer manifest mismatch '+rel)
+ root=repo/R;prod=root/'producer';problems=[]
+ pin=ec.consumer_pinlist_verify(root,problems)
+ man=prod/'MANIFEST.sha256'
+ # nested binding: the producer/ subtree is its own containment root for
+ # manifest resolution — outer tree gate already covers it (symlink-free
+ # hard-stop), and manifest entry paths get strict lexical + per-entry
+ # closure against prod, never the outer root
+ manifest=ec.consumer_pinlist_verify(prod,problems,pinlist_path=man,pinlist_name='MANIFEST.sha256',label='producer manifest')
  run=strict(prod/'run.json');summary=strict(prod/'summary.json')
  table={}
  for spec in run['protocol']['specimens']:

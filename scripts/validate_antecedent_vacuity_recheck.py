@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
-import argparse,hashlib,json
+import argparse
+import hashlib
+import json
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.antecedent-vacuity-recheck/v0';R=Path('evidence/antecedent-vacuity-recheck')
 def strict(p):
  def hook(xs):
@@ -18,12 +27,7 @@ def exact(a,b):
  return a==b
 def compute(repo):
  root=repo/R;problems=[]
- pin={x.split(maxsplit=2)[2]:(x.split()[0],int(x.split()[1])) for x in (root/'CONSUMER_PINLIST.sha256').read_text().splitlines()}
- actual={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and p.name!='CONSUMER_PINLIST.sha256'}
- if set(pin)!=actual:problems.append('consumer pinlist file set mismatch')
- for rel,(h,b) in pin.items():
-  p=root/rel
-  if not p.is_file() or sha(p)!=h or len(p.read_bytes())!=b:problems.append('consumer pinlist mismatch '+rel)
+ ec.consumer_pinlist_verify(root,problems)
  expected_pins={'1':('c24a0396f2c20f09faa28d2a97f0ba2c947c1a5f43c3bd5fe39440d4f7acde32',23458),'2':('24e9b61aa3b6ca608755fbc5c6a6056e47ea9fb3a2846816a79838c7858ac8f7',32727),'3':('0e53436a1fd3c09dfb3861efed2e7e69602d67fac3de3135cefcec3c007c0231',29279),'4':('c5481d5420683505c1beb35ebd3727c243b9b71d0bb11979b216fa153521faad',27477),'5':('b42b53ecdc1fe5a52b51edba9b8e4601b883bf03c0c7dfb0101bb0982d1f1298',29904)}
  rounds={}
  for r in range(1,6):
