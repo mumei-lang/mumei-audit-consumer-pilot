@@ -9,6 +9,7 @@ import re
 import sys
 from pathlib import Path
 
+import evidence_containment
 import iteration2_producer_compatibility as producer_compat
 import recheck_iteration2_v2_evidence as base
 
@@ -107,7 +108,7 @@ def validate_evidence(e,problems):
             path=f"evidence.workspace_manifest[{i}]"
             if exact(x,{"path","sha256","byte_count"},path,problems):
                 p=x["path"]
-                if not isinstance(p,str) or not p or p.startswith("/") or "\\" in p or ".." in p.split("/") or p in seen: problems.append(f"{path}.path: invalid or duplicate")
+                if evidence_containment.strict_relpath(p) is None or p in seen: problems.append(f"{path}.path: invalid or duplicate")
                 seen.add(p)
                 if not issha(x["sha256"]): problems.append(f"{path}.sha256: malformed")
                 if not isinstance(x["byte_count"],int) or isinstance(x["byte_count"],bool) or x["byte_count"]<0: problems.append(f"{path}.byte_count: invalid")
@@ -202,7 +203,7 @@ def load_bundle(root):
         if set(e)!=want: problems.append(f"{path}: exact keys violation"); continue
         if role not in {"plan","report","measurement_manifest","invalidation_record","artifact"}: problems.append(f"{path}.role: unsupported"); continue
         rel=e.get("path")
-        if not isinstance(rel,str) or not rel or rel.startswith("/") or "\\" in rel or ".." in rel.split("/"): problems.append(f"{path}.path: unsafe"); continue
+        if evidence_containment.strict_relpath(rel) is None: problems.append(f"{path}.path: unsafe"); continue
         full=root/rel
         if not full.exists(): problems.append(f"{path}: bytes absent"); continue
         data=full.read_bytes()

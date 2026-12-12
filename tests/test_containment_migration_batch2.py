@@ -1,0 +1,248 @@
+"""Containment-migration regression tests for the iteration2 recheck batch.
+
+Covers recheck_iteration2_generation_evidence, recheck_iteration2_v2_evidence
+and recheck_iteration2_v2_evidence_v1 after migration onto canonical
+evidence_containment.strict_relpath: pin-controlled read paths carrying
+traversal/backslash/drive/dot/empty/non-normalized/NUL bytes must fail
+closed with structured problems, never read outside the bundle and never
+crash. Fixtures are built inside tmp_path fake bundle trees only — the
+repository evidence is never copied into or mutated.
+"""
+import hashlib
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+import evidence_containment  # noqa: E402
+import recheck_iteration2_generation_evidence as gen  # noqa: E402
+import recheck_iteration2_v2_evidence as v2  # noqa: E402
+import recheck_iteration2_v2_evidence_v1 as v1  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+GEN_SRC = ROOT / "evidence" / "iteration2-generation-synthetic"
+V2_SRC = ROOT / "evidence" / "iteration2-v2-synthetic"
+V1_SRC = ROOT / "evidence" / "iteration2-v2-full-protocol-synthetic"
+
+TRAVERSAL_CARRIERS = [
+    "../escape",
+    "a/../../escape",
+    "/absolute/path",
+    "c:/windows-drive",
+    "a\\backslash",
+    "..\\windows-traversal",
+    "~/tilde",
+    "./dot-prefixed",
+    "a/./dot-component",
+    "a//empty-component",
+    "a/b/../non-normalized",
+    "a\x00nul",
+    "",
+]
+
+
+def clone(tmp_path, src):
+    dst = tmp_path / "bundle"
+    shutil.copytree(src, dst)
+    return dst
+
+
+def load(bundle, rel):
+    return json.loads((bundle / rel).read_text())
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def repin_v2_style(bundle):
+    pin = load(bundle, "PINNED_SOURCE.json")
+    for e in pin["files"]:
+        e["sha256"] = sha((bundle / e["path"]).read_bytes())
+    (bundle / "PINNED_SOURCE.json").write_text(json.dumps(pin, indent=2, sort_keys=True) + "\n")
+
+
+def repin_v1_style(bundle):
+    pin = load(bundle, "PINNED_SOURCE.json")
+    for e in pin["files"]:
+        e["sha256"] = sha((bundle / e["path"]).read_bytes())
+    (bundle / "PINNED_SOURCE.json").write_text(json.dumps(pin, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
+
+
+def mutate_pin_path(bundle, rel_index, evil, repin):
+    """Point one pin entry's path at the carrier and duplicate the bytes there.
+
+    The carrier file is created inside the fake bundle when it is a valid
+    filesystem name, so only the containment validation can reject the entry —
+    a passing recheck would prove the bytes were read.
+    """
+    pin = load(bundle, "PINNED_SOURCE.json")
+    entry = pin["files"][rel_index]
+    original = entry["path"]
+    data = (bundle / original).read_bytes()
+    entry["path"] = evil
+    entry["sha256"] = sha(data)
+    if evil and "\x00" not in evil and not evil.startswith(("/", "~")) and "\\" not in evil and ":" not in evil:
+        target = bundle / evil
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        except (OSError, ValueError):
+            pass
+    (bundle / "PINNED_SOURCE.json").write_text(json.dumps(pin, indent=2, sort_keys=True) + "\n")
+    return entry
+
+
+# ---------------------------------------------------------------------------
+# valid-evidence positive controls (non-vacuity anchor)
+# ---------------------------------------------------------------------------
+
+
+def test_generation_valid_bundle_rechecks_clean(tmp_path):
+    result = gen.recheck(clone(tmp_path, GEN_SRC))
+    report = result[0] if isinstance(result, tuple) else result
+    assert not report.get("problems"), report.get("problems")
+
+
+def test_v2_valid_bundle_rechecks_clean(tmp_path):
+    result = v2.recheck(clone(tmp_path, V2_SRC))
+    report = result[0] if isinstance(result, tuple) else result
+    assert not report.get("problems"), report.get("problems")
+
+
+def test_v1_valid_bundle_rechecks_clean(tmp_path):
+    result = v1.recheck(clone(tmp_path, V1_SRC))
+    report = result[0] if isinstance(result, tuple) else result
+    assert not report.get("problems"), report.get("problems")
+
+
+# ---------------------------------------------------------------------------
+# pin-controlled read path mutation matrix
+# ---------------------------------------------------------------------------
+
+
+def _report_problems(result):
+    report = result[0] if isinstance(result, tuple) else result
+    return report.get("problems", [])
+
+
+@pytest.mark.parametrize("evil", TRAVERSAL_CARRIERS)
+def test_generation_pin_path_carriers_fail_closed(tmp_path, evil):
+    bundle = clone(tmp_path, GEN_SRC)
+    mutate_pin_path(bundle, 0, evil, repin_v2_style)
+    problems = _report_problems(gen.recheck(bundle))
+    assert any("unsafe" in p or "invalid" in p for p in problems), problems
+
+
+@pytest.mark.parametrize("evil", TRAVERSAL_CARRIERS)
+def test_v2_pin_path_carriers_fail_closed(tmp_path, evil):
+    bundle = clone(tmp_path, V2_SRC)
+    mutate_pin_path(bundle, 0, evil, repin_v2_style)
+    problems = _report_problems(v2.recheck(bundle))
+    assert any("unsafe" in p for p in problems), problems
+
+
+@pytest.mark.parametrize("evil", TRAVERSAL_CARRIERS)
+def test_v1_pin_path_carriers_fail_closed(tmp_path, evil):
+    bundle = clone(tmp_path, V1_SRC)
+    mutate_pin_path(bundle, 0, evil, repin_v1_style)
+    problems = _report_problems(v1.recheck(bundle))
+    assert any("unsafe" in p for p in problems), problems
+
+
+@pytest.mark.parametrize("evil", TRAVERSAL_CARRIERS)
+def test_generation_workspace_manifest_carriers_fail_closed(tmp_path, evil):
+    bundle = clone(tmp_path, GEN_SRC)
+    evidence = load(bundle, "generation_evidence.json")
+    evidence["workspace_manifest"][0]["path"] = evil
+    (bundle / "generation_evidence.json").write_text(
+        json.dumps(evidence, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    )
+    repin_v2_style(bundle)
+    problems = _report_problems(gen.recheck(bundle))
+    assert any("invalid" in p for p in problems), problems
+
+
+# ---------------------------------------------------------------------------
+# no-outside-read proof: a traversal pin entry must never read bytes outside
+# the bundle, even when a readable file exists at the escape target
+# ---------------------------------------------------------------------------
+
+
+def test_traversal_pin_never_reads_outside_bytes(tmp_path):
+    """Plant a victim file outside the fake bundle; a `../` pin entry pointing
+    at it must be rejected by containment — if validation weakened, the bytes
+    would hash-match and the entry would pass."""
+    bundle = clone(tmp_path, V2_SRC)
+    victim = tmp_path / "victim.json"
+    victim.write_bytes(b'{"outside": true}')
+    pin = load(bundle, "PINNED_SOURCE.json")
+    pin["files"][0]["path"] = "../victim.json"
+    pin["files"][0]["sha256"] = sha(victim.read_bytes())
+    (bundle / "PINNED_SOURCE.json").write_text(json.dumps(pin, indent=2, sort_keys=True) + "\n")
+    problems = _report_problems(v2.recheck(bundle))
+    assert any("unsafe" in p for p in problems), problems
+
+
+# ---------------------------------------------------------------------------
+# v1 empty-path crash hole regression
+# ---------------------------------------------------------------------------
+
+
+def test_v1_empty_path_no_longer_crashes(tmp_path):
+    """Pre-migration, an empty pin path passed the inline check ('' is not
+    absolute, has no '..' parts), resolved to the bundle directory itself,
+    and read_bytes on a directory crashed with IsADirectoryError. strict_relpath
+    rejects empty strings, so the failure is now structured."""
+    bundle = clone(tmp_path, V1_SRC)
+    pin = load(bundle, "PINNED_SOURCE.json")
+    pin["files"][0]["path"] = ""
+    (bundle / "PINNED_SOURCE.json").write_text(json.dumps(pin, indent=2, sort_keys=True) + "\n")
+    result = v1.recheck(bundle)  # must not raise
+    problems = _report_problems(result)
+    assert any("unsafe" in p for p in problems), problems
+
+
+def test_v1_empty_path_old_implementation_crashed(tmp_path):
+    """Non-vacuity proof of the pre-migration hole: the inline check accepted
+    the empty path and the read crashed."""
+    rel = ""
+    old_inline_accepts = isinstance(rel, str) and not rel.startswith("/") and "\\" not in rel and ".." not in Path(rel).parts
+    assert old_inline_accepts, "the old inline check really accepted the empty path"
+    assert evidence_containment.strict_relpath(rel) is None
+
+
+# ---------------------------------------------------------------------------
+# canonical wiring + old-vs-strict opposition
+# ---------------------------------------------------------------------------
+
+
+def test_batch2_recheckers_use_canonical_strict_relpath():
+    for script in (
+        "recheck_iteration2_generation_evidence.py",
+        "recheck_iteration2_v2_evidence.py",
+        "recheck_iteration2_v2_evidence_v1.py",
+    ):
+        source = (ROOT / "scripts" / script).read_text()
+        assert "evidence_containment" in source, script
+        assert "strict_relpath" in source, script
+        assert '".." in rel.split' not in source, script
+        assert '".." in Path(rel).parts' not in source, script
+
+
+@pytest.mark.parametrize(
+    "carrier",
+    ["c:/windows-drive", "~/tilde", "a//empty", "./dot", "a/./dot-component", ""],
+)
+def test_old_inline_accepted_strict_rejects(carrier):
+    """Non-vacuity: the pre-migration inline shapes really accepted these
+    carriers (they only rejected absolute/backslash/literal '..' segments),
+    while the canonical strict_relpath rejects every one."""
+    old_v2_inline = isinstance(carrier, str) and carrier and not carrier.startswith("/") and "\\" not in carrier and ".." not in Path(carrier).parts
+    old_gen_inline = isinstance(carrier, str) and bool(carrier) and not carrier.startswith("/") and "\\" not in carrier and ".." not in carrier.split("/")
+    assert old_v2_inline or old_gen_inline or carrier == "", f"expected old helper to accept {carrier!r}"
+    assert evidence_containment.strict_relpath(carrier) is None

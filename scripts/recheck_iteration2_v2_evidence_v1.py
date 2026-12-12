@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+import evidence_containment
 import iteration2_producer_compatibility as producer_compat
 import recheck_iteration2_v2_evidence as base
 
@@ -136,7 +137,7 @@ def load_bundle(bundle):
         if set(e)!=expected: problems.append(f"{p}: exact keys violation"); continue
         if not isinstance(role,str) or (role not in roles and role!="artifact"): problems.append(f"{p}.role: unsupported"); continue
         rel=e["path"]
-        if not isinstance(rel,str) or rel.startswith("/") or "\\" in rel or ".." in Path(rel).parts: problems.append(f"{p}.path: unsafe"); continue
+        if evidence_containment.strict_relpath(rel) is None: problems.append(f"{p}.path: unsafe"); continue
         full=bundle/rel
         if not full.exists(): problems.append(f"{p}: bytes missing"); continue
         data=full.read_bytes()

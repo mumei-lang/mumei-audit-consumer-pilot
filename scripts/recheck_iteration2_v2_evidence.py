@@ -16,6 +16,7 @@ import re
 import sys
 from pathlib import Path
 
+import evidence_containment
 import iteration2_producer_compatibility as producer_compat
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -908,7 +909,7 @@ def load_bundle(bundle: Path):
         rel = entry["path"]
         if role not in {"plan", "report", "artifact"}:
             problems.append(f"{path_label}.role: unsupported")
-        if not isinstance(rel, str) or not rel or rel.startswith("/") or "\\" in rel or ".." in Path(rel).parts:
+        if evidence_containment.strict_relpath(rel) is None:
             problems.append(f"{path_label}.path: unsafe")
             continue
         full = bundle / rel
