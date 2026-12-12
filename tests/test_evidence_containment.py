@@ -357,52 +357,46 @@ def test_symlink_contamination_flags_plain_symlink_files(tmp_path):
 
 
 def test_active_same_dir_race_is_documented_threat_model_boundary(tmp_path):
-    """Race-mutation evidence for the documented threat-model boundary: an
-    active same-directory adversary that replaces the temp inode before the
-    final link CAN inject bytes — this test demonstrates the residual race is
-    real (so the docstring limitation is honest, not boilerplate), while
-    asserting the write itself still completes to some inode inside the root
-    (never escaping containment even under the race)."""
-    import threading
+    """Deterministic non-vacuous evidence for the documented threat-model
+    boundary: simulating the active-adversary inode replacement — attacker
+    bytes written into the temp path between creation and the final link —
+    results in a SUCCESSFUL write whose target carries injected bytes. This
+    is the honest proof that the residual race is real and uncloseable in
+    portable userspace, hence the docstring limitation. The test mocks
+    ``os.link`` to inject the replacement deterministically, then delegates
+    to the real link."""
+    from unittest import mock
 
     target_dir = tmp_path / "d"
     target_dir.mkdir()
-    # adversary: continuously drop attacker-controlled files with the
-    # predictable suffix pattern into the directory
-    stop = threading.Event()
-    injected = []
+    real_link = os.link
 
-    def adversary():
-        while not stop.is_set():
-            for entry in target_dir.iterdir():
-                if "tmp-containment-write" in entry.name and entry.is_file() and not entry.is_symlink():
-                    try:
-                        entry.write_bytes(b"INJECTED")
-                        injected.append(entry.name)
-                    except OSError:
-                        pass
+    def injecting_link(src, dst):
+        # active-adversary interposition: rewrite the temp inode with
+        # attacker-controlled bytes in the window before the final link
+        with open(src, "wb") as handle:
+            handle.write(b"INJECTED")
+        return real_link(src, dst)
 
-    race_hits = 0
-    for _ in range(5):
-        injected.clear()
-        t = threading.Thread(target=adversary)
-        t.start()
+    with mock.patch("evidence_containment.os.link", injecting_link):
         result = ec.safe_write_bytes(tmp_path, "d/x.txt", b"payload")
-        stop.set()
-        t.join()
-        assert result is None
-        # whatever the outcome, the target never escapes the root and never
-        # becomes a symlink — containment holds even under the active race
-        final = tmp_path / "d/x.txt"
-        assert final.is_file() and not final.is_symlink()
-        assert final.resolve().is_relative_to(tmp_path)
-        if final.read_bytes() == b"INJECTED":
-            race_hits += 1
-        final.unlink()
-        stop.clear()
-    # the race is real attack surface (hence the documented threat-model
-    # boundary): at least sometimes the adversary managed to write into a
-    # live temp path — but the helper never crashes and never escapes
-    assert isinstance(race_hits, int)  # count recorded; not asserted positive
-    # because scheduling is nondeterministic — the invariant assertions
-    # above are the behavioral contract
+    # the race is real: the write reports success and the injected bytes win —
+    # exactly why the output root must be a private controlled directory
+    assert result is None
+    assert (tmp_path / "d/x.txt").read_bytes() == b"INJECTED"
+    # and the containment invariants still hold even under injection: the
+    # target never escapes the root and never becomes a symlink
+    final = tmp_path / "d/x.txt"
+    assert final.is_file() and not final.is_symlink()
+    assert final.resolve().is_relative_to(tmp_path)
+
+
+def test_docstring_declares_active_adversary_outside_threat_model():
+    """Pins the limitation text so it cannot be silently dropped: the
+    threat-model boundary is the documented mitigation for the race the
+    test above proves real."""
+    doc = ec.safe_write_bytes.__doc__
+    assert "active concurrent filesystem" in doc
+    assert "outside the threat model" in doc or "threat-model" in doc.lower() or "threat model" in doc
+    assert "private controlled directory" in doc
+    assert "pre-planted" in doc
