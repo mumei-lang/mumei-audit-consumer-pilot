@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
-import argparse,collections,hashlib,json,tarfile
+import argparse
+import collections
+import hashlib
+import json
+import tarfile
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.noise-byte-recompute/v0';R=Path('evidence/noise-byte-recompute')
 def strict_bytes(b):
  def hook(xs):
@@ -17,28 +28,20 @@ def exact(a,b):
  if isinstance(a,dict):return a.keys()==b.keys() and all(exact(a[k],b[k]) for k in a)
  if isinstance(a,list):return len(a)==len(b) and all(exact(x,y) for x,y in zip(a,b))
  return a==b
-def readtar(p):
+def readtar(p,problems):
  out={}
  with tarfile.open(p,'r:gz') as t:
-  for m in t:
+  for m in ec.safe_tar_members(t,problems):
    if m.isfile():out[m.name]=t.extractfile(m).read()
  return out
 def statusmap(x):
  return {r.get("source_file"):r.get("verification_status") for r in x.get("file_results",[]) if isinstance(r,dict)}
 def compute(repo):
- root=repo/R;problems=[];pin={}
- for line in (root/'CONSUMER_PINLIST.sha256').read_text().splitlines():
-  h,b,rel=line.split(maxsplit=2)
-  if rel in pin:problems.append('duplicate consumer pinlist entry '+rel)
-  pin[rel]=(h,int(b))
- actual={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and p.name!='CONSUMER_PINLIST.sha256'}
- if set(pin)!=actual:problems.append('consumer pinlist file set mismatch')
- for rel,(h,b) in pin.items():
-  p=root/rel
-  if not p.is_file() or sha(p.read_bytes())!=h or len(p.read_bytes())!=b:problems.append('consumer pinlist mismatch '+rel)
+ root=repo/R;problems=[]
+ ec.consumer_pinlist_verify(root,problems)
  outer=strict(root/'manifest.json');archives={};integrity={}
  for fn,x in outer['archives'].items():
-  raw=(root/fn).read_bytes();files=readtar(root/fn);archives[fn]=files
+  raw=(root/fn).read_bytes();files=readtar(root/fn,problems);archives[fn]=files
   integrity[fn]={'archive_sha256_match':sha(raw)==x['sha256'],'archive_bytes_match':len(raw)==x['bytes'],'internal_manifest_sha256_match':False,'internal_entries':0,'internal_mismatches':[]}
   mb=files[x['source_directory']+'/artifact-hashes.json'];integrity[fn]['internal_manifest_sha256_match']=sha(mb)==x['internal_manifest_sha256'] and len(mb)==x['internal_manifest_bytes']
   man=strict_bytes(mb);count=0

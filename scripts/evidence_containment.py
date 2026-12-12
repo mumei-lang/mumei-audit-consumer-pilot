@@ -147,6 +147,25 @@ def strict_pin_path_problems(path, index=None):
     return []
 
 
+def safe_tar_members(members, problems, label="tar archive"):
+    """Fail-closed lexical closure for in-memory tar consumption.
+
+    Archive member names are untrusted carriers consumed as lookup keys even
+    when extraction never touches the filesystem: absolute/traversal/
+    backslash/non-normalized members and duplicates are reported and skipped
+    before keying or extractfile. Yields only members that pass."""
+    seen: set = set()
+    for m in members:
+        if strict_relpath(m.name) is None:
+            problems.append(f"{label} member path is not a confined POSIX relative normalized path: {m.name!r}")
+            continue
+        if m.name in seen:
+            problems.append(f"duplicate {label} member {m.name}")
+            continue
+        seen.add(m.name)
+        yield m
+
+
 def consumer_pinlist_verify(pin_root, problems, *, gate_root=None, pinlist_path=None,
                             pinlist_name="CONSUMER_PINLIST.sha256", exempt=frozenset(),
                             fileset=True, label="consumer pinlist", verify=True):

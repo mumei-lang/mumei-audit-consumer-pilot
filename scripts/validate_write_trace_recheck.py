@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
-import argparse,gzip,hashlib,json,tarfile
+import argparse
+import gzip
+import hashlib
+import json
+import tarfile
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.write-trace-recheck/v0';R=Path('evidence/write-trace-recheck')
 def strict_bytes(b):
  def h(xs):
@@ -18,20 +29,12 @@ def exact(a,b):
  if isinstance(a,list):return len(a)==len(b) and all(exact(x,y) for x,y in zip(a,b))
  return a==b
 def compute(repo):
- root=repo/R;problems=[];pin={}
- for line in (root/'CONSUMER_PINLIST.sha256').read_text().splitlines():
-  h,b,rel=line.split(maxsplit=2)
-  if rel in pin:problems.append('duplicate consumer pinlist entry '+rel)
-  pin[rel]=(h,int(b))
- actual={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and p.name!='CONSUMER_PINLIST.sha256'}
- if set(pin)!=actual:problems.append('consumer pinlist file set mismatch')
- for rel,(h,b) in pin.items():
-  q=root/rel
-  if not q.is_file() or sha(q.read_bytes())!=h or len(q.read_bytes())!=b:problems.append('consumer pinlist mismatch '+rel)
+ root=repo/R;problems=[]
+ ec.consumer_pinlist_verify(root,problems)
  archive=(root/'write-trace-evidence.tar.gz').read_bytes();p1706=(root/'mumei-1706.patch').read_bytes();p1707=(root/'mumei-1707.patch').read_bytes();oracle=(root/'2026-12-06-machine-tv-store-write-trace-oracle.md').read_bytes();decision=(root/'2026-12-06-machine-tv-store-lift-decision-inputs.md').read_bytes()
  files={};names=[]
  with tarfile.open(root/'write-trace-evidence.tar.gz','r:gz') as t:
-  for m in t:
+  for m in ec.safe_tar_members(t,problems):
    if m.isfile():names.append(m.name);files[m.name]=t.extractfile(m).read()
  base='2026-12-06-write-trace/';man=strict_bytes(files[base+'manifest.json']);replay=strict_bytes(files[base+'store-write-trace-replay.json']);clippy=files[base+'clippy.log'];gz=files[base+'machine-tv.log.gz'];log=gzip.decompress(gz);text=log.decode(errors='replace')
  entries=man['artifacts'];by={x['artifact']:x for x in entries};rawok={}

@@ -1,6 +1,16 @@
 #!/usr/bin/env python3
-import argparse,hashlib,json,tarfile
+import argparse
+import hashlib
+import json
+import tarfile
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.type-constructor-recheck/v0';R=Path('evidence/type-constructor-recheck')
 def strict_bytes(b):
  def hook(xs):
@@ -20,19 +30,11 @@ def exact(a,b):
 def statusmap(x):return {r.get('source_file'):r.get('verification_status') for r in x.get('file_results',[]) if isinstance(r,dict)}
 def specgapcount(x):return sum(len(r.get('spec_extraction_gaps') or []) for r in x.get('file_results',[]) if isinstance(r,dict))
 def compute(repo):
- root=repo/R;problems=[];pin={}
- for line in (root/'CONSUMER_PINLIST.sha256').read_text().splitlines():
-  h,b,rel=line.split(maxsplit=2)
-  if rel in pin:problems.append('duplicate consumer pinlist entry '+rel)
-  pin[rel]=(h,int(b))
- actual={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and p.name not in {'CONSUMER_PINLIST.sha256','.gitattributes'}}
- if set(pin)!=actual:problems.append('consumer pinlist file set mismatch')
- for rel,(h,b) in pin.items():
-  q=root/rel
-  if not q.is_file() or sha(q.read_bytes())!=h or len(q.read_bytes())!=b:problems.append('consumer pinlist mismatch '+rel)
+ root=repo/R;problems=[]
+ ec.consumer_pinlist_verify(root,problems,exempt={'.gitattributes'})
  raw=(root/'type-constructor-remeasurement.tar.gz').read_bytes();files={}
  with tarfile.open(root/'type-constructor-remeasurement.tar.gz','r:gz') as t:
-  for m in t:
+  for m in ec.safe_tar_members(t,problems):
    if m.isfile():files[m.name]=t.extractfile(m).read()
  man=strict_bytes(files['remeasure10/artifact-hashes.json']);mism=[];count=0
  for lane,repos in man.items():
