@@ -412,6 +412,7 @@ jobs:
           tests/test_verify_mumei_release.py
           tests/test_validate_release_authenticity_report.py
           tests/test_consumer_mutation_operators.py
+          tests/test_consumer_mutation_operators_containment.py
           tests/test_noise_remeasurement_recheck.py
           tests/test_provider_fail_closed_recheck.py
           tests/test_type_constructor_recheck.py

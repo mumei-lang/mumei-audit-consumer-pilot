@@ -328,7 +328,9 @@ def test_validator_reports_unsafe_pinlist_path(tmp_path):
     pinlist = work / "evidence/consumer-mutation-operators/CONSUMER_PINLIST.sha256"
     pinlist.write_text("0" * 64 + " 1 ../outside.json\n")
     problems = validate.validate(work, artifact)["problems"]
-    assert any("corpus pinlist unsafe path" in problem for problem in problems)
+    # canonical closure message (strict-relpath refusal) — the unsafe carrier is
+    # still reported as a degradation problem, never silently accepted
+    assert any("not a confined POSIX relative normalized path" in problem or "corpus pinlist unsafe path" in problem for problem in problems)
 
 
 def test_corpus_pinlist_is_exact_sorted_regeneration():

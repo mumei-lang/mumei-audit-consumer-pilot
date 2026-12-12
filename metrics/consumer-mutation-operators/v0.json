@@ -5,8 +5,8 @@
     "operator enumeration completeness for the measured population is established only within the documented grammar and only because no case hit the finite cap"
   ],
   "implementation": {
-    "builder_bytes": 17883,
-    "builder_sha256": "75973c7a627357a0aeab3a31d9fae5310a6de154efe9de8c58c28d650d95129a",
+    "builder_bytes": 20405,
+    "builder_sha256": "253167421b083df8f690a2fd8aa72f9ce84fb25dc6e787ff0df3c752bc30753d",
     "module": "scripts/consumer_mutation_operators.py",
     "module_bytes": 15044,
     "module_sha256": "24bb84d001216bc242f5c5b6ed9caf4301bd4751833df48105275bafcdf21a95",
