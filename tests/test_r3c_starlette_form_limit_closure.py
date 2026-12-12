@@ -35,6 +35,13 @@ def validate(repo):
     return v.validate(repo, ROOT / ARTIFACT_REL)
 
 
+def _resolved(path):
+    try:
+        return str(Path(path).resolve())
+    except OSError:
+        return str(path)
+
+
 class ReadCounter:
     def __init__(self, monkeypatch):
         self.calls = []
@@ -43,11 +50,11 @@ class ReadCounter:
         calls = self.calls
 
         def spy_rb(self_path, *a, **k):
-            calls.append(("read_bytes", str(self_path)))
+            calls.append(("read_bytes", str(self_path), _resolved(self_path)))
             return orig_rb(self_path, *a, **k)
 
         def spy_rt(self_path, *a, **k):
-            calls.append(("read_text", str(self_path)))
+            calls.append(("read_text", str(self_path), _resolved(self_path)))
             return orig_rt(self_path, *a, **k)
 
         monkeypatch.setattr(Path, "read_bytes", spy_rb)
@@ -56,6 +63,10 @@ class ReadCounter:
     def under(self, root):
         root = str(root)
         return [c for c in self.calls if c[1].startswith(root)]
+
+    def reads_of(self, victim):
+        victim = str(Path(victim).resolve())
+        return [c for c in self.calls if c[2] == victim]
 
 
 def test_valid_committed_evidence_verified():
@@ -184,6 +195,71 @@ def test_root_itself_symlink_fails(tmp_path, monkeypatch):
     assert r["outcome"] != "verified"
     reads = [c for c in counter.calls if c[1].startswith(str(outside)) or c[1].startswith(str(repo))]
     assert reads == []
+
+
+def mutate_input_manifest(repo, mutation):
+    manifest = repo / EVIDENCE_REL / "raw/input_snapshot_manifest.json"
+    doc = json.loads(manifest.read_text())
+    mutation(doc)
+    manifest.write_text(json.dumps(doc))
+
+
+def test_artifact_path_absolute_victim_never_read(tmp_path, monkeypatch):
+    repo = make_repo(tmp_path)
+    victim = tmp_path / "victim-input.py"
+    victim.write_bytes(b"import os; victim bytes unique marker")
+    target_rel = None
+
+    def mut(doc):
+        nonlocal target_rel
+        target_rel = doc["files"][0]["artifact_path"]
+        doc["files"][0]["artifact_path"] = str(victim)
+
+    mutate_input_manifest(repo, mut)
+    counter = ReadCounter(monkeypatch)
+    r = validate(repo)
+    assert r["outcome"] != "verified"
+    assert counter.reads_of(victim) == []
+    assert victim.read_bytes() == b"import os; victim bytes unique marker"
+
+
+def test_artifact_path_traversal_victim_never_read(tmp_path, monkeypatch):
+    repo = make_repo(tmp_path)
+    victim = tmp_path / "victim-trav.py"
+    victim.write_bytes(b"traversal victim unique")
+    raw = repo / EVIDENCE_REL / "raw"
+    traversal = os.path.relpath(victim, raw)
+
+    def mut(doc):
+        doc["files"][0]["artifact_path"] = traversal
+
+    mutate_input_manifest(repo, mut)
+    counter = ReadCounter(monkeypatch)
+    r = validate(repo)
+    assert r["outcome"] != "verified"
+    assert counter.reads_of(victim) == []
+    assert victim.read_bytes() == b"traversal victim unique"
+
+
+def test_artifact_path_non_string_fail_closed(tmp_path):
+    repo = make_repo(tmp_path)
+
+    def mut(doc):
+        doc["files"][0]["artifact_path"] = 123
+
+    mutate_input_manifest(repo, mut)
+    r = validate(repo)
+    assert r["outcome"] != "verified"
+    assert any("not a string" in p for p in r["problems"])
+
+
+def test_clean_tree_input_reads_nonvacuous(tmp_path, monkeypatch):
+    repo = make_repo(tmp_path)
+    counter = ReadCounter(monkeypatch)
+    r = validate(repo)
+    assert r["outcome"] == "verified"
+    input_reads = [c for c in counter.under(repo) if "/raw/inputs/" in c[1]]
+    assert len(input_reads) >= 4
 
 
 def test_nested_symlinked_directory_fails(tmp_path, monkeypatch):

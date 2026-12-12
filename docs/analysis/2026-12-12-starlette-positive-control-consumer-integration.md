@@ -178,6 +178,6 @@ byte-immutable. The current post-migration pin for the validator script is:
 
 | artifact | sha256 | bytes |
 | --- | --- | ---: |
-| `scripts/validate_starlette_positive_control_form_limit.py` | `1a8cd3ee0d941771bf00fb667d6318e619923a597d8cd785232944c79c86cf0b` | 43685 |
+| `scripts/validate_starlette_positive_control_form_limit.py` | `7ca41ab580a80f0aebfc30343316648206b416ffa28394710d42d632c4c2af89` | 44119 |
 
 All other pins in the historical table are unaffected.
