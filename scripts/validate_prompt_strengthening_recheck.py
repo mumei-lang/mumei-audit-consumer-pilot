@@ -1,6 +1,16 @@
 #!/usr/bin/env python3
-import argparse,hashlib,json,random
+import argparse
+import hashlib
+import json
+import random
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.prompt-strengthening-recheck/v0';R=Path('evidence/prompt-strengthening-recheck/producer')
 def strict(p):
  def hook(xs):
@@ -28,14 +38,18 @@ def series(root,kind):
  return out
 def compute(repo):
  root=repo/R;problems=[]
- pinlist={}
- for line in (repo/R.parent/'CONSUMER_PINLIST.sha256').read_text().splitlines():
-  h,b,path=line.split(maxsplit=2);pinlist[path]=(h,int(b))
- actual_files={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()}
- if set(pinlist)!=actual_files:problems.append('consumer pinlist file set mismatch')
- for rel,(h,b) in pinlist.items():
-  p=root/rel
-  if not p.is_file() or sha(p)!=h or len(p.read_bytes())!=b:problems.append('consumer pinlist mismatch '+rel)
+ # root binding: pinlist lives at the evidence tree root (R.parent) while
+ # entries resolve against the producer/ subtree root — gate_root widened to
+ # the whole tree so both the pinlist and the producer bytes are covered;
+ # legacy silently overwrote duplicate entries — helper detection is an
+ # intentional strengthening, valid evidence has no duplicates.
+ # NOTE: this tree is itself the cross-tree source for fa-correction — that
+ # direction is closed on the fa-correction consumer side (merged in R2b).
+ # The tree root itself is exactly closed: only the pinlist file and the
+ # producer/ directory may exist at the top level — a stray regular entry
+ # directly under the tree root is a fail-closed problem (the producer
+ # subtree fileset closure cannot see it).
+ ec.consumer_pinlist_verify(root,problems,gate_root=repo/R.parent,pinlist_path=repo/R.parent/'CONSUMER_PINLIST.sha256',shape=({'CONSUMER_PINLIST.sha256'},{'producer'}))
  pins={
  'single/baseline-2026-12-06-three-runs.json':'4a1ab7f39ea0e8632dc61d8da00d24af6eb6296dca34f6be2d1b8654355fbd50',
  'single/canonical-final-config.json':'1321682b1d80bda23b58b4efefe302c9af5425289716ac093700d5008de67e3d',

@@ -166,9 +166,33 @@ def safe_tar_members(members, problems, label="tar archive"):
         yield m
 
 
+def root_shape_problems(root, allowed_files, allowed_dirs, label="evidence tree root"):
+    """Closed root-shape assertion: the direct entries of ``root`` must be
+    exactly the allowed file names plus the allowed directory names — no
+    stray entry of any kind, nothing missing. Entry *types* (symlink,
+    non-regular) are the whole-root pregate's territory; this mechanism
+    closes the regular-file name set that per-root fileset comparison
+    cannot see when the pinlist lives at a wider tree root than pin_root.
+    Scanning is name-listing only: no byte beneath the root is read."""
+    root = Path(root)
+    try:
+        names = sorted(os.listdir(root))
+    except OSError:
+        return [f"{label} unreadable — closed root shape unverifiable"]
+    problems = []
+    allowed = set(allowed_files) | set(allowed_dirs)
+    for name in names:
+        if name not in allowed:
+            problems.append(f"{label} stray entry outside the closed root shape: {name}")
+    for name in sorted(allowed - set(names)):
+        problems.append(f"{label} required entry missing from the closed root shape: {name}")
+    return problems
+
+
 def consumer_pinlist_verify(pin_root, problems, *, gate_root=None, pinlist_path=None,
                             pinlist_name="CONSUMER_PINLIST.sha256", exempt=frozenset(),
-                            fileset=True, label="consumer pinlist", verify=True):
+                            fileset=True, label="consumer pinlist", verify=True,
+                            shape=None):
     """Generic CONSUMER_PINLIST.sha256/MANIFEST.sha256-format pinlist validation
     and read closure. Format per line: ``<sha256> <byte_count> <relative path>``.
 
@@ -215,6 +239,14 @@ def consumer_pinlist_verify(pin_root, problems, *, gate_root=None, pinlist_path=
     gate_problems: list = []
     if bundle_entry_gate(gate_root, f"{label} tree", gate_problems):
         raise ValueError(f"{label} tree contamination — zero bytes read: " + "; ".join(gate_problems[:3]))
+
+    # mechanism 1b (optional): closed root-shape assertion at gate_root —
+    # direct entries must be exactly shape=(allowed_files, allowed_dirs).
+    # Name-listing only, no byte reads; violations are fail-closed problems
+    # consistent with file-set mismatch handling.
+    if shape is not None:
+        shape_files, shape_dirs = shape
+        problems.extend(root_shape_problems(gate_root, shape_files, shape_dirs, label=f"{label} tree root"))
 
     # mechanism 2: pinlist read closure relative to the pinlist's own parent
     plp = pin_read_problems(pinlist_path.parent, pinlist_path.name)

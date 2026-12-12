@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
-import argparse,hashlib,json
+import argparse
+import hashlib
+import json
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.readiness-evidence-recheck/v0';R=Path('evidence/readiness-evidence-recheck')
 def strict(p):
  def hook(xs):
@@ -19,18 +28,23 @@ def exact(a,b):
  if isinstance(a,list):return len(a)==len(b) and all(exact(x,y) for x,y in zip(a,b))
  return a==b
 def compute(repo):
- root=repo/R;problems=[];pinlist={}
- for line in (root/'CONSUMER_PINLIST.sha256').read_text().splitlines():
-  h,b,rel=line.split(maxsplit=2);pinlist[rel]=(h,int(b))
- actual={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and p.name!='CONSUMER_PINLIST.sha256'}
- if set(pinlist)!=actual:problems.append('consumer pinlist file set mismatch')
- for rel,(h,b) in pinlist.items():
-  p=root/rel
-  if not p.is_file() or sha(p)!=h or len(p.read_bytes())!=b:problems.append('consumer pinlist mismatch '+rel)
+ root=repo/R;problems=[]
+ # note: legacy silently overwrote duplicate pinlist entries — helper detection
+ # is an intentional strengthening; valid evidence has no duplicates
+ ec.consumer_pinlist_verify(root,problems)
  idx=strict(root/'patch-index.json');patches={}
  for repo,rows in idx.items():
   for pr,x in rows.items():
-   p=root/x['patch_file'];ok=p.is_file() and sha(p)==x['sha256'] and len(p.read_bytes())==x['bytes'] and blob(p)==x['git_blob_sha']
+   # patch_file is a producer-controlled dynamic path carrier: strict lexical
+   # + pre-read closure before any byte read — absolute/traversal/backslash/
+   # symlink/nonregular carriers are never opened, even when the index itself
+   # is coherently re-pinned
+   pf=x['patch_file'] if isinstance(x,dict) else None
+   rp=ec.pin_read_problems(root,pf) if isinstance(pf,str) else ['patch_file path is not a string']
+   if rp:
+    problems.extend(rp);ok=False;p=None
+   else:
+    p=root/pf;ok=p.is_file() and sha(p)==x['sha256'] and len(p.read_bytes())==x['bytes'] and blob(p)==x['git_blob_sha']
    patches[f'{repo}#{pr}']={'merge_commit':x['merge_commit'],'sha256':x['sha256'],'bytes':x['bytes'],'git_blob_sha':x['git_blob_sha'],'match':ok}
    if not ok:problems.append('patch digest mismatch '+repo+'#'+pr)
  docs={str(p.relative_to(root/'producer-docs')):sha(p) for p in (root/'producer-docs').rglob('*.md')}
