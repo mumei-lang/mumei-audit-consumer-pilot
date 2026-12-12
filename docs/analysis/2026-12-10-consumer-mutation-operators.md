@@ -110,3 +110,26 @@ The corpus pinlist itself pins every one of the 213 vendored corpus files by sha
 ## Boundary
 
 This lane does not establish semantic equivalence, implementation correctness, extraction fidelity, business adequacy, approval, productivity, outcome quality, verifier correctness, or production acceptance. Finite mutation survival remains contract-sensitivity evidence only. The lane also does not mutate or reinterpret the historical producer outcome labels; those remain digest-pinned inputs.
+
+## Addendum 2026-12-13: containment migration re-pin
+
+`scripts/build_consumer_mutation_operators.py` was migrated in the R6b
+containment batch: the manual corpus pinlist verification moved onto the
+canonical `consumer_pinlist_verify` composition and every fixed
+benchmark/mutation artifact read now passes through the pre-read containment
+closure (symlinked/non-regular targets and parent components yield zero bytes
+read). This is a containment hardening change only: no measurement raw
+evidence, vendored artifact, corpus entry, verdict, or boundary text was
+modified, and the regenerated assessment output for the committed valid
+evidence is byte-identical modulo the builder self-pin fields
+(`builder_sha256`/`builder_bytes`), which necessarily change with the script.
+
+The digest-pin tables above are historical context for this report and remain
+byte-immutable. The current post-migration pins are:
+
+| artifact | sha256 | bytes |
+| --- | --- | ---: |
+| `metrics/consumer-mutation-operators/v0.json` | `aed09c001d990006de191653c8b4171607a481ebc608d8deda625e3d9a9f8647` | 18529 |
+| `scripts/build_consumer_mutation_operators.py` | `52837e4453f3932128d8cbfee93463978e08c598320ca92a7b5004af463d1588` | 20980 |
+
+All other pins in the historical tables are unaffected.
