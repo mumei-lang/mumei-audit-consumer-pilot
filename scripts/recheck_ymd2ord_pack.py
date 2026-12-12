@@ -29,6 +29,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evidence_containment as ec
 import semantic_export as sx
 
 REPORT_SCHEMA = "mumei-audit-consumer-pilot.ymd2ord-recheck/v0"
@@ -99,19 +100,45 @@ def in_reviewed_domain(year: int, month: int, day: int) -> bool:
     return 1970 <= year <= 9999 and valid_gregorian(year, month, day)
 
 
+# Compile-time closed set of the ymd2ord flat pack. Required core absence is
+# ordinary absent evidence (legacy missing semantics); additive/optional
+# absence stays non-error/degraded exactly as before — the closed set only
+# decides which basenames may exist and be read at all.
+PACK_REQUIRED_FILES = (
+    "PINNED_SOURCE.json",
+    "README.md",
+    "mutation_controls.json",
+    "pack.json",
+    "requirements.json",
+    "ymd2ord.mm",
+)
+PACK_OPTIONAL_FILES = (
+    "agent-spec-quality.json",
+    "agent_spec_quality_ymd2ord.py",
+    "agent_traceability.json",
+    "agent_traceability_before_epoch_refinement.json",
+    "epoch_ordinal_refinement_review.json",
+    "generated_weak_true_true.mm",
+    "spec_validation_after_epoch_refinement.json",
+    "spec_validation_before_epoch_refinement.json",
+)
+PACK_ALLOWED_FILES = PACK_REQUIRED_FILES + PACK_OPTIONAL_FILES
+
+
 class Pack:
     """The vendored pack directory: raw bytes per artifact basename, with
     the basename mapping being an explicit consumer-side decision — the
     pack records repo-relative producer paths, and this consumer pins the
     same bytes under basenames in its own evidence directory."""
 
-    def __init__(self, directory: Path):
+    def __init__(self, directory: Path, allowed=PACK_ALLOWED_FILES):
         self.directory = directory
         self.files: dict[str, bytes] = {}
         if directory.is_dir():
-            for child in sorted(directory.iterdir()):
-                if child.is_file():
-                    self.files[child.name] = child.read_bytes()
+            for name in sorted(allowed):
+                candidate = directory / name
+                if candidate.is_file():
+                    self.files[name] = candidate.read_bytes()
 
     def get(self, basename: str) -> bytes | None:
         return self.files.get(basename)
@@ -1093,7 +1120,7 @@ def check_spec_validation_boundary(pack: Pack) -> dict:
     recomputation proves internal agreement, not consistency with the pinned
     before/after validation status vocabulary."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from spec_validation_boundary import validate_spec_validation_doc, structural_detail
+    from spec_validation_boundary import validate_spec_validation_doc
     problems: list[str] = []
     docs: dict[str, dict] = {}
     missing: list[str] = []
@@ -1286,7 +1313,36 @@ def check_refinement_validation_transitions(pack: Pack) -> dict:
     }
 
 
+def containment_report(problems: list[str]) -> dict:
+    checks = [{
+        "name": "evidence_containment",
+        "edge_class": "content_identity",
+        "status": "failed",
+        "detail": "; ".join(problems),
+    }]
+    never = [
+        {"edge": name, "status": "not_established", "detail": "never established by design"}
+        for name in NEVER_ESTABLISHED
+    ]
+    return {
+        "schema": REPORT_SCHEMA,
+        "ok": False,
+        "checks": checks,
+        "semantic": sx.export_from_checks(checks, NEVER_ESTABLISHED),
+        "never_established": never,
+        "independence_disclosure": (
+            "content identity, reference arithmetic, matrix structural consistency and "
+            "boundary consistency are independent consumer recomputation. mumei verification "
+            "and mutation reruns depend on trusting the explicitly supplied mumei binary; "
+            "without it they are not_established, never silently skipped."
+        ),
+    }
+
+
 def recheck(directory: Path, mumei_bin: str | None) -> dict:
+    gate_problems: list[str] = []
+    if ec.fixed_pack_shape_gate(directory, PACK_REQUIRED_FILES, PACK_OPTIONAL_FILES, label="ymd2ord pack", problems=gate_problems):
+        return containment_report(gate_problems)
     pack = Pack(directory)
     checks = [
         check_content_identity(pack),
