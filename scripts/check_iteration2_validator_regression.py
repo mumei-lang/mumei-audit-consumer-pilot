@@ -2,6 +2,7 @@
 """Cross-round consumer-validator regression fixture checks."""
 import argparse,hashlib,json,sys
 from pathlib import Path
+import evidence_containment as ec
 import replay_iteration2_measurement_stage01 as stage01
 import replay_iteration2_measurement_stage3 as stage3
 import replay_iteration2_measurement_stage5 as stage5
@@ -29,11 +30,17 @@ def check(root=Path('.'),fixture_path=None):
         except Exception as e: problems.append(f'{rnd}: stage3 exception {e.__class__.__name__}')
         if rnd.startswith('round7/'):
             try:
-                round7_report=root/'evidence/iteration2-real-bundles/round7/round7-measurement-report.md'
-                report_bytes=round7_report.read_bytes()
-                pin_path=bundle/'consumer_verification/round3-measurement-report-source.json'
+                round7_root=root/'evidence/iteration2-real-bundles/round7'
+                report_closure=ec.pin_read_problems(round7_root,'round7-measurement-report.md')
+                if report_closure:
+                    problems.extend(f'{rnd}: {x}' for x in report_closure)
+                    report_bytes=b''
+                    round7_report=round7_root/'round7-measurement-report.md'
+                else:
+                    round7_report=round7_root/'round7-measurement-report.md'
+                    report_bytes=round7_report.read_bytes()
                 pin_problems=[]
-                pin=stage01.parse_file(pin_path,"round7 report source pin",pin_problems) or {}
+                pin=stage01.parse_guarded(bundle,"consumer_verification/round3-measurement-report-source.json","round7 report source pin",pin_problems) or {}
                 if pin_problems: problems.extend(f'{rnd}: {x}' for x in pin_problems)
                 if pin.get('file_sha256')!=hashlib.sha256(report_bytes).hexdigest() or pin.get('byte_count')!=len(report_bytes):
                     problems.append(f'{rnd}: round7 shared report pin mismatch')
@@ -42,6 +49,9 @@ def check(root=Path('.'),fixture_path=None):
                     problems.append(f'{rnd}: stage5 regression')
             except Exception as e: problems.append(f'{rnd}: stage5 exception {e.__class__.__name__}')
         for name in exp.get('persisted_verified',[]):
+            closure=ec.pin_read_problems(overlay,name) if ec.strict_relpath(name) is not None else ['persisted artifact name is not a strict contained relpath']
+            if closure:
+                problems.extend(f'{rnd}: {x}' for x in closure); continue
             p=overlay/name
             try: doc=json.loads(p.read_text())
             except Exception: problems.append(f'{rnd}: persisted artifact missing/unreadable {name}'); continue

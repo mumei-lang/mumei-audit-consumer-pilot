@@ -181,8 +181,8 @@ def replay_stage3(bundle: Path):
     report_byte_mismatches = []
     report_semantic_mismatches = []
     for cohort, expected in reconstructed_reports.items():
-        path = bundle / f"report.{cohort}.json"
-        actual_bytes = path.read_bytes() if path.is_file() else None
+        path = stage01.guarded_path(bundle, f"report.{cohort}.json", f"report.{cohort}.json", problems)
+        actual_bytes = path.read_bytes() if path is not None and path.is_file() else None
         if actual_bytes is None:
             problems.append(f"report.{cohort}.json absent")
             continue
@@ -208,8 +208,8 @@ def replay_stage3(bundle: Path):
         "completion_declaration": COMPLETION,
         "trust_boundary": TRUST_BOUNDARY,
     }
-    manifest_path = bundle / "measurement_manifest.json"
-    manifest_bytes = manifest_path.read_bytes() if manifest_path.is_file() else b""
+    manifest_path = stage01.guarded_path(bundle, "measurement_manifest.json", "measurement_manifest", problems)
+    manifest_bytes = manifest_path.read_bytes() if manifest_path is not None and manifest_path.is_file() else b""
     manifest = base.parse_strict(manifest_bytes, "measurement_manifest", problems) if manifest_bytes else {}
     deterministic_fields_match = isinstance(manifest, dict) and all(manifest.get(k) == v for k, v in expected_manifest_deterministic.items())
     if not deterministic_fields_match:

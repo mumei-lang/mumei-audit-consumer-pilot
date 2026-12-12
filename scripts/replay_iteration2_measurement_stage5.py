@@ -73,11 +73,16 @@ def replay_stage5(bundle:Path,report:Path):
         problems.append('report source pin ambiguous: multiple measurement-report source pins')
         source_bytes=b'{}'
     else:
-        try:
-            source_bytes=source_path.read_bytes()
-        except OSError as e:
-            problems.append(f'report source pin unreadable: {e.__class__.__name__}')
+        pin_rel=f'consumer_verification/{source_path.name}'
+        guarded_source=stage01.guarded_path(bundle,pin_rel,'report source pin',problems)
+        if guarded_source is None:
             source_bytes=b'{}'
+        else:
+            try:
+                source_bytes=guarded_source.read_bytes()
+            except OSError as e:
+                problems.append(f'report source pin unreadable: {e.__class__.__name__}')
+                source_bytes=b'{}'
     doc=base.parse_strict(source_bytes,'report source pin',problems)
     if not isinstance(doc,dict):
         problems.append('report source pin: object required')
@@ -105,8 +110,8 @@ def replay_stage5(bundle:Path,report:Path):
             if got[j][0]!=counts.get(cls,0): problems.append(f'{cohort}: {cls} count mismatch')
             actual={stage01.row_key(r) for r in rr if r.get('classification')==cls}
             if got[j][1] and got[j][1]!=actual: problems.append(f'{cohort}: {cls} row identifiers mismatch')
-        rp=bundle/f'report.{cohort}.json'
-        if rp.is_file():
+        rp=stage01.guarded_path(bundle,f'report.{cohort}.json',f'report.{cohort}.json',problems)
+        if rp is not None and rp.is_file():
             refused=sorted((json.loads(rp.read_text()).get('aggregation') or {}).get('generation_refused') or [])
         else:
             plan=(stage01.load_plan(bundle,problems) or (None,None))[0] or {}
@@ -129,8 +134,8 @@ def replay_stage5(bundle:Path,report:Path):
     actual_refused=set((plan2.get('candidate_generation') or {}).get('refused_rows') or [])
     if not actual_refused:
         for c in base.COHORT_NAMES:
-            rp=bundle/f'report.{c}.json'
-            if rp.is_file(): actual_refused.update((json.loads(rp.read_text()).get('aggregation') or {}).get('generation_refused') or [])
+            rp=stage01.guarded_path(bundle,f'report.{c}.json',f'report.{c}.json',problems)
+            if rp is not None and rp.is_file(): actual_refused.update((json.loads(rp.read_text()).get('aggregation') or {}).get('generation_refused') or [])
     if stated!=actual_refused: problems.append('refused row prose identifiers mismatch')
     if lane is None:
         wm=re.search(r'retained (\d+) / excluded (\d+).*? unknown (\d+)',text,re.DOTALL)
