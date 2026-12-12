@@ -644,8 +644,14 @@ def validate_command_array(row, run_id, artifact_root_abs, input_dir, problems):
     if is_contained(venv_python, artifact_root_abs):
         problems.append(f'run command venv interpreter inside the artifact root for {run_id}')
     input_abs = command[17]
-    if not input_abs.endswith('/' + input_dir) or not input_abs.startswith(artifact_root_abs + '/'):
-        problems.append(f'run command --code-file is not the artifact input directory for {run_id}')
+    # Exact normalized equality, never prefix/suffix shape: the recorded
+    # --code-file must be exactly `<artifact-root>/<pinned-input-dir>` after
+    # lexical normalization. Prefix/suffix matching admits both evil-prefix
+    # paths (`<root>/evil/<input-dir>`) and dot-dot traversal that normalizes
+    # outside the artifact root.
+    expected_input = posixpath.normpath(artifact_root_abs + '/' + input_dir)
+    if posixpath.normpath(input_abs) != expected_input:
+        problems.append(f'run command --code-file is not exactly the artifact input directory for {run_id}')
     if command[23] != artifact_root_abs + '/' + row['audit_json']:
         problems.append(f'run command --output does not bind the exact audit artifact path for {run_id}')
     if command[25] != artifact_root_abs + '/' + row['sarif_json']:

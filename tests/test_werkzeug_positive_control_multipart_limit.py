@@ -1011,3 +1011,55 @@ def test_is_contained_normalizes_dotdot():
     assert v.is_contained('/a/b', '/a/b')
     assert v.is_contained('/a/b/c', '/a/b')
     assert not v.is_contained('/a/bc', '/a/b')
+
+
+def mutate_run_row(work, run_index, mutate):
+    def run(data):
+        mutate(data['runs'][run_index])
+    mutate_run_manifest(work, run)
+
+
+def test_code_file_evil_prefix_fails(tmp_path, monkeypatch):
+    """Argv-only mutation: `<root>/evil/inputs/vulnerable/werkzeug` satisfies
+    the legacy prefix/suffix shape but is not the exact artifact input dir.
+    audit output source_file left unchanged — the one-sided incoherence must
+    be closed by the exact normalized equality."""
+    work = semantic_copy(tmp_path)
+    def mutate(row):
+        cmd = list(row['command'])
+        cmd[17] = cmd[17].replace('/inputs/', '/evil/inputs/')
+        row['command'] = cmd
+    mutate_run_row(work, 0, mutate)
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('--code-file is not exactly the artifact input directory' in p for p in result['problems'])
+
+
+def test_code_file_traversal_outside_fails(tmp_path, monkeypatch):
+    """`<artifact-root>/../outside` normalizes outside the artifact root and
+    must not verify even though it lexically starts with the root prefix."""
+    work = semantic_copy(tmp_path)
+    def mutate(row):
+        cmd = list(row['command'])
+        artifact_root = cmd[23][:-len('/' + row['audit_json'])]
+        cmd[17] = artifact_root + '/../outside'
+        row['command'] = cmd
+    mutate_run_row(work, 0, mutate)
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('--code-file is not exactly the artifact input directory' in p for p in result['problems'])
+
+
+def test_source_file_only_mutation_fails(tmp_path, monkeypatch):
+    """One-sided audit output mutation: source_file coverage paths rewritten
+    to an evil prefix while the argv --code-file stays correct — the exact
+    coverage equality must close this side."""
+    work = semantic_copy(tmp_path)
+    audit_path = work / 'evidence' / LANE / 'raw' / 'werkzeug_multipart_vulnerable.audit.json'
+    data = json.loads(audit_path.read_text())
+    for row in data['file_results']:
+        row['source_file'] = row['source_file'].replace('/inputs/', '/evil/inputs/')
+    audit_path.write_text(json.dumps(data, indent=2, sort_keys=True) + '\n')
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('source coverage' in p for p in result['problems'])

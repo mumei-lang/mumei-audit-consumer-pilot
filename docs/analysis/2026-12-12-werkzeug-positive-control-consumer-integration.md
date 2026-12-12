@@ -174,7 +174,7 @@ build-root cross-field divergence, uv argv0/`--python` token/base interpreter
 divergence, exact probe-code mutation, probe-version/uv-version toolchain pin
 closure, installation-root derivation, base/venv conflation, pinned-checkout
 containment, human-adjudication
-tampering), and report binding mutations. Current focused result: `87 passed`.
+tampering), and report binding mutations. Current focused result: `90 passed`.
 
 ## Digest pins
 
@@ -205,7 +205,7 @@ tampering), and report binding mutations. Current focused result: `87 passed`.
 | `metrics/acceptance-vocabulary-audit/v0.json` | `51b7fe30073adaa45ed697ec86930db8fe31274bb84f4dc2326e13d6a84ed311` | 89236 |
 | `profiles/schema-registry-crosscheck/v0.json` | `de5688425105f0b815f908768c8276c2d566812860bc9091327bd6dc72ee39fd` | 1380 |
 | `evidence/schema-registry/mumei-demo-registry-06141a9110c723a41352a16846d0bdceac1c614b.json` | `9888bc2096298120e4a7ccf7be25de26df86d09bb707a7796d393dae5987176d` | 56216 |
-| `scripts/validate_werkzeug_positive_control_multipart_limit.py` | `319070d2c76e36d0908705a6adf215c7a24afbda02658de982d90ebd1a22adbd` | 77583 |
+| `scripts/validate_werkzeug_positive_control_multipart_limit.py` | `605e3aacd360bb55aa98a4804cfb21dd6dbb04940f6af4e63af531df12c65720` | 77960 |
 
 These pins are the exact inputs and generated outputs for this integration.
 They are historical context for this report, not a requirement that future
