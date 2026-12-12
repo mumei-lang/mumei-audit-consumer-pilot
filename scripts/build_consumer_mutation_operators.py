@@ -102,6 +102,15 @@ def validate_corpus_pinlist(repo: Path, problems: list[str]) -> dict:
     gate_root = repo / "evidence" / "consumer-mutation-operators"
     pinlist_path = repo / PINLIST
     entries: dict = {}
+    if not pinlist_path.exists() and not pinlist_path.is_symlink():
+        # ordinary absence is missing evidence, never contamination — it must
+        # not classify as a hard-stop. The legacy baseline crashed here
+        # (``file_pin`` raises ``FileNotFoundError`` before any report shape
+        # was produced), so the exact legacy degradation for a missing pinlist
+        # is that same exception: reproduce it deliberately rather than
+        # silently upgrading absence into either contamination or a new
+        # report shape.
+        file_pin(pinlist_path)
     try:
         entries = ec.consumer_pinlist_verify(
             corpus_root, problems,

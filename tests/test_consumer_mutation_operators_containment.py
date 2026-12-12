@@ -11,6 +11,8 @@ from __future__ import annotations
 import os
 import shutil
 import sys
+
+import pytest
 import threading
 from pathlib import Path
 
@@ -206,3 +208,51 @@ def test_absent_evidence_legacy_degradation_preserved(tmp_path):
     # no crash of the interpreter, outcome never verified.
     if not crashed:
         assert validate.validate(work, artifact)["outcome"] == "not_established"
+
+
+def test_historical_digest_table_immutable_with_supersession_addendum():
+    """#413 blocking regression: the dated analysis document must keep its
+    historical digest rows byte-immutable; post-migration pins live only in a
+    transparent supersession addendum whose values match current bytes."""
+    import hashlib
+    doc = (ROOT / "docs/analysis/2026-12-10-consumer-mutation-operators.md").read_text()
+    # historical rows restored verbatim — pre-migration digests
+    assert "`metrics/consumer-mutation-operators/v0.json` | `f33f0e368f871a2f60b482e05569721c661f7bd5cae2d558a71650ea62207cfc` | 18529 |" in doc
+    assert "`scripts/build_consumer_mutation_operators.py` | `75973c7a627357a0aeab3a31d9fae5310a6de154efe9de8c58c28d650d95129a` | 17883 |" in doc
+    # addendum exists and carries current truth
+    assert "## Addendum 2026-12-13" in doc
+    builder = ROOT / "scripts/build_consumer_mutation_operators.py"
+    actual = hashlib.sha256(builder.read_bytes()).hexdigest()
+    metric = ROOT / "metrics/consumer-mutation-operators/v0.json"
+    actual_metric = hashlib.sha256(metric.read_bytes()).hexdigest()
+    addendum = doc.split("## Addendum 2026-12-13", 1)[1]
+    assert f"`scripts/build_consumer_mutation_operators.py` | `{actual}` |" in addendum
+    assert f"`metrics/consumer-mutation-operators/v0.json` | `{actual_metric}` |" in addendum
+    # nonvacuity: the historical and current builder digests must differ — otherwise
+    # the addendum proves nothing about the migration having landed
+    assert actual != "75973c7a627357a0aeab3a31d9fae5310a6de154efe9de8c58c28d650d95129a"
+    assert actual_metric != "f33f0e368f871a2f60b482e05569721c661f7bd5cae2d558a71650ea62207cfc"
+
+
+def test_pinlist_absent_legacy_semantics_preserved(tmp_path):
+    """nonblocking reviewer observation: a merely absent pinlist is ordinary
+    missing evidence, never contamination — the exact legacy baseline behavior
+    (FileNotFoundError before any report shape) is preserved, and it must not
+    classify as a contamination hard-stop."""
+    work, _ = copy_lane(tmp_path)
+    (work / "evidence/consumer-mutation-operators/CONSUMER_PINLIST.sha256").unlink()
+    with pytest.raises(FileNotFoundError):
+        build.compute(work)
+
+
+def test_pinlist_symlink_is_contamination_not_absence(tmp_path):
+    """a symlinked pinlist is contamination (zero-byte hard-stop), distinct
+    from ordinary absence — the absence branch must not swallow it."""
+    work, _ = copy_lane(tmp_path)
+    victim = tmp_path / "outside-pinlist"
+    victim.write_bytes((work / "evidence/consumer-mutation-operators/CONSUMER_PINLIST.sha256").read_bytes())
+    (work / "evidence/consumer-mutation-operators/CONSUMER_PINLIST.sha256").unlink()
+    (work / "evidence/consumer-mutation-operators/CONSUMER_PINLIST.sha256").symlink_to(victim)
+    problems, assessment = build.compute(work)
+    corpus = assessment["inputs"]["corpus"]
+    assert corpus.get("contamination_hard_stop") is True
