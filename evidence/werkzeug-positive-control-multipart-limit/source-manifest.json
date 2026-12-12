@@ -1,0 +1,146 @@
+{
+  "boundary": "source provenance metadata only; it binds copied bytes to one producer repository revision and does not establish measurement truth, finding truth, exploitability, correctness, adequacy, approval, or production acceptance",
+  "files": [
+    {
+      "bytes": 15607,
+      "copied_path": "docs/2026-12-12-werkzeug-positive-control-execution.md",
+      "sha256": "b57719cf56672dd7aba96a162d4a522496e4280d6eacbcf5cde8a2b907d8a7d0",
+      "source_git_blob": "d223ca96375118474bd241a38a733f9a0128cf10",
+      "source_path": "docs/analysis/2026-12-12-werkzeug-positive-control-execution.md"
+    },
+    {
+      "bytes": 57355,
+      "copied_path": "docs/2026-12-12-werkzeug-positive-control-preregistration.md",
+      "sha256": "d6e547dc1fed2dbae7853b4e3c804823aaf57bc8ddfbb41626433e7d171f8e3e",
+      "source_git_blob": "0d6fbfd0a8810b712dd3db700584dceb8ac1cf57",
+      "source_path": "docs/analysis/2026-12-12-werkzeug-positive-control-preregistration.md"
+    },
+    {
+      "bytes": 1935,
+      "copied_path": "raw/input_snapshot_manifest.json",
+      "sha256": "cbec065ccee672e98f23927704b754877e730e62ad73b861543b6dd619627f76",
+      "source_git_blob": "8c3fa300551a3fedba40a920861c812869ab254f",
+      "source_path": "proofs/oss_positive_control_werkzeug_multipart_limit/input_snapshot_manifest.json"
+    },
+    {
+      "bytes": 15849,
+      "copied_path": "raw/inputs/patched/werkzeug/formparser.py",
+      "sha256": "9a4acff23e02631b61b98b4d44fb129ffc71ceca4b2c94657238293cd00605ba",
+      "source_git_blob": "3c6875e265d3560a685d2f98d4f15bfbe0559112",
+      "source_path": "proofs/oss_positive_control_werkzeug_multipart_limit/inputs/patched/werkzeug/formparser.py"
+    },
+    {
+      "bytes": 11637,
+      "copied_path": "raw/inputs/patched/werkzeug/sansio/multipart.py",
+      "sha256": "7cc1a063d0af3034603602a8cf3d9c048a7488dd84304d8820e061df4ebf11cb",
+      "source_git_blob": "731be0336537c8ce283b9d8dca17be821c8c6afa",
+      "source_path": "proofs/oss_positive_control_werkzeug_multipart_limit/inputs/patched/werkzeug/sansio/multipart.py"
+    },
+    {
+      "bytes": 15305,
+      "copied_path": "raw/inputs/vulnerable/werkzeug/formparser.py",
+      "sha256": "f6d38540d88e220c2b62d43a17bc01a8c64778d8b6ece58247e3b5b45f61ea0a",
+      "source_git_blob": "e4b1f27fdec294785acc099e967ad1ddfdb4b53c",
+      "source_path": "proofs/oss_positive_control_werkzeug_multipart_limit/inputs/vulnerable/werkzeug/formparser.py"
+    },
+    {
+      "bytes": 11490,
+      "copied_path": "raw/inputs/vulnerable/werkzeug/sansio/multipart.py",
+      "sha256": "bbf5cbb3af2dbcfd803bbd3862ae73660ed9374037dd241a65f404e3482c76ea",
+      "source_git_blob": "fc873537877a2036449149cb43de4e679a925b6c",
+      "source_path": "proofs/oss_positive_control_werkzeug_multipart_limit/inputs/vulnerable/werkzeug/sansio/multipart.py"
+    },
+    {
+      "bytes": 14038,
+      "copied_path": "raw/run_manifest.json",
+      "sha256": "5039580b1d6c70fe6309d2c81f222b2d3f41ff144b15ab34f938bc819dbbfd9d",
+      "source_git_blob": "88278699297426fd14f1550f7308444586f67025",
+      "source_path": "proofs/oss_positive_control_werkzeug_multipart_limit/run_manifest.json"
+    },
+    {
+      "bytes": 7287,
+      "copied_path": "raw/target_manifest.json",
+      "sha256": "c76390579ba1e1bbadb97382d020f8a669b6f6991b3912f4b0b3724e4191696c",
+      "source_git_blob": "06c83539c4f14312ed9bff1a8caddefdf398af21",
+      "source_path": "proofs/oss_positive_control_werkzeug_multipart_limit/target_manifest.json"
+    },
+    {
+      "bytes": 15688,
+      "copied_path": "raw/triage_verdicts.json",
+      "sha256": "f424cbc70c07c67c55caf618fb58500dc4852241a7cd825adc3adca6316ca18c",
+      "source_git_blob": "19bb695fac2303073039879d4e48e625ddb02eef",
+      "source_path": "proofs/oss_positive_control_werkzeug_multipart_limit/triage_verdicts.json"
+    },
+    {
+      "bytes": 1475,
+      "copied_path": "raw/werkzeug-LICENSE.txt",
+      "sha256": "3b49dcee4105eb37bac10faf1be260408fe85d252b8e9df2e0979fc1e094437b",
+      "source_git_blob": "c37cae49ec77ad6ebb25568c1605f1fee5313cfb",
+      "source_path": "proofs/oss_positive_control_werkzeug_multipart_limit/werkzeug-LICENSE.txt"
+    },
+    {
+      "bytes": 68691,
+      "copied_path": "raw/werkzeug_multipart_patched.audit.json",
+      "sha256": "93bbded1266e2a921a55f913826ee9ea725b11f07264b7feec843ed34a2ca58e",
+      "source_git_blob": "1a61d3fe43e303020d0e36b40722e1cb15efd26d",
+      "source_path": "proofs/oss_positive_control_werkzeug_multipart_limit/werkzeug_multipart_patched.audit.json"
+    },
+    {
+      "bytes": 3029,
+      "copied_path": "raw/werkzeug_multipart_patched.sarif.json",
+      "sha256": "ca06144a51230faa93cd4a32963d64cf835547da7b26853586c68a1e4e66ebad",
+      "source_git_blob": "7cef4f9e8f12b0c75390af1a576d0386b5a12b8c",
+      "source_path": "proofs/oss_positive_control_werkzeug_multipart_limit/werkzeug_multipart_patched.sarif.json"
+    },
+    {
+      "bytes": 0,
+      "copied_path": "raw/werkzeug_multipart_patched.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "source_path": "proofs/oss_positive_control_werkzeug_multipart_limit/werkzeug_multipart_patched.stderr.txt"
+    },
+    {
+      "bytes": 0,
+      "copied_path": "raw/werkzeug_multipart_patched.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "source_path": "proofs/oss_positive_control_werkzeug_multipart_limit/werkzeug_multipart_patched.stdout.txt"
+    },
+    {
+      "bytes": 68811,
+      "copied_path": "raw/werkzeug_multipart_vulnerable.audit.json",
+      "sha256": "433767dab066d09da265ac695049f84ccb9a42cbdda0fd580cfb0ea223f9a0a6",
+      "source_git_blob": "e8ef91b524a329638c6e3ecf38945d7d5a2e5db4",
+      "source_path": "proofs/oss_positive_control_werkzeug_multipart_limit/werkzeug_multipart_vulnerable.audit.json"
+    },
+    {
+      "bytes": 3029,
+      "copied_path": "raw/werkzeug_multipart_vulnerable.sarif.json",
+      "sha256": "adce3ddd7e6011d8be825bab8d9ad3b320de4e302568c2523f4332a57cc11e8d",
+      "source_git_blob": "d970352980002c29207fc773eab355367aac55da",
+      "source_path": "proofs/oss_positive_control_werkzeug_multipart_limit/werkzeug_multipart_vulnerable.sarif.json"
+    },
+    {
+      "bytes": 0,
+      "copied_path": "raw/werkzeug_multipart_vulnerable.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "source_path": "proofs/oss_positive_control_werkzeug_multipart_limit/werkzeug_multipart_vulnerable.stderr.txt"
+    },
+    {
+      "bytes": 0,
+      "copied_path": "raw/werkzeug_multipart_vulnerable.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "source_path": "proofs/oss_positive_control_werkzeug_multipart_limit/werkzeug_multipart_vulnerable.stdout.txt"
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.werkzeug-positive-control-source/v0",
+  "source_commit": "880cc7c8587b80176dc0ab7af0b48e2af8c66e0e",
+  "source_pull_requests": [
+    853,
+    856,
+    857
+  ],
+  "source_repo": "mumei-lang/mumei-demo"
+}

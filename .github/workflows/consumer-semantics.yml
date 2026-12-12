@@ -239,6 +239,11 @@ on:
       - metrics/starlette-positive-control-form-limit/**
       - docs/analysis/2026-12-12-starlette-positive-control-consumer-integration.md
       - tests/test_starlette_positive_control_form_limit.py
+      - scripts/validate_werkzeug_positive_control_multipart_limit.py
+      - evidence/werkzeug-positive-control-multipart-limit/**
+      - metrics/werkzeug-positive-control-multipart-limit/**
+      - docs/analysis/2026-12-12-werkzeug-positive-control-consumer-integration.md
+      - tests/test_werkzeug_positive_control_multipart_limit.py
       - evidence/mumei-agent-llm-provenance-capture/**
       - metrics/llm-provenance-capture-static/**
       - docs/analysis/2026-12-11-llm-provenance-capture-static-edge-integration.md
@@ -395,6 +400,7 @@ jobs:
           tests/test_llm_provenance_capture_static.py
           tests/test_lane_c_schema_v2_provenance_live.py
           tests/test_starlette_positive_control_form_limit.py
+          tests/test_werkzeug_positive_control_multipart_limit.py
           tests/test_verify_mumei_release.py
           tests/test_validate_release_authenticity_report.py
           tests/test_consumer_mutation_operators.py
