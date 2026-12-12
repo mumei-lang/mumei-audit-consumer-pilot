@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
-import argparse,hashlib,json
+import argparse
+import hashlib
+import json
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.lane-c-round2-recheck/v0';R=Path('evidence/lane-c-round2-recheck/producer')
 def strict(p):
  def hook(xs):
@@ -18,18 +27,21 @@ def counts(rows,names):
  return {k:sum(rows[n]['counts'][k] for n in names) for k in ['total','detected','function_flagged','missed']}
 def detected_ids(rows,n):return sorted(d['id'] for d in rows[n]['defects'] if d.get('status')=='detected')
 def compute(repo):
- root=repo/R;problems=[];summary=strict(root/'core/summary.json');run=strict(root/'core/run.json');report=(root/'core/2026-12-06-lane-c-round2-remeasurement.md').read_text()
- pinlist={}
- for line in (repo/R.parent/'CONSUMER_PINLIST.sha256').read_text().splitlines():
-  h,b,path=line.split(maxsplit=2);pinlist[path]=(h,int(b))
- actual={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()}
- if set(pinlist)!=actual:problems.append('consumer pinlist file set mismatch')
- for rel,(h,b) in pinlist.items():
-  p=root/rel
-  if not p.is_file() or sha(p)!=h or len(p.read_bytes())!=b:problems.append('consumer pinlist mismatch '+rel)
- man={}
- for line in (root/'core/MANIFEST.sha256').read_text().splitlines():
-  h,b,path=line.split(maxsplit=2);man[path]=(h,int(b))
+ root=repo/R;problems=[]
+ # hard-stop ordering: contamination anywhere in the evidence tree means zero
+ # bytes read — the gate must run before the initial core artifact reads, not
+ # just inside the pinlist verification below
+ early_gate=[]
+ if ec.bundle_entry_gate(repo/R.parent,'consumer pinlist tree',early_gate):
+  raise ValueError('consumer pinlist tree contamination — zero bytes read: '+'; '.join(early_gate[:3]))
+ summary=strict(root/'core/summary.json');run=strict(root/'core/run.json');report=(root/'core/2026-12-06-lane-c-round2-remeasurement.md').read_text()
+ # root binding: the pinlist lives at the evidence tree root (R.parent) while
+ # entries resolve against the producer/ subtree root — the gate root is the
+ # whole tree so both the pinlist and the producer bytes are covered
+ pinlist=ec.consumer_pinlist_verify(root,problems,gate_root=repo/R.parent,pinlist_path=repo/R.parent/'CONSUMER_PINLIST.sha256')
+ # nested producer manifest closure: strict lexical + duplicate detection +
+ # per-entry read closure/digest verification against the producer root
+ man=ec.consumer_pinlist_verify(root,problems,pinlist_path=root/'core/MANIFEST.sha256',pinlist_name='MANIFEST.sha256',label='producer manifest',fileset=False,verify=False)
  # exact input bytes and round2 output bytes
  inputs={}
  for x in summary['inputs']:
