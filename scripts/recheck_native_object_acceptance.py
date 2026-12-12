@@ -31,6 +31,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evidence_containment as ec
+
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "evidence" / "native-object-acceptance"
 REPORT_SCHEMA = "mumei-audit-consumer-pilot.native-object-acceptance-recheck/v0"
@@ -68,6 +71,35 @@ def _sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
+# Compile-time exact nested shape of this evidence tree (R4c). Two stages:
+# top-level direct entries are exactly the top-level fileset plus `bundle/`;
+# `bundle/` direct entries are exactly the nested fileset. Unknown direct
+# entries are closed-set violations, never read; absent required files stay
+# legacy missing_evidence semantics — missing names are never violations.
+TOP_LEVEL_FILES = ("PINNED_SOURCE.json", "acceptance.json", "source.mm")
+BUNDLE_FILES = ("native-bundle.json", "program", "program.ll", "program.o", "proof-cert.json")
+
+
+def nested_pack_gate_problems(evidence_root: Path) -> list[str]:
+    """Two-stage composition over the canonical fixed_pack_shape_gate helper
+    for the native-object-acceptance nested fixed tree. Non-empty return =
+    hard stop: no byte under the root may be read. Absent root yields [] —
+    ordinary absence is the legacy missing_evidence path, never
+    contamination. Stage 1 closes the top level with `bundle` as the single
+    allowed directory; stage 2 closes the nested bundle exact set. The
+    canonical helper supplies the whole-tree symlink/non-regular gate,
+    lexical binding, and the closed-set scan; this module supplies only the
+    two-level shape composition."""
+    problems: list[str] = []
+    root = Path(evidence_root)
+    if ec.fixed_pack_shape_gate(root, TOP_LEVEL_FILES, allowed_dirs=("bundle",), label="native-object-acceptance root", problems=problems):
+        return problems
+    bundle = root / "bundle"
+    if bundle.is_dir():
+        ec.fixed_pack_shape_gate(bundle, BUNDLE_FILES, label="native-object-acceptance bundle", problems=problems)
+    return problems
+
+
 def recheck(*, evidence_root: Path = EVIDENCE, mumei_bin: str | None = None, json_out: bool = False) -> dict:
     report: dict = {
         "schema": REPORT_SCHEMA,
@@ -81,6 +113,12 @@ def recheck(*, evidence_root: Path = EVIDENCE, mumei_bin: str | None = None, jso
     }
     problems: list[str] = []
     report["problems"] = problems
+
+    gate = nested_pack_gate_problems(evidence_root)
+    if gate:
+        problems.extend(gate)
+        report["overall"] = "failed"
+        return report
 
     pin_path = evidence_root / "PINNED_SOURCE.json"
     descriptor_path = evidence_root / "acceptance.json"
