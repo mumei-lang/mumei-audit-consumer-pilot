@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """Build and validate consumer evidence-join/v0 artifacts."""
-import argparse,hashlib,json
+import argparse
+import hashlib
+import json
 from pathlib import Path
+
+try:
+ from scripts.evidence_containment import pin_read_problems, strict_relpath
+except ModuleNotFoundError:
+ from evidence_containment import pin_read_problems, strict_relpath
 TOP={"schema","join_id","created_at","subjects","artifacts","edges","unresolved","boundary"}
 SUB={"subject_id","kind","identity"}
 ART={"artifact_id","kind","path","sha256","byte_count","origin","schema","captured_at","digest_status"}
@@ -17,7 +24,23 @@ def exact(obj,keys,label,problems):
     if not isinstance(obj,dict) or set(obj)!=keys: problems.append(f"{label}: exact keys violation"); return False
     return True
 
+def artifact_read_closure(root,rel):
+    """Canonical pre-read closure for one artifact pin path: strict lexical
+    relpath plus pin_read_problems carrier closure (symlink/non-regular/
+    parent/escape refusal). Returns the problem list — non-empty means the
+    target must never be opened. Absence yields no closure problem here;
+    absence is the caller's ordinary evidence semantics."""
+    if not isinstance(rel,str): return ['artifact pin path is not a string']
+    if strict_relpath(rel) is None: return ['artifact pin path is not a strict contained POSIX relpath']
+    return pin_read_problems(root,rel)
+
 def artifact(path,kind,artifact_id,schema):
+    # Builder mode: artifact() reads vendored evidence bytes to compute the
+    # pin triples baked into generated join artifacts. The read is closed the
+    # same way as validator mode — a symlinked/non-regular carrier hard-stops
+    # the build with zero bytes read rather than pinning outside bytes.
+    closure=artifact_read_closure(Path('.'),path)
+    if closure: raise ValueError('builder artifact read closure — zero bytes read: '+'; '.join(closure[:3]))
     p=Path(path); h,n=sha(p)
     return {"artifact_id":artifact_id,"kind":kind,"path":str(path),"sha256":h,"byte_count":n,"origin":"consumer-held","schema":schema,"captured_at":"2026-12-05T00:00:00Z","digest_status":"pinned"}
 
@@ -35,10 +58,21 @@ def validate(doc,root=Path('.')):
         artids.add(a["artifact_id"])
         if a["kind"] not in ART_KINDS: problems.append(f"artifacts[{i}]: unknown kind")
         if a["digest_status"]=="pinned":
-            p=(root/a["path"]).resolve()
-            if ".." in Path(a["path"]).parts or not p.is_file(): problems.append(f"artifacts[{i}]: missing or unsafe path")
+            # Validator mode: the artifact pin path is document-controlled
+            # input resolved lexically inside root — never .resolve()-erased.
+            # Closure failure (non-string/absolute/traversal/backslash/dot,
+            # symlinked parent or target, non-regular carrier, escape) means
+            # the entry is never opened; the surface stays the legacy
+            # ordinary validation problem.
+            closure=artifact_read_closure(root,a["path"])
+            if isinstance(a["path"],str) and not closure:
+                missing = not (root/a["path"]).is_file()
             else:
-                h,n=sha(p)
+                missing = True
+            if closure or missing:
+                problems.append(f"artifacts[{i}]: missing or unsafe path")
+            else:
+                h,n=sha(root/a["path"])
                 if h!=a["sha256"] or n!=a["byte_count"]: problems.append(f"artifacts[{i}]: digest or byte count mismatch")
         elif a["digest_status"]!="not_available": problems.append(f"artifacts[{i}]: unknown digest_status")
     subids=set()
