@@ -41,6 +41,18 @@ def pin_problems(root):
  if pin.get('producer_commit')!='1d00c8984297080b0b0bf63e65a2d6bb7bd64190':p.append('producer commit pin mismatch')
  return p
 def scan(root):
+ # hard-stop ordering: outer contamination means zero reads under the outer
+ # root; nested round7 contamination means zero reads under nested roots —
+ # and consumer_path entries point into the nested trees, so the nested
+ # gates must run BEFORE the import-index byte comparison loop, not after
+ outer_gate=[]
+ if ec.bundle_entry_gate(root/R,'bundle',outer_gate):
+  raise ValueError('bundle contamination — zero bytes read: '+'; '.join(outer_gate[:3]))
+ nested_gate=[]
+ for lane in ('naturalistic','protection'):
+  ec.bundle_entry_gate(root/B/lane,'nested bundle',nested_gate)
+ if nested_gate:
+  raise ValueError('nested bundle contamination — zero bytes read: '+'; '.join(nested_gate[:3]))
  problems=pin_problems(root);base=root/R;idx=js(base/'producer-import-index.json');files=idx.get('files',[]);keys=[(x.get('lane'),x.get('path')) for x in files];duplicates=len(keys)-len(set(keys));imports={'entries':len(files),'duplicate_entries':duplicates,'by_lane':{},'consumer_byte_matches':0,'git_blob_matches':0,'missing':[],'mismatched':[]}
  for x in files:
   lane=x.get('lane');imports['by_lane'][lane]=imports['by_lane'].get(lane,0)+1;p=root/x.get('consumer_path','')

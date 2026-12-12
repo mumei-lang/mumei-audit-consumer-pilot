@@ -27,7 +27,10 @@ def scan(root):
  if plp:return {'schema':SCHEMA},plp
  try:pin=strict(base/'PINNED_SOURCE.json')
  except Exception:return {'schema':SCHEMA},['pin strict json unreadable']
- exp={r['path']:r for r in pin.get('files',[]) if isinstance(r,dict)};actual={str(p.relative_to(base)):p for d in ('capture','producer-docs') for p in (base/d).rglob('*') if p.is_file() and p.name!='.gitattributes'}
+ pin_rows=[r for r in pin.get('files',[]) if isinstance(r,dict)]
+ pin_paths=[r['path'] for r in pin_rows if isinstance(r.get('path'),str)]
+ if len(pin_paths)!=len(set(pin_paths)):problems.append('duplicate pinned source path — ambiguous registrations never trusted')
+ exp={r['path']:r for r in pin_rows};actual={str(p.relative_to(base)):p for d in ('capture','producer-docs') for p in (base/d).rglob('*') if p.is_file() and p.name!='.gitattributes'}
  for x in sorted(set(exp)-set(actual)):problems.append('missing vendored file '+x)
  for x in sorted(set(actual)-set(exp)):problems.append('unpinned vendored file '+x)
  for x in sorted(set(exp)&set(actual)):

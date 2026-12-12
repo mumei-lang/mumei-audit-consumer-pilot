@@ -245,10 +245,8 @@ def test_wrong_root_nested_no_outer_escape(tmp_path):
     victim = tmp_path / "victim"
     victim.write_bytes(b"x")
     os.symlink(victim, outer / "producer-docs/stray-in-outer-only")
-    _result, problems = elc.scan(repo)
-    # outer gate fires (outer tree IS contaminated) — the binding being tested
-    # is that detection is scoped and reported, never silently widened
-    assert any("symlink" in p for p in problems)
+    with pytest.raises(ValueError, match="symlink"):
+        elc.scan(repo)
 
 
 # ------------------------------------------------ two-root validator
@@ -326,3 +324,119 @@ def test_gate_clean_on_valid_benchmark(tmp_path):
     problems = []
     assert ec.bundle_entry_gate(repo / "evidence/benchmark-recheck-preparation", "bundle", problems) is False
     assert problems == []
+
+# --------------------------- Blocking 4: direct no-read observation
+
+
+class ReadCounter:
+    """monkeypatch harness counting Path.read_bytes/read_text calls per
+    path — the no-read property must be observed directly, never inferred
+    from failure shape alone."""
+
+    def __init__(self, monkeypatch):
+        self.calls = []
+        orig_rb = Path.read_bytes
+        orig_rt = Path.read_text
+        calls = self.calls
+
+        def spy_rb(self_path, *a, **k):
+            calls.append(("read_bytes", str(self_path)))
+            return orig_rb(self_path, *a, **k)
+
+        def spy_rt(self_path, *a, **k):
+            calls.append(("read_text", str(self_path)))
+            return orig_rt(self_path, *a, **k)
+
+        monkeypatch.setattr(Path, "read_bytes", spy_rb)
+        monkeypatch.setattr(Path, "read_text", spy_rt)
+
+    def under(self, root):
+        root = str(root)
+        return [c for c in self.calls if c[1].startswith(root)]
+
+
+def test_no_read_outer_execution_log_chain(tmp_path, monkeypatch):
+    """c91a repro inversion: stray symlink in outer root — zero bytes read
+    under the outer root, including producer docs."""
+    repo = fake_repo(tmp_path, "execution-log-chain-recheck", "iteration2-real-bundles")
+    outer = repo / "evidence/execution-log-chain-recheck"
+    victim = tmp_path / "victim"
+    victim.write_bytes(b"x")
+    os.symlink(victim, outer / "stray-link")
+    counter = ReadCounter(monkeypatch)
+    with pytest.raises(ValueError):
+        elc.scan(repo)
+    reads = counter.under(outer)
+    assert reads == [], f"contaminated outer root must have zero reads, got {len(reads)}: {reads[:3]}"
+
+
+def test_no_read_outer_lane_c_runner_log(tmp_path, monkeypatch):
+    repo = fake_repo(tmp_path, "lane-c-runner-log-recheck")
+    outer = repo / "evidence/lane-c-runner-log-recheck"
+    victim = tmp_path / "victim"
+    victim.write_bytes(b"x")
+    os.symlink(victim, outer / "stray-link")
+    counter = ReadCounter(monkeypatch)
+    with pytest.raises(ValueError):
+        rl.scan(repo)
+    reads = counter.under(outer)
+    assert reads == [], f"contaminated outer root must have zero reads, got {len(reads)}"
+
+
+def test_no_read_outer_round7(tmp_path, monkeypatch):
+    repo = fake_repo(tmp_path, "round7-byte-import-recheck", "iteration2-real-bundles")
+    outer = repo / "evidence/round7-byte-import-recheck"
+    victim = tmp_path / "victim"
+    victim.write_bytes(b"x")
+    os.symlink(victim, outer / "stray-link")
+    counter = ReadCounter(monkeypatch)
+    with pytest.raises(ValueError):
+        r7.scan(repo)
+    assert counter.under(outer) == []
+
+
+def test_no_read_nested_round7_before_import_loop(tmp_path, monkeypatch):
+    """c91a blocking-2 inversion: nested naturalistic stray symlink — zero
+    reads under the nested round7 trees even though consumer_path entries
+    point into them (nested gates run before the import loop)."""
+    repo = fake_repo(tmp_path, "round7-byte-import-recheck", "iteration2-real-bundles")
+    nested = repo / "evidence/iteration2-real-bundles/round7/naturalistic"
+    victim = tmp_path / "victim"
+    victim.write_bytes(b"x")
+    os.symlink(victim, nested / "planted-link")
+    counter = ReadCounter(monkeypatch)
+    with pytest.raises(ValueError):
+        r7.scan(repo)
+    nested_root = repo / "evidence/iteration2-real-bundles/round7"
+    reads = counter.under(nested_root)
+    assert reads == [], f"contaminated nested round root must have zero reads, got {len(reads)}"
+
+
+def test_no_read_cross_tree_baseline_symlink_victim(tmp_path, monkeypatch):
+    """c91a blocking-3 inversion: baseline doc replaced by symlink to
+    byte-identical outside victim — the victim bytes are never consumed and
+    compute raises before reading anything under the baseline tree."""
+    repo = fake_repo(tmp_path, "lane-c-llm-remeasurement", "benchmark-recheck-preparation")
+    baseline = repo / "evidence/benchmark-recheck-preparation"
+    doc = baseline / "producer-docs/AUDIT_SUMMARY_WITH_LLM.md"
+    victim = tmp_path / "victim_doc"
+    victim.write_bytes(doc.read_bytes())  # byte-identical — content identical
+    os.remove(doc)
+    os.symlink(victim, doc)
+    counter = ReadCounter(monkeypatch)
+    with pytest.raises(ValueError):
+        lcl.compute(repo)
+    assert counter.under(baseline) == [], "baseline tree bytes must never be read once contaminated"
+    assert counter.under(tmp_path / "victim_doc") == [] or all(
+        not c[1].endswith("victim_doc") for c in counter.calls
+    ), "outside victim bytes must never be consumed"
+
+
+def test_nonvacuity_unguarded_scan_does_read(tmp_path, monkeypatch):
+    """non-vacuity: without contamination the same scan reads many bytes —
+    the zero-read asserts above are not vacuously true for a clean tree."""
+    repo = fake_repo(tmp_path, "lane-c-runner-log-recheck")
+    counter = ReadCounter(monkeypatch)
+    rl.scan(repo)
+    assert len(counter.under(repo / "evidence/lane-c-runner-log-recheck")) > 10
+

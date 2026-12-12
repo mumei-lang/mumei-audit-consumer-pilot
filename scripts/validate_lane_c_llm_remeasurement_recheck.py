@@ -34,6 +34,18 @@ def digest_pin_status(root,doc):
   if got!=want:problems.append('digest pin mismatch '+path)
  return rows,problems
 def baseline_rows(repo):
+ # the baseline doc lives in an independent evidence tree
+ # (evidence/benchmark-recheck-preparation), outside the lane-c remeasurement
+ # root — the lane-c gate cannot cover it, so the baseline tree gets its own
+ # entry gate and the doc read its own closure; contamination here is a
+ # fail-closed raise, never a silent read
+ baseline_root=repo/'evidence/benchmark-recheck-preparation'
+ contam=[]
+ if ec.bundle_entry_gate(baseline_root,'baseline tree',contam):
+  raise ValueError('baseline tree contamination — never read: '+'; '.join(contam[:3]))
+ doc_rel='producer-docs/AUDIT_SUMMARY_WITH_LLM.md'
+ drp=ec.pin_read_problems(baseline_root,doc_rel)
+ if drp:raise ValueError('baseline doc unreadable fail-closed: '+'; '.join(drp))
  text=(repo/BASELINE_DOC).read_text();out={}
  for line in text.splitlines():
   m=re.match(r'\| \[([^\]]+)\]\([^)]*\) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| \d+/\d+ \|',line)

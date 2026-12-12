@@ -80,6 +80,10 @@ def parse_status(log,specs):
   out[spec]={'raw_invocations':invocations,'raw_failures':sum(1 for e in events if e['kind']=='fail'),'success_events':len(oks),'success_attempt_numbers':[e['attempt'] for e in oks],'not_measured_markers':sum(1 for e in events if e['kind']=='not_measured'),'failed_final_markers':sum(1 for e in events if e['kind']=='failed_final'),'post_success_invocations':post,'event_sequence':''.join({'ok':'O','fail':'F','not_measured':'N','failed_final':'X'}[e['kind']] for e in events)}
  return out
 def scan(root):
+ # hard-stop: any outer contamination means zero bytes read under this root
+ outer_gate=[]
+ if ec.bundle_entry_gate(root/ROOT,'bundle',outer_gate):
+  raise ValueError('bundle contamination — zero bytes read: '+'; '.join(outer_gate[:3]))
  problems=check_pin(root)
  base=root/ROOT;doc_path=base/'producer-docs/2026-12-06-lane-c-llm-remeasurement.md';logs=base/'runner-logs'
  try:doc=doc_path.read_text()

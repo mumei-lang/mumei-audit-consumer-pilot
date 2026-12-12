@@ -84,6 +84,12 @@ def lane_scan(root,relpath,expected_events,producer_absent,expected_closure):
  events=1+1+len(rows)+1+len(access)
  return {'events_total':events,'producer_reported_events':expected_events,'events_match_producer':events==expected_events,'generation_rows':len(rows),'measurement_access_entries':len(access),'byte_reverification':counts,'missing_references':missing,'mismatch_references':mism,'producer_reported_byte_absent':producer_absent,'generation_to_measurement_closure':{'candidate_digests_total':len(cand),'referenced_in_measurement':hits,'complete':len(cand)==hits==expected_closure},'unrecoverable_fields':{'llm_request_id_fields_present':sum('llm_request_id' in x for x in rows),'row_timestamp_fields_present':sum('timestamp' in x for x in rows),'llm_request_ids_unrecoverable':not any('llm_request_id' in x for x in rows)},'consumer_pin_files':len(pin.get('files',[])),'source_evidence_pin':source_pin}
 def scan(root):
+ # hard-stop: any outer contamination means zero bytes read under this root —
+ # pin_check below re-runs the same gate defense-in-depth but control flow
+ # never reaches it (or producer_table/lane_scan) when contaminated
+ outer_gate=[]
+ if ec.bundle_entry_gate(root/R,'bundle',outer_gate):
+  raise ValueError('bundle contamination — zero bytes read: '+'; '.join(outer_gate[:3]))
  problems=pin_check(root);lanes={}
  try:claims=producer_table(root)
  except Exception as e:return {'schema':S,'surface':'iteration2 execution-log chain assembly','lanes':{},'producer_claim_assessment':{'boundary':'chain-of-custody linkage evidence only; producer validation table unreadable'}},['producer validation table unreadable '+type(e).__name__]
