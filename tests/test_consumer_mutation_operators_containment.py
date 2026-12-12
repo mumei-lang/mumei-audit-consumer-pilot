@@ -11,10 +11,10 @@ from __future__ import annotations
 import os
 import shutil
 import sys
-
-import pytest
 import threading
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -253,6 +253,6 @@ def test_pinlist_symlink_is_contamination_not_absence(tmp_path):
     victim.write_bytes((work / "evidence/consumer-mutation-operators/CONSUMER_PINLIST.sha256").read_bytes())
     (work / "evidence/consumer-mutation-operators/CONSUMER_PINLIST.sha256").unlink()
     (work / "evidence/consumer-mutation-operators/CONSUMER_PINLIST.sha256").symlink_to(victim)
-    problems, assessment = build.compute(work)
+    _problems, assessment = build.compute(work)
     corpus = assessment["inputs"]["corpus"]
     assert corpus.get("contamination_hard_stop") is True
