@@ -5,8 +5,18 @@ This validates byte pins and internal accounting consistency only. It never
 executes producer scripts and never claims defect-detection quality,
 correctness, adequacy, approval, semantic equivalence, or outcome quality.
 """
-import argparse,hashlib,json,re
+import argparse
+import hashlib
+import json
+import re
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 SCHEMA='mumei-audit-consumer-pilot.lane-c-runner-log-recheck/v0'
 ROOT=Path('evidence/lane-c-runner-log-recheck')
 def strict(p):
@@ -20,6 +30,9 @@ def strict(p):
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def check_pin(root):
  problems=[];pin_path=root/ROOT/'PINNED_SOURCE.json'
+ if ec.bundle_entry_gate(root/ROOT,'bundle',problems):return problems
+ plp=ec.pinlist_read_closure(root/ROOT)
+ if plp:return plp
  try:pin=strict(pin_path)
  except Exception:return ['PINNED_SOURCE.json: strict json unreadable']
  if pin.get('schema')!='mumei-audit-consumer-pilot.lane-c-runner-log-recheck-pin/v0':problems.append('pin schema mismatch')
@@ -34,6 +47,8 @@ def check_pin(root):
  for rel in sorted(set(expected)-set(actual)):problems.append('missing vendored file '+rel)
  for rel in sorted(set(actual)-set(expected)):problems.append('unpinned vendored file '+rel)
  for rel in sorted(set(expected)&set(actual)):
+  erp=ec.pin_read_problems(base,rel)
+  if erp:problems.extend(erp);continue
   b=actual[rel].read_bytes();row=expected[rel]
   if row.get('sha256')!=hashlib.sha256(b).hexdigest():problems.append('pin sha256 mismatch '+rel)
   if row.get('byte_count')!=len(b):problems.append('pin byte count mismatch '+rel)

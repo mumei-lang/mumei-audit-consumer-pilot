@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
-import argparse,hashlib,json
+import argparse
+import hashlib
+import json
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.llm-contract-remeasurement-recheck/v0';BASE=Path('evidence/benchmark-remeasurement/2026-12-06-llm-contract')
 def strict(p):
  def h(xs):
@@ -14,10 +23,18 @@ def outcomes(d,key,run):return [x[key]['outcome'] for x in run]
 def cnt(run,outcome,key):return sum(1 for x in run if x[key]['outcome']==outcome)
 def freq(d,case):return sum(1 for run in d['runs'] for x in run if x['id']==case and x['buggy']['outcome']=='proven')
 def compute(repo):
- root=repo/BASE;problems=[];pin=strict(root/'PINNED_SOURCE.json')
+ root=repo/BASE;problems=[]
+ contam=[]
+ if ec.bundle_entry_gate(root,'bundle',contam):
+  raise ValueError('bundle contamination — never read: '+'; '.join(contam[:3]))
+ plp=ec.pinlist_read_closure(root)
+ if plp:raise ValueError('pinlist unreadable fail-closed: '+'; '.join(plp))
+ pin=strict(root/'PINNED_SOURCE.json')
  pin_paths=[x['path'] for x in pin['files']]
  if len(pin_paths)!=len(set(pin_paths)):problems.append('duplicate pinned source path')
  for x in pin['files']:
+  erp=ec.pin_read_problems(root,x['path'])
+  if erp:problems.extend(erp);continue
   p=root/x['path'];b=p.read_bytes() if p.is_file() else b''
   if not p.is_file():problems.append('missing '+x['path'])
   elif hashlib.sha256(b).hexdigest()!=x['sha256'] or len(b)!=x['byte_count']:problems.append('digest drift '+x['path'])

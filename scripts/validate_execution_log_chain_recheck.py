@@ -4,8 +4,18 @@
 Reimplements the published assembly accounting from raw vendored evidence;
 never executes the producer script. Chain-of-custody linkage only.
 """
-import argparse,hashlib,json,re
+import argparse
+import hashlib
+import json
+import re
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.execution-log-chain-recheck/v0';R=Path('evidence/execution-log-chain-recheck');B=Path('evidence/iteration2-real-bundles')
 LANES=[('round4','round4','round4'),('round5','round5','round5'),('round6','round6','round6'),('round7_naturalistic','round7/naturalistic','round7 naturalistic'),('round7_protection','round7/protection','round7 protection')]
 def js(p):
@@ -28,16 +38,27 @@ def producer_table(root):
  return rows
 
 def pin_check(root):
- p=[];base=root/R;pin=js(base/'PINNED_SOURCE.json');pin_paths=[x['path'] for x in pin.get('files',[])]
+ p=[];base=root/R
+ if ec.bundle_entry_gate(base,'bundle',p):return p
+ plp=ec.pinlist_read_closure(base)
+ if plp:return plp
+ pin=js(base/'PINNED_SOURCE.json');pin_paths=[x['path'] for x in pin.get('files',[])]
  if len(pin_paths)!=len(set(pin_paths)):p.append('duplicate pinned source path')
  exp={x['path']:x for x in pin.get('files',[])};act={str(x.relative_to(base)):x for d in ('producer-docs','producer-scripts') for x in (base/d).rglob('*') if x.is_file()}
  for x in sorted(set(exp)^set(act)):p.append('pin coverage mismatch '+x)
  for x in sorted(set(exp)&set(act)):
+  erp=ec.pin_read_problems(base,x)
+  if erp:p.extend(erp);continue
   b=act[x].read_bytes()
   if exp[x].get('sha256')!=hashlib.sha256(b).hexdigest() or exp[x].get('byte_count')!=len(b):p.append('pin digest mismatch '+x)
  return p
 def lane_scan(root,relpath,expected_events,producer_absent,expected_closure):
- base=root/B/relpath;gen=js(base/'generation_evidence.json');meas=js(base/'measurement_manifest.json');fr=js(base/'freeze_handoff.json');pin=js(base/'PINNED_SOURCE.json');pin_paths=[x['path'] for x in pin.get('files',[])]
+ base=root/B/relpath
+ nested_contam=[]
+ if ec.bundle_entry_gate(base,'nested bundle',nested_contam):raise ValueError('nested bundle contamination: '+'; '.join(nested_contam[:3]))
+ nested_plp=ec.pinlist_read_closure(base)
+ if nested_plp:raise ValueError('nested pinlist unreadable fail-closed: '+'; '.join(nested_plp))
+ gen=js(base/'generation_evidence.json');meas=js(base/'measurement_manifest.json');fr=js(base/'freeze_handoff.json');pin=js(base/'PINNED_SOURCE.json');pin_paths=[x['path'] for x in pin.get('files',[])]
  if len(pin_paths)!=len(set(pin_paths)):raise ValueError('duplicate pinned source path')
  pm={x['path']:x.get('sha256') for x in pin.get('files',[])}
  source_names=['freeze_handoff.json','generation_evidence.json','measurement_manifest.json'];source_checks={rel:pm.get(rel)==sha(base/rel) for rel in source_names};source_pin={'checked_files':source_names,'matches':sum(source_checks.values()),'total':len(source_names),'complete':all(source_checks.values())}
@@ -53,6 +74,8 @@ def lane_scan(root,relpath,expected_events,producer_absent,expected_closure):
   if re.match(r'^[A-Za-z0-9_.-]+-sha256:[0-9a-f]{64}$',ref):
    counts['non_file_digest_marker']+=1;counts['digest_marker_match' if ref.rsplit(':',1)[1]==d else 'digest_marker_mismatch']+=1;continue
   rel=ref.replace('artifact://','');p=base/rel
+  rrp=ec.pin_read_problems(base,rel)
+  if rrp:counts['mismatch']+=1;mism.append(ref+' (unreadable fail-closed)');continue
   if not p.is_file():counts['absent']+=1;missing.append(ref);continue
   if sha(p)!=d:counts['mismatch']+=1;mism.append(ref);continue
   counts['match']+=1

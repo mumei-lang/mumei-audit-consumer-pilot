@@ -350,6 +350,7 @@ jobs:
           tests/test_containment_migration_batch4.py
           tests/test_containment_migration_batch5.py
           tests/test_r1a_kernel_read_closure.py
+          tests/test_r1b_validator_read_closure.py
           tests/test_golden_path.py
           tests/test_golden_path_crosscheck.py
           tests/test_fresh_adopter_path.py
