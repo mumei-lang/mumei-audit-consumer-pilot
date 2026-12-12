@@ -588,10 +588,16 @@ AUDIT_ROW_KEYS_INPUT_ROW_KEYS = INPUT_ROW_KEYS
 
 
 def is_contained(path_text, root_text):
+    """Lexical containment with normalization: recorded paths are lexical
+    strings, so `.`/`..` components must be collapsed before the prefix
+    comparison — otherwise `/checkout/../checkout/x` bypasses the checkout
+    containment closure. posixpath.normpath is purely lexical and performs
+    no filesystem access."""
     if not isinstance(path_text, str) or not isinstance(root_text, str):
         return False
-    root = root_text.rstrip('/')
-    return path_text == root or path_text.startswith(root + '/')
+    normalized = posixpath.normpath(path_text)
+    root = posixpath.normpath(root_text).rstrip('/')
+    return normalized == root or normalized.startswith(root + '/')
 
 
 def canonical_probe_stdout(stdout_json):

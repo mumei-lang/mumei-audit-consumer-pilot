@@ -965,3 +965,49 @@ def test_build_root_inside_checkout_fails(tmp_path, monkeypatch):
     result = repin(work, monkeypatch)
     assert result['outcome'] == 'not_established'
     assert any('inside the pinned checkout' in p for p in result['problems'])
+
+
+def test_build_root_normalized_traversal_bypass_fails(tmp_path, monkeypatch):
+    """Coherent normalized-traversal repro: the build root is moved to
+    '/home/ubuntu/worktrees/../worktrees/mumei-agent-werkzeug-pinned/build',
+    which lexically does not start with the checkout prefix but normalizes
+    inside the pinned checkout. Must not verify."""
+    work = semantic_copy(tmp_path)
+    path = work / 'evidence' / LANE / 'raw' / 'run_manifest.json'
+    text = path.read_text()
+    data = json.loads(text)
+    hp = data['harness_provenance']
+    build_root = hp['environment_construction_cwd']
+    checkout = hp['venv_probe_runs'][0]['env']['PYTHONPATH']
+    traversal_root = '/home/ubuntu/worktrees/../worktrees/mumei-agent-werkzeug-pinned/build'
+    assert checkout in traversal_root.replace('/worktrees/../worktrees', '/worktrees')
+    text = text.replace(build_root, traversal_root)
+    path.write_text(text)
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('inside the pinned checkout' in p for p in result['problems'])
+
+
+def test_home_normalized_traversal_bypass_fails(tmp_path, monkeypatch):
+    """HOME with dot-dot components that normalize inside the pinned
+    checkout must be caught by the same lexical containment closure."""
+    work = semantic_copy(tmp_path)
+    def mutate(hp):
+        evil = '/home/ubuntu/worktrees/../worktrees/mumei-agent-werkzeug-pinned'
+        hp['environment_construction_env_values']['HOME'] = evil
+        for row in hp['venv_probe_runs']:
+            row['env']['HOME'] = evil
+        regenerate_probe_stdout(hp)
+    mutate_hp(work, mutate)
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('inside the pinned checkout' in p for p in result['problems'])
+
+
+def test_is_contained_normalizes_dotdot():
+    assert v.is_contained('/a/b/../b/c', '/a/b')
+    assert v.is_contained('/a/x/../b/c', '/a/b')
+    assert not v.is_contained('/a/b/../c/d', '/a/b')
+    assert v.is_contained('/a/b', '/a/b')
+    assert v.is_contained('/a/b/c', '/a/b')
+    assert not v.is_contained('/a/bc', '/a/b')
