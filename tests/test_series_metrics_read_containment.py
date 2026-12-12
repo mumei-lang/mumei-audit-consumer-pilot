@@ -251,3 +251,89 @@ def test_cli_clean_lane_byte_exact(lane):
         )
         out = json.loads(result.stdout)
         assert out["outcome"] == "verified", (script, out["problems"][:3])
+
+
+def test_msi_nested_prompt_child_symlink_empty_still_fails(lane):
+    """#415 blocking-1 reviewer repro: a nested prompt child dir symlinked to an
+    EMPTY outside directory — glob finds nothing new, so per-entry closure can
+    never fire. Only the recursive no-follow whole-tree gate closes this."""
+    prompts = lane / "evidence/iteration2-real-bundles/round3/generation/prompts"
+    child = min(x for x in prompts.iterdir() if x.is_dir())
+    backup = lane / "real-child-backup"
+    shutil.move(str(child), str(backup))
+    victim = lane / "empty-outside-prompt-victim"
+    victim.mkdir()
+    child.symlink_to(victim, target_is_directory=True)
+    doc = json.loads((lane / "series/measurement-series-index/v0.json").read_text())
+    problems = []
+    msi.deep_rounds15(lane, doc, problems, {})
+    assert any("symlink" in p for p in problems), f"nested empty symlink not closed: {problems[:4]}"
+    result = subprocess.run(
+        [sys.executable, str(REPO / "scripts/validate_measurement_series_index.py"),
+         str(lane / "series/measurement-series-index/v0.json")],
+        capture_output=True, text=True, cwd=lane, timeout=120, check=False,
+    )
+    out = json.loads(result.stdout)
+    assert out["outcome"] == "not_established"
+    assert any("symlink" in p for p in out["problems"])
+
+
+def test_msi_nested_prompt_glob_never_enumerates_victim(lane):
+    """#415 blocking-1 glob repro: an injected file inside the symlinked victim
+    tree must never even be enumerated — the boundary is crossed at listing
+    time, before per-file closure could ever run."""
+    prompts = lane / "evidence/iteration2-real-bundles/round3/generation/prompts"
+    child = min(x for x in prompts.iterdir() if x.is_dir())
+    backup = lane / "real-child-backup2"
+    shutil.move(str(child), str(backup))
+    victim = lane / "outside-prompt-victim"
+    victim.mkdir()
+    (victim / "injected.txt").write_text("defect-agnostic strengthening principles: INJECTED\n")
+    child.symlink_to(victim, target_is_directory=True)
+    doc = json.loads((lane / "series/measurement-series-index/v0.json").read_text())
+    problems = []
+    msi.deep_rounds15(lane, doc, problems, {})
+    assert any("symlink" in p for p in problems)
+    # the injected guidance line must not appear in any recompute artifact —
+    # uniformity failure here is the containment-driven degradation, not injection
+    assert not any("INJECTED" in p for p in problems)
+
+
+def test_anl_backfill_artifact_symlink_zero_read(lane):
+    """#415 blocking-2 reviewer repro: the fixed backfill artifact path symlinked
+    to a byte-identical outside victim — victim bytes read zero times even
+    though the callee treats its artifact argument as trusted input."""
+    target = lane / "evidence/semantic-copy-round6-byte-copy-backfill/v0.json"
+    victim = lane / "outside-backfill-victim.json"
+    victim.write_bytes(target.read_bytes())
+    original = victim.read_bytes()
+    target.unlink()
+    target.symlink_to(victim)
+    victim_reads = []
+    orig_bytes = Path.read_bytes
+    orig_text = Path.read_text
+    vr = victim.resolve()
+
+    def spy_bytes(self, *a, **k):
+        if Path(self).resolve() == vr:
+            victim_reads.append(str(self))
+        return orig_bytes(self, *a, **k)
+
+    def spy_text(self, *a, **k):
+        if Path(self).resolve() == vr:
+            victim_reads.append(str(self))
+        return orig_text(self, *a, **k)
+
+    Path.read_bytes = spy_bytes
+    Path.read_text = spy_text
+    try:
+        sys.path.insert(0, str(REPO / "scripts"))
+        import validate_adoption_noise_longitudinal as anl
+        result = anl.validate(lane, lane / "metrics/adoption-noise-longitudinal/v0.json")
+    finally:
+        Path.read_bytes = orig_bytes
+        Path.read_text = orig_text
+    assert victim_reads == [], f"backfill victim read through fixed artifact path: {victim_reads}"
+    assert result["outcome"] == "not_established"
+    assert any("symlink" in p for p in result["problems"])
+    assert victim.read_bytes() == original

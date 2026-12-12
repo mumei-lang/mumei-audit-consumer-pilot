@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cross-round consumer-validator regression fixture checks."""
-import argparse,hashlib,json,os,sys
+import argparse,hashlib,json,sys
 from pathlib import Path
 import evidence_containment as ec
 import replay_iteration2_measurement_stage01 as stage01

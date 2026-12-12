@@ -51,7 +51,16 @@ def check_real_series(repo,d,pr):
   copies={'protection':int(m.group(1)),'naturalistic':int(m.group(2))}
   try:
    from scripts.validate_round6_byte_copy_backfill import validate as validate_backfill
-   bv=validate_backfill(repo,repo/'evidence/semantic-copy-round6-byte-copy-backfill/v0.json')
+   # caller-side zero-byte closure: the backfill artifact path is fixed evidence
+   # composed by this validator, not operator-supplied trusted input, so the
+   # callee's trusted-artifact boundary cannot be delegated the containment
+   # decision. Closure failure degrades as unreadable without reading a byte.
+   backfill_rel='evidence/semantic-copy-round6-byte-copy-backfill/v0.json'
+   backfill_closure=ec.pin_read_problems(repo,backfill_rel)
+   if backfill_closure:
+    pr.extend(f'round-6 byte-copy backfill: {x}' for x in backfill_closure)
+    raise ValueError('backfill artifact closure failure')
+   bv=validate_backfill(repo,repo/backfill_rel)
    inv=bv.get('inventory') or {};v=x.get('byte_copy_rate') or {}
    if bv.get('outcome')!='verified' or v.get('numerator')!=inv.get('byte_copy_count') or v.get('denominator')!=inv.get('measured_rows') or v.get('rate')!=inv.get('rate'):pr.append('round-6 byte_copy_rate does not recompute from backfill')
   except Exception as e:pr.append(f'round-6 byte-copy backfill unreadable: {e.__class__.__name__}')

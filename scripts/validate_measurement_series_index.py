@@ -117,14 +117,25 @@ def deep_rounds15(repo,doc,problems,inv):
   if tree_closure:
    problems.extend(f"round-{i}: {x}" for x in tree_closure)
   else:
-   try:
-    for pp in sorted((root/"generation/prompts").glob("*/*.txt")):
-     try:entry_rel=str(pp.relative_to(repo))
-     except ValueError:continue
-     entry_text=ec.guarded_fixed_read_text(repo,entry_rel,f"round-{i} prompt {entry_rel}",problems)
-     if entry_text is None:continue
-     lines.extend(x for x in entry_text.splitlines() if x.startswith("defect-agnostic strengthening principles:"))
-   except Exception:pass
+   # recursive no-follow whole-tree gate: the root closure alone is not enough —
+   # a nested child symlink inside the prompts tree would redirect enumeration
+   # outside the bundle before any per-file closure could run. The glob only
+   # enumerates after the canonical symlink/non-regular scans (os.walk with
+   # followlinks=False — never descends into symlinked directories) pass.
+   prompts_root=root/"generation/prompts"
+   contaminated=ec.reject_symlink_contamination(prompts_root,f"round-{i} prompts",problems)
+   contaminated=ec.reject_non_regular_contamination(prompts_root,f"round-{i} prompts",problems) or contaminated
+   if contaminated:
+    pass
+   else:
+    try:
+     for pp in sorted(prompts_root.glob("*/*.txt")):
+      try:entry_rel=str(pp.relative_to(repo))
+      except ValueError:continue
+      entry_text=ec.guarded_fixed_read_text(repo,entry_rel,f"round-{i} prompt {entry_rel}",problems)
+      if entry_text is None:continue
+      lines.extend(x for x in entry_text.splitlines() if x.startswith("defect-agnostic strengthening principles:"))
+    except Exception:pass
   if not lines or len(set(lines))!=1:problems.append(f"round-{i}: guidance line is not uniform across vendored prompts")
   elif hashlib.sha256(lines[0].encode()).hexdigest()!=idx.get("guidance_versions",{}).get("sha256"):problems.append(f"round-{i}: guidance digest does not recompute")
   me=plan.get("measurement_executor",{})
