@@ -8,6 +8,8 @@ import json
 import sys
 from pathlib import Path
 
+import evidence_containment
+
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "evidence" / "payment-decision-chain"
 PIN_SCHEMA = "mumei-audit-consumer-pilot.payment-decision-chain-pin/v0"
@@ -86,6 +88,12 @@ def recheck(bundle: Path | None = None):
         if not ok:
             problems.append(f"{name}: {detail}")
 
+    contamination = []
+    if evidence_containment.bundle_entry_gate(bundle, "bundle", contamination):
+        return {"schema": RESULT_SCHEMA, "outcome": "not_established", "problems": ["bundle contamination — vendored evidence is never read: " + "; ".join(contamination[:5])]}, 2
+    pinlist_problems = evidence_containment.pinlist_read_closure(bundle)
+    if pinlist_problems:
+        return {"schema": RESULT_SCHEMA, "outcome": "not_established", "problems": pinlist_problems}, 2
     pin_path = bundle / "PINNED_SOURCE.json"
     if not pin_path.exists():
         return {"schema": RESULT_SCHEMA, "outcome": "missing_evidence", "problems": ["PINNED_SOURCE absent"]}, 2
@@ -96,6 +104,11 @@ def recheck(bundle: Path | None = None):
     pin_ok = True
     for entry in pin.get("files", []):
         path = bundle / entry.get("path", "")
+        entry_read = evidence_containment.pin_read_problems(bundle, entry.get("path", ""))
+        if entry_read:
+            pin_ok = False
+            problems.extend(entry_read)
+            continue
         if not path.is_file():
             pin_ok = False
             problems.append(f"missing vendored bytes {entry.get('path')}")

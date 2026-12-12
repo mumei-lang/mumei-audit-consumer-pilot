@@ -31,14 +31,15 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import sys as _sxsys2
 from pathlib import Path
 
-import sys as _sxsys2
 _sxsys2.path.insert(0, str(Path(__file__).resolve().parent))
+import evidence_containment
 import semantic_export as sx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import recheck_decision_packets as rdp  # noqa: E402  consumer-internal shared scan, never producer code
+import recheck_decision_packets as rdp
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "evidence" / "decision-packets"
@@ -220,6 +221,14 @@ def recheck(bundle: Path = BUNDLE) -> dict:
             "absence is not_established, never zero"
         ),
     }
+    if evidence_containment.bundle_entry_gate(bundle, "bundle", report["problems"]):
+        # a contaminated bundle is never read further — lane reads and
+        # re-derivation are skipped entirely: detection means no-read
+        return report
+    pinlist_problems = evidence_containment.pinlist_read_closure(bundle)
+    if pinlist_problems:
+        report["problems"].extend(pinlist_problems)
+        return report
     pin_path = bundle / "PINNED_SOURCE.json"
     if not pin_path.exists():
         report["problems"].append("PINNED_SOURCE.json missing — vendored evidence has no integrity record")

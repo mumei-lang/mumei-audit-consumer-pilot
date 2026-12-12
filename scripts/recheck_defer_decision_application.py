@@ -13,6 +13,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import evidence_containment
+
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "evidence" / "defer-decision-application-payment-p6-rehearsal"
 REPORT_SCHEMA = "mumei-audit-consumer-pilot.defer-decision-recheck/v0"
@@ -56,6 +58,12 @@ def recheck(bundle: Path | None = None):
     def report(outcome, code):
         return {"schema":REPORT_SCHEMA,"outcome":outcome,"checks":checks,"problems":problems}, code
 
+    contamination=[]
+    if evidence_containment.bundle_entry_gate(bundle,"bundle",contamination):
+        return {"schema":REPORT_SCHEMA,"outcome":"not_established","detail":"bundle contamination — vendored evidence is never read: "+"; ".join(contamination[:5])},2
+    pinlist_problems=evidence_containment.pinlist_read_closure(bundle)
+    if pinlist_problems:
+        return {"schema":REPORT_SCHEMA,"outcome":"not_established","detail":"PINNED_SOURCE.json unreadable fail-closed: "+"; ".join(pinlist_problems)},2
     pin_path=bundle/"PINNED_SOURCE.json"
     if not pin_path.exists(): return {"schema":REPORT_SCHEMA,"outcome":"missing_evidence","detail":"PINNED_SOURCE.json absent"},2
     pin,err=strict_json(pin_path.read_bytes())
@@ -76,6 +84,11 @@ def recheck(bundle: Path | None = None):
     if not isinstance(entries,list) or not entries: pin_ok=False
     for e in entries if isinstance(entries,list) else []:
         p=bundle/e.get("vendored","")
+        entry_read=evidence_containment.pin_read_problems(bundle,e.get("vendored",""))
+        if entry_read:
+            pin_ok=False
+            problems.extend(entry_read)
+            continue
         if not p.exists(): pin_ok=False; problems.append(f"missing vendored file {e.get('vendored')}"); continue
         b=p.read_bytes(); blobs[e["vendored"]]=b
         if sha256(b)!=e.get("sha256"): pin_ok=False; problems.append(f"sha256 mismatch {e['vendored']}")

@@ -187,6 +187,22 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
             "detail": "evidence bundle absent — absence is never success",
         }, 2
 
+    contamination: list[str] = []
+    if evidence_containment.bundle_entry_gate(bundle, "bundle", contamination):
+        # a contaminated bundle is never read further — not even the pinlist:
+        # detection means no-read, never read-and-judge-invalid
+        return {
+            "schema": REPORT_SCHEMA,
+            "outcome": "not_established",
+            "detail": "bundle contamination — vendored evidence is never read: " + "; ".join(contamination[:5]),
+        }, 2
+    pinlist_problems = evidence_containment.pinlist_read_closure(bundle)
+    if pinlist_problems:
+        return {
+            "schema": REPORT_SCHEMA,
+            "outcome": "not_established",
+            "detail": "PINNED_SOURCE.json unreadable fail-closed: " + "; ".join(pinlist_problems),
+        }, 2
     pin_bytes = (bundle / "PINNED_SOURCE.json").read_bytes() if (bundle / "PINNED_SOURCE.json").exists() else None
     if pin_bytes is None:
         return {"schema": REPORT_SCHEMA, "outcome": "missing_evidence", "detail": "PINNED_SOURCE.json absent"}, 2
@@ -250,6 +266,11 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
     pin_ok = True
     for entry in pin["files"]:
         path = bundle / entry["vendored"]
+        entry_read = evidence_containment.pin_read_problems(bundle, entry["vendored"])
+        if entry_read:
+            pin_ok = False
+            problems.extend(f"pin integrity: {rp}" for rp in entry_read)
+            continue
         if not path.exists():
             pin_ok = False
             problems.append(f"pin integrity: vendored file missing: {entry['vendored']}")

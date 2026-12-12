@@ -149,7 +149,6 @@ def validate_pin_integrity(pin: object, bundle: Path) -> list[str]:
         return problems
     pinned: dict[str, str] = {}
     malformed_paths: set[str] = set()
-    bundle_root = bundle.resolve()
     for i, entry in enumerate(entries):
         if not isinstance(entry, dict):
             problems.append(f"pin files entry {i} is not an object — malformed registration fails closed")
@@ -174,11 +173,12 @@ def validate_pin_integrity(pin: object, bundle: Path) -> list[str]:
         pinned[rel] = digest
     for rel, digest in sorted(pinned.items()):
         target = bundle / rel
-        try:
-            resolved = target.resolve()
-            resolved.relative_to(bundle_root)
-        except (ValueError, OSError):
-            problems.append(f"pinned path escapes the bundle via symlink: {rel} — symlink escapes are never vendored evidence")
+        # canonical read closure: symlink target/parent, escape and
+        # non-regular carriers are never opened — a planted carrier is a
+        # fail-closed problem, never a read-then-judge
+        entry_read = evidence_containment.pin_read_problems(bundle, rel)
+        if entry_read:
+            problems.extend(entry_read)
             continue
         if not target.exists():
             problems.append(f"pinned file missing: {rel}")
@@ -218,6 +218,14 @@ def recheck(bundle: Path = BUNDLE) -> dict:
     }
     problems = report["problems"]
 
+    if evidence_containment.bundle_entry_gate(bundle, "bundle", problems):
+        # a contaminated bundle is never read further: detection means
+        # no-read, never read-and-judge-invalid
+        return report
+    pinlist_problems = evidence_containment.pinlist_read_closure(bundle)
+    if pinlist_problems:
+        problems.extend(pinlist_problems)
+        return report
     pin_path = bundle / "PINNED_SOURCE.json"
     if not pin_path.exists():
         problems.append("PINNED_SOURCE.json missing — provenance boundary absent")
@@ -233,10 +241,24 @@ def recheck(bundle: Path = BUNDLE) -> dict:
     if pin.get("schema") != PIN_SCHEMA:
         problems.append(f"pin schema must be {PIN_SCHEMA}")
 
-    # 1. vendored bytes match pins
-    pinned = {f["path"]: f["sha256"] for f in pin.get("files", [])}
+    # 1. vendored bytes match pins — duplicate registrations are ambiguous,
+    # never trusted, and every controlled read is closed before it happens:
+    # a symlink or non-regular carrier is a fail-closed problem, never bytes
+    pinned = {}
+    seen_pin_paths: set[str] = set()
+    for entry in pin.get("files", []):
+        ep = entry.get("path") if isinstance(entry, dict) else None
+        if ep in seen_pin_paths:
+            problems.append(f"pin files entry duplicates path: {ep} — duplicate registrations are ambiguous, never trusted")
+        if isinstance(ep, str):
+            seen_pin_paths.add(ep)
+            pinned[ep] = entry.get("sha256")
     for rel, digest in sorted(pinned.items()):
         path = bundle / rel
+        entry_read = evidence_containment.pin_read_problems(bundle, rel)
+        if entry_read:
+            problems.extend(entry_read)
+            continue
         if not path.exists():
             problems.append(f"pinned file missing: {rel}")
         elif sha256(path.read_bytes()) != digest:
@@ -331,6 +353,13 @@ def recheck(bundle: Path = BUNDLE) -> dict:
             for ref in refs:
                 if ref.get("present"):
                     target = bundle / ref.get("path", "")
+                    if evidence_containment.strict_relpath(ref.get("path", "")) is None:
+                        lane_problems.append(f"{prefix}: referenced artifact path is not a confined POSIX relative normalized path: {ref.get('path')!r} — out-of-bundle references bind nothing")
+                        continue
+                    ref_read = evidence_containment.pin_read_problems(bundle, ref.get("path", ""))
+                    if ref_read:
+                        lane_problems.extend(f"{prefix}: {rp}" for rp in ref_read)
+                        continue
                     if not target.exists():
                         lane_problems.append(f"{prefix}: referenced artifact missing from bundle: {ref.get('path')}")
                     elif sha256(target.read_bytes()) != ref.get("sha256"):

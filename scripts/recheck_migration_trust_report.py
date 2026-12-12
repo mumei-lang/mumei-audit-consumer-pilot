@@ -38,6 +38,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import evidence_containment
 import recheck_decision_packets as rdp
 
 BUNDLE = Path(__file__).resolve().parents[1] / "evidence" / "migration-trust-report"
@@ -721,6 +722,15 @@ def recheck(bundle: Path = BUNDLE) -> dict:
             "evidence absence is not_established, never zero"
         ),
     }
+    if evidence_containment.bundle_entry_gate(bundle, "bundle", report["problems"]):
+        # a contaminated bundle is never read further — lane reads, scenarios/
+        # tree re-derivation and trust-report consumption are all skipped:
+        # detection means no-read, never read-and-judge-invalid
+        return report
+    pinlist_problems = evidence_containment.pinlist_read_closure(bundle)
+    if pinlist_problems:
+        report["problems"].extend(pinlist_problems)
+        return report
     pin_path = bundle / "PINNED_SOURCE.json"
     if not pin_path.exists():
         report["problems"].append("PINNED_SOURCE.json missing — vendored evidence has no integrity record")
