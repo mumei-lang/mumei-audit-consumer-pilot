@@ -9,7 +9,13 @@ BASE_GAPS=['mumei-demo.easter3-evidence-pack/v0','mumei-demo.iteration2-replay-s
 def load(p):
  try:return json.loads(p.read_text())
  except Exception:return None
-def safe(x):return isinstance(x,str) and x and not Path(x).is_absolute() and '..' not in Path(x).parts
+try:
+    from scripts.evidence_containment import strict_relpath as _strict_relpath
+except ModuleNotFoundError:  # direct script execution
+    from evidence_containment import strict_relpath as _strict_relpath
+def safe(x):
+    """Canonical containment validation lives in evidence_containment."""
+    return _strict_relpath(x) is not None
 def validate(repo,p):
  pr=[];d=load(p)
  if not isinstance(d,dict):return out(pr+['tracking artifact unreadable'])

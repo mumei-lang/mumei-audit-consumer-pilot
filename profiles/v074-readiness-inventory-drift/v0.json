@@ -13,9 +13,9 @@
       "sha256": "c6e96d007f327a8b84581b83a14ce93306d3a5f8ab1548ac467049e82dcd705e"
     },
     {
-      "byte_count": 3447,
+      "byte_count": 3683,
       "path": "scripts/validate_schema_registry_crosscheck_tracking.py",
-      "sha256": "f4b74416a6a121d496e19b0a8b4c2ff1bda24f2818444aab1e9f3a2f5aff526a"
+      "sha256": "db488f1a8dc717c59fbbbd2d4a4cf85f450264b04641ffd1938396e0c5f1b96e"
     },
     {
       "byte_count": 1028,
@@ -168,9 +168,9 @@
       "sha256": "59d4ff03b6b2811e28b2fe60bb58855c1718c4ae8738585b6c99e04d91d3fdfc"
     },
     {
-      "byte_count": 5697,
+      "byte_count": 5927,
       "path": "scripts/validate_clean_journey_longitudinal_matrix.py",
-      "sha256": "7d5bde05575f3e85cbf8b7420d13be41f3e5f991308fd4efcce16bbfbd1fd5c0"
+      "sha256": "2ea79798db52767c427cf410e492d611455cb2d3f4af74972be67c76fd396083"
     }
   ],
   "schema": "mumei-audit-consumer-pilot.v074-readiness-inventory-drift-pins/v0"

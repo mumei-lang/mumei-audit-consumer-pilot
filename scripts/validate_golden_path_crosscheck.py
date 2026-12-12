@@ -8,7 +8,15 @@ KEYS={'schema','golden_path','fresh_adopter_path','source_fixture','evidence_roo
 def load(p):
  try:return json.loads(p.read_text())
  except Exception:return None
-def safe(x):return isinstance(x,str) and x and not Path(x).is_absolute() and '..' not in Path(x).parts
+try:
+    from scripts.evidence_containment import strict_relpath as _strict_relpath
+except ModuleNotFoundError:  # direct script execution
+    from evidence_containment import strict_relpath as _strict_relpath
+def safe(x):
+    """Canonical containment validation lives in evidence_containment: strict
+    normalized POSIX relpaths only — traversal, backslash, drive, dot and
+    non-normalized carriers are rejected, never repaired."""
+    return _strict_relpath(x) is not None
 def sha(p):
  b=p.read_bytes();return hashlib.sha256(b).hexdigest(),len(b)
 def validate(repo,p):
@@ -34,6 +42,9 @@ def validate(repo,p):
  files={x.get('path'):x for x in idx.get('files',[]) if isinstance(x,dict)}
  missing=[]
  for rel in c.get('required_records',[]):
+  if not safe(rel):
+   pr.append(f'required record path is not a strict contained POSIX relpath: {rel!r}')
+   continue
   path=root/rel;x=files.get(rel)
   if not path.is_file() or not isinstance(x,dict):missing.append(rel);continue
   h,n=sha(path)
