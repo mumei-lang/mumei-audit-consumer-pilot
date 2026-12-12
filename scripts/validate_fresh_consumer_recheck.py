@@ -1,6 +1,18 @@
 #!/usr/bin/env python3
-import argparse,hashlib,json,tarfile,zipfile,io
+import argparse
+import hashlib
+import io
+import json
+import tarfile
+import zipfile
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.fresh-consumer-recheck/v0';R=Path('evidence/fresh-consumer-recheck')
 def strict_bytes(b):
  def h(xs):
@@ -26,19 +38,17 @@ def added_file(patch,path):
   if on and line.startswith('+'):out.append(line[1:])
  return ('\n'.join(out)+'\n').encode() if out else b''
 def compute(repo):
- root=repo/R;problems=[];pin={}
- for line in (root/'CONSUMER_PINLIST.sha256').read_text().splitlines():
-  h,b,rel=line.split(maxsplit=2)
-  if rel in pin:problems.append('duplicate consumer pinlist entry '+rel)
-  pin[rel]=(h,int(b))
- actual={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and p.name!='CONSUMER_PINLIST.sha256'}
- if set(pin)!=actual:problems.append('consumer pinlist file set mismatch')
- for rel,(h,b) in pin.items():
-  q=root/rel
-  if not q.is_file() or sha(q.read_bytes())!=h or len(q.read_bytes())!=b:problems.append('consumer pinlist mismatch '+rel)
+ root=repo/R;problems=[]
+ ec.consumer_pinlist_verify(root,problems)
  p781=(root/'demo-781.patch').read_bytes();p784=(root/'demo-784.patch').read_bytes();doc=(root/'2026-12-06-fresh-consumer-pull-request-timing-sandbox-3.md').read_bytes();files={};names=[]
  with tarfile.open(root/'fresh-consumer-capture.tar.gz','r:gz') as t:
   for m in t:
+   # tar member names are untrusted carriers: traversal/absolute/non-normalized
+   # members never key evidence even in-memory — the archive is digest-pinned
+   # but member paths are consumed as lookup keys and must bind exactly
+   if ec.strict_relpath(m.name) is None:
+    problems.append('tar member path is not a confined POSIX relative normalized path: '+repr(m.name))
+    continue
    if m.isfile():names.append(m.name);files[m.name]=t.extractfile(m).read()
  base='2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/'
  def j(n):return strict_bytes(files[base+n])
