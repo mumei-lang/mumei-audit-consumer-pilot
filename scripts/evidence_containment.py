@@ -63,6 +63,42 @@ def reject_symlink_contamination(root, label, problems):
     return bool(violations)
 
 
+def non_regular_contamination(root):
+    """Return non-regular-file contamination (FIFOs, sockets, devices) without
+    ever opening them. A vendored evidence bundle must contain only regular
+    files and directories; anything else is a blocking-read or device-access
+    trap for validators that read pin-controlled or lane-controlled paths."""
+    root = Path(root)
+    if not root.is_dir() or root.is_symlink():
+        return []
+    hits = []
+    try:
+        for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+            base = Path(dirpath)
+            for name in filenames:
+                candidate = base / name
+                try:
+                    st = os.lstat(candidate)
+                except OSError:
+                    continue
+                import stat as _st
+                if _st.S_ISLNK(st.st_mode):
+                    continue  # symlinks are symlink_contamination's territory
+                if not _st.S_ISREG(st.st_mode):
+                    hits.append(('entry', str(candidate.relative_to(root))))
+        return hits
+    except OSError:
+        return [('unreadable root', str(root))]
+
+
+def reject_non_regular_contamination(root, label, problems):
+    """Append fail-closed problems for non-regular evidence entries."""
+    violations = non_regular_contamination(root)
+    for kind, path in violations:
+        problems.append(f'{label}: evidence non-regular-file contamination ({kind}) {path}')
+    return bool(violations)
+
+
 def empty_pin_rows(expected, include_blob=False):
     """Return fail-closed pin rows when evidence must not be read."""
     rows = {}

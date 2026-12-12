@@ -40,6 +40,8 @@ import json
 import sys
 from pathlib import Path
 
+import evidence_containment
+
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "evidence" / "multi-round-measurement"
 
@@ -85,12 +87,14 @@ def _is_hex40(v) -> bool:
 
 
 def _is_stable_relative_path(value) -> bool:
-    if not isinstance(value, str) or not value:
+    # canonical lexical closure first — traversal, backslash, drive, tilde,
+    # dot/empty components and non-normalized carriers are all rejected there
+    if evidence_containment.strict_relpath(value) is None:
         return False
-    if value.startswith("/") or "\\" in value or (len(value) > 1 and value[1] == ":"):
-        return False
-    if ".." in value.split("/"):
-        return False
+    # lane-specific defense-in-depth blocklist, deliberately NOT absorbed into
+    # the canonical helper (parent policy decision): these first components are
+    # never legitimate vendored-evidence roots in this lane even when lexically
+    # valid relpaths, and weakening them is out of scope
     return value.split("/")[0] not in {"tmp", "var", "run", "home", "Users"}
 
 
@@ -133,6 +137,10 @@ def validate_pinned_source(pin: object, bundle_root: Path) -> list[str]:
         digest = entry.get("sha256")
         if not _is_hex64(digest):
             problems.append(f"PINNED_SOURCE {path}: sha256 missing or malformed")
+        read_problems = evidence_containment.pin_read_problems(bundle_root, path)
+        if read_problems:
+            problems.extend(f"PINNED_SOURCE {path}: {rp}" for rp in read_problems)
+            continue
         fpath = bundle_root / path
         if not fpath.is_file():
             problems.append(f"PINNED_SOURCE file missing: {path}")
@@ -325,7 +333,10 @@ def recheck_series(series: object, row_id: object) -> list[str]:
                 # v0 artifact bytes must hash to the series lineage anchor —
                 # the anchor is binding, not decoration
                 fpath = BUNDLE / "measurement-output" / path
-                if not fpath.is_file():
+                draft_read = evidence_containment.pin_read_problems(BUNDLE / "measurement-output", path)
+                if draft_read:
+                    problems.extend(f"{prefix}: {rp}" for rp in draft_read)
+                elif not fpath.is_file():
                     problems.append(f"{prefix}: referenced draft artifact missing: {path}")
                 elif _is_hex64(sha) and _sha256_bytes(fpath.read_bytes()) != sha:
                     problems.append(f"{prefix}: draft artifact digest mismatch for {path} — reference does not bind the bytes")
@@ -438,6 +449,8 @@ def recheck_report(report: object, bundle_root: Path) -> tuple[list[str], dict]:
     fixture_path = bundle_root / FIXTURE_REL
     if not isinstance(digests, dict) or not _is_hex64(digests.get("fixture_sha256")):
         problems.append("input_digests.fixture_sha256 missing or malformed — deterministic input binding is mandatory")
+    elif evidence_containment.pin_read_problems(bundle_root, FIXTURE_REL):
+        problems.extend(f"vendored fixture: {rp}" for rp in evidence_containment.pin_read_problems(bundle_root, FIXTURE_REL))
     elif not fixture_path.is_file():
         problems.append(f"vendored fixture missing: {FIXTURE_REL}")
     elif digests["fixture_sha256"] != _sha256_bytes(fixture_path.read_bytes()):
@@ -559,6 +572,22 @@ def run_recheck(bundle_root: Path) -> dict:
     problems: list[str] = []
 
     pin_path = bundle_root / "PINNED_SOURCE.json"
+    contamination: list[str] = []
+    symlink_hit = evidence_containment.reject_symlink_contamination(bundle_root, "bundle", contamination)
+    evidence_containment.reject_non_regular_contamination(bundle_root, "bundle", contamination)
+    if symlink_hit or contamination:
+        return {
+            "schema": REPORT_SCHEMA,
+            "overall": "not_established",
+            "reason": "bundle contamination — vendored evidence is never read: " + "; ".join(contamination[:5]),
+        }
+    pin_entry_read = evidence_containment.pin_read_problems(bundle_root, "PINNED_SOURCE.json")
+    if pin_entry_read:
+        return {
+            "schema": REPORT_SCHEMA,
+            "overall": "not_established",
+            "reason": "PINNED_SOURCE.json unreadable fail-closed: " + "; ".join(pin_entry_read),
+        }
     if not pin_path.is_file():
         return {
             "schema": REPORT_SCHEMA,
@@ -574,7 +603,11 @@ def run_recheck(bundle_root: Path) -> dict:
     outcomes["per_input"]["pinned_source_integrity"] = "not_established" if pin_problems else "established"
 
     report_path = bundle_root / REPORT_REL
-    if not report_path.is_file():
+    report_read = evidence_containment.pin_read_problems(bundle_root, REPORT_REL)
+    if report_read:
+        problems.extend(f"measurement report: {rp}" for rp in report_read)
+        outcomes["per_input"]["measurement_report"] = "not_established"
+    elif not report_path.is_file():
         problems.append(f"measurement report missing: {REPORT_REL}")
         outcomes["per_input"]["measurement_report"] = "not_established"
     else:
