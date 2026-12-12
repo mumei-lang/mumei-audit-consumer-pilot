@@ -27,6 +27,7 @@ import argparse
 import hashlib
 import json
 import math
+import posixpath
 import re
 import sys
 from pathlib import Path
@@ -657,6 +658,9 @@ def validate_harness_provenance(hp, manifest, artifact_root_abs, pinned_values, 
     if not isinstance(hp, dict) or set(hp) != HARNESS_PROVENANCE_KEYS:
         problems.append('harness provenance keys are not the exact closed 36-key enumeration')
         return
+    toolchain = manifest.get('toolchain') if isinstance(manifest, dict) else None
+    tc_python = toolchain.get('python_version') if isinstance(toolchain, dict) else None
+    tc_uv = toolchain.get('uv_version') if isinstance(toolchain, dict) else None
     boolean_keys = [key for key in HARNESS_PROVENANCE_KEYS if key not in {
         'base_interpreter', 'environment_construction_command', 'environment_construction_cwd',
         'environment_construction_env_keyset', 'environment_construction_env_values',
@@ -736,12 +740,20 @@ def validate_harness_provenance(hp, manifest, artifact_root_abs, pinned_values, 
         for key in BASE_INTERPRETER_KEYS:
             if not isinstance(base[key], str) or not base[key].startswith('/'):
                 problems.append(f'base_interpreter {key} is not an absolute path')
+        if isinstance(base['realpath'], str) and base['realpath'].startswith('/'):
+            derived_root = posixpath.dirname(posixpath.dirname(base['realpath']))
+            if base['installation_root'] != derived_root:
+                problems.append('base_interpreter installation_root is not dirname(dirname(realpath))')
+        if hp.get('python_executable') == base['path']:
+            problems.append('python_executable must not equal the base interpreter path (base/venv conflation)')
     if not isinstance(hp['python_executable'], str) or not hp['python_executable'].endswith('/.venv/bin/python'):
         problems.append('python_executable is not the lexical venv python path')
     if not isinstance(hp['uv_binary_path'], str) or not hp['uv_binary_path'].startswith('/'):
         problems.append('uv binary path is not absolute')
     if not isinstance(hp['uv_version'], str) or not hp['uv_version']:
         problems.append('uv version missing')
+    elif isinstance(tc_uv, str) and hp['uv_version'] != tc_uv:
+        problems.append('harness provenance uv_version does not equal the pinned toolchain uv_version')
     argv = hp['venv_probe_argv']
     if not isinstance(argv, list) or len(argv) != 4 or any(not isinstance(t, str) for t in argv):
         problems.append('venv probe argv is not the exact [venv-python, -B, -c, code] shape')
@@ -756,6 +768,7 @@ def validate_harness_provenance(hp, manifest, artifact_root_abs, pinned_values, 
         problems.append('venv probe env keyset is not the exact sorted closed allowlist')
     if not isinstance(hp['venv_probe_cwd'], str) or not hp['venv_probe_cwd'].startswith('/'):
         problems.append('venv probe cwd is not absolute')
+    recorded_checkouts = set()
     rows = hp['venv_probe_runs']
     if not isinstance(rows, list) or len(rows) != 3:
         problems.append('venv_probe_runs is not exactly three rows')
@@ -793,6 +806,8 @@ def validate_harness_provenance(hp, manifest, artifact_root_abs, pinned_values, 
                 else:
                     if key in ('MUMEI_BIN', 'PYTHONPATH'):
                         pinned_values[key].add(env[key])
+                        if key == 'PYTHONPATH':
+                            recorded_checkouts.add(env[key])
             freshness.append((f'probe {phase} HOME', env.get('HOME', '')))
             freshness.append((f'probe {phase} TMPDIR', env.get('TMPDIR', '')))
         out = stdout_json
@@ -810,6 +825,15 @@ def validate_harness_provenance(hp, manifest, artifact_root_abs, pinned_values, 
                 problems.append(f'venv probe base_prefix does not equal the recorded base installation root for {phase}')
         if not isinstance(out['version'], str) or not out['version']:
             problems.append(f'venv probe version is not the pinned python version string for {phase}')
+        elif isinstance(tc_python, str) and out['version'] != tc_python:
+            problems.append(f'venv probe version does not equal the pinned toolchain python_version for {phase}')
+    cwd = hp['environment_construction_cwd']
+    pyexe = hp.get('python_executable')
+    for recorded_checkout in sorted(recorded_checkouts):
+        if isinstance(cwd, str) and cwd.startswith('/') and is_contained(cwd, recorded_checkout):
+            problems.append('construction build root is inside the pinned checkout')
+        if isinstance(pyexe, str) and pyexe.startswith('/') and is_contained(pyexe, recorded_checkout):
+            problems.append('python_executable is inside the pinned checkout')
 
 
 def validate_freshness_values(freshness, artifact_root_abs, checkout, problems):

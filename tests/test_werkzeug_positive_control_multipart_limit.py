@@ -897,3 +897,71 @@ def test_probe_code_constant_matches_vendored():
     data = json.loads((EVIDENCE / 'raw' / 'run_manifest.json').read_text())
     assert data['harness_provenance']['venv_probe_argv'][3] == v.PROBE_CODE
     assert len(v.PROBE_CODE) == 343
+
+
+def regenerate_probe_stdout(hp):
+    for row in hp['venv_probe_runs']:
+        row['stdout'] = v.canonical_probe_stdout(row['stdout_json'])
+
+
+def test_probe_version_mutation_fails(tmp_path, monkeypatch):
+    work = semantic_copy(tmp_path)
+    def mutate(hp):
+        for row in hp['venv_probe_runs']:
+            row['stdout_json']['version'] = '9.9.9'
+        regenerate_probe_stdout(hp)
+    mutate_hp(work, mutate)
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('version does not equal the pinned toolchain python_version' in p for p in result['problems'])
+
+
+def test_uv_version_mutation_fails(tmp_path, monkeypatch):
+    work = semantic_copy(tmp_path)
+    mutate_hp(work, lambda hp: hp.update(uv_version='uv 0.0.0'))
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('uv_version does not equal the pinned toolchain uv_version' in p for p in result['problems'])
+
+
+def test_installation_root_divergence_fails(tmp_path, monkeypatch):
+    work = semantic_copy(tmp_path)
+    def mutate(hp):
+        hp['base_interpreter']['installation_root'] = '/tmp/other-root'
+        for row in hp['venv_probe_runs']:
+            row['stdout_json']['base_prefix'] = '/tmp/other-root'
+        regenerate_probe_stdout(hp)
+    mutate_hp(work, mutate)
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('installation_root is not dirname(dirname(realpath))' in p for p in result['problems'])
+
+
+def test_base_venv_conflation_fails(tmp_path, monkeypatch):
+    work = semantic_copy(tmp_path)
+    path = work / 'evidence' / LANE / 'raw' / 'run_manifest.json'
+    text = path.read_text()
+    data = json.loads(text)
+    hp = data['harness_provenance']
+    base_path = hp['base_interpreter']['path']
+    venv_path = hp['python_executable']
+    text = text.replace(base_path, venv_path)
+    path.write_text(text)
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('base/venv conflation' in p for p in result['problems'])
+
+
+def test_build_root_inside_checkout_fails(tmp_path, monkeypatch):
+    work = semantic_copy(tmp_path)
+    path = work / 'evidence' / LANE / 'raw' / 'run_manifest.json'
+    text = path.read_text()
+    data = json.loads(text)
+    hp = data['harness_provenance']
+    build_root = hp['environment_construction_cwd']
+    checkout = hp['venv_probe_runs'][0]['env']['PYTHONPATH']
+    text = text.replace(build_root, checkout + '/build')
+    path.write_text(text)
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('inside the pinned checkout' in p for p in result['problems'])
