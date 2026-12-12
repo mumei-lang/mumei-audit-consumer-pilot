@@ -14,6 +14,7 @@ import stat
 import sys
 from pathlib import Path
 
+import evidence_containment as ec
 import instrumentation_events
 import recheck_iteration2_generation_evidence as generation
 import recheck_iteration2_v2_evidence as base
@@ -72,16 +73,41 @@ def parse_file(path: Path, label: str, problems: list[str]):
     return base.parse_strict(path.read_bytes(), label, problems)
 
 
+def guarded_path(root: Path, rel: str, label: str, problems: list[str]) -> Path | None:
+    """Pre-read containment closure for evidence bytes at ``root/rel``.
+
+    Zero-byte closure: symlink targets/parents, non-regular files (FIFO,
+    socket, device, directory), escaping or non-normalized relative paths are
+    rejected before a single byte is read. Absence is NOT reported here —
+    callers keep their existing absent/missing semantics. The root itself is
+    trusted harness input (operator-supplied); only its contents are treated
+    as untrusted vendored evidence. An active attacker racing the check and
+    the read inside the same directory is out of scope — consumers read from
+    controlled bundle copies.
+    """
+    closure = ec.pin_read_problems(Path(root), rel)
+    if closure:
+        problems.extend(f"{label}: {p}" for p in closure)
+        return None
+    return Path(root) / rel
+
+
+def parse_guarded(root: Path, rel: str, label: str, problems: list[str]):
+    path = guarded_path(root, rel, label, problems)
+    if path is None:
+        return None
+    return parse_file(path, label, problems)
+
+
 def safe_sidecar_path(root: Path, rel, label: str, problems: list[str]) -> Path | None:
-    if not isinstance(rel, str) or not rel or rel.startswith("/") or "\\" in rel or ".." in Path(rel).parts:
+    if not isinstance(rel, str) or ec.strict_relpath(rel) is None:
         problems.append(f"{label}: unsafe relative path")
         return None
-    path = (root / rel).resolve()
-    try:
-        path.relative_to(root.resolve())
-    except ValueError:
-        problems.append(f"{label}: path escapes sidecar root")
+    closure = ec.pin_read_problems(root, rel)
+    if closure:
+        problems.extend(f"{label}: {p}" for p in closure)
         return None
+    path = root / rel
     if not path.is_file():
         problems.append(f"{label}: bytes absent")
         return None
@@ -110,7 +136,9 @@ def validate_file_pin(root: Path, obj, label: str, problems: list[str], byte_cou
 def baseline_artifact_path(bundle: Path, reference, expected_sha256, plan_digest: str | None, label: str, problems: list[str]) -> Path | None:
     round7_lane = base.ROUND7_LANE_PLAN_DIGESTS.get(plan_digest) if plan_digest else None
     if round7_lane is not None and isinstance(reference, str) and reference == base.ROUND7_BASELINE_BINDING_REFERENCE_PREFIX + str(expected_sha256):
-        path = bundle / "iteration1.json"
+        path = guarded_path(bundle, "iteration1.json", label, problems)
+        if path is None:
+            return None
         if not path.is_file():
             problems.append(f"{label}: round-7 content-addressed iteration1 bytes absent")
             return None
@@ -123,8 +151,12 @@ def artifact_path(bundle: Path, reference, label: str, problems: list[str]) -> P
         problems.append(f"{label}: artifact:// reference required")
         return None
     rel = reference[len("artifact://"):]
-    if not rel or rel.startswith("/") or "\\" in rel or ".." in Path(rel).parts:
+    if ec.strict_relpath(rel) is None:
         problems.append(f"{label}: unsafe artifact reference")
+        return None
+    closure = ec.pin_read_problems(bundle, rel)
+    if closure:
+        problems.extend(f"{label}: {p}" for p in closure)
         return None
     path = bundle / rel
     if not path.is_file():
@@ -134,7 +166,7 @@ def artifact_path(bundle: Path, reference, label: str, problems: list[str]) -> P
 
 
 def load_plan(bundle: Path, problems: list[str]):
-    plan = parse_file(bundle / "plan.json", "plan.json", problems)
+    plan = parse_guarded(bundle, "plan.json", "plan.json", problems)
     if not isinstance(plan, dict):
         return None, None
     digest = base.plan_digest(plan)
@@ -147,7 +179,7 @@ def load_reports(bundle: Path, problems: list[str]):
     reports = []
     rows = []
     for path in sorted(bundle.glob("report.*.json")):
-        doc = parse_file(path, path.name, problems)
+        doc = parse_guarded(bundle, path.name, path.name, problems)
         if not isinstance(doc, dict):
             continue
         reports.append((path.name, doc))
@@ -327,8 +359,8 @@ def validate_sidecar_bytes(sidecar_root: Path, manifest, row_keys: list[str], pl
     binding = manifest.get("binding") or {}
     if plan_digest and binding.get("frozen_plan_digest") != plan_digest:
         problems.append("sidecar binding frozen plan digest mismatch")
-    digests_path = bundle / "consumer_verification" / "digests.json"
-    if digests_path.is_file():
+    digests_path = guarded_path(bundle, "consumer_verification/digests.json", "consumer verification digests", problems)
+    if digests_path is not None and digests_path.is_file():
         digests = parse_file(digests_path, "consumer verification digests", problems)
         if isinstance(digests, dict) and binding.get("target_bundle_tarball_sha256") != digests.get("source_tarball_sha256"):
             problems.append("sidecar binding target bundle tarball digest mismatch")
@@ -382,8 +414,9 @@ def validate_sidecar_bytes(sidecar_root: Path, manifest, row_keys: list[str], pl
             path = safe_sidecar_path(sidecar_root, files.get(variant), f"{label}.{variant}", problems)
             if path is not None and base.sha256_bytes(path.read_bytes()) != expected_sha:
                 problems.append(f"{label}.{variant}: sha256 mismatch")
-        row_evidence = bundle / "iteration2" / "row-evidence" / cid / f"run{run_text}"
-        if row_evidence.is_file():
+        row_rel = f"iteration2/row-evidence/{cid}/run{run_text}"
+        row_evidence = guarded_path(bundle, row_rel, f"row evidence {key}", problems)
+        if row_evidence is not None and row_evidence.is_file():
             doc = base.parse_strict(row_evidence.read_bytes(), f"row evidence {key}", problems)
             if isinstance(doc, dict) and (doc.get("source_buggy_mm_sha256") != entry["buggy_mm_sha256"] or doc.get("source_fixed_mm_sha256") != entry["fixed_mm_sha256"]):
                 source_mismatches.append(key)
@@ -446,12 +479,13 @@ def validate_sidecar_bytes_v0(sidecar_root: Path, manifest, row_keys: list[str],
         generation_refused = set((plan.get("candidate_generation") or {}).get("refused_rows") or [])
 
     binding = manifest.get("binding") or {}
-    plan_file = parse_file(bundle / "plan.json", "plan.json bytes", problems)
-    plan_bytes = (bundle / "plan.json").read_bytes() if (bundle / "plan.json").is_file() else None
+    plan_path = guarded_path(bundle, "plan.json", "plan.json bytes", problems)
+    plan_file = parse_file(plan_path, "plan.json bytes", problems) if plan_path is not None else None
+    plan_bytes = plan_path.read_bytes() if plan_path is not None and plan_path.is_file() else None
     if plan_bytes is not None and binding.get("frozen_plan_digest") != base.sha256_bytes(plan_bytes):
         problems.append("sidecar binding frozen plan digest mismatch")
-    digests_path = bundle / "consumer_verification" / "digests.json"
-    if digests_path.is_file():
+    digests_path = guarded_path(bundle, "consumer_verification/digests.json", "consumer verification digests", problems)
+    if digests_path is not None and digests_path.is_file():
         digests = parse_file(digests_path, "consumer verification digests", problems)
         if isinstance(digests, dict) and binding.get("target_bundle_tarball_sha256") != digests.get("source_tarball_sha256"):
             problems.append("sidecar binding target bundle tarball digest mismatch")
@@ -555,15 +589,17 @@ def validate_sidecar_bytes_v0(sidecar_root: Path, manifest, row_keys: list[str],
                         problems.append(f"{label}.vacuity_witness: embedded raw values diverge from sidecar file")
                     else:
                         witnessed_rows += 1
-            bundle_vacuity = bundle / "iteration2" / "vacuity" / cid / f"run{run_text}"
-            if witness_path is not None and bundle_vacuity.is_file():
+            vacuity_rel = f"iteration2/vacuity/{cid}/run{run_text}"
+            bundle_vacuity = guarded_path(bundle, vacuity_rel, f"bundle vacuity {key}", problems)
+            if witness_path is not None and bundle_vacuity is not None and bundle_vacuity.is_file():
                 bundle_doc = base.parse_strict(bundle_vacuity.read_bytes(), f"bundle vacuity {key}", problems)
                 sidecar_doc = base.parse_strict(witness_path.read_bytes(), f"sidecar vacuity {key}", problems)
                 if isinstance(bundle_doc, dict) and isinstance(sidecar_doc, dict):
                     if bundle_doc.get("witness_raw_values") != sidecar_doc.get("witness_raw_values"):
                         problems.append(f"{label}: sidecar witness raw values diverge from bundle vacuity artifact")
-        row_evidence = bundle / "iteration2" / "row-evidence" / cid / f"run{run_text}"
-        if row_evidence.is_file():
+        row_rel = f"iteration2/row-evidence/{cid}/run{run_text}"
+        row_evidence = guarded_path(bundle, row_rel, f"row evidence {key}", problems)
+        if row_evidence is not None and row_evidence.is_file():
             doc = base.parse_strict(row_evidence.read_bytes(), f"row evidence {key}", problems)
             if isinstance(doc, dict) and (doc.get("source_buggy_mm_sha256") != entry["buggy_mm_sha256"] or doc.get("source_fixed_mm_sha256") != entry["fixed_mm_sha256"]):
                 source_mismatches.append(key)
@@ -596,11 +632,11 @@ def validate_stage0(bundle: Path, sidecar_root: Path | None = None):
     bundle_inventory, row_keys, plan_digest, bundle_problems = validate_bundle_inventory(bundle)
     sidecar_problems: list[str] = []
     sidecar_inventory: dict = {"byte_closure": "missing_evidence"}
-    manifest_path = bundle / "consumer_verification" / "replay-sidecar-v2-manifest.json"
-    if sidecar_root is not None:
-        manifest_path = sidecar_root / "sidecar_manifest.json"
-    manifest = parse_file(manifest_path, "sidecar manifest", sidecar_problems) if manifest_path.is_file() else None
-    if not manifest_path.is_file():
+    manifest_root = sidecar_root if sidecar_root is not None else bundle
+    manifest_rel = "sidecar_manifest.json" if sidecar_root is not None else "consumer_verification/replay-sidecar-v2-manifest.json"
+    manifest_guarded = guarded_path(manifest_root, manifest_rel, "sidecar manifest", sidecar_problems)
+    manifest = parse_file(manifest_guarded, "sidecar manifest", sidecar_problems) if manifest_guarded is not None and manifest_guarded.is_file() else None
+    if manifest_guarded is None or not manifest_guarded.is_file():
         sidecar_problems.append("sidecar manifest bytes absent")
     validate_sidecar_manifest_shape(manifest, sidecar_problems)
     if sidecar_root is None:

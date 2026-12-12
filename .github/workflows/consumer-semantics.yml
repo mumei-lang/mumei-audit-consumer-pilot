@@ -464,6 +464,7 @@ jobs:
           tests/test_iteration2_measurement_replay_stage5.py
           tests/test_iteration2_multi_row_replay.py
           tests/test_iteration2_partial_diagnostic.py
+          tests/test_iteration2_replay_kernel_containment.py
           tests/test_iteration2_replay_sidecar.py
           tests/test_iteration2_transition_matrix.py
           tests/test_iteration2_v2_consumer_recheck.py

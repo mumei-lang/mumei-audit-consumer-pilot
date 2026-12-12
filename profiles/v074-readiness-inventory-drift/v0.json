@@ -113,9 +113,9 @@
       "sha256": "18953de8c74a27c62864fb559512c7ab7e49a02e7d461e3fdeeb45a644a714bf"
     },
     {
-      "byte_count": 4360,
+      "byte_count": 7985,
       "path": "scripts/check_iteration2_validator_regression.py",
-      "sha256": "3dab1dd206581758813cfb3a48cbcfd7638061f5e65f751a5f659394468ecb87"
+      "sha256": "543b853807fdf92417b004ebd2eef9ab8fa778975d48620d2b143c9fc7430238"
     },
     {
       "byte_count": 3093,
