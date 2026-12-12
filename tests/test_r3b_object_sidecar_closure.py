@@ -156,7 +156,7 @@ def test_sidecar_root_symlink_lexical_binding(tmp_path, monkeypatch):
     link = tmp_path / "linked"
     link.symlink_to(real)
     counter = ReadCounter(monkeypatch)
-    result, code = sc.validate(link)
+    _result, code = sc.validate(link)
     assert code == 1
     assert counter.under(real) == []
 
@@ -165,7 +165,7 @@ def test_sidecar_fifo_no_hang(tmp_path, monkeypatch):
     root = sidecar_copy(tmp_path)
     os.mkfifo(root / "witnesses/trap")
     counter = ReadCounter(monkeypatch)
-    result, code = sc.validate(root)
+    _result, code = sc.validate(root)
     assert code == 1
     assert counter.under(root) == []
 
@@ -178,7 +178,7 @@ def test_sidecar_pin_path_traversal_victim_never_read(tmp_path, monkeypatch):
     doc["executor"]["path"] = "../../victim.bin"
     (root / "REPLAY_SIDECAR.json").write_text(json.dumps(doc, sort_keys=True))
     counter = ReadCounter(monkeypatch)
-    result, code = sc.validate(root)
+    _result, code = sc.validate(root)
     assert code == 1
     assert counter.of(victim) == []
     assert victim.read_bytes() == b"outside"
@@ -192,7 +192,7 @@ def test_sidecar_pin_path_absolute_victim_never_read(tmp_path, monkeypatch):
     doc["executor"]["path"] = str(victim)
     (root / "REPLAY_SIDECAR.json").write_text(json.dumps(doc, sort_keys=True))
     counter = ReadCounter(monkeypatch)
-    result, code = sc.validate(root)
+    _result, code = sc.validate(root)
     assert code == 1
     assert counter.of(victim) == []
 
@@ -202,7 +202,7 @@ def test_sidecar_pin_path_nonstring(tmp_path):
     doc = json.loads((root / "REPLAY_SIDECAR.json").read_text())
     doc["executor"]["path"] = 7
     (root / "REPLAY_SIDECAR.json").write_text(json.dumps(doc, sort_keys=True))
-    result, code = sc.validate(root)
+    _result, code = sc.validate(root)
     assert code == 1
 
 
@@ -235,7 +235,7 @@ def test_checklist_tree_symlink_hardstop(tmp_path, monkeypatch):
     victim.write_bytes(b"x")
     (tmp_path / "evil").symlink_to(victim)
     counter = ReadCounter(monkeypatch)
-    result, code = mc.validate(tmp_path)
+    _result, code = mc.validate(tmp_path)
     assert code == 1
     assert counter.under(tmp_path) == []
     assert counter.of(victim) == []
@@ -248,7 +248,7 @@ def test_checklist_bundle_path_traversal_victim(tmp_path, monkeypatch):
     pinfile.write_text("{}")
     write_checklist(tmp_path / "tree", bundle_path="../outside")
     counter = ReadCounter(monkeypatch)
-    result, code = mc.validate(tmp_path / "tree")
+    _result, code = mc.validate(tmp_path / "tree")
     assert code == 1
     assert counter.of(pinfile) == []
 
@@ -260,7 +260,7 @@ def test_checklist_bundle_path_absolute_victim(tmp_path, monkeypatch):
     pinfile.write_text("{}")
     write_checklist(tmp_path / "tree", bundle_path=str(victim_dir))
     counter = ReadCounter(monkeypatch)
-    result, code = mc.validate(tmp_path / "tree")
+    _result, code = mc.validate(tmp_path / "tree")
     assert code == 1
     assert counter.of(pinfile) == []
 
@@ -273,7 +273,7 @@ def test_checklist_bundle_pin_symlink_victim(tmp_path, monkeypatch):
     (tree / "bundle/PINNED_SOURCE.json").unlink()
     (tree / "bundle/PINNED_SOURCE.json").symlink_to(victim)
     counter = ReadCounter(monkeypatch)
-    result, code = mc.validate(tree)
+    _result, code = mc.validate(tree)
     assert code == 1
     assert counter.of(victim) == []
 
@@ -282,7 +282,7 @@ def test_checklist_fifo_no_hang(tmp_path, monkeypatch):
     write_checklist(tmp_path)
     os.mkfifo(tmp_path / "trap")
     counter = ReadCounter(monkeypatch)
-    result, code = mc.validate(tmp_path)
+    _result, code = mc.validate(tmp_path)
     assert code == 1
     assert counter.under(tmp_path) == []
 
