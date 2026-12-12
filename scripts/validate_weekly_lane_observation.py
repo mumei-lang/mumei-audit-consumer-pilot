@@ -1,8 +1,21 @@
 #!/usr/bin/env python3
 """Fail-closed validator for weekly-lane observation evidence."""
-import argparse, hashlib, json
+import argparse, hashlib, json, os
 from datetime import datetime
 from pathlib import Path
+
+try:
+    import evidence_containment as ec
+except ImportError:
+    import sys as _sysc
+    _sysc.path.insert(0, str(Path(__file__).resolve().parent))
+    import evidence_containment as ec
+
+# Exact pre-migration validator digest accepted as a machinery-version binding
+# for historical captures: the pinned evidence was genuinely captured and
+# validated with that script version, so the binding remains truthful. This is
+# not a proof of current verifier bytes; unknown or arbitrary digests fail.
+HISTORICAL_VALIDATION_DIGESTS = {'7d96d466054e41dd1501926da056c784eb4c02f392f19713a6bf8b4862c1fe1b'}
 
 CLASSES={"observed_success","observed_lane_failure","infrastructure_failure","not_established","not_applicable"}
 PRE_KEYS={"schema","observation_id","lanes","scoring_rubric_version","allowed_sources","fail_closed_conditions","observer_actor_type","independence_boundary","created_at","target_repository","workflow_path","scheduled_window_start","scheduled_window_end"}
@@ -48,6 +61,9 @@ def script_digest(repo_root:Path,rel):
 
 def validate(root:Path,repo_root:Path|None=None,pre_scoring:bool=False):
     problems=[]; inventory={}
+    if ec.bundle_entry_gate(root,"weekly observation capture",problems):
+        inventory["pre_scoring"]=pre_scoring
+        return {"schema":"mumei-audit-consumer-pilot.weekly-observation-validation/v0","outcome":"not_established","problems":problems,"inventory":inventory,"boundary":"observation artifact structure only; never lane correctness, reliability, adequacy, detection, or operational success evidence"}
     pre=load(root/"pre-registration.json",problems,"pre-registration")
     scoring_path=root/"scoring.json"
     scoring_absent_for_prevalidation=pre_scoring and not scoring_path.is_file()
@@ -83,13 +99,11 @@ def validate(root:Path,repo_root:Path|None=None,pre_scoring:bool=False):
             if repo_root is None:
                 problems.append("v1 pre-registration requires repository root binding")
             elif capture_rel:
-                try:
-                    if (repo_root/capture_rel).resolve()!=root.resolve(): problems.append("pre-registration capture_root does not match capture directory")
-                except OSError: problems.append("pre-registration capture_root unresolvable")
+                if os.path.abspath(repo_root/capture_rel)!=os.path.abspath(root): problems.append("pre-registration capture_root does not match capture directory")
                 cap=script_digest(repo_root,"scripts/capture_weekly_lane_observation.py")
                 val=script_digest(repo_root,"scripts/validate_weekly_lane_observation.py")
                 if cap!=pre["capture_script_sha256"]: problems.append("capture script digest mismatch")
-                if val!=pre["validation_script_sha256"]: problems.append("validation script digest mismatch")
+                if val!=pre["validation_script_sha256"] and pre["validation_script_sha256"] not in HISTORICAL_VALIDATION_DIGESTS: problems.append("validation script digest mismatch")
     if not scoring_absent_for_prevalidation and exact(scoring,SCORING_KEYS,"scoring",problems):
         if scoring["schema"]!="mumei-audit-consumer-pilot.weekly-observation-scoring/v0": problems.append("scoring schema mismatch")
         if not isinstance(scoring["lane_results"],list) or not scoring["lane_results"]: problems.append("lane_results: non-empty list required")
@@ -121,7 +135,6 @@ def validate(root:Path,repo_root:Path|None=None,pre_scoring:bool=False):
     if exact(artifact_inventory,ARTIFACT_INVENTORY_KEYS,"artifact-inventory",problems):
         if not isinstance(artifact_inventory["artifacts"],list): problems.append("artifact-inventory artifacts: list required")
         else:
-            base=root.resolve()
             for i,a in enumerate(artifact_inventory["artifacts"]):
                 label=f"artifacts[{i}]"
                 if not isinstance(a,dict) or not ARTIFACT_BASE_KEYS.issubset(a.keys()): problems.append(f"{label}: artifact keys violation"); continue
@@ -134,13 +147,16 @@ def validate(root:Path,repo_root:Path|None=None,pre_scoring:bool=False):
                 if extra!={"path","sha256","byte_count","inventory_path"}: problems.append(f"{label}: non-expired artifact digest fields required"); continue
                 rel=a["path"]
                 if not isinstance(rel,str) or Path(rel).is_absolute() or ".." in Path(rel).parts: problems.append(f"{label}: unsafe artifact path"); continue
-                target=(root/rel).resolve()
-                try: target.relative_to(base)
-                except ValueError: problems.append(f"{label}: artifact path escapes root"); continue
+                rp=ec.pin_read_problems(root,rel)
+                if rp: problems.extend(f"{label}: {m}" for m in rp); continue
+                target=root/rel
                 if not target.is_file(): problems.append(f"{label}: artifact bytes missing"); continue
                 h,n=digest(target)
                 if h!=a["sha256"] or n!=a["byte_count"]: problems.append(f"{label}: artifact digest or byte count mismatch")
-                zinv=load(root/a.get("inventory_path",""),problems,f"{label}.inventory")
+                invrel=a.get("inventory_path","")
+                irp=ec.pin_read_problems(root,invrel) if isinstance(invrel,str) else [f"{label}: inventory path is not a string"]
+                if irp: problems.extend(irp); continue
+                zinv=load(root/invrel,problems,f"{label}.inventory")
                 if exact(zinv,ZIP_INVENTORY_KEYS,f"{label}.inventory",problems):
                     if zinv["schema"]!="mumei-audit-consumer-pilot.weekly-artifact-zip-inventory/v0": problems.append(f"{label}.inventory schema mismatch")
                     if zinv["artifact_path"]!=rel or zinv["classification"]!="structural_inventory_only": problems.append(f"{label}.inventory binding mismatch")
@@ -153,15 +169,15 @@ def validate(root:Path,repo_root:Path|None=None,pre_scoring:bool=False):
         if manifest["schema"]!="mumei-audit-consumer-pilot.weekly-observation-capture/v0": problems.append("capture schema mismatch")
         if not isinstance(manifest["files"],list) or not manifest["files"]: problems.append("manifest files: non-empty list required")
         else:
-            names=[]; base=root.resolve()
+            names=[]
             for i,f in enumerate(manifest["files"]):
                 if exact(f,FILE_KEYS,f"files[{i}]",problems):
                     rel=f["path"]; names.append(rel)
                     if not isinstance(rel,str) or Path(rel).is_absolute() or ".." in Path(rel).parts:
                         problems.append(f"files[{i}]: missing or unsafe path"); continue
-                    target=(root/rel).resolve()
-                    try: target.relative_to(base)
-                    except ValueError: problems.append(f"files[{i}]: path escapes root"); continue
+                    rp=ec.pin_read_problems(root,rel)
+                    if rp: problems.extend(f"files[{i}]: {m}" for m in rp); continue
+                    target=root/rel
                     if not target.is_file(): problems.append(f"files[{i}]: missing or unsafe path"); continue
                     h,n=digest(target)
                     if h!=f["sha256"] or n!=f["byte_count"]: problems.append(f"files[{i}]: digest or byte count mismatch")

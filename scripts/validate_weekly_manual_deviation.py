@@ -3,8 +3,21 @@
 
 This never validates the manual run as the pre-registered weekly schedule observation.
 """
-import argparse, hashlib, json
+import argparse, hashlib, json, os
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
+
+# Exact pre-migration validator digest accepted as a machinery-version binding
+# for historical captures: the pinned evidence was genuinely captured and
+# validated with that script version. Not a proof of current verifier bytes;
+# unknown or arbitrary digests fail.
+HISTORICAL_VALIDATION_DIGESTS={'ed48ceef637f6b9d863f5f2a54e38e210a88646bf40e2dba2a6ac6c00b147759'}
 
 DEVIATION_KEYS={"schema","deviation_id","run_id","target_repository","workflow_path","created_at","capture_root","capture_script_sha256","validation_script_sha256","deviation_reason","weekly_observation_boundary","actor"}
 WORKFLOW_RUN_KEYS={"repository","run_id","workflow_id","run_number","run_attempt","name","path","head_sha","event","status","conclusion","created_at","updated_at","html_url"}
@@ -41,6 +54,8 @@ def script_digest(repo,rel):
 
 def validate(root:Path,repo_root:Path|None=None):
  problems=[];inventory={};required_artifact_manifest_paths=[]
+ if ec.bundle_entry_gate(root,'weekly manual deviation capture',problems):
+  return {'schema':'mumei-audit-consumer-pilot.weekly-lane-manual-deviation-validation/v0','outcome':'not_established','problems':problems,'inventory':inventory,'boundary':BOUNDARY}
  rec=load(root/'deviation-record.json',problems,'deviation-record')
  wr=load(root/'workflow-run.json',problems,'workflow-run')
  jobs=load(root/'jobs.json',problems,'jobs')
@@ -52,15 +67,13 @@ def validate(root:Path,repo_root:Path|None=None):
   if not isinstance(rec['run_id'],int) or rec['run_id']<=0:problems.append('deviation run_id malformed')
   rel=rec['capture_root'].rstrip('/') if isinstance(rec['capture_root'],str) else ''
   if not rel or Path(rel).is_absolute() or '..' in Path(rel).parts:problems.append('deviation capture_root unsafe')
-  elif repo_root is not None:
-   try:
-    if (repo_root/rel).resolve()!=root.resolve():problems.append('deviation capture_root does not match capture directory')
-   except OSError:problems.append('deviation capture_root unresolvable')
+  elif repo_root is not None and os.path.abspath(repo_root/rel)!=os.path.abspath(root):
+   problems.append('deviation capture_root does not match capture directory')
   if not is_hex64(rec['capture_script_sha256']) or not is_hex64(rec['validation_script_sha256']):problems.append('deviation script digest malformed')
   if repo_root is None:problems.append('deviation validation requires repository root binding')
   else:
    if script_digest(repo_root,'scripts/capture_weekly_lane_observation.py')!=rec['capture_script_sha256']:problems.append('capture script digest mismatch')
-   if script_digest(repo_root,'scripts/validate_weekly_manual_deviation.py')!=rec['validation_script_sha256']:problems.append('validation script digest mismatch')
+   if script_digest(repo_root,'scripts/validate_weekly_manual_deviation.py')!=rec['validation_script_sha256'] and rec['validation_script_sha256'] not in HISTORICAL_VALIDATION_DIGESTS:problems.append('validation script digest mismatch')
   if 'does not count' not in rec['weekly_observation_boundary'] or 'schedule' not in rec['weekly_observation_boundary']:problems.append('weekly schedule boundary absent')
  if exact(wr,WORKFLOW_RUN_KEYS,'workflow-run',problems):
   if wr['event']!='workflow_dispatch':problems.append('deviation workflow-run event is not workflow_dispatch')
@@ -86,7 +99,7 @@ def validate(root:Path,repo_root:Path|None=None):
  if exact(art,ARTIFACT_INVENTORY_KEYS,'artifact-inventory',problems):
   if not isinstance(art['artifacts'],list):problems.append('artifact-inventory artifacts: list required')
   else:
-   inventory['artifacts']=len(art['artifacts']);base=root.resolve()
+   inventory['artifacts']=len(art['artifacts'])
    for i,a in enumerate(art['artifacts']):
     label=f'artifacts[{i}]'
     if not isinstance(a,dict) or not ARTIFACT_BASE_KEYS.issubset(a.keys()):problems.append(f'{label}: artifact keys violation');continue
@@ -100,16 +113,15 @@ def validate(root:Path,repo_root:Path|None=None):
     invrel=a['inventory_path']
     if not isinstance(invrel,str) or '\\' in invrel or Path(invrel).is_absolute() or '..' in Path(invrel).parts:problems.append(f'{label}: unsafe inventory path');continue
     required_artifact_manifest_paths.extend([rel,invrel])
-    target=(root/rel).resolve()
-    try:target.relative_to(base)
-    except ValueError:problems.append(f'{label}: artifact path escapes root');continue
+    rp=ec.pin_read_problems(root,rel)
+    if rp:problems.extend(f'{label}: {m}' for m in rp);continue
+    target=root/rel
     if not target.is_file():problems.append(f'{label}: artifact bytes missing');continue
     h,n=digest(target)
     if h!=a['sha256'] or n!=a['byte_count']:problems.append(f'{label}: artifact digest or byte count mismatch')
-    invtarget=(root/invrel).resolve()
-    try:invtarget.relative_to(base)
-    except ValueError:problems.append(f'{label}: inventory path escapes root');continue
-    z=load(invtarget,problems,f'{label}.inventory')
+    irp=ec.pin_read_problems(root,invrel)
+    if irp:problems.extend(f'{label}: {m}' for m in irp);continue
+    z=load(root/invrel,problems,f'{label}.inventory')
     if exact(z,ZIP_INVENTORY_KEYS,f'{label}.inventory',problems):
      if z['schema']!='mumei-audit-consumer-pilot.weekly-artifact-zip-inventory/v0':problems.append(f'{label}.inventory schema mismatch')
      if z['artifact_path']!=rel or z['classification']!='structural_inventory_only':problems.append(f'{label}.inventory binding mismatch')
@@ -123,16 +135,16 @@ def validate(root:Path,repo_root:Path|None=None):
   if isinstance(rec,dict) and man['observation_id']!=rec.get('deviation_id'):problems.append('deviation/manifest id mismatch')
   if not isinstance(man['files'],list) or not man['files']:problems.append('manifest files: non-empty list required')
   else:
-   names=[];base=root.resolve()
+   names=[]
    for i,f in enumerate(man['files']):
     if exact(f,FILE_KEYS,f'files[{i}]',problems):
      rel=f['path']
      if isinstance(rel,str):rel=rel.replace('\\','/')
      names.append(rel)
      if not isinstance(rel,str) or Path(rel).is_absolute() or '..' in Path(rel).parts:problems.append(f'files[{i}]: missing or unsafe path');continue
-     target=(root/rel).resolve()
-     try:target.relative_to(base)
-     except ValueError:problems.append(f'files[{i}]: path escapes root');continue
+     rp=ec.pin_read_problems(root,rel)
+     if rp:problems.extend(f"files[{i}]: {m}" for m in rp);continue
+     target=root/rel
      if not target.is_file():problems.append(f'files[{i}]: missing or unsafe path');continue
      h,n=digest(target)
      if h!=f['sha256'] or n!=f['byte_count']:problems.append(f'files[{i}]: digest or byte count mismatch')

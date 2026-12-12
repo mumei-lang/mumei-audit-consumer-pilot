@@ -34,3 +34,21 @@ The final execution runbook now names the v1 fields explicitly and specifies tha
 | `scripts/validate_weekly_lane_observation.py` | `7d96d466054e41dd1501926da056c784eb4c02f392f19713a6bf8b4862c1fe1b` | 14279 |
 | `docs/analysis/2026-12-06-weekly-capture-final-execution-runbook.md` | `f95003fd7434a3a9e578901e64729cee0035cbd50e40cdcc8b0d39ea0f1a8fd6` | 4083 |
 | `profiles/weekly-capture-preflight/v0.json` | `e75add4c30727aa19f481f62ecb65f2a72d8124d45594d59c9927622f5f9cfdb` | 934 |
+
+## Addendum 2026-12-12: validator containment migration re-pin
+
+`scripts/validate_weekly_lane_observation.py` was migrated in the R3b-capture
+containment batch (whole-tree gate before first byte read, lexical capture-root
+binding, per-read pin closure). This is a containment hardening change only:
+no measurement raw evidence, capture, verdict, or boundary was modified. The
+derived preflight profile `profiles/weekly-capture-preflight/v0.json` was
+narrowly re-pinned (the validator script pin digest/byte_count only) — no
+historical evidence bytes were rewritten. The historical digest-pin table
+above remains byte-immutable.
+
+Current post-migration pins:
+
+| artifact | sha256 | bytes |
+| --- | --- | ---: |
+| `scripts/validate_weekly_lane_observation.py` | `4f71a15a57928769cabd23e6f2de5bd91aac28b4e8a9753089688864d8a4bcd0` | 15373 |
+| `profiles/weekly-capture-preflight/v0.json` | `bfe6f85ef2ce81562c8e67ae3be8d19a406cbc952e31cb0bc648b90f4201aa9e` | 934 |

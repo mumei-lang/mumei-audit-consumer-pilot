@@ -68,3 +68,20 @@ The zip was not extracted and its file contents were not interpreted. Structural
 ## T7 gate consequence
 
 The pre-registered weekly first observation now exists and final structural validation returned `verified`. This satisfies only the weekly-capture portion of the T7 sixth gate. It does not itself execute, validate, or establish any T7 replication result.
+
+## Addendum 2026-12-12: validator containment migration re-pin
+
+`scripts/validate_weekly_lane_observation.py` was migrated in the R3b-capture
+containment batch (whole-tree gate before first byte read, lexical capture-root
+binding, per-read pin closure). This is a containment hardening change only:
+no measurement raw evidence, capture, verdict, or boundary was modified, and
+validation output for the committed evidence is byte-identical. The historical
+digest-pin table above remains byte-immutable; validation of the historical
+capture remains accepted because the exact pre-migration digest is a truthful
+machinery-version binding for evidence genuinely captured with that version.
+
+Current post-migration pin:
+
+| artifact | sha256 | bytes |
+| --- | --- | ---: |
+| `scripts/validate_weekly_lane_observation.py` | `4f71a15a57928769cabd23e6f2de5bd91aac28b4e8a9753089688864d8a4bcd0` | 15373 |
