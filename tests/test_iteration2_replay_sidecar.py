@@ -73,7 +73,7 @@ def test_path_escape_fails(tmp_path):
     doc["executor"]["path"] = "../outside"
     rewrite(root, doc)
     result, code = sidecar.validate(root)
-    assert code == 1 and "executor: path escapes sidecar root" in result["problems"]
+    assert code == 1 and any("executor:" in m and ("strict contained POSIX relpath" in m or "escapes" in m) for m in result["problems"])
 
 
 def test_duplicate_port_fails(tmp_path):

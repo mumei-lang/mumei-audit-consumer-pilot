@@ -41,6 +41,12 @@ def compute(repo):
  ec.consumer_pinlist_verify(root,problems)
  outer=strict(root/'manifest.json');archives={};integrity={}
  for fn,x in outer['archives'].items():
+  # outer manifest archive keys are producer-controlled dynamic paths:
+  # strict lexical + pre-read closure before any archive byte is read
+  arp=ec.pin_read_problems(root,fn) if isinstance(fn,str) else ['archive key is not a string']
+  if arp:
+   problems.extend('archive path closure: '+m for m in arp)
+   continue
   raw=(root/fn).read_bytes();files=readtar(root/fn,problems);archives[fn]=files
   integrity[fn]={'archive_sha256_match':sha(raw)==x['sha256'],'archive_bytes_match':len(raw)==x['bytes'],'internal_manifest_sha256_match':False,'internal_entries':0,'internal_mismatches':[]}
   mb=files[x['source_directory']+'/artifact-hashes.json'];integrity[fn]['internal_manifest_sha256_match']=sha(mb)==x['internal_manifest_sha256'] and len(mb)==x['internal_manifest_bytes']
