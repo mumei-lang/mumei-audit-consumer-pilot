@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
-import argparse,gzip,hashlib,json,tarfile
+import argparse
+import gzip
+import hashlib
+import json
+import tarfile
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.machine-tv-clippy-regenerated-recheck/v0';R=Path('evidence/machine-tv-clippy-regenerated-recheck');P='2026-12-06'
 def strict_bytes(b):
  def hook(xs):
@@ -18,19 +29,11 @@ def exact(a,b):
  if isinstance(a,list):return len(a)==len(b) and all(exact(x,y) for x,y in zip(a,b))
  return a==b
 def compute(repo):
- root=repo/R;problems=[];pin={}
- for line in (root/'CONSUMER_PINLIST.sha256').read_text().splitlines():
-  h,b,rel=line.split(maxsplit=2)
-  if rel in pin:problems.append('duplicate consumer pinlist entry '+rel)
-  pin[rel]=(h,int(b))
- actual={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and p.name!='CONSUMER_PINLIST.sha256'}
- if set(pin)!=actual:problems.append('consumer pinlist file set mismatch')
- for rel,(h,b) in pin.items():
-  q=root/rel
-  if not q.is_file() or sha(q.read_bytes())!=h or len(q.read_bytes())!=b:problems.append('consumer pinlist mismatch '+rel)
+ root=repo/R;problems=[]
+ ec.consumer_pinlist_verify(root,problems)
  raw=(root/'machine-tv-2026-12-06.tar.gz').read_bytes();files={}
  with tarfile.open(root/'machine-tv-2026-12-06.tar.gz','r:gz') as t:
-  for m in t:
+  for m in ec.safe_tar_members(t,problems):
    if m.isfile() and m.name.startswith(P+'/'):files[m.name[len(P)+1:]]=t.extractfile(m).read()
  man=strict_bytes(files['manifest.json']);rows=[];bad=[]
  for a in man['artifacts']:
