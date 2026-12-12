@@ -174,7 +174,10 @@ def test_xcheck_valid_passes_minimal_repo(tmp_path):
 
 def test_xcheck_vendored_registry_victim_never_read(tmp_path, monkeypatch):
     repo = xcheck_repo(tmp_path)
-    target = repo / "evidence/schema-registry/mumei-demo-registry-9de2528ba8c35f75c58ce8b61b364975ffda7ca8.json"
+    # target the currently pinned vendored registry, never a hardcoded
+    # historical one — registry refreshes must not silently vacate this test
+    profile = json.loads((repo / "profiles/schema-registry-crosscheck/v0.json").read_text())
+    target = repo / profile["vendored_registry"]
     victim = tmp_path / "victim"
     victim.write_bytes(target.read_bytes())  # byte-identical outside victim
     victim_before = victim.read_bytes()
