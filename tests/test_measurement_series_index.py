@@ -51,7 +51,10 @@ def test_rounds15_backfilled_states():
  assert [x['state'] for x in d['cross_round_links'][:5]]==['established']*5
 
 def deep_variant(tmp_path,fn):
- d=json.loads(INDEX.read_text());fn(d);root=tmp_path/'series/measurement-series-index';root.mkdir(parents=True);p=root/'v0.json';p.write_text(json.dumps(d));(tmp_path/'evidence').symlink_to(ROOT/'evidence',target_is_directory=True);return validate(p)
+ d=json.loads(INDEX.read_text());fn(d);root=tmp_path/'series/measurement-series-index';root.mkdir(parents=True);p=root/'v0.json';p.write_text(json.dumps(d));# hardlink-copy rather than symlink: the containment closure intentionally refuses
+ # symlinked evidence trees, so fixtures must replicate a real tree (0.1s, inode-shared).
+ import shutil,os
+ shutil.copytree(ROOT/'evidence',tmp_path/'evidence',copy_function=os.link);return validate(p)
 
 def test_round1_deep_recompute_enforced(tmp_path):
  r=deep_variant(tmp_path,lambda d:d['rounds'][0]['defect_population'].update(row_count=27));assert any('round-1: defect population' in x for x in r['problems'])

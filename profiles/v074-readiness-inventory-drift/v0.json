@@ -78,9 +78,9 @@
       "sha256": "7cc1c20d2378c98a451b24d1cf28053765f4bf3d7818af2e953fd553794ec73c"
     },
     {
-      "byte_count": 6697,
+      "byte_count": 7196,
       "path": "scripts/validate_spec_exit_metrics.py",
-      "sha256": "b1088311937245e16802f1a97fff616fe6662ba4cdec5489b5be3dc7364a58e9"
+      "sha256": "448b7ccd50f388acb59ad098eca9e888ceabaeded75f122f592696e216dee2a2"
     },
     {
       "byte_count": 6172,
@@ -88,9 +88,9 @@
       "sha256": "1700ff513b1bbf9da9a7bdae3af7c61b792f0f7e6afb157755a24505ed6be94b"
     },
     {
-      "byte_count": 6726,
+      "byte_count": 7249,
       "path": "scripts/validate_adoption_noise_longitudinal.py",
-      "sha256": "5bf09d2e883742d57b1cab012128ef15c75852c11ec42cf722dc99e7911d8f6f"
+      "sha256": "140f224e6bd19a25e88f5172e84c9efaf27c50c4e03d0484fae77193a2dd44fb"
     },
     {
       "byte_count": 2798,
@@ -113,9 +113,9 @@
       "sha256": "18953de8c74a27c62864fb559512c7ab7e49a02e7d461e3fdeeb45a644a714bf"
     },
     {
-      "byte_count": 7985,
+      "byte_count": 6538,
       "path": "scripts/check_iteration2_validator_regression.py",
-      "sha256": "543b853807fdf92417b004ebd2eef9ab8fa778975d48620d2b143c9fc7430238"
+      "sha256": "54f7cf093d0e21de71461605a07beafa701aa67608bf4fc4ebfa42915e563317"
     },
     {
       "byte_count": 3093,
