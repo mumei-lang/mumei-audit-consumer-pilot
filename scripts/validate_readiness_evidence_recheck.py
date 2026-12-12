@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
-import argparse,hashlib,json
+import argparse
+import hashlib
+import json
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.readiness-evidence-recheck/v0';R=Path('evidence/readiness-evidence-recheck')
 def strict(p):
  def hook(xs):
@@ -19,14 +28,10 @@ def exact(a,b):
  if isinstance(a,list):return len(a)==len(b) and all(exact(x,y) for x,y in zip(a,b))
  return a==b
 def compute(repo):
- root=repo/R;problems=[];pinlist={}
- for line in (root/'CONSUMER_PINLIST.sha256').read_text().splitlines():
-  h,b,rel=line.split(maxsplit=2);pinlist[rel]=(h,int(b))
- actual={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and p.name!='CONSUMER_PINLIST.sha256'}
- if set(pinlist)!=actual:problems.append('consumer pinlist file set mismatch')
- for rel,(h,b) in pinlist.items():
-  p=root/rel
-  if not p.is_file() or sha(p)!=h or len(p.read_bytes())!=b:problems.append('consumer pinlist mismatch '+rel)
+ root=repo/R;problems=[]
+ # note: legacy silently overwrote duplicate pinlist entries — helper detection
+ # is an intentional strengthening; valid evidence has no duplicates
+ ec.consumer_pinlist_verify(root,problems)
  idx=strict(root/'patch-index.json');patches={}
  for repo,rows in idx.items():
   for pr,x in rows.items():

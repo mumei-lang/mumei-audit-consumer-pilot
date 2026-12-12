@@ -354,6 +354,7 @@ jobs:
           tests/test_r2a_pinlist_read_closure.py
           tests/test_r2b_pinlist_read_closure.py
           tests/test_r2c_pinlist_read_closure.py
+          tests/test_r2d_pinlist_read_closure.py
           tests/test_golden_path.py
           tests/test_golden_path_crosscheck.py
           tests/test_fresh_adopter_path.py
