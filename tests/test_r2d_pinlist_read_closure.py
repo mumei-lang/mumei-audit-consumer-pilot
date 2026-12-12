@@ -294,3 +294,101 @@ def test_shape_closure_exact_both_directions(tmp_path):
     (root / "extra").write_text("x")
     stray = ec.root_shape_problems(root, {"CONSUMER_PINLIST.sha256"}, {"producer-docs"}, label="t")
     assert any("stray entry outside the closed root shape" in p for p in stray), stray
+
+
+# ------------------------------------ dynamic path carrier closure (R2d fix2)
+
+
+def _repin(pinlist_path, rel, new_bytes):
+    """Coherently re-pin one file's mutated bytes inside the pinlist —
+    simulates a producer-side attacker who controls both the artifact and
+    its pin entry."""
+    import hashlib as _hl
+    h = _hl.sha256(new_bytes).hexdigest()
+    lines = pinlist_path.read_text().splitlines()
+    out = []
+    for line in lines:
+        parts = line.split(maxsplit=2)
+        if len(parts) == 3 and parts[2] == rel:
+            out.append(f"{h} {len(new_bytes)} {rel}")
+        else:
+            out.append(line)
+    pinlist_path.write_text("\n".join(out) + "\n")
+
+
+def test_readiness_patch_file_absolute_outside_victim_never_read(tmp_path, monkeypatch):
+    """Coherent mutation: patch_file mutated to an absolute outside victim
+    path AND patch-index.json re-pinned in the pinlist — the victim bytes
+    must never be consumed and validation must not pass."""
+    import json as _json
+    repo = fake_repo(tmp_path, "readiness-evidence-recheck")
+    base = repo / "evidence/readiness-evidence-recheck"
+    idx_path = base / "patch-index.json"
+    idx = _json.loads(idx_path.read_text())
+    original = base / idx["mumei"]["1644"]["patch_file"]
+    victim = tmp_path / "victim"
+    victim.write_bytes(original.read_bytes())  # byte-identical outside bytes
+    idx["mumei"]["1644"]["patch_file"] = str(victim)
+    mutated = _json.dumps(idx, indent=2, sort_keys=True).encode() + b"\n"
+    idx_path.write_bytes(mutated)
+    _repin(base / "CONSUMER_PINLIST.sha256", "patch-index.json", mutated)
+    victim_before = victim.read_bytes()
+    counter = ReadCounter(monkeypatch)
+    problems, _r = readiness.compute(repo)
+    assert problems, "coherent outside patch_file carrier must fail closed"
+    assert counter.under(tmp_path / "victim") == [] or all(
+        not c[1].startswith(str(victim)) for c in counter.calls
+    )
+    assert victim.read_bytes() == victim_before
+
+
+def test_readiness_patch_file_traversal_carrier_never_read(tmp_path):
+    import json as _json
+    repo = fake_repo(tmp_path, "readiness-evidence-recheck")
+    base = repo / "evidence/readiness-evidence-recheck"
+    idx_path = base / "patch-index.json"
+    idx = _json.loads(idx_path.read_text())
+    idx["mumei"]["1644"]["patch_file"] = "../../../outside.txt"
+    mutated = _json.dumps(idx, indent=2, sort_keys=True).encode() + b"\n"
+    idx_path.write_bytes(mutated)
+    _repin(base / "CONSUMER_PINLIST.sha256", "patch-index.json", mutated)
+    problems, _r = readiness.compute(repo)
+    assert any("relpath" in p or "pin read" in p for p in problems), problems
+
+
+def test_provider_manifest_outside_key_never_read(tmp_path, monkeypatch):
+    """Coherent mutation: manifest gains a '../../../outside.txt' key whose
+    digest matches outside victim bytes, manifest re-pinned — the outside
+    bytes must never be read even though the entry-set mismatch is only
+    detected logically afterwards."""
+    import json as _json
+    repo = fake_repo(tmp_path, "provider-fail-closed-recheck")
+    base = repo / "evidence/provider-fail-closed-recheck"
+    man_path = base / "artifact-hashes.json"
+    man = _json.loads(man_path.read_bytes())
+    victim = tmp_path / "outside.txt"
+    victim.write_bytes(b"outside victim bytes")
+    import hashlib as _hl
+    man["../../../outside.txt"] = {
+        "sha256": _hl.sha256(b"outside victim bytes").hexdigest(),
+        "bytes": len(b"outside victim bytes"),
+    }
+    mutated = _json.dumps(man, indent=2, sort_keys=True).encode() + b"\n"
+    man_path.write_bytes(mutated)
+    _repin(base / "CONSUMER_PINLIST.sha256", "artifact-hashes.json", mutated)
+    victim_before = victim.read_bytes()
+    counter = ReadCounter(monkeypatch)
+    problems, _r = provider.compute(repo)
+    assert problems, "coherent outside manifest key must fail closed"
+    assert all(not c[1].startswith(str(victim)) for c in counter.calls), [
+        c for c in counter.calls if c[1].startswith(str(victim))
+    ]
+    assert victim.read_bytes() == victim_before
+
+
+def test_provider_manifest_valid_keys_unaffected(tmp_path):
+    """Nonvacuity: the coherent-mutation hardening does not change valid
+    evidence behavior — clean copied tree still passes with zero problems."""
+    repo = fake_repo(tmp_path, "provider-fail-closed-recheck")
+    problems, _r = provider.compute(repo)
+    assert problems == [], problems

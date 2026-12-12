@@ -35,7 +35,16 @@ def compute(repo):
  idx=strict(root/'patch-index.json');patches={}
  for repo,rows in idx.items():
   for pr,x in rows.items():
-   p=root/x['patch_file'];ok=p.is_file() and sha(p)==x['sha256'] and len(p.read_bytes())==x['bytes'] and blob(p)==x['git_blob_sha']
+   # patch_file is a producer-controlled dynamic path carrier: strict lexical
+   # + pre-read closure before any byte read — absolute/traversal/backslash/
+   # symlink/nonregular carriers are never opened, even when the index itself
+   # is coherently re-pinned
+   pf=x['patch_file'] if isinstance(x,dict) else None
+   rp=ec.pin_read_problems(root,pf) if isinstance(pf,str) else ['patch_file path is not a string']
+   if rp:
+    problems.extend(rp);ok=False;p=None
+   else:
+    p=root/pf;ok=p.is_file() and sha(p)==x['sha256'] and len(p.read_bytes())==x['bytes'] and blob(p)==x['git_blob_sha']
    patches[f'{repo}#{pr}']={'merge_commit':x['merge_commit'],'sha256':x['sha256'],'bytes':x['bytes'],'git_blob_sha':x['git_blob_sha'],'match':ok}
    if not ok:problems.append('patch digest mismatch '+repo+'#'+pr)
  docs={str(p.relative_to(root/'producer-docs')):sha(p) for p in (root/'producer-docs').rglob('*.md')}
