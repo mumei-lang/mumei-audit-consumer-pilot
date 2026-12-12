@@ -133,21 +133,17 @@ def test_naive_read_would_follow_symlink(tmp_path):
 
 
 def test_symlinked_parent_component_refused(tmp_path):
-    b = clone("payment-decision-chain", tmp_path)
-    rel = first_pin_rel(b, "path")
-    outside = tmp_path / "outside_dir"
-    outside.mkdir()
-    target = b / rel
-    rel_parent = Path(rel).parent
-    if str(rel_parent) == ".":
-        pytest.skip("top-level pin path")
-    shutil.move(str(target), str(outside / target.name))
-    os.rmdir(b / rel_parent) if not any((b / rel_parent).iterdir()) else None
-    if (b / rel_parent).exists():
-        pytest.skip("parent dir non-empty")
-    os.symlink(outside, b / rel_parent)
-    report, code = pdc.recheck(b)
-    assert code != 0
+    """payment-chain pins are top-level, so parent closure is exercised on the
+    decision-packets bundle whose pin paths nest under scenarios/<lane>/:
+    moving the lane dir outside and symlinking it makes every nested pinned
+    read pass through a symlinked parent component."""
+    b = clone("decision-packets", tmp_path)
+    lane = b / "scenarios" / "real_migration_easter3"
+    outside = tmp_path / "outside_lane"
+    shutil.move(str(lane), str(outside))
+    os.symlink(outside, lane)
+    report = dp.recheck(b)
+    assert report["problems"]
     assert "symlink" in json.dumps(report)
 
 
@@ -299,40 +295,36 @@ def test_strict_pin_path_problems_labels():
 
 
 def test_decision_packets_ref_path_traversal_rejected(tmp_path):
-    """digest_bound_references ref.path traversal carrier must be rejected
-    lexically even before touching the filesystem."""
+    """c91a reproduction: digest_bound_references[0].path mutated to
+    "../outside.json", packet bytes re-pinned in PINNED_SOURCE so the ONLY
+    signal is the traversal carrier itself — never pin drift. Packets live
+    in scenarios/<lane>/decision_packets/<ROW>.json."""
     b = clone("decision-packets", tmp_path)
-    # forge a packet with traversal ref.path into one lane dir
-    lanes_dir = b / "scenarios"
-    lane_dirs = sorted(d for d in lanes_dir.iterdir() if d.is_dir())
-    if not lane_dirs:
-        pytest.skip("no lane dirs")
-    lane = lane_dirs[0]
-    packets = sorted(lane.glob("*decision-packet*.json"))
-    if not packets:
-        pytest.skip("no packets in lane")
-    pkt_path = packets[0]
+    pkt_path = b / "scenarios" / "real_migration_easter3" / "decision_packets" / "R2.json"
+    assert pkt_path.is_file(), "real packet fixture must exist"
     pkt = json.loads(pkt_path.read_text())
     refs = pkt.get("digest_bound_references") or []
     present = [r for r in refs if r.get("present")]
-    if not present:
-        pytest.skip("no present refs")
+    assert present, "real packet must carry present digest_bound_references"
     present[0]["path"] = "../outside.json"
-    # rewrite packet and re-pin its digest in PINNED_SOURCE so only the ref
-    # carrier is the mutation, never pin drift
     data = json.dumps(pkt, indent=2, sort_keys=True).encode() + b"\n"
     pkt_path.write_bytes(data)
     digest = hashlib.sha256(data).hexdigest()
     pinfile = b / "PINNED_SOURCE.json"
     p = json.loads(pinfile.read_text())
     rel = str(pkt_path.relative_to(b))
+    repinned = False
     for f in p["files"]:
-        if f.get("path") == rel or f.get("vendored") == rel:
+        if f.get("path") == rel:
             f["sha256"] = digest
+            repinned = True
+    assert repinned, "packet must be pinned so repin isolates the carrier mutation"
     pinfile.write_text(json.dumps(p, indent=2, sort_keys=True) + "\n")
     report = dp.recheck(b)
     blob = json.dumps(report)
-    assert "not a confined POSIX relative normalized path" in blob or "POSIX" in blob
+    assert "not a confined POSIX relative normalized path" in blob
+    # the traversal signal, not a digest-mismatch artefact, is what fires
+    assert "outside.json" in blob
 
 
 # --------------------------------------------------- duplicate / file-set
