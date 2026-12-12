@@ -28,7 +28,18 @@ def exact(a,b):
  return a==b
 def compute(repo):
  root=repo/R;problems=[]
- pin=ec.consumer_pinlist_verify(root,problems)
+ ec.consumer_pinlist_verify(root,problems)
+ # cross-tree binding: the ORIG baseline document lives in the independent
+ # antecedent-exclusion evidence tree, so the correction tree's pregate cannot
+ # cover it — gate that tree as its own containment root and close the read
+ # before any byte of it is consumed
+ xtree=repo/ORIG.parent
+ xgate=[]
+ if ec.bundle_entry_gate(xtree,'exclusion baseline tree',xgate):
+  raise ValueError('exclusion baseline tree contamination — zero bytes read: '+'; '.join(xgate[:3]))
+ xrp=ec.pin_read_problems(xtree,ORIG.name)
+ if xrp:
+  raise ValueError('exclusion baseline doc read closure: '+'; '.join(xrp))
  matrixb=(root/'antecedent-exclusion-lint-per-case-matrix.json').read_bytes();doc=(root/'2026-12-06-antecedent-exclusion-lint-evaluation.md').read_bytes();patch=(root/'demo-790.patch').read_bytes();origb=(repo/ORIG).read_bytes();matrix=strict_bytes(matrixb);orig=strict_bytes(origb)
  cases=matrix['cases'];rederived={}
  for ak,a in orig['artifacts'].items():

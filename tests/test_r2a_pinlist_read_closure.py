@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import evidence_containment as ec
 import validate_antecedent_vacuity_recheck as vacuity
+import validate_antecedent_correction_recheck as correction
 import validate_callee_precondition_recheck as callee
 import validate_detector_batch_recheck as detector
 import validate_lane_c_round2_recheck as round2
@@ -289,3 +290,48 @@ def test_naive_pinlist_parse_follows_symlink(tmp_path):
     problems = []
     with pytest.raises(ValueError):
         ec.consumer_pinlist_verify(tmp_path / "tree", problems)
+
+
+# ------------------------------------------- correction cross-tree closure
+
+
+def _correction_repo(tmp_path):
+    return fake_repo(tmp_path, "antecedent-correction-recheck", "antecedent-exclusion-recheck")
+
+
+def test_correction_valid_passes(tmp_path):
+    repo = _correction_repo(tmp_path)
+    problems, _result = correction.compute(repo)
+    assert problems == [], problems
+
+
+def test_correction_cross_tree_victim_never_verified(tmp_path):
+    """Blocking 1 regression: byte-identical outside victim symlink on the
+    cross-tree exclusion baseline doc must never reach verification."""
+    repo = _correction_repo(tmp_path)
+    orig = repo / "evidence/antecedent-exclusion-recheck/antecedent-exclusion-lint-evaluation.json"
+    victim = tmp_path / "victim.json"
+    victim.write_bytes(orig.read_bytes())  # byte-identical
+    os.remove(orig)
+    os.symlink(victim, orig)
+    with pytest.raises(ValueError, match="symlink|contamination"):
+        correction.compute(repo)
+
+
+def test_correction_cross_tree_contaminated_zero_read(tmp_path, monkeypatch):
+    repo = _correction_repo(tmp_path)
+    xtree = repo / "evidence/antecedent-exclusion-recheck"
+    victim = tmp_path / "victim.json"
+    victim.write_bytes(b"x")
+    os.symlink(victim, xtree / "stray-link")
+    counter = ReadCounter(monkeypatch)
+    with pytest.raises(ValueError):
+        correction.compute(repo)
+    assert counter.under(xtree) == []
+
+
+def test_correction_clean_cross_tree_nonvacuity(tmp_path, monkeypatch):
+    repo = _correction_repo(tmp_path)
+    counter = ReadCounter(monkeypatch)
+    correction.compute(repo)
+    assert len(counter.under(repo / "evidence/antecedent-exclusion-recheck")) >= 1

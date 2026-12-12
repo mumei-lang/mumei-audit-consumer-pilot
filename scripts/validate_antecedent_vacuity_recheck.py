@@ -27,7 +27,7 @@ def exact(a,b):
  return a==b
 def compute(repo):
  root=repo/R;problems=[]
- pin=ec.consumer_pinlist_verify(root,problems)
+ ec.consumer_pinlist_verify(root,problems)
  expected_pins={'1':('c24a0396f2c20f09faa28d2a97f0ba2c947c1a5f43c3bd5fe39440d4f7acde32',23458),'2':('24e9b61aa3b6ca608755fbc5c6a6056e47ea9fb3a2846816a79838c7858ac8f7',32727),'3':('0e53436a1fd3c09dfb3861efed2e7e69602d67fac3de3135cefcec3c007c0231',29279),'4':('c5481d5420683505c1beb35ebd3727c243b9b71d0bb11979b216fa153521faad',27477),'5':('b42b53ecdc1fe5a52b51edba9b8e4601b883bf03c0c7dfb0101bb0982d1f1298',29904)}
  rounds={}
  for r in range(1,6):

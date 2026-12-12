@@ -28,7 +28,7 @@ def exact(a,b):
  return a==b
 def compute(repo):
  root=repo/R;problems=[]
- pin=ec.consumer_pinlist_verify(root,problems)
+ ec.consumer_pinlist_verify(root,problems)
  rb=(root/'callee-precondition-discharge-replay.json').read_bytes();doc=(root/'2026-12-06-callee-precondition-discharge-check.md').read_bytes();patch=(root/'demo-785.patch').read_bytes();data=strict_bytes(rb)
  arms={};scoped={'both_right','false_positive'}
  for arm,rows in sorted(data.items()):

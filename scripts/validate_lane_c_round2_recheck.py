@@ -38,7 +38,7 @@ def compute(repo):
  # root binding: the pinlist lives at the evidence tree root (R.parent) while
  # entries resolve against the producer/ subtree root — the gate root is the
  # whole tree so both the pinlist and the producer bytes are covered
- pinlist=ec.consumer_pinlist_verify(root,problems,gate_root=repo/R.parent,pinlist_path=repo/R.parent/'CONSUMER_PINLIST.sha256')
+ ec.consumer_pinlist_verify(root,problems,gate_root=repo/R.parent,pinlist_path=repo/R.parent/'CONSUMER_PINLIST.sha256')
  # nested producer manifest closure: strict lexical + duplicate detection +
  # per-entry read closure/digest verification against the producer root
  man=ec.consumer_pinlist_verify(root,problems,pinlist_path=root/'core/MANIFEST.sha256',pinlist_name='MANIFEST.sha256',label='producer manifest',fileset=False,verify=False)

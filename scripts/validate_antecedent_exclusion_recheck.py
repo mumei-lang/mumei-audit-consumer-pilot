@@ -28,7 +28,7 @@ def exact(a,b):
  return a==b
 def compute(repo):
  root=repo/R;problems=[]
- pin=ec.consumer_pinlist_verify(root,problems)
+ ec.consumer_pinlist_verify(root,problems)
  eb=(root/'antecedent-exclusion-lint-evaluation.json').read_bytes();doc=(root/'2026-12-06-antecedent-exclusion-lint-evaluation.md').read_bytes();patch=(root/'demo-786.patch').read_bytes();data=strict_bytes(eb)
  recomputed={}
  for key,a in data['artifacts'].items():

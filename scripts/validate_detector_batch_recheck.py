@@ -31,7 +31,7 @@ def statusmap(x):return {r.get('source_file'):r.get('verification_status') for r
 def specgapcount(x):return sum(len(r.get('spec_extraction_gaps') or []) for r in x.get('file_results',[]) if isinstance(r,dict))
 def compute(repo):
  root=repo/R;problems=[]
- pin=ec.consumer_pinlist_verify(root,problems,exempt={'.gitattributes'})
+ ec.consumer_pinlist_verify(root,problems,exempt={'.gitattributes'})
  raw=(root/'detector-batch-remeasurement.tar.gz').read_bytes();files={}
  with tarfile.open(root/'detector-batch-remeasurement.tar.gz','r:gz') as t:
   for m in t:

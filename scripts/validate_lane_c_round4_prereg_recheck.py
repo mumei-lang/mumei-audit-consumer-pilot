@@ -27,7 +27,7 @@ def exact(a,b):
  return a==b
 def compute(repo):
  root=repo/R;problems=[]
- pin=ec.consumer_pinlist_verify(root,problems)
+ ec.consumer_pinlist_verify(root,problems)
  doc=(root/'2026-12-06-lane-c-round4-preregistration.md').read_bytes();patch=(root/'demo-783.patch').read_bytes();t=' '.join(doc.decode(errors='replace').split())
  checks={'patch_digest':sha(patch)=='9832a3db5df8724c9882d17ac754d1ad44d19da5218df3d8f59e252df5264bd0','patch_bytes':len(patch)==9056,'doc_digest':sha(doc)=='cec38294de516c70dace2ddddc371e8a5df97eed9e0820a8e9c79f6957344e53','doc_bytes':len(doc)==8563,'evidence_dir_preregistered':'docs/analysis/evidence/lane-c-round4-2026-12-06' in t,'pins_exact':'`f971acce` (develop, merge of #1679)' in t and '`fb5b4652` (develop, `mumei 0.7.3`)' in t,'temperature_zero_exact':'`temperature: 0`' in t and '--llm-temperature 0' in t,'llm_call_gate_exact':'`llm_usage.calls` missing or 0' in t,'preflight_not_attempt':'returns HTTP 200' in t and 'This preflight is not an attempt' in t,'provider_void_explicit':'401/402/403' in t and 'provider-wide failure' in t and 'no LLM calls recorded' in t,'round2_symmetric_round3_excluded':'round 4 vs round 2, symmetric' in t and 'Round 3 is void and is not a comparison partner' in t,'confounds_disclosed':all(x in t for x in ['#1671','temperature alone','run-to-run model variance']),'no_historical_rewrite':'round-2 records and the void round-3 record are not modified' in t,'no_measurement_claim':'Before execution' in t or 'pre-registration' in t}
  if not all(checks.values()):problems.append('lane-c round4 preregistration recomputation mismatch')
