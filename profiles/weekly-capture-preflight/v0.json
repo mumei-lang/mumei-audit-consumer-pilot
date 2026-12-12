@@ -8,9 +8,9 @@
       "sha256": "2e1bc5530bc7506b084b25fb203b033ab2f115ccdcb6809f40f24d409029dde8"
     },
     {
-      "byte_count": 14279,
+      "byte_count": 15373,
       "path": "scripts/validate_weekly_lane_observation.py",
-      "sha256": "7d96d466054e41dd1501926da056c784eb4c02f392f19713a6bf8b4862c1fe1b"
+      "sha256": "4f71a15a57928769cabd23e6f2de5bd91aac28b4e8a9753089688864d8a4bcd0"
     },
     {
       "byte_count": 4083,

@@ -62,3 +62,21 @@ The zip was not extracted and its file contents were not interpreted. Structural
 ## Interpretation
 
 The deviation record establishes only that the manually dispatched run was captured and structurally validated as an explicit `workflow_dispatch` deviation. It does not establish the weekly schedule observation. Weekly schedule waiting continues independently until the pre-registered window closes.
+
+## Addendum 2026-12-12: validator containment migration re-pin
+
+`scripts/validate_weekly_manual_deviation.py` was migrated in the R3b-capture
+containment batch (whole-tree gate before first byte read, lexical capture-root
+binding, per-read pin closure). This is a containment hardening change only:
+no measurement raw evidence, capture, verdict, or boundary was modified, and
+validation output for the committed evidence is byte-identical. The historical
+digest-pin table above remains byte-immutable; validation of the historical
+deviation capture remains accepted because the exact pre-migration digest is a
+truthful machinery-version binding for evidence genuinely captured with that
+version.
+
+Current post-migration pin:
+
+| artifact | sha256 | bytes |
+| --- | --- | ---: |
+| `scripts/validate_weekly_manual_deviation.py` | `94646916c3557a44e901dd21d615c7bc11300d69c2e0873631ecfbe944d68d1a` | 10769 |
