@@ -95,9 +95,17 @@ def check(root=Path('.'),fixture_path=None):
                 if pin_problems: problems.extend(f'{rnd}: {x}' for x in pin_problems)
                 if pin.get('file_sha256')!=hashlib.sha256(report_bytes).hexdigest() or pin.get('byte_count')!=len(report_bytes):
                     problems.append(f'{rnd}: round7 shared report pin mismatch')
-                s5,c5=stage5.replay_stage5(bundle,round7_report); rr['stage5']=s5.get('outcome')
-                if c5!=0 or s5.get('outcome')!='verified' or s5.get('rows_recomputed')!=exp.get('stage5_rows') or s5.get('refused_rows_checked')!=exp.get('stage5_refused_rows') or s5.get('problems'):
-                    problems.append(f'{rnd}: stage5 regression')
+                if report_closure:
+                    # zero-byte hard-stop: the report path failed containment closure
+                    # (symlink/FIFO/nonregular/escape), so it must never reach stage5 —
+                    # stage5 treats its report argument as trusted input and reads it
+                    # unconditionally. The stage is skipped wholesale and the round
+                    # degrades through the closure problems already recorded.
+                    rr['stage5']='not_run'
+                else:
+                    s5,c5=stage5.replay_stage5(bundle,round7_report); rr['stage5']=s5.get('outcome')
+                    if c5!=0 or s5.get('outcome')!='verified' or s5.get('rows_recomputed')!=exp.get('stage5_rows') or s5.get('refused_rows_checked')!=exp.get('stage5_refused_rows') or s5.get('problems'):
+                        problems.append(f'{rnd}: stage5 regression')
             except Exception as e: problems.append(f'{rnd}: stage5 exception {e.__class__.__name__}')
         for name in exp.get('persisted_verified',[]):
             overlay_file_rel=f'{overlay_rel}/{name}'

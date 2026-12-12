@@ -381,3 +381,66 @@ def test_driver_nonregular_bundle_root_closed(tmp_path):
     rr = result["rounds"]["roundX"]
     assert rr["persisted_verified"] == 0
     assert any("not a real directory" in p for p in result["problems"])
+
+
+def test_driver_round7_report_symlink_zero_read_reviewer_repro(tmp_path):
+    """#411 blocking round-2 reviewer repro: the round7 measurement report symlinked
+    to an outside victim — victim bytes must be read zero times even though stage5
+    treats its report argument as trusted input."""
+    rounds = {"round7/rust": {"stage1_rows": 0, "stage3_rows": 0, "stage5_rows": 0, "stage5_refused_rows": 0, "persisted_verified": []}}
+    _driver_fixture(tmp_path, rounds)
+    lane = tmp_path / "evidence/iteration2-real-bundles/round7/rust"
+    lane.mkdir(parents=True)
+    report_path = tmp_path / "evidence/iteration2-real-bundles/round7/round7-measurement-report.md"
+    victim = tmp_path / "outside-report.md"
+    victim.write_text("INJECTED REPORT")
+    report_path.symlink_to(victim)
+
+    victim_resolved = victim.resolve()
+    orig_bytes = Path.read_bytes
+    orig_text = Path.read_text
+    hits = []
+
+    def spy_bytes(self, *a, **k):
+        # resolve(strict=False) never raises for missing paths, so no guard needed
+        if Path(self).resolve() == victim_resolved:
+            hits.append(str(self))
+        return orig_bytes(self, *a, **k)
+
+    def spy_text(self, *a, **k):
+        if Path(self).resolve() == victim_resolved:
+            hits.append(str(self))
+        return orig_text(self, *a, **k)
+
+    Path.read_bytes = spy_bytes
+    Path.read_text = spy_text
+    try:
+        result = checkmod.check(tmp_path)
+    finally:
+        Path.read_bytes = orig_bytes
+        Path.read_text = orig_text
+    assert hits == [], f"victim bytes read through symlinked report path: {hits}"
+    assert any("symlink" in p for p in result["problems"])
+    assert result["rounds"]["round7/rust"]["stage5"] == "not_run"
+    assert victim.read_text() == "INJECTED REPORT"
+
+
+def test_driver_round7_report_fifo_no_hang(tmp_path):
+    """FIFO round7 report: closure refuses and stage5 is never entered — no hang."""
+    import threading
+    rounds = {"round7/rust": {"stage1_rows": 0, "stage3_rows": 0, "stage5_rows": 0, "stage5_refused_rows": 0, "persisted_verified": []}}
+    _driver_fixture(tmp_path, rounds)
+    lane = tmp_path / "evidence/iteration2-real-bundles/round7/rust"
+    lane.mkdir(parents=True)
+    report_path = tmp_path / "evidence/iteration2-real-bundles/round7/round7-measurement-report.md"
+    os.mkfifo(report_path)
+    outcome = []
+
+    def attempt():
+        outcome.append(checkmod.check(tmp_path))
+
+    t = threading.Thread(target=attempt, daemon=True)
+    t.start()
+    t.join(timeout=10)
+    assert not t.is_alive(), "driver hung on a FIFO round7 report"
+    assert outcome[0]["rounds"]["round7/rust"]["stage5"] == "not_run"
