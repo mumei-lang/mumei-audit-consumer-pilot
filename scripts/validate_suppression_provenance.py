@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """Fail-closed validation for suppression decision provenance fixtures."""
-import argparse,json,re
+import argparse
+import json
+import re
 from pathlib import Path
+
+try:
+ from scripts.evidence_containment import evidence_components, pin_read_problems
+except ModuleNotFoundError:
+ from evidence_containment import evidence_components, pin_read_problems
 
 J_SCHEMA="mumei-audit-consumer-pilot.suppression-decision-journal/v0"
 S_SCHEMA="mumei-audit-consumer-pilot.report-suppression-sidecar/v0"
@@ -38,6 +45,18 @@ def timev(v): return isinstance(v,str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2
 
 def validate(root:Path):
  problems=[]; inv={"decisions":0,"with_provenance":0,"missing_provenance":0}
+ # Canonical pre-read closure for the two fixed JSON reads. The fixture root
+ # is a user-selected harness input, but its contents are evidence: symlinked
+ # root/components and symlinked/non-regular carriers at the fixed positions
+ # are fail-closed before any byte is read. Absence yields no closure problem
+ # — it stays ordinary unreadable-json semantics below.
+ closure=[]
+ for comp,display in evidence_components(root):
+  if comp.is_symlink():closure.append(f'evidence path component is a symlink ({display})')
+ for rel in ("suppression-journal.json","report-suppression-sidecar.json"):
+  closure+=pin_read_problems(root,rel)
+ if closure:
+  return {"schema":OUT_SCHEMA,"outcome":"not_established","problems":["fixed evidence read closure — zero bytes read: "+'; '.join(closure[:3])],"inventory":inv,"boundary":"suppression provenance structure only; never correctness, adequacy, approval, justification, defect truth, detection, resolution, semantic equivalence, or outcome-quality evidence"}
  journal=strict(root/"suppression-journal.json",problems,"journal")
  sidecar=strict(root/"report-suppression-sidecar.json",problems,"sidecar")
  ids=set(); superseded=set()

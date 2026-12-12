@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """Fail-closed validation for suppression-provenance coverage across available consumer records."""
-import argparse,hashlib,json
+import argparse
+import hashlib
+import json
 from pathlib import Path
+
+try:
+ from scripts.evidence_containment import evidence_components, pin_read_problems
+except ModuleNotFoundError:
+ from evidence_containment import evidence_components, pin_read_problems
 SCHEMA='mumei-audit-consumer-pilot.suppression-provenance-coverage/v0'
 KEYS={'schema','entries','coverage','boundary'}
 EKEYS={'execution','entry_index','fingerprint','evidence_path','evidence_sha256','evidence_byte_count','journal_state','rationale_evidence_state'}
@@ -40,6 +47,14 @@ def validate(path:Path):
   if not isinstance(d['entries'],list):pr.append('entries list required')
   elif any(not exact(x,EKEYS) for x in d['entries']):pr.append('entry exact keys violation')
   if not exact(d['coverage'],CKEYS):pr.append('coverage exact keys violation')
+  closure=[]
+  for e in EXECUTIONS:
+   eroot=repo/f'evidence/{e}-execution'
+   for comp,display in evidence_components(eroot):
+    if comp.is_symlink():closure.append(f'evidence path component is a symlink ({display})')
+   closure+=pin_read_problems(eroot,'raw/suppression-governance.json')
+  if closure:
+   return {'schema':'mumei-audit-consumer-pilot.suppression-provenance-coverage-validation/v0','outcome':'not_established','problems':['fixed evidence read closure — zero bytes read: '+'; '.join(closure[:3])],'inventory':{'entries':0,'present_inputs':0,'missing_inputs':0},'boundary':'coverage structure only; never correctness, adequacy, approval, justification, defect truth, detection, resolution, semantic equivalence, or outcome-quality evidence'}
   expected,present,missing=scan(repo)
   if sorted(d.get('entries',[]),key=lambda x:(x.get('execution',''),x.get('entry_index',-1)))!=sorted(expected,key=lambda x:(x['execution'],x['entry_index'])):pr.append('coverage entries do not recompute from suppression governance bytes')
   for i,x in enumerate(d.get('entries',[])):
