@@ -397,6 +397,7 @@ jobs:
           tests/test_benchmark_baseline_precheck.py
           tests/test_json_pin_duplicate_hardening.py
           tests/test_digest_pin_recheck_744.py
+          tests/test_r6d_small_fixed_readers_closure.py
           tests/test_lane_c_llm_remeasurement_recheck.py
           tests/test_lane_c_round2_recheck.py
           tests/test_lane_c_round2_doc_pins.py

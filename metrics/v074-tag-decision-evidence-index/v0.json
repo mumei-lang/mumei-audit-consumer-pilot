@@ -219,9 +219,9 @@
     {
       "digest_pins": [
         {
-          "byte_count": 7338,
+          "byte_count": 8543,
           "path": "scripts/validate_suppression_provenance.py",
-          "sha256": "7ac6ef037cdc4281d45a8f3b1fc1eb659ebeaa90f5aed54f308689b96c27f4bb"
+          "sha256": "34276417ec9d066ae14025bd8a72d5f02e9d92991dfc71dadea6fdc70303e94c"
         },
         {
           "byte_count": 4842,
@@ -229,9 +229,9 @@
           "sha256": "8b43d3ce7b9dd148bca3bde5ca1c6293eaa84ffe33ebf465f8f351e0f6e8ab88"
         },
         {
-          "byte_count": 4737,
+          "byte_count": 5699,
           "path": "scripts/validate_suppression_provenance_coverage.py",
-          "sha256": "0bb9df171c0217555ebc3cf541f92775cad81e798f701092db69283ce47fa8f8"
+          "sha256": "01f46f007aab798a10b134e0e62c71d43da1143eff070157d745b0a9a1938e03"
         }
       ],
       "element": "suppression_provenance",
