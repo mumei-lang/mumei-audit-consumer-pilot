@@ -22,10 +22,11 @@ import os
 import re
 import subprocess
 import sys
+import sys as _sxsys2
 from pathlib import Path
 
-import sys as _sxsys2
 _sxsys2.path.insert(0, str(Path(__file__).resolve().parent))
+import evidence_containment as ec
 import semantic_export as sx
 
 REPORT_SCHEMA = "mumei-audit-consumer-pilot.easter3-recheck/v0"
@@ -333,7 +334,10 @@ def check_producer_metadata(pack_dir: Path) -> dict:
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from spec_validation_boundary import APPROVAL_STATES_VOCABULARY, REQUIREMENT_STATUSES_VOCABULARY  # noqa: E402
+from spec_validation_boundary import (
+    APPROVAL_STATES_VOCABULARY,
+    REQUIREMENT_STATUSES_VOCABULARY,
+)
 
 
 def check_agent_traceability_boundary(pack_dir: Path) -> dict:
@@ -435,7 +439,7 @@ def check_spec_validation_boundary(pack_dir: Path) -> dict:
     owner, consumer-pilot#63). Never executes producer scripts or the solver —
     structural consistency only, never independent solver evidence."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from spec_validation_boundary import validate_spec_validation_doc, structural_detail
+    from spec_validation_boundary import structural_detail, validate_spec_validation_doc
     fixture = pack_dir / "spec_validation_current.json"
     if not fixture.exists():
         return {
@@ -462,7 +466,83 @@ def check_spec_validation_boundary(pack_dir: Path) -> dict:
     }
 
 
+# Compile-time exact flat set of the easter3 pack. Unknown direct entries are
+# closed-set violations, never read; required absence stays legacy missing
+# semantics. Local closure (R4b standalone): when the shared helper lands in
+# main this can migrate onto evidence_containment.fixed_pack_shape_gate.
+PACK_EXACT_FLAT_SET = (
+    "PINNED_SOURCE.json",
+    "README.md",
+    "agent_traceability.json",
+    "easter3.mm",
+    "mutation_controls.json",
+    "pack.json",
+    "requirements.json",
+    "spec_validation_current.json",
+)
+
+
+def pack_gate_problems(pack_dir: Path) -> list[str]:
+    """Whole-root contamination gate + name-listing-only exact shape scan for
+    the easter3 flat pack. Non-empty return = hard stop: no byte under the
+    root may be read. Absent root yields [] — ordinary absence is the legacy
+    missing-evidence path, never contamination. Contamination detection is the
+    canonical evidence_containment whole-root gate (symlink + non-regular,
+    evidence-scope ancestor components included); this module adds only the
+    exact-shape closed-set scan. Lexical binding throughout: symlink identity
+    is never resolved away. Name-listing only; no byte of any pack file is
+    read here."""
+    import os as _os
+    problems: list[str] = []
+    root = Path(pack_dir)
+    if not _os.path.lexists(root):
+        return problems
+    if ec.bundle_entry_gate(root, "easter3 pack", problems):
+        return problems
+    if not root.is_dir():
+        return problems  # non-dir root: legacy malformed/missing semantics
+    try:
+        names = sorted(_os.listdir(root))
+    except OSError:
+        return ["easter3 pack: root unreadable — closed shape unverifiable"]
+    for name in names:
+        if name not in PACK_EXACT_FLAT_SET:
+            problems.append(f"easter3 pack: closed-set violation — unknown entry {name!r} never read")
+    return problems
+
+
+def containment_report(pack_dir: Path, problems: list[str]) -> dict:
+    checks = [{
+        "name": "evidence_containment",
+        "edge_class": "content_identity",
+        "status": "failed",
+        "detail": "; ".join(problems),
+    }]
+    never = [
+        {"edge": name, "status": "not_established", "detail": "never established by design"}
+        for name in NEVER_ESTABLISHED
+    ]
+    return {
+        "schema": REPORT_SCHEMA,
+        "pack_dir": str(pack_dir),
+        "ok": False,
+        "checks": checks,
+        "semantic": sx.export_from_checks(checks, NEVER_ESTABLISHED),
+        "never_established": never,
+        "boundary": (
+            "Established edges are content identity, finite observations, the exhaustive bounded-domain "
+            "concordance sweep, and the envelope property — all computed consumer-side from vendored bytes. "
+            "Exhaustive in-domain concordance is bounded-domain evidence over [1583, 4099] only and is not "
+            "host semantic equivalence; the host domain is all integers. Binary-dependent checks are "
+            "not_established without a trusted verifier binary, never silently skipped."
+        ),
+    }
+
+
 def build_report(pack_dir: Path) -> dict:
+    gate = pack_gate_problems(pack_dir)
+    if gate:
+        return containment_report(pack_dir, gate)
     checks = [
         check_content_identity(pack_dir),
         check_requirement_matrix(pack_dir),
