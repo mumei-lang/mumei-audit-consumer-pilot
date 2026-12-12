@@ -328,3 +328,108 @@ def test_batch3_canonical_wiring():
         assert '".." in value.split' not in source, script
         # blocklist preserved verbatim
         assert '"tmp", "var", "run", "home", "Users"' in source, script
+
+
+# ---------------------------------------------------------------------------
+# round-2 c91a blocking fixes
+# ---------------------------------------------------------------------------
+
+
+def test_non_regular_scan_never_walks_through_symlinked_ancestor(tmp_path):
+    """c91a repro shape: tmp/evidence -> tmp/outside symlinked ancestor with a
+    FIFO trap beneath. The non-regular scan must not list containment-external
+    entries at all; symlink_contamination owns that report."""
+    import os as _os
+    outside = tmp_path / "outside"
+    (outside / "bundle").mkdir(parents=True)
+    if hasattr(_os, "mkfifo"):
+        _os.mkfifo(outside / "bundle" / "trap")
+    evlink = tmp_path / "evidence"
+    evlink.symlink_to(outside)
+    root = evlink / "bundle"
+    # scan returns empty — it must NOT report outside entries as if contained,
+    # and must not walk the outside listing at all
+    assert ec.non_regular_contamination(root) == []
+    # the symlink scan does own the report — defense-in-depth split
+    assert ec.symlink_contamination(root), "symlink scan must flag the ancestor"
+
+
+def test_non_regular_scan_inside_real_bundle_still_works(tmp_path):
+    """Non-vacuity: a FIFO inside a real (non-symlinked) bundle IS detected."""
+    import os as _os
+    if not hasattr(_os, "mkfifo"):
+        pytest.skip("mkfifo unavailable")
+    bundle = tmp_path / "real-bundle"
+    bundle.mkdir()
+    _os.mkfifo(bundle / "trap-fifo")
+    hits = ec.non_regular_contamination(bundle)
+    assert hits and "trap-fifo" in hits[0][1]
+
+
+def test_multi_round_recheck_uses_target_bundle_not_module_global(tmp_path):
+    """c91a independent mutation: mutating the CLONE's v0 draft artifact (and
+    honestly re-pinning its sha in both the report lineage and PINNED_SOURCE)
+    must change the recheck outcome for THAT bundle. If recheck_series reads
+    the module-global BUNDLE instead of bundle_root, the mutation is invisible
+    and this test fails."""
+    bundle = clone(tmp_path, MRM_SRC)
+    report_rel = mrm.REPORT_REL
+    report = load(bundle, report_rel)
+    # find a committed_draft_refs entry and mutate its artifact bytes, then
+    # re-pin honestly so the ONLY signal left is which tree was read
+    mut = json.dumps(report)[:0]  # noop guard for structure assumptions
+    target_entry = None
+    for entry in report.get("series_lineage", report.get("lineage", [])) or []:
+        pass
+    # structural discovery: walk the report for committed_draft_refs
+    def find_refs(node):
+        if isinstance(node, dict):
+            if isinstance(node.get("committed_draft_refs"), list) and node["committed_draft_refs"]:
+                return node["committed_draft_refs"]
+            for v in node.values():
+                r = find_refs(v)
+                if r:
+                    return r
+        elif isinstance(node, list):
+            for v in node:
+                r = find_refs(v)
+                if r:
+                    return r
+        return None
+    refs = find_refs(report)
+    if not refs:
+        pytest.skip("report carries no committed_draft_refs — mutation shape unavailable")
+    ref = refs[0]["ref"]
+    artifact = bundle / "measurement-output" / ref["path"]
+    original = artifact.read_bytes()
+    artifact.write_bytes(b"MUTATED-" + original)
+    newsha = sha(artifact.read_bytes())
+    ref["sha256"] = newsha
+    # re-pin the artifact in PINNED_SOURCE too, if present there
+    pin = load(bundle, "PINNED_SOURCE.json")
+    for entry in pin["files"]:
+        if entry["path"] == f"measurement-output/{ref['path']}":
+            entry["sha256"] = newsha
+            if "bytes" in entry:
+                entry["bytes"] = len(artifact.read_bytes())
+    write_pin(bundle, pin)
+    write_pin_report = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    (bundle / report_rel).write_text(write_pin_report)
+    # re-pin the report itself in PINNED_SOURCE
+    pin = load(bundle, "PINNED_SOURCE.json")
+    for entry in pin["files"]:
+        if entry["path"] == report_rel:
+            entry["sha256"] = sha(write_pin_report.encode())
+    write_pin(bundle, pin)
+    result = mrm.run_recheck(bundle)
+    blob = json.dumps(result, default=str)
+    # the v0-artifact/anchor consistency check must react to the mutated bytes
+    # — the anchor no longer matches even though every digest was honestly re-pinned.
+    # with the pre-fix module-global BUNDLE read, the repo's pristine artifact
+    # would hash to the anchor and this problem would be absent.
+    assert "do not hash to the initial draft anchor" in blob, blob[:400]
+    # and crucially: clean control — unmutated clone of the same bundle still rechecks clean
+    control = clone(tmp_path, MRM_SRC, name="control")
+    before = mrm.run_recheck(control)
+    after_blob = json.dumps(before, default=str)
+    assert "anchor" not in after_blob or "do not hash" not in after_blob, after_blob[:300]

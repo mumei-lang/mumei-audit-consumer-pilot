@@ -67,11 +67,22 @@ def non_regular_contamination(root):
     """Return non-regular-file contamination (FIFOs, sockets, devices) without
     ever opening them. A vendored evidence bundle must contain only regular
     files and directories; anything else is a blocking-read or device-access
-    trap for validators that read pin-controlled or lane-controlled paths."""
+    trap for validators that read pin-controlled or lane-controlled paths.
+
+    The scan never enters containment-external listings: if any path
+    component of root is a symlink, or root itself is a symlink, no walk
+    happens at all (symlink_contamination owns that report), and os.walk
+    with followlinks=False never descends into symlinked directories."""
     root = Path(root)
-    if not root.is_dir() or root.is_symlink():
+    # path-component symlink pre-check: a symlinked ancestor means walking
+    # root would list containment-external entries — refuse the scan entirely
+    component_hits = [display for path, display in evidence_components(root) if path.is_symlink()]
+    if component_hits:
+        return []
+    if root.is_symlink() or not root.is_dir():
         return []
     hits = []
+    import stat as _st
     try:
         for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
             base = Path(dirpath)
@@ -81,7 +92,6 @@ def non_regular_contamination(root):
                     st = os.lstat(candidate)
                 except OSError:
                     continue
-                import stat as _st
                 if _st.S_ISLNK(st.st_mode):
                     continue  # symlinks are symlink_contamination's territory
                 if not _st.S_ISREG(st.st_mode):

@@ -166,7 +166,7 @@ def _kinds(candidates: object) -> set:
     return {c.get("kind") for c in inner if isinstance(c, dict)}
 
 
-def recheck_series(series: object, row_id: object) -> list[str]:
+def recheck_series(series: object, row_id: object, bundle_root: Path = BUNDLE) -> list[str]:
     """Independent per-series cross-checks. Everything recomputed from
     round-level data — producer totals are compared, never trusted."""
     problems: list[str] = []
@@ -332,8 +332,8 @@ def recheck_series(series: object, row_id: object) -> list[str]:
                     problems.append(f"{prefix}: draft ref sha256 malformed for {path}")
                 # v0 artifact bytes must hash to the series lineage anchor —
                 # the anchor is binding, not decoration
-                fpath = BUNDLE / "measurement-output" / path
-                draft_read = evidence_containment.pin_read_problems(BUNDLE / "measurement-output", path)
+                fpath = bundle_root / "measurement-output" / path
+                draft_read = evidence_containment.pin_read_problems(bundle_root / "measurement-output", path)
                 if draft_read:
                     problems.extend(f"{prefix}: {rp}" for rp in draft_read)
                 elif not fpath.is_file():
@@ -468,7 +468,7 @@ def recheck_report(report: object, bundle_root: Path) -> tuple[list[str], dict]:
                 problems.append("row entry is not an object")
                 continue
             row_id = entry.get("row_id")
-            series_problems = recheck_series(entry.get("series"), row_id)
+            series_problems = recheck_series(entry.get("series"), row_id, bundle_root)
             problems.extend(series_problems)
             per_series[str(row_id)] = "not_established" if series_problems else "established"
         outcomes["per_series"] = per_series
