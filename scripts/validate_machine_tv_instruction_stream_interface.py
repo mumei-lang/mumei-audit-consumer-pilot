@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 import argparse,hashlib,json,re
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.machine-tv-instruction-stream-interface/v0';OUT='mumei-audit-consumer-pilot.machine-tv-instruction-stream-interface-validation/v0'
 ROOT={'schema','producer_artifact','interface_contract','boundary'};PA={'expected_schema','path','state','reason','sha256','byte_count','version','object_digest'};IC={'required_top_level_keys','optional_top_level_keys','closed_comparison_outcomes','producer_code_execution','semantics_comparison'}
 REQ=['schema','version','object_digest','byte_window','isa_profile','instructions','outside_profile_reasons','boundary'];OPT=['symbol_identity'];OUTCOMES=['agree','diverge','unknown','outside_profile','decode_failure']
@@ -41,16 +48,27 @@ def validate_producer_stream(repo,path,declared,pr):
    if safe and ref!=f"objects/{d.get('object_digest')}.o":pr.append('object artifact content-addressed path mismatch');safe=False
    if not safe:pr.append('object artifact path unsafe')
    else:
-    op=(repo/path).parent/rp
-    try:inrepo=op.resolve().is_relative_to((repo/path).parent.resolve())
-    except Exception:inrepo=False
-    if not inrepo:pr.append('object artifact path escapes artifact root')
-    elif not op.is_file():pr.append('object artifact missing')
+    # nested object-tree closure (2-layer design): the producer artifact
+    # reference is closed at the repo layer above; object artifact refs are
+    # closed independently against the producer artifact parent. Ordering is
+    # explicit: lexical pre-read closure, then the object-tree gate — object
+    # bytes are never read before the tree gate passes.
+    parent=(repo/path).parent
+    orp=ec.pin_read_problems(parent,ref)
+    if orp:
+     pr.extend('object artifact closure: '+m for m in orp)
     else:
-     oh,on=sha(op)
-     match=oh==d.get('object_digest')
-     if not match:pr.append('object digest recomputation mismatch')
-     object_inv={'object_artifact_present':True,'object_byte_count':on,'object_digest_pin':'recomputed_from_vendored_object_bytes' if match else 'recomputed_mismatch_from_vendored_object_bytes'}
+     objgate=[]
+     if ec.bundle_entry_gate(parent/'objects','machine-TV object tree',objgate):
+      pr.extend(objgate)
+     else:
+      op=parent/rp
+      if not op.is_file():pr.append('object artifact missing')
+      else:
+       oh,on=sha(op)
+       match=oh==d.get('object_digest')
+       if not match:pr.append('object digest recomputation mismatch')
+       object_inv={'object_artifact_present':True,'object_byte_count':on,'object_digest_pin':'recomputed_from_vendored_object_bytes' if match else 'recomputed_mismatch_from_vendored_object_bytes'}
  if d.get('version')=='pilot-2' and (not isinstance(d.get('symbol_identity'),dict) or 'object_artifact' not in d['symbol_identity']):pr.append('pilot-2 object artifact reference missing')
  start=bw.get('start_offset');count=bw.get('byte_count')
  if not isinstance(start,int) or start<0 or not isinstance(count,int) or count<=0:pr.append('byte window offsets invalid')
@@ -68,7 +86,7 @@ def validate_producer_stream(repo,path,declared,pr):
  b=d.get('boundary','')
  for phrase in ['never translation correctness','hardware equivalence','semantic equivalence','comparison against any model is outside scope']:
   if phrase not in b:pr.append('producer boundary insufficient');break
- base={'stream_schema_valid':not any('producer stream' in x or 'byte window' in x or x.startswith('instructions') or x in ('outside profile reasons not empty','byte window text fields invalid','isa profile text field invalid','symbol identity shape invalid','object artifact path unsafe','object artifact content-addressed path mismatch','object artifact path escapes artifact root','object artifact missing','object digest recomputation mismatch','pilot-2 object artifact reference missing') for x in pr),'instruction_count':len(ins) if isinstance(ins,list) else None,'byte_window_count':count,'outside_profile_reasons_empty':d.get('outside_profile_reasons')==[],'object_digest_pin':'pinned_not_recomputed_object_bytes_absent'}
+ base={'stream_schema_valid':not any('producer stream' in x or 'byte window' in x or 'object artifact closure' in x or x.startswith('instructions') or x in ('outside profile reasons not empty','byte window text fields invalid','isa profile text field invalid','symbol identity shape invalid','object artifact path unsafe','object artifact content-addressed path mismatch','object artifact path escapes artifact root','object artifact missing','object digest recomputation mismatch','pilot-2 object artifact reference missing') for x in pr),'instruction_count':len(ins) if isinstance(ins,list) else None,'byte_window_count':count,'outside_profile_reasons_empty':d.get('outside_profile_reasons')==[],'object_digest_pin':'pinned_not_recomputed_object_bytes_absent'}
  base.update(object_inv)
  return base
 def validate(repo,p):
@@ -88,7 +106,14 @@ def validate(repo,p):
  path=pa.get('path')
  safe=isinstance(path,str) and path and not Path(path).is_absolute() and '..' not in Path(path).parts
  if not safe:pr.append('producer artifact path unsafe')
- exists=bool(safe and (repo/path).is_file())
+ closed=False
+ if safe:
+  refp=ec.pin_read_problems(repo,path)
+  if refp:
+   pr.extend('producer artifact closure: '+m for m in refp)
+  else:
+   closed=True
+ exists=bool(closed and (repo/path).is_file())
  if pa.get('expected_schema')!='machine-tv-instruction-stream/v0':pr.append('expected producer schema mismatch')
  inv={'producer_artifact_present':exists,'producer_stream_state':pa.get('state')}
  if not exists:

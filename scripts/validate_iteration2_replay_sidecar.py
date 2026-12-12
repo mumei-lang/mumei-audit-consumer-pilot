@@ -5,8 +5,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
+
+try:
+    import evidence_containment as ec
+except ImportError:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import evidence_containment as ec
 
 SCHEMA = "mumei-audit-consumer-pilot.iteration2-replay-sidecar/v0"
 RESULT_SCHEMA = "mumei-audit-consumer-pilot.iteration2-replay-sidecar-validation/v0"
@@ -49,15 +56,14 @@ def valid_sha(value) -> bool:
 
 
 def resolve(root: Path, rel, label: str, problems: list[str]) -> Path | None:
-    if not isinstance(rel, str) or not rel or rel.startswith("/") or "\x00" in rel:
+    if not isinstance(rel, str):
         problems.append(f"{label}: safe relative path required")
         return None
-    path = (root / rel).resolve()
-    try:
-        path.relative_to(root.resolve())
-    except ValueError:
-        problems.append(f"{label}: path escapes sidecar root")
+    closure = ec.pin_read_problems(root, rel)
+    if closure:
+        problems.extend(f"{label}: {message}" for message in closure)
         return None
+    path = root / rel
     if not path.is_file():
         problems.append(f"{label}: bytes absent")
         return None
@@ -81,9 +87,20 @@ def validate_pin(obj, root: Path, label: str, problems: list[str]) -> None:
         problems.append(f"{label}: byte_count mismatch")
 
 
+def result_of(problems):
+    scope = ["strict sidecar schema exactness", "root-confined byte resolution", "sha256 and byte-count recomputation", "executor/port/witness closure uniqueness", "invocation/platform sandbox contract exactness"]
+    return {"schema": RESULT_SCHEMA, "outcome": "verified" if not problems else "not_established", "consumer_verified": scope if not problems else [], "consumer_verification_scope": scope, "producer_declared_not_consumer_verified": ["executor correctness/build provenance", "measurement outcome correctness", "semantic adequacy, correctness, approval, resolution, separation, detection, and semantic equivalence"], "problems": problems}
+
+
 def validate(sidecar: Path):
     problems: list[str] = []
-    root = sidecar.resolve()
+    # lexical root binding — never .resolve() the sidecar root, which would
+    # erase symlink identity before containment decisions
+    root = Path(os.path.abspath(sidecar))
+    # independent closed tree: whole-tree gate before the first byte read —
+    # contamination hard-stops validation with zero tree bytes read
+    if ec.bundle_entry_gate(root, "replay sidecar evidence", problems):
+        return result_of(problems), 1
     manifest_path = root / "REPLAY_SIDECAR.json"
     if not manifest_path.is_file():
         problems.append("sidecar: REPLAY_SIDECAR.json absent")
@@ -156,9 +173,7 @@ def validate(sidecar: Path):
                 problems.append("platform: os/arch strings required")
             if platform["environment"] != "clean-allowlist" or platform["network"] != "disabled" or platform["filesystem_writes"] != "temporary-output-root-only":
                 problems.append("platform: exact sandbox contract mismatch")
-    scope = ["strict sidecar schema exactness", "root-confined byte resolution", "sha256 and byte-count recomputation", "executor/port/witness closure uniqueness", "invocation/platform sandbox contract exactness"]
-    result = {"schema": RESULT_SCHEMA, "outcome": "verified" if not problems else "not_established", "consumer_verified": scope if not problems else [], "consumer_verification_scope": scope, "producer_declared_not_consumer_verified": ["executor correctness/build provenance", "measurement outcome correctness", "semantic adequacy, correctness, approval, resolution, separation, detection, and semantic equivalence"], "problems": problems}
-    return result, 0 if not problems else 1
+    return result_of(problems), 0 if not problems else 1
 
 
 def main():
