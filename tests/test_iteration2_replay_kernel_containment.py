@@ -247,3 +247,137 @@ def test_real_round3_stage1_clean_nonvacuity():
     assert result["outcome"] == "verified"
     assert result["problems"] == []
     assert result["rows_reapplied"] > 0
+
+
+# --- #411 blocking round: regression-driver nested-root closure ---
+
+import json
+
+import check_iteration2_validator_regression as checkmod
+
+
+def _driver_fixture(root: Path, rounds: dict):
+    (root / "tests/fixtures").mkdir(parents=True)
+    (root / "tests/fixtures/iteration2-validator-regression-manifest.json").write_text(
+        json.dumps({
+            "schema": "mumei-audit-consumer-pilot.iteration2-validator-regression-fixture/v0",
+            "rounds": rounds,
+        })
+    )
+
+
+ROUNDX_EXP = {"roundX": {"stage1_rows": 0, "stage3_rows": 0, "persisted_verified": ["artifact.json"]}}
+
+
+def test_driver_overlay_symlink_reviewer_repro(tmp_path):
+    """#411 reviewer repro: consumer_verification symlinked to an outside tree —
+    persisted_verified must stay 0 and no outside byte is accepted."""
+    _driver_fixture(tmp_path, ROUNDX_EXP)
+    bundle = tmp_path / "evidence/iteration2-real-bundles/roundX"
+    bundle.mkdir(parents=True)
+    outside = tmp_path / "outside-overlay"
+    outside.mkdir()
+    victim = outside / "artifact.json"
+    victim.write_text('{"outcome":"verified","problems":[]}')
+    (bundle / "consumer_verification").symlink_to(outside)
+    result = checkmod.check(tmp_path)
+    assert result["rounds"]["roundX"]["persisted_verified"] == 0
+    assert result["outcome"] == "not_established"
+    assert any("symlink" in p for p in result["problems"])
+    assert victim.read_text() == '{"outcome":"verified","problems":[]}'
+
+
+def test_driver_round_bundle_root_symlink_closed(tmp_path):
+    """Round bundle root symlink: stages must not run, zero bytes read."""
+    _driver_fixture(tmp_path, ROUNDX_EXP)
+    outside = tmp_path / "outside-round"
+    (outside / "consumer_verification").mkdir(parents=True)
+    (outside / "consumer_verification" / "artifact.json").write_text('{"outcome":"verified","problems":[]}')
+    base = tmp_path / "evidence/iteration2-real-bundles"
+    base.mkdir(parents=True)
+    (base / "roundX").symlink_to(outside)
+    result = checkmod.check(tmp_path)
+    rr = result["rounds"]["roundX"]
+    assert rr["persisted_verified"] == 0
+    assert rr["stage1"] == "not_run"
+    assert any("symlink" in p for p in result["problems"])
+
+
+def test_driver_nested_ancestor_symlink_closed(tmp_path):
+    """Ancestor closure: iteration2-real-bundles itself symlinked is refused."""
+    _driver_fixture(tmp_path, ROUNDX_EXP)
+    outside = tmp_path / "outside-tree"
+    (outside / "roundX" / "consumer_verification").mkdir(parents=True)
+    (outside / "roundX" / "consumer_verification" / "artifact.json").write_text('{"outcome":"verified","problems":[]}')
+    (tmp_path / "evidence").mkdir()
+    (tmp_path / "evidence/iteration2-real-bundles").symlink_to(outside)
+    result = checkmod.check(tmp_path)
+    assert result["rounds"]["roundX"]["persisted_verified"] == 0
+    assert any("symlink" in p for p in result["problems"])
+
+
+def test_driver_overlay_byte_identical_symlink_victim(tmp_path):
+    """Even a byte-identical outside victim is never accepted through the symlink."""
+    _driver_fixture(tmp_path, ROUNDX_EXP)
+    bundle = tmp_path / "evidence/iteration2-real-bundles/roundX"
+    bundle.mkdir(parents=True)
+    payload = '{"outcome":"verified","problems":[]}'
+    outside = tmp_path / "outside-overlay"
+    outside.mkdir()
+    (outside / "artifact.json").write_text(payload)
+    (bundle / "consumer_verification").symlink_to(outside)
+    result = checkmod.check(tmp_path)
+    assert result["rounds"]["roundX"]["persisted_verified"] == 0
+
+
+def test_driver_overlay_fifo_no_hang(tmp_path):
+    """FIFO at the overlay artifact path: closure refuses without opening."""
+    import threading
+    _driver_fixture(tmp_path, ROUNDX_EXP)
+    overlay = tmp_path / "evidence/iteration2-real-bundles/roundX/consumer_verification"
+    overlay.mkdir(parents=True)
+    os.mkfifo(overlay / "artifact.json")
+    outcome = []
+
+    def attempt():
+        outcome.append(checkmod.check(tmp_path))
+
+    t = threading.Thread(target=attempt, daemon=True)
+    t.start()
+    t.join(timeout=10)
+    assert not t.is_alive(), "driver hung on a FIFO overlay artifact"
+    assert outcome[0]["rounds"]["roundX"]["persisted_verified"] == 0
+
+
+def test_driver_round7_root_symlink_closed(tmp_path):
+    """round7 root symlink: the shared report bytes must not be read through it."""
+    rounds = {"round7/rust": {"stage1_rows": 0, "stage3_rows": 0, "stage5_rows": 0, "stage5_refused_rows": 0, "persisted_verified": []}}
+    _driver_fixture(tmp_path, rounds)
+    base = tmp_path / "evidence/iteration2-real-bundles"
+    base.mkdir(parents=True)
+    lane = base / "round7"
+    lane.mkdir()
+    outside = tmp_path / "outside-rust"
+    outside.mkdir()
+    (outside / "consumer_verification").mkdir()
+    (lane / "rust").symlink_to(outside)
+    victim = tmp_path / "outside-report.md"
+    victim.write_text("INJECTED REPORT")
+    (base / "round7" / "round7-measurement-report.md").symlink_to(victim)
+    result = checkmod.check(tmp_path)
+    rr = result["rounds"]["round7/rust"]
+    assert rr["persisted_verified"] == 0
+    assert any("symlink" in p for p in result["problems"])
+    assert victim.read_text() == "INJECTED REPORT"
+
+
+def test_driver_nonregular_bundle_root_closed(tmp_path):
+    """A regular file where the round bundle directory should be is not a tree."""
+    _driver_fixture(tmp_path, ROUNDX_EXP)
+    base = tmp_path / "evidence/iteration2-real-bundles"
+    base.mkdir(parents=True)
+    (base / "roundX").write_text("not a directory")
+    result = checkmod.check(tmp_path)
+    rr = result["rounds"]["roundX"]
+    assert rr["persisted_verified"] == 0
+    assert any("not a real directory" in p for p in result["problems"])

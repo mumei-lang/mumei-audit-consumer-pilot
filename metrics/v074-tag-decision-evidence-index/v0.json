@@ -195,9 +195,9 @@
     {
       "digest_pins": [
         {
-          "byte_count": 5014,
+          "byte_count": 7449,
           "path": "scripts/check_iteration2_validator_regression.py",
-          "sha256": "bb4f33614026af55270cb6f2d35ce9394f51bc802d946d58678f778178b8ae32"
+          "sha256": "ccbcf6ebfcb2e1a6d0507a99ef9a376fd656342d64d5ad210fc7b34651e71225"
         },
         {
           "byte_count": 3093,
