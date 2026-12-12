@@ -17,6 +17,8 @@ never approval, adequacy, or correctness evidence, before or after relabeling.
 """
 from __future__ import annotations
 
+import evidence_containment
+
 VALIDATION_ATOM_STATUSES = {"valid", "invalid", "warning", "unknown", "not_checkable"}
 VALIDATION_CHECK_BASES = {"deterministic", "solver"}
 STATUS_SEVERITY = {"valid": 0, "warning": 1, "unknown": 1, "not_checkable": 1, "invalid": 2}
@@ -181,16 +183,16 @@ def _is_hex_digest(value) -> bool:
 
 
 def _is_stable_relative_path(value) -> bool:
-    """Repo-relative evidence path: never absolute, never escaping, never scratch."""
-    if not isinstance(value, str) or not value:
+    """Repo-relative evidence path: canonical strict lexical closure plus the
+    lane-specific first-component blocklist as a separate defense-in-depth
+    condition (parent policy decision: never absorbed into the canonical
+    helper, never weakened, never removed). Machine-specific scratch or
+    staging paths are not portable evidence."""
+    # canonical lexical closure first — traversal, backslash, drive, tilde,
+    # dot/empty components and non-normalized carriers are all rejected there
+    if evidence_containment.strict_relpath(value) is None:
         return False
-    if value.startswith("/") or "\\" in value or (len(value) > 1 and value[1] == ":"):
-        return False
-    parts = value.split("/")
-    if ".." in parts:
-        return False
-    # machine-specific scratch or staging paths are not portable evidence
-    return parts[0] not in {"tmp", "var", "run", "home", "Users"}
+    return value.split("/")[0] not in {"tmp", "var", "run", "home", "Users"}
 
 
 def validate_regeneration_provenance(doc: dict) -> list[str]:
@@ -261,6 +263,13 @@ def resolve_digest_bindings(doc: dict, root) -> list[str]:
         if not _is_stable_relative_path(path) or not _is_hex_digest(digest):
             continue  # shape problems already reported fail-closed elsewhere
         candidate = Path(root) / path
+        read_problems = evidence_containment.pin_read_problems(Path(root), path)
+        if read_problems:
+            # contaminated input carrier (symlink/non-regular/outside escape):
+            # never read it, and never degrade silently — a planted carrier is
+            # an integrity violation, unlike an honestly absent file
+            problems.extend(f"regeneration input {key!r}: {rp}" for rp in read_problems)
+            continue
         if not candidate.is_file():
             continue  # unresolved: degrade-only, never fabricated resolution
         actual = hashlib.sha256(candidate.read_bytes()).hexdigest()
