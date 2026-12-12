@@ -17,16 +17,13 @@ try:
     from scripts import (
         validate_openrouter_preflight_forward_capture as forward_preflight,
     )
-    from scripts.evidence_containment import (
-        empty_pin_rows,
-        reject_symlink_contamination,
-    )
+    from scripts.evidence_containment import bundle_entry_gate
 except ModuleNotFoundError:
     import recompute_domain_lint_baseline as baseline
     import validate_lane_c_schema_v2_provenance_live as schema_v2_live
     import validate_llm_provenance_capture_static as capture_static
     import validate_openrouter_preflight_forward_capture as forward_preflight
-    from evidence_containment import empty_pin_rows, reject_symlink_contamination
+    from evidence_containment import bundle_entry_gate
 
 S = 'mumei-audit-consumer-pilot.independent-reverification-edge-reduction/v0'
 VS = 'mumei-audit-consumer-pilot.independent-reverification-edge-reduction-validation/v0'
@@ -215,16 +212,13 @@ def empty_pinset(expected):
 
 
 def check_pinset(root, expected, label, problems):
+    # Contamination closure is not re-implemented here: compute() runs the
+    # canonical bundle_entry_gate over every evidence tree as a zero-byte
+    # hard-stop before any evidence read, so no symlink/non-regular carrier
+    # can reach this pinlist composition. What remains is ordinary pinlist
+    # evidence semantics.
     root = Path(root)
-    if root.is_symlink():
-        problems.append(label + ': evidence root is a symlink')
-        return empty_pinset(expected)
     pinlist = root / 'CONSUMER_PINLIST.sha256'
-    if pinlist.is_symlink():
-        problems.append(label + ': pinlist is a symlink')
-        return empty_pinset(expected)
-    if reject_symlink_contamination(root, label, problems):
-        return empty_pin_rows(expected)
     if not pinlist.is_file():
         problems.append(label + ': pinlist absent')
         return empty_pinset(expected)
@@ -257,9 +251,6 @@ def check_pinset(root, expected, label, problems):
         if rel in pins:
             problems.append(label + ': duplicate pinlist entry ' + rel)
         pins[rel] = (digest, size)
-    symlinks = [str(p.relative_to(root)) for p in root.rglob('*') if p.is_symlink()]
-    if symlinks:
-        problems.append(label + ': symlink evidence entries ' + ','.join(sorted(symlinks)))
     actual = {
         str(p.relative_to(root))
         for p in root.rglob('*')
@@ -272,10 +263,7 @@ def check_pinset(root, expected, label, problems):
     out = {}
     for rel, want in expected.items():
         path = root / rel
-        if path.is_symlink():
-            got = (None, None)
-        else:
-            got = (sha_file(path), len(path.read_bytes())) if path.is_file() else (None, None)
+        got = (sha_file(path), len(path.read_bytes())) if path.is_file() else (None, None)
         out[rel] = {'sha256': got[0], 'bytes': got[1], 'pin_match': got == want, 'pinlist_match': pins.get(rel) == got}
         if got != want or pins.get(rel) != got:
             problems.append(label + ': pin mismatch ' + rel)
@@ -292,15 +280,32 @@ def vacuity_counts(artifact):
     return counts
 
 
+EVIDENCE_TREES = [
+    ('evidence/openrouter-preflight-forward-capture', 'openrouter-preflight-forward-capture'),
+    ('evidence/mumei-agent-llm-provenance-capture', 'llm-provenance-capture'),
+    ('evidence/lane-c-schema-v2-provenance-live', 'schema-v2-provenance-live'),
+    ('evidence/iteration2-exact-environment-replay', 'exact-environment'),
+    ('evidence/prompt-round2-antecedent-vacuity-recheck', 'prompt-round2-vacuity'),
+    ('evidence/openrouter-preflight-capture', 'openrouter-preflight'),
+    ('evidence/domain-lint-baseline-recheck', 'domain-lint-baseline'),
+]
+
+
 def compute(repo):
     repo = Path(repo)
     problems = []
-    for downstream_root, downstream_label in [
-        ('evidence/openrouter-preflight-forward-capture', 'openrouter-preflight-forward-capture'),
-        ('evidence/mumei-agent-llm-provenance-capture', 'llm-provenance-capture'),
-        ('evidence/lane-c-schema-v2-provenance-live', 'schema-v2-provenance-live'),
-    ]:
-        reject_symlink_contamination(repo / downstream_root, downstream_label, problems)
+    # Zero-byte hard-stop composition: every vendored evidence tree — the
+    # three downstream scan trees whose bytes this validator reads directly
+    # (capture metadata, pinlist bytes) plus the four manual pinset trees —
+    # is gated before ANY evidence byte is read anywhere. Contamination in
+    # any tree means no exact/vacuity/preflight/capture byte is read at all;
+    # detection is never read-and-judge. Each gate scopes strictly to its
+    # own tree root, so unrelated sibling trees are never over-gated.
+    gate_problems = []
+    for tree_rel, tree_label in EVIDENCE_TREES:
+        bundle_entry_gate(repo / tree_rel, tree_label, gate_problems)
+    if gate_problems:
+        raise ValueError('evidence tree contamination — zero bytes read: ' + '; '.join(gate_problems[:3]))
 
     exact_root = repo / 'evidence/iteration2-exact-environment-replay'
     exact_pins = check_pinset(exact_root, EXACT_PINS, 'exact-environment', problems)
