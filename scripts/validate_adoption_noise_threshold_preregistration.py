@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 import argparse,hashlib,json
 from pathlib import Path
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.adoption-noise-threshold-preregistration/v0';OUT='mumei-audit-consumer-pilot.adoption-noise-threshold-preregistration-validation/v0'
 ROOT={'schema','created_before_evaluation_use','metric_thresholds','baseline_distribution','evaluation_exclusion','modification_policy','boundary'}
 BD={'artifacts','frozen'};BA={'path','sha256','byte_count'};EX={'baseline_observations','evaluation_observations','disjointness_rule'}
@@ -26,8 +32,10 @@ def validate(repo,p):
  if bd.get('frozen') is not True or not arts:pr.append('baseline distribution must be frozen and non-empty')
  for i,a in enumerate(arts):
   if not isinstance(a,dict) or set(a)!=BA:pr.append(f'baseline artifact {i} exact keys violation');continue
-  path=a.get('path');safe=isinstance(path,str) and path and not Path(path).is_absolute() and '..' not in Path(path).parts
-  if not safe or not (repo/path).is_file():pr.append(f'baseline artifact {i} missing or unsafe');continue
+  path=a.get('path')
+  rp=ec.pin_read_problems(repo,path) if isinstance(path,str) else ['pin path is not a string']
+  if rp:pr.extend(f'baseline artifact {i}: {m}' for m in rp);continue
+  if not (repo/path).is_file():pr.append(f'baseline artifact {i} missing or unsafe');continue
   b=(repo/path).read_bytes()
   if hashlib.sha256(b).hexdigest()!=a.get('sha256') or len(b)!=a.get('byte_count'):pr.append(f'baseline artifact {i} digest mismatch')
  ex=d.get('evaluation_exclusion')

@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 import argparse,hashlib,json
 from pathlib import Path
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.v074-readiness-inventory-drift-pins/v0';ROOT={'schema','inventory_path','pins','boundary'};PIN={'path','sha256','byte_count'}
 def strict(p):
  def pairs(xs):
@@ -17,7 +23,9 @@ def validate(repo,p):
  if set(d)!=ROOT:pr.append('exact root keys violation')
  if d.get('schema')!=S:pr.append('schema mismatch')
  ip=d.get('inventory_path');inv=[]
- if not isinstance(ip,str) or not (repo/ip).is_file():pr.append('inventory missing')
+ irp=ec.pin_read_problems(repo,ip) if isinstance(ip,str) else []
+ if irp:pr.extend(irp)
+ elif not isinstance(ip,str) or not (repo/ip).is_file():pr.append('inventory missing')
  else:
   try:
    x=strict(repo/ip);inv=sorted({r for e in x.get('entries',[]) for r in e.get('evidence_references',[])})
@@ -27,8 +35,9 @@ def validate(repo,p):
  seen=[]
  for i,a in enumerate(pins):
   if not isinstance(a,dict) or set(a)!=PIN:pr.append(f'pin {i} exact keys violation');continue
-  path=a.get('path');safe=isinstance(path,str) and path and not Path(path).is_absolute() and '..' not in Path(path).parts
-  if not safe:pr.append(f'pin {i} unsafe');continue
+  path=a.get('path')
+  rp=ec.pin_read_problems(repo,path) if isinstance(path,str) else ['pin path is not a string']
+  if rp:pr.extend(f'pin {i}: {m}' for m in rp);continue
   seen.append(path)
   if not (repo/path).is_file():
    if a.get('sha256') is not None or a.get('byte_count') is not None:pr.append(f'pin {i} missing artifact must stay unpinned')

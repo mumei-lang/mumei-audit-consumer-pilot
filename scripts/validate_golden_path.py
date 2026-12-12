@@ -2,6 +2,12 @@
 """Fail-closed validator for stepwise T7 golden-path artifacts."""
 import argparse,json
 from pathlib import Path
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 SCHEMA="mumei-audit-consumer-pilot.golden-path/v0"
 RESULT="mumei-audit-consumer-pilot.golden-path-validation/v0"
 TOP={"schema","golden_path_id","source_fixture","step_order","steps","boundary"}
@@ -48,7 +54,11 @@ def validate(repo:Path,path:Path):
     if isinstance(s,dict) and all(isinstance(x,str) for x in s.get("required_inputs",[])):
      for dep in s["required_inputs"]:
       if pos.get(dep,999)>=pos.get(s.get("step_id"),-1):problems.append(f"{s.get('step_id')}: dependency must precede step")
-  fixture=strict(repo/doc["source_fixture"],problems) if not Path(doc["source_fixture"]).is_absolute() else None
+  sf=doc["source_fixture"]
+  srp=ec.pin_read_problems(repo,sf) if isinstance(sf,str) else ["source_fixture path is not a string"]
+  if srp:problems.extend(srp);fixture=None
+  elif isinstance(sf,str) and not Path(sf).is_absolute():fixture=strict(repo/sf,problems)
+  else:fixture=None
   if fixture is not None:
    if fixture.get("source_execution")!="t7-fifth":problems.append("source fixture execution mismatch")
    records=set(fixture.get("required_records",[]))

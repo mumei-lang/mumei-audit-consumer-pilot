@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-import argparse,json,sys
+import argparse
+import json
+import sys
 from pathlib import Path
+
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from scripts.validate_schema_registry_crosscheck import validate as validate_crosscheck
+
 S='mumei-audit-consumer-pilot.schema-registry-crosscheck-tracking/v0';OUT='mumei-audit-consumer-pilot.schema-registry-crosscheck-tracking-validation/v0'
 KEYS={'schema','tracking_id','crosscheck_profile','baseline','transition_vocabulary','boundary'};BASE={'producer_commit','integration_state','gap_literals'}
 BASE_GAPS=['mumei-demo.easter3-evidence-pack/v0','mumei-demo.iteration2-replay-sidecar/v0','mumei-demo.payment-ledger-evidence-pack/v0'];VOCAB=['unchanged_not_established','partial_resolution','resolved','regression_or_new_gap']
@@ -10,8 +14,10 @@ def load(p):
  try:return json.loads(p.read_text())
  except Exception:return None
 try:
+    from scripts.evidence_containment import pin_read_problems as _pin_read_problems
     from scripts.evidence_containment import strict_relpath as _strict_relpath
 except ModuleNotFoundError:  # direct script execution
+    from evidence_containment import pin_read_problems as _pin_read_problems
     from evidence_containment import strict_relpath as _strict_relpath
 def safe(x):
     """Canonical containment validation lives in evidence_containment."""
@@ -29,6 +35,10 @@ def validate(repo,p):
  if b.get('integration_state')!='not_established':pr.append('baseline integration state mismatch')
  if b.get('gap_literals')!=BASE_GAPS:pr.append('baseline gap literal set/order mismatch')
  if d.get('transition_vocabulary')!=VOCAB:pr.append('transition vocabulary mismatch')
+ # pre-read closure on the crosscheck profile reference itself: a symlinked
+ # or non-regular carrier is never opened by the nested crosscheck read
+ rp=_pin_read_problems(repo,d['crosscheck_profile'])
+ if rp:pr.extend(rp);return out(pr)
  cv=validate_crosscheck(repo,repo/d['crosscheck_profile'])
  if cv.get('outcome')!='verified':pr.append('current crosscheck validation not verified');current=[]
  else:current=sorted(x['schema_literal'] for x in cv.get('entries',[]) if x.get('classification')=='integration_gap')
