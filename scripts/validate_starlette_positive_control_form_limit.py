@@ -8,6 +8,13 @@ import re
 import shlex
 from pathlib import Path
 
+try:
+    import evidence_containment as ec
+except ImportError:
+    import sys as _sysc
+    _sysc.path.insert(0, str(Path(__file__).resolve().parent))
+    import evidence_containment as ec
+
 S = 'mumei-audit-consumer-pilot.starlette-positive-control-form-limit/v0'
 VS = 'mumei-audit-consumer-pilot.starlette-positive-control-form-limit-validation/v0'
 SOURCE_S = 'mumei-audit-consumer-pilot.starlette-positive-control-source/v0'
@@ -396,6 +403,8 @@ def validate_pinning(repo, problems):
     root = repo / ROOT_REL
     if not root.is_dir():
         return root, None, ['evidence root missing']
+    if ec.bundle_entry_gate(root, 'starlette evidence', problems):
+        return None, None, problems
     pinlist = root / 'CONSUMER_PINLIST.sha256'
     if not pinlist.is_file():
         problems.append('pinlist missing')

@@ -161,3 +161,23 @@ verification-surface completeness logic. Current focused result: `46 passed`.
 These pins are the exact inputs and generated outputs for this integration.
 They are historical context for this report, not a requirement that future
 revisions keep the same bytes.
+
+## Addendum 2026-12-12: validator containment migration re-pin
+
+`scripts/validate_starlette_positive_control_form_limit.py` was migrated in
+the R3c containment batch: whole-root contamination gating (symlink and
+non-regular entry detection that never follows the carriers it detects) now
+runs before the first byte of `CONSUMER_PINLIST.sha256` or any pinned target
+is read, closing the read-before-gate boundary violation. This is a
+containment hardening change only: no measurement raw evidence, vendored
+artifact, verdict, bucket, detection state, or boundary text was modified,
+and validator output for the committed valid evidence is byte-identical.
+
+The digest-pin table above is historical context for this report and remains
+byte-immutable. The current post-migration pin for the validator script is:
+
+| artifact | sha256 | bytes |
+| --- | --- | ---: |
+| `scripts/validate_starlette_positive_control_form_limit.py` | `1a8cd3ee0d941771bf00fb667d6318e619923a597d8cd785232944c79c86cf0b` | 43685 |
+
+All other pins in the historical table are unaffected.
