@@ -9,6 +9,13 @@ def evidence_components(path):
     when the final evidence directory itself is not a symlink. The repository
     root may itself be reached through a symlink in a checkout environment, so
     only components at or below the evidence root are inspected.
+
+    Limitation, deliberate: components above the last ``evidence`` component
+    are not inspected, so a symlinked checkout or repository root is invisible
+    to this scan. That is a containment-scope decision, not an oversight —
+    checkout environments legitimately use symlinked paths, and the evidence
+    boundary starts at the evidence root. Callers requiring whole-path
+    scrutiny must layer it separately.
     """
     absolute = Path(path).absolute()
     parts = absolute.parts
@@ -32,12 +39,18 @@ def symlink_contamination(root):
         return [('evidence root', str(root))]
     if not root.is_dir():
         return []
+    # os.walk with followlinks=False: rglob would descend into symlinked
+    # directories before flagging them, reading containment-external listings
+    # — exactly what the check exists to prevent
     try:
-        return [
-            ('entry', str(path.relative_to(root)))
-            for path in root.rglob('*')
-            if path.is_symlink()
-        ]
+        hits = []
+        for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+            base = Path(dirpath)
+            for name in dirnames + filenames:
+                candidate = base / name
+                if candidate.is_symlink():
+                    hits.append(('entry', str(candidate.relative_to(root))))
+        return hits
     except OSError:
         return [('unreadable root', str(root))]
 
@@ -59,3 +72,173 @@ def empty_pin_rows(expected, include_blob=False):
             row['git_blob_match'] = False
         rows[rel] = row
     return rows
+
+
+# ---------------------------------------------------------------------------
+# Canonical strict-relative-path and safe-write closure (F2/F3 migration).
+#
+# These helpers generalize the producer_path traversal fix from
+# recheck_decision_application.py (#389) so every validator that reads pin
+# entry paths or writes evidence/report output shares one implementation
+# instead of re-growing its own. The semantics are fail-closed throughout:
+# anything ambiguous is rejected, never sanitized into acceptance.
+# ---------------------------------------------------------------------------
+
+import os
+import posixpath
+import tempfile
+
+
+def strict_relpath(value):
+    """Return a validated confined POSIX relative path, or None when unsafe.
+
+    Union of the containment rules that grew up per-script: the value must be
+    a non-empty string without absolute/drive/tilde prefixes, backslashes or
+    NUL bytes, no empty/``.``/``..`` components, and it must already be in
+    normalized form (``posixpath.normpath`` is a no-op). Anything else — a
+    traversal, a symlink-ambiguity carrier, or merely sloppy input — is
+    rejected rather than repaired, because normalization decisions belong to
+    the producer, not to the consumer guessing intent.
+    """
+    if not isinstance(value, str) or not value:
+        return None
+    if value.startswith(("/", "~")):
+        return None
+    if len(value) >= 2 and value[1] == ":":
+        return None
+    if "\\" in value or "\x00" in value:
+        return None
+    parts = value.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        return None
+    if posixpath.normpath(value) != value:
+        return None
+    return value
+
+
+def strict_relpath_prefixed(value, prefixes):
+    """strict_relpath additionally confined to one of the allowed prefixes."""
+    rel = strict_relpath(value)
+    if rel is None:
+        return None
+    if not any(rel.startswith(prefix) for prefix in prefixes):
+        return None
+    return rel
+
+
+def write_target_problems(root, rel):
+    """Return fail-closed problem strings for writing ``rel`` inside ``root``.
+
+    Checks, in order: the relative path itself is strict; the resolved target
+    stays inside the resolved root (symlink-containing intermediate
+    components cannot escape); the target does not already exist and is not
+    a symlink; no existing file blocks a required parent directory. Returns
+    an empty list when the write may proceed. Never writes anything.
+    """
+    problems = []
+    root = Path(root)
+    if strict_relpath(rel) is None:
+        return [f"write target is not a strict contained POSIX relpath: {rel!r}"]
+    try:
+        resolved_root = root.resolve()
+    except (OSError, RuntimeError) as exc:
+        # RuntimeError: symlink loop; OSError: unreadable component — both are
+        # fail-closed problems, never crashes
+        return [f"output root unresolvable ({exc.__class__.__name__}): {root!r}"]
+    target = root / rel
+    try:
+        resolved = target.resolve()
+    except (OSError, RuntimeError) as exc:
+        return [f"write target unresolvable ({exc.__class__.__name__}): {rel!r}"]
+    if not str(resolved).startswith(str(resolved_root) + "/"):
+        problems.append(f"write target escapes the output root: {rel!r}")
+        return problems
+    if target.is_symlink():
+        problems.append(f"write target is a symlink — never followed: {rel!r}")
+    elif target.exists():
+        problems.append(f"write target already exists — overwrite refused: {rel!r}")
+    # file/directory prefix conflict with existing bytes: a parent component
+    # that is an existing file makes mkdir crash or, worse, silently writes
+    # somewhere unintended after manual resolution
+    parts = rel.split("/")
+    for depth in range(1, len(parts)):
+        parent = root / "/".join(parts[:depth])
+        if parent.is_symlink():
+            problems.append(f"write target parent component is a symlink: {'/'.join(parts[:depth])!r}")
+            break
+        if parent.exists() and not parent.is_dir():
+            problems.append(f"write target parent component is an existing file: {'/'.join(parts[:depth])!r}")
+            break
+    return problems
+
+
+def safe_write_bytes(root, rel, data, atomic=True):
+    """Write ``data`` to ``root/rel`` with fail-closed closure.
+
+    Returns None on success or a problem string on any violation. The write
+    never overwrites, never follows a symlink, never escapes the root, and —
+    with ``atomic=True`` — never leaves a partial file behind: the bytes are
+    written to a temporary sibling and atomically linked into place, so a
+    crash mid-write yields no target at all rather than truncated evidence.
+
+    Threat-model limitation, explicit: this helper closes pre-planted
+    filesystem state (existing symlinks, predictable-path pre-plants,
+    traversal sequences, file/directory prefix conflicts) and crash
+    partiality. It does NOT defend against an active concurrent filesystem
+    adversary — a same-directory attacker process racing the write (for
+    example renaming a replacement inode over the temporary path between
+    creation and ``os.link``) can still inject bytes, because no portable
+    mechanism closes that race without kernel-level cooperation. The output
+    root is therefore assumed to be a private controlled directory:
+    containment callers must place output roots where no untrusted process
+    can write. Within that assumption the helper is fail-closed; outside it,
+    no userspace write helper can be.
+    """
+    problems = write_target_problems(root, rel)
+    if problems:
+        return problems[0]
+    root = Path(root)
+    target = root / rel
+    if atomic:
+        tmp = None
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            # Random O_EXCL temporary creation: a predictable sibling name
+            # would let an attacker pre-plant or race a symlink into the
+            # exact path between unlink and open (TOCTOU), and unlinking a
+            # pre-existing temp destroys bytes we do not own. mkstemp is
+            # atomic exclusive creation with an unpredictable name.
+            fd, tmp_name = tempfile.mkstemp(dir=target.parent, prefix=target.name + ".", suffix=".tmp-containment-write")
+            tmp = Path(tmp_name)
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(data)
+            # os.link is an atomic exclusive create: it fails rather than
+            # overwriting when the target appeared concurrently
+            os.link(tmp, target)
+        except FileExistsError:
+            return f"write target appeared concurrently — overwrite refused: {rel!r}"
+        except (OSError, RuntimeError) as exc:
+            return f"write failed fail-closed: {rel!r} ({exc.__class__.__name__})"
+        finally:
+            if tmp is not None:
+                try:
+                    if tmp.exists() or tmp.is_symlink():
+                        tmp.unlink()
+                except OSError:
+                    pass
+    else:
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with open(target, "xb") as handle:
+                handle.write(data)
+        except FileExistsError:
+            return f"write target already exists — overwrite refused: {rel!r}"
+        except (OSError, RuntimeError) as exc:
+            return f"write failed fail-closed: {rel!r} ({exc.__class__.__name__})"
+    return None
+
+
+def safe_write_text(root, rel, text, atomic=True):
+    """safe_write_bytes for UTF-8 text output."""
+    return safe_write_bytes(root, rel, text.encode("utf-8"), atomic=atomic)
+

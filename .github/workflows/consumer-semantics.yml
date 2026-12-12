@@ -455,6 +455,7 @@ jobs:
           tests/test_payment_l2_consumer_recheck.py
           tests/test_payment_p1_consumer_recheck.py
           tests/test_periodic_post_adoption_workflow.py
+          tests/test_evidence_containment.py
           tests/test_recheck_decision_application.py
           tests/test_recheck_decision_packets.py
           tests/test_recheck_easter3_pack.py

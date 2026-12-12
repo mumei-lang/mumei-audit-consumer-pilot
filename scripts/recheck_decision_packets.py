@@ -34,12 +34,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import posixpath
 import sys
+import sys as _sxsys
 from pathlib import Path
 
-import sys as _sxsys
 _sxsys.path.insert(0, str(Path(__file__).resolve().parent))
+import evidence_containment
 import semantic_export as sx
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -160,18 +160,11 @@ def validate_pin_integrity(pin: object, bundle: Path) -> list[str]:
             problems.append(f"pin files entry {i} missing string path/sha256")
             continue
         # pin paths are POSIX relative normalized paths confined to the
-        # bundle: absolute paths, drive prefixes, empty paths, dot segments
-        # and parent traversal never name vendored evidence — a pin entry
-        # pointing outside the bundle binds nothing the consumer verified
-        segments = rel.split("/")
-        if (
-            not rel
-            or rel.startswith("/")
-            or rel.startswith("~")
-            or (len(rel) >= 2 and rel[1] == ":")
-            or posixpath.normpath(rel) != rel
-            or any(seg in ("", ".", "..") for seg in segments)
-        ):
+        # bundle: absolute paths, drive prefixes, empty paths, dot segments,
+        # backslashes and parent traversal never name vendored evidence — a
+        # pin entry pointing outside the bundle binds nothing the consumer
+        # verified. Canonical validation lives in evidence_containment (F2/F3).
+        if evidence_containment.strict_relpath(rel) is None:
             problems.append(f"pin files entry {i} path is not a confined POSIX relative normalized path: {rel!r} — out-of-bundle pins bind nothing")
             malformed_paths.add(rel)
             continue
