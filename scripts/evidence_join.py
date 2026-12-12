@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """Build and validate consumer evidence-join/v0 artifacts."""
-import argparse,hashlib,json
+import argparse
+import hashlib
+import json
 from pathlib import Path
+
+try:
+ from scripts.evidence_containment import pin_read_problems, strict_relpath
+except ModuleNotFoundError:
+ from evidence_containment import pin_read_problems, strict_relpath
 TOP={"schema","join_id","created_at","subjects","artifacts","edges","unresolved","boundary"}
 SUB={"subject_id","kind","identity"}
 ART={"artifact_id","kind","path","sha256","byte_count","origin","schema","captured_at","digest_status"}
@@ -17,7 +24,23 @@ def exact(obj,keys,label,problems):
     if not isinstance(obj,dict) or set(obj)!=keys: problems.append(f"{label}: exact keys violation"); return False
     return True
 
+def artifact_read_closure(root,rel):
+    """Canonical pre-read closure for one artifact pin path: strict lexical
+    relpath plus pin_read_problems carrier closure (symlink/non-regular/
+    parent/escape refusal). Returns the problem list — non-empty means the
+    target must never be opened. Absence yields no closure problem here;
+    absence is the caller's ordinary evidence semantics."""
+    if not isinstance(rel,str): return ['artifact pin path is not a string']
+    if strict_relpath(rel) is None: return ['artifact pin path is not a strict contained POSIX relpath']
+    return pin_read_problems(root,rel)
+
 def artifact(path,kind,artifact_id,schema):
+    # Builder mode: artifact() reads vendored evidence bytes to compute the
+    # pin triples baked into generated join artifacts. The read is closed the
+    # same way as validator mode — a symlinked/non-regular carrier hard-stops
+    # the build with zero bytes read rather than pinning outside bytes.
+    closure=artifact_read_closure(Path('.'),path)
+    if closure: raise ValueError('builder artifact read closure — zero bytes read: '+'; '.join(closure[:3]))
     p=Path(path); h,n=sha(p)
     return {"artifact_id":artifact_id,"kind":kind,"path":str(path),"sha256":h,"byte_count":n,"origin":"consumer-held","schema":schema,"captured_at":"2026-12-05T00:00:00Z","digest_status":"pinned"}
 
@@ -35,10 +58,21 @@ def validate(doc,root=Path('.')):
         artids.add(a["artifact_id"])
         if a["kind"] not in ART_KINDS: problems.append(f"artifacts[{i}]: unknown kind")
         if a["digest_status"]=="pinned":
-            p=(root/a["path"]).resolve()
-            if ".." in Path(a["path"]).parts or not p.is_file(): problems.append(f"artifacts[{i}]: missing or unsafe path")
+            # Validator mode: the artifact pin path is document-controlled
+            # input resolved lexically inside root — never .resolve()-erased.
+            # Closure failure (non-string/absolute/traversal/backslash/dot,
+            # symlinked parent or target, non-regular carrier, escape) means
+            # the entry is never opened; the surface stays the legacy
+            # ordinary validation problem.
+            closure=artifact_read_closure(root,a["path"])
+            if isinstance(a["path"],str) and not closure:
+                missing = not (root/a["path"]).is_file()
             else:
-                h,n=sha(p)
+                missing = True
+            if closure or missing:
+                problems.append(f"artifacts[{i}]: missing or unsafe path")
+            else:
+                h,n=sha(root/a["path"])
                 if h!=a["sha256"] or n!=a["byte_count"]: problems.append(f"artifacts[{i}]: digest or byte count mismatch")
         elif a["digest_status"]!="not_available": problems.append(f"artifacts[{i}]: unknown digest_status")
     subids=set()
@@ -87,6 +121,20 @@ def build_examples(root=Path('.')):
     joins.append({"schema":"mumei-audit-consumer-pilot.evidence-join/v0","join_id":"t7-third-audit-migration-v0","created_at":"2026-12-05T00:00:00Z","subjects":[],"artifacts":migart,"edges":[{"edge_id":"e1","from_artifact":"migration-execution","to_artifact":"audit","subject":None,"edge_kind":"audit_finding_reference","taxonomy":"producer_declared","establishment":"producer_declared","evidence":["migration-execution"],"notes":"migration execution embeds producer-declared audit summary; this is not independent recomputation","consumer_opt_in":False}],"unresolved":[{"subject":None,"artifact_pair":["audit","migration-execution"],"reason":"execution log and certificate chain absent from this artifact pair","required_evidence":["execution log bytes","proof certificate bytes","explicit chain join key"],"blocking":True}],"boundary":"evidence linkage only"})
     return joins
 
+def optional_present(root,rel):
+    """Inclusion test for optional fixed builder artifact candidates. The
+    candidate path itself is compile-time fixed — only its presence is
+    optional. A present-but-contaminated candidate (FIFO/socket/device,
+    dangling or victim symlink, non-regular carrier) is NEVER ordinary
+    absence: skipping it would silently downgrade the evidence composition
+    from the fixed set to a smaller one. Closure therefore runs before the
+    existence test — non-empty closure hard-stops the build; closure-empty
+    true absence remains the ordinary skip."""
+    closure=artifact_read_closure(Path(root),rel)
+    if closure:
+        raise ValueError('builder optional artifact closure — zero silent downgrade: '+'; '.join(closure[:3]))
+    return (Path(root)/rel).is_file()
+
 def build_round7_real(root=Path('.')):
     joins=[]
     shared=artifact('evidence/iteration2-real-bundles/round7/round7-measurement-report.md','other','shared-measurement-report','unversioned-markdown-report')
@@ -98,7 +146,7 @@ def build_round7_real(root=Path('.')):
         reports=[]
         for cohort in ('training','held_out','auxiliary','confirmatory'):
             rp=base/f'report.{cohort}.json'
-            if (root/rp).is_file():
+            if optional_present(root,str(rp)):
                 aid=f'report-{cohort}' ; arts.append(artifact(str(rp),'other',aid,'mumei-demo.iteration2-measurement-report/v1'));reports.append((aid,cohort))
         edges=[
           {"edge_id":"e-plan-manifest","from_artifact":"plan","to_artifact":"candidates-manifest","subject":"lane","edge_kind":"independent_recomputation","taxonomy":"finite_observation","establishment":"established","evidence":["plan","candidates-manifest","stage1-result"],"notes":"stage1 replays refusal-aware exact lane coverage from vendored bytes; structural linkage only","consumer_opt_in":False},
@@ -123,14 +171,14 @@ def build_rounds456_real(root=Path('.')):
         stage_ids={}
         for name in stage_candidates:
             p=base/'consumer_verification'/name
-            if (root/p).is_file():
+            if optional_present(root,str(p)):
                 aid=name[:-5].replace('measurement-replay-','')
                 stage_ids[name]=aid
                 arts.append(artifact(str(p),'other',aid,'consumer-validation-result'))
         reports=[]
         for cohort in ('training','held_out','auxiliary','confirmatory'):
             rp=base/f'report.{cohort}.json'
-            if (root/rp).is_file():
+            if optional_present(root,str(rp)):
                 aid=f'report-{cohort}';arts.append(artifact(str(rp),'other',aid,'mumei-demo.iteration2-measurement-report/v1'));reports.append((aid,cohort))
         s1=stage_ids.get('stage1-result.json') or stage_ids.get('measurement-replay-stage1-result.json')
         s3=stage_ids.get('stage3-result.json') or stage_ids.get('measurement-replay-stage3-result.json')
