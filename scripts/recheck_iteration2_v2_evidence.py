@@ -870,7 +870,10 @@ def load_bundle(bundle: Path):
     problems = []
     contamination = []
     if evidence_containment.reject_symlink_contamination(bundle, "bundle", contamination):
-        problems.extend(contamination)
+        return None, {}, {}, problems + contamination
+    pin_read = evidence_containment.pin_read_problems(bundle, "PINNED_SOURCE.json")
+    if pin_read:
+        return None, {}, {}, problems + [f"PINNED_SOURCE.json: {rp}" for rp in pin_read]
     pin_path = bundle / "PINNED_SOURCE.json"
     if not pin_path.exists():
         return None, {}, {}, ["bundle: PINNED_SOURCE.json absent"]

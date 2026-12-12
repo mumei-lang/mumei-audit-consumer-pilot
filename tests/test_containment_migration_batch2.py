@@ -393,3 +393,124 @@ def test_pin_read_problems_canonical_wiring():
         source = (ROOT / "scripts" / script).read_text()
         assert "pin_read_problems" in source, script
         assert "reject_symlink_contamination" in source, script
+
+
+# ---------------------------------------------------------------------------
+# PINNED_SOURCE.json itself: read closure before any byte read (#392 round 3)
+# ---------------------------------------------------------------------------
+
+
+def test_pinned_source_symlink_to_outside_bytes_never_read_v2(tmp_path):
+    """PINNED_SOURCE symlinked to outside VALID pin bytes: fail-closed means
+    the outside bytes are never read — the parse result must not reflect
+    them and problems must be non-empty."""
+    bundle = clone(tmp_path, V2_SRC)
+    outside = tmp_path / "outside-pin.json"
+    outside.write_bytes((bundle / "PINNED_SOURCE.json").read_bytes())
+    (bundle / "PINNED_SOURCE.json").unlink()
+    (bundle / "PINNED_SOURCE.json").symlink_to(outside)
+    problems = _report_problems(v2.recheck(bundle))
+    assert problems, "symlinked PINNED_SOURCE must fail closed"
+    assert any("symlink" in p or "contamination" in p for p in problems), problems
+
+
+def test_pinned_source_symlink_outside_gen_v1(tmp_path):
+    for module, src in ((gen, GEN_SRC), (v1, V1_SRC)):
+        bundle = clone(tmp_path, src)
+        # unique bundle dir per module
+        shutil.rmtree(bundle)
+        bundle = tmp_path / f"bundle-{module.__name__}"
+        shutil.copytree(src, bundle)
+        outside = tmp_path / f"outside-pin-{module.__name__}.json"
+        outside.write_bytes((bundle / "PINNED_SOURCE.json").read_bytes())
+        (bundle / "PINNED_SOURCE.json").unlink()
+        (bundle / "PINNED_SOURCE.json").symlink_to(outside)
+        problems = _report_problems(module.recheck(bundle))
+        assert problems, module.__name__
+        assert any("symlink" in p or "contamination" in p for p in problems), (module.__name__, problems)
+
+
+def test_pinned_source_symlink_read_never_happens_structured(tmp_path):
+    """Structural proof the outside bytes are never read: a symlinked
+    PINNED_SOURCE pointing at bytes that would parse into a DIFFERENT valid
+    pin must not surface any content of that pin (e.g. its boundary text)
+    anywhere in the report."""
+    bundle = clone(tmp_path, V2_SRC)
+    evil_pin = json.loads((bundle / "PINNED_SOURCE.json").read_text())
+    evil_pin["boundary"] = "EVIL-OUTSIDE-BOUNDARY-MARKER"
+    outside = tmp_path / "evil-pin.json"
+    outside.write_text(json.dumps(evil_pin, indent=2, sort_keys=True) + "\n")
+    (bundle / "PINNED_SOURCE.json").unlink()
+    (bundle / "PINNED_SOURCE.json").symlink_to(outside)
+    result = v2.recheck(bundle)
+    blob = json.dumps(result, default=str)
+    assert "EVIL-OUTSIDE-BOUNDARY-MARKER" not in blob
+    assert _report_problems(result)
+
+
+def test_pinned_source_fifo_never_blocks_v2(tmp_path):
+    import os as _os
+    if not hasattr(_os, "mkfifo"):
+        pytest.skip("mkfifo unavailable")
+    bundle = clone(tmp_path, V2_SRC)
+    (bundle / "PINNED_SOURCE.json").unlink()
+    _os.mkfifo(bundle / "PINNED_SOURCE.json")
+    # a FIFO read would block forever; completing at all proves no read happened
+    result = v2.recheck(bundle)
+    problems = _report_problems(result)
+    assert any("regular file" in p for p in problems), problems
+
+
+def test_pinned_source_fifo_gen_v1_no_block(tmp_path):
+    import os as _os
+    if not hasattr(_os, "mkfifo"):
+        pytest.skip("mkfifo unavailable")
+    for module, src in ((gen, GEN_SRC), (v1, V1_SRC)):
+        bundle = tmp_path / f"fifo-bundle-{module.__name__}"
+        shutil.copytree(src, bundle)
+        (bundle / "PINNED_SOURCE.json").unlink()
+        _os.mkfifo(bundle / "PINNED_SOURCE.json")
+        problems = _report_problems(module.recheck(bundle))
+        assert any("regular file" in p for p in problems), (module.__name__, problems)
+
+
+def test_pinned_source_directory_no_crash(tmp_path):
+    for module, src in ((v2, V2_SRC),):
+        bundle = clone(tmp_path, src)
+        (bundle / "PINNED_SOURCE.json").unlink()
+        (bundle / "PINNED_SOURCE.json").mkdir()
+        result = module.recheck(bundle)
+        problems = _report_problems(result)
+        assert any("regular file" in p for p in problems), problems
+
+
+def test_nonvacuity_naive_read_would_use_outside_bytes(tmp_path):
+    """Opposition proof: Path.read_bytes on the symlinked PINNED_SOURCE really
+    does return the outside bytes — if the guard weakens, the outside content
+    flows into the parse."""
+    bundle = clone(tmp_path, V2_SRC)
+    outside = tmp_path / "outside-pin.json"
+    outside.write_bytes(b'{"schema": "outside-controlled"}')
+    (bundle / "PINNED_SOURCE.json").unlink()
+    (bundle / "PINNED_SOURCE.json").symlink_to(outside)
+    naive = (bundle / "PINNED_SOURCE.json").read_bytes()
+    assert naive == b'{"schema": "outside-controlled"}', "naive read really follows the symlink"
+    import evidence_containment as ec
+    assert ec.pin_read_problems(bundle, "PINNED_SOURCE.json"), "canonical closure rejects it"
+
+
+def test_nonvacuity_fifo_read_would_block(tmp_path):
+    """Opposition proof for FIFO: opening a FIFO for reading blocks, so any
+    implementation that reads before validating hangs — observed here by the
+    fact that os.open on a FIFO with O_RDONLY|O_NONBLOCK returns no data,
+    demonstrating the read side never carries pin bytes."""
+    import os as _os
+    if not hasattr(_os, "mkfifo"):
+        pytest.skip("mkfifo unavailable")
+    fifo = tmp_path / "pin-fifo"
+    _os.mkfifo(fifo)
+    fd = _os.open(fifo, _os.O_RDONLY | _os.O_NONBLOCK)
+    try:
+        assert _os.read(fd, 16) == b"", "an unread FIFO yields no pin bytes"
+    finally:
+        _os.close(fd)

@@ -114,7 +114,9 @@ def validate_manifest(manifest, problems):
 def load_bundle(bundle):
     problems=[]; pin_path=bundle/"PINNED_SOURCE.json"
     contamination=[]
-    if evidence_containment.reject_symlink_contamination(bundle,"bundle",contamination): problems.extend(contamination)
+    if evidence_containment.reject_symlink_contamination(bundle,"bundle",contamination): return None,{},[],{},problems+contamination
+    pin_read=evidence_containment.pin_read_problems(bundle,"PINNED_SOURCE.json")
+    if pin_read: return None,{},[],{},problems+[f"PINNED_SOURCE.json: {rp}" for rp in pin_read]
     if not pin_path.exists(): return None,{},[],{},problems+["bundle: PINNED_SOURCE.json absent"]
     pin=base.parse_strict(pin_path.read_bytes(),"PINNED_SOURCE.json",problems)
     if not isinstance(pin,dict) or pin.get("schema")!=BUNDLE_SCHEMA:
