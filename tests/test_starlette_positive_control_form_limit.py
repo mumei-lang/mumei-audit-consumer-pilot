@@ -248,8 +248,10 @@ def test_analysis_doc_digest_pins():
         'evidence/starlette-positive-control-form-limit/CONSUMER_PINLIST.sha256': ('98e6f9ac6436eb788a1f5077fee59ba464212199a519b4a4d050023c1960f900', 2160),
         'evidence/starlette-positive-control-form-limit/source-manifest.json': ('888f0f51b9f3ced51d980cd99ba8a6afcafacf94135cfecba46b2c36a18184e3', 7210),
         'metrics/starlette-positive-control-form-limit/v0.json': ('beaa06890c3dd2823269ef2997d3c70864d4eb52e4e95775957d560d13d84409', 1708),
-        'scripts/validate_starlette_positive_control_form_limit.py': ('4996f595a820d8aecae6c98645cdbee4412676c79bd140d1fa08e8a99ed193fa', 43393),
     }
+    # The historical pin table is byte-immutable: the pre-migration script pin row
+    # must remain verbatim even though current script bytes have since changed.
+    assert '| `scripts/validate_starlette_positive_control_form_limit.py` | `4996f595a820d8aecae6c98645cdbee4412676c79bd140d1fa08e8a99ed193fa` | 43393 |' in doc
     # The acceptance audit is a rolling shared scan artifact; its current bytes are
     # validated in its own lane, while this report pin is historical context.
     acceptance_historical_pin = '| `metrics/acceptance-vocabulary-audit/v0.json` | `58398c07834eda6bbfa45846fb93b2c01a3bafbb45fc53ba316558cee8f19653` | 88952 |'
@@ -271,6 +273,24 @@ def test_analysis_doc_digest_pins():
         '59c534c5e4ecd08656a034af72eba622786ebce788ae788343e00c77520fd391',
     ]:
         assert digest in doc
+
+
+def test_analysis_doc_addendum_current_script_pin():
+    import hashlib
+    import re
+
+    doc = (ROOT / 'docs/analysis/2026-12-12-starlette-positive-control-consumer-integration.md').read_text()
+    addendum = doc.split('## Addendum 2026-12-12: validator containment migration re-pin', 1)[1]
+    rows = re.findall(r"^\| `([^`]+)` \| `([0-9a-f]{64})` \| (\d+) \|$", addendum, re.M)
+    assert rows, 'addendum pin table rows missing'
+    matched = [r for r in rows if r[0] == 'scripts/validate_starlette_positive_control_form_limit.py']
+    assert len(matched) == 1
+    _rel, digest, size = matched[0]
+    data = (ROOT / 'scripts/validate_starlette_positive_control_form_limit.py').read_bytes()
+    assert hashlib.sha256(data).hexdigest() == digest
+    assert len(data) == int(size)
+    # unrelated pins in the historical table remain intact
+    assert '| `metrics/starlette-positive-control-form-limit/v0.json` | `beaa06890c3dd2823269ef2997d3c70864d4eb52e4e95775957d560d13d84409` | 1708 |' in doc
 
 
 def test_analysis_doc_boundary():

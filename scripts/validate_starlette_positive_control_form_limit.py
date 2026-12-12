@@ -8,6 +8,13 @@ import re
 import shlex
 from pathlib import Path
 
+try:
+    import evidence_containment as ec
+except ImportError:
+    import sys as _sysc
+    _sysc.path.insert(0, str(Path(__file__).resolve().parent))
+    import evidence_containment as ec
+
 S = 'mumei-audit-consumer-pilot.starlette-positive-control-form-limit/v0'
 VS = 'mumei-audit-consumer-pilot.starlette-positive-control-form-limit-validation/v0'
 SOURCE_S = 'mumei-audit-consumer-pilot.starlette-positive-control-source/v0'
@@ -396,6 +403,8 @@ def validate_pinning(repo, problems):
     root = repo / ROOT_REL
     if not root.is_dir():
         return root, None, ['evidence root missing']
+    if ec.bundle_entry_gate(root, 'starlette evidence', problems):
+        return None, None, problems
     pinlist = root / 'CONSUMER_PINLIST.sha256'
     if not pinlist.is_file():
         problems.append('pinlist missing')
@@ -532,7 +541,16 @@ def validate_semantics(root, problems):
             })
         add(problems, input_rows == expected_inputs, 'input snapshot rows do not match target pins')
     for row in input_rows if isinstance(input_rows, list) else []:
-        data = (root / 'raw' / row['artifact_path']).read_bytes()
+        rel = row.get('artifact_path') if isinstance(row, dict) else None
+        rp = ec.pin_read_problems(root / 'raw', rel) if isinstance(rel, str) else ['input artifact_path is not a string']
+        if rp:
+            problems.extend(rp)
+            continue
+        artifact = root / 'raw' / row['artifact_path']
+        if not artifact.is_file():
+            problems.append('vendored upstream input missing: ' + row['artifact_path'])
+            continue
+        data = artifact.read_bytes()
         add(problems, len(data) == row['bytes'] and sha256(data) == row['sha256'], 'vendored upstream input byte mismatch')
 
     add(problems, set(run_manifest) == {'target_manifest_sha256', 'started_at_utc', 'completed_at_utc', 'mumei_demo_commit', 'toolchain', 'environment_checks', 'runs'}, 'run manifest top-level keys mismatch')
