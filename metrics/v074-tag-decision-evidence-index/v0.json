@@ -267,9 +267,9 @@
     {
       "digest_pins": [
         {
-          "byte_count": 7356,
+          "byte_count": 8508,
           "path": "scripts/validate_clean_journey_fixture.py",
-          "sha256": "e36e99fb72f0479fb0ceb9d3350310ac31f530b790286107a6dc4e9ffb699b34"
+          "sha256": "d5371bae90c22675e2a36ab6cd72c9ffc2dc4c5d52d1925f47ab220b2ecde015"
         },
         {
           "byte_count": 10647,
@@ -277,9 +277,9 @@
           "sha256": "59d4ff03b6b2811e28b2fe60bb58855c1718c4ae8738585b6c99e04d91d3fdfc"
         },
         {
-          "byte_count": 5927,
+          "byte_count": 6613,
           "path": "scripts/validate_clean_journey_longitudinal_matrix.py",
-          "sha256": "2ea79798db52767c427cf410e492d611455cb2d3f4af74972be67c76fd396083"
+          "sha256": "97f06ea013d030ac97953dcb8a5e97be563a3e98d59a8d2068eaaed15530fa1b"
         }
       ],
       "element": "clean_journey_fixtures",

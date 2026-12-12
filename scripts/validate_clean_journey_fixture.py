@@ -1,7 +1,16 @@
 #!/usr/bin/env python3
 """Fail-closed validator for canonical T7 journey fixture manifests."""
-import argparse,hashlib,json
+import argparse
+import hashlib
+import json
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 
 SCHEMA="mumei-audit-consumer-pilot.clean-journey-fixture/v0"
 TOP={"schema","fixture_id","fixture_family","source_execution","evidence_root","artifact_index_path","cleanliness","established_criteria","not_measurable_criteria","declared_deviations","required_records","boundary"}
@@ -46,12 +55,23 @@ def validate(repo:Path,fixture_path:Path):
   if not isinstance(boundary,str) or "not a clean synthetic journey" not in boundary or "correctness" not in boundary: problems.append("boundary must deny clean-synthetic relabeling and correctness evidence")
  if problems:
   return {"schema":"mumei-audit-consumer-pilot.clean-journey-fixture-validation/v0","outcome":"not_established","problems":problems,"inventory":inventory,"boundary":"fixture structure only; never correctness, adequacy, approval, adoption success, productivity, semantic equivalence, lane reliability, or outcome-quality evidence"}
- root=(repo/fixture["evidence_root"]).resolve()
- try: root.relative_to(repo.resolve())
- except ValueError: problems.append("evidence_root escapes repository")
- index_path=root/fixture["artifact_index_path"]
- index=strict(index_path,problems,"artifact-digest-index") if index_path.is_file() else None
- if not index_path.is_file(): problems.append("artifact digest index missing")
+ erel=fixture["evidence_root"]
+ if ec.strict_relpath(erel) is None:
+  problems.append("evidence_root is not a strict contained POSIX relpath")
+  return {"schema":"mumei-audit-consumer-pilot.clean-journey-fixture-validation/v0","outcome":"not_established","problems":problems,"inventory":inventory,"boundary":"fixture structure only; never correctness, adequacy, approval, adoption success, productivity, semantic equivalence, lane reliability, or outcome-quality evidence"}
+ root=repo/erel
+ if ec.bundle_entry_gate(root,"clean-journey evidence",problems):
+  return {"schema":"mumei-audit-consumer-pilot.clean-journey-fixture-validation/v0","outcome":"not_established","problems":problems,"inventory":inventory,"boundary":"fixture structure only; never correctness, adequacy, approval, adoption success, productivity, semantic equivalence, lane reliability, or outcome-quality evidence"}
+ irel=fixture["artifact_index_path"]
+ irp=ec.pin_read_problems(root,irel) if isinstance(irel,str) else ["artifact_index_path is not a string"]
+ if irp:
+  problems.extend(irp);index=None
+  problems.append("artifact digest index missing")
+  index_path=root/"__unreadable__"
+ else:
+  index_path=root/irel
+  index=strict(index_path,problems,"artifact-digest-index") if index_path.is_file() else None
+  if not index_path.is_file(): problems.append("artifact digest index missing")
  files=[]
  if isinstance(index,dict):
   if index.get("execution")!=fixture["source_execution"]: problems.append("artifact index execution mismatch")
@@ -63,9 +83,9 @@ def validate(repo:Path,fixture_path:Path):
   if not isinstance(entry,dict) or set(entry)!={"path","sha256","byte_count"}: problems.append(f"{label}: exact keys violation"); continue
   rel=entry["path"]
   if not isinstance(rel,str) or Path(rel).is_absolute() or ".." in Path(rel).parts: problems.append(f"{label}: unsafe path"); continue
-  target=(root/rel).resolve()
-  try: target.relative_to(root)
-  except ValueError: problems.append(f"{label}: path escapes root"); continue
+  rp=ec.pin_read_problems(root,rel)
+  if rp: problems.extend(f"{label}: {m}" for m in rp); continue
+  target=root/rel
   if not target.is_file(): problems.append(f"{label}: missing bytes"); continue
   digest,size=sha256(target)
   if digest!=entry["sha256"] or size!=entry["byte_count"]: problems.append(f"{label}: digest or byte count mismatch")
