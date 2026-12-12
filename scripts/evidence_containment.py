@@ -180,6 +180,19 @@ def safe_write_bytes(root, rel, data, atomic=True):
     with ``atomic=True`` — never leaves a partial file behind: the bytes are
     written to a temporary sibling and atomically linked into place, so a
     crash mid-write yields no target at all rather than truncated evidence.
+
+    Threat-model limitation, explicit: this helper closes pre-planted
+    filesystem state (existing symlinks, predictable-path pre-plants,
+    traversal sequences, file/directory prefix conflicts) and crash
+    partiality. It does NOT defend against an active concurrent filesystem
+    adversary — a same-directory attacker process racing the write (for
+    example renaming a replacement inode over the temporary path between
+    creation and ``os.link``) can still inject bytes, because no portable
+    mechanism closes that race without kernel-level cooperation. The output
+    root is therefore assumed to be a private controlled directory:
+    containment callers must place output roots where no untrusted process
+    can write. Within that assumption the helper is fail-closed; outside it,
+    no userspace write helper can be.
     """
     problems = write_target_problems(root, rel)
     if problems:
