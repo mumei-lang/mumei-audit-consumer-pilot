@@ -182,3 +182,25 @@ integrated downstream evidence pinlists until the next reviewed pinlist update.
 These pins bind the exact inputs and generated metrics used for this
 integration. They are operational evidence pins, never correctness, approval,
 production-acceptance, or universal provider-behavior claims.
+
+### R5a containment migration transparent supersession addendum (2026-12-12)
+
+The rolling rows above are historical context by this document's own
+designation and remain byte-immutable. After this integration, the three
+capture validators were migrated onto the canonical zero-byte hard-stop
+containment composition (`bundle_entry_gate` gate-first in `compute()`) —
+a read-boundary containment change only: verdict/status/detail semantics on
+clean vendored evidence are byte-identical, and no evidence byte, raw
+capture, or historical row anywhere was rewritten. The superseded rolling
+script rows and their exact post-migration byte identity are:
+
+| artifact | sha256 | bytes |
+| --- | --- | ---: |
+| `scripts/validate_openrouter_preflight_forward_capture.py` | `a6030e82130934211842d96668ecdbcce682a188244f8df2412cdce1c0258ec1` | 18793 |
+| `scripts/validate_lane_c_schema_v2_provenance_live.py` | `565c81efe1da0e0d6b66ef74f10f4b7126a79e8e9bcb54f1f31bbd2e2365e0d3` | 34813 |
+| `scripts/validate_llm_provenance_capture_static.py` | `ff4b07d4173ff34665df0388678ab74ce381e6fd4f16b20008913e3d64fd1cbc` | 17765 |
+
+These addendum triples record the exact current validator bytes at the R5a
+migration; like the rolling rows they supersede, they are operational
+evidence pins, never correctness, approval, production-acceptance, or
+universal provider-behavior claims.
