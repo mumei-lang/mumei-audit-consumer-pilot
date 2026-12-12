@@ -6,12 +6,9 @@ import json
 from pathlib import Path
 
 try:
-    from scripts.evidence_containment import (
-        empty_pin_rows,
-        reject_symlink_contamination,
-    )
+    from scripts.evidence_containment import bundle_entry_gate
 except ModuleNotFoundError:  # direct script execution
-    from evidence_containment import empty_pin_rows, reject_symlink_contamination
+    from evidence_containment import bundle_entry_gate
 
 S = 'mumei-audit-consumer-pilot.openrouter-preflight-forward-capture/v0'
 VS = 'mumei-audit-consumer-pilot.openrouter-preflight-forward-capture-validation/v0'
@@ -110,16 +107,12 @@ def exact(a, b):
 
 
 def check_pinset(root, problems):
+    # Contamination closure is not re-implemented here: compute() runs the
+    # canonical bundle_entry_gate (symlink + non-regular, root and entries)
+    # as a zero-byte hard-stop before this function — or any other byte read
+    # — is reached. What remains is ordinary pinlist evidence semantics.
     root = Path(root)
     pinlist = root / 'CONSUMER_PINLIST.sha256'
-    if root.is_symlink():
-        problems.append('evidence root is a symlink')
-        return empty_pin_rows(PINS, False)
-    if pinlist.is_symlink():
-        problems.append('pinlist is a symlink')
-        return empty_pin_rows(PINS, False)
-    if reject_symlink_contamination(root, 'forward-capture', problems):
-        return empty_pin_rows(PINS, False)
     if not pinlist.is_file():
         problems.append('pinlist absent')
         return {}
@@ -255,6 +248,14 @@ def compute(repo):
     repo = Path(repo)
     root = repo / ROOT_REL
     problems = []
+    # Canonical composition: the whole-tree contamination gate is a zero-byte
+    # hard-stop — one symlink or non-regular entry anywhere under the capture
+    # root (or a symlinked root/evidence-scope ancestor) means no evidence
+    # byte is read at all. Detection is never read-and-judge; the gate runs
+    # before the pinlist, the source manifest and every capture byte.
+    gate_problems = []
+    if bundle_entry_gate(root, 'forward-capture', gate_problems):
+        raise ValueError('forward-capture evidence tree contamination — zero bytes read: ' + '; '.join(gate_problems[:3]))
     pins = check_pinset(root, problems)
     source = validate_source_manifest(root, problems)
     captures = {cid: check_capture(root, cid, pins, problems) for cid in CAPTURE_ORDER}

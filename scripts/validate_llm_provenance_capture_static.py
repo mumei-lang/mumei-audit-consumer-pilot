@@ -7,12 +7,9 @@ import json
 from pathlib import Path
 
 try:
-    from scripts.evidence_containment import (
-        empty_pin_rows,
-        reject_symlink_contamination,
-    )
+    from scripts.evidence_containment import bundle_entry_gate
 except ModuleNotFoundError:  # direct script execution
-    from evidence_containment import empty_pin_rows, reject_symlink_contamination
+    from evidence_containment import bundle_entry_gate
 
 S = 'mumei-audit-consumer-pilot.llm-provenance-capture-static/v0'
 VS = 'mumei-audit-consumer-pilot.llm-provenance-capture-static-validation/v0'
@@ -111,16 +108,12 @@ def function_segment(tree, source, name):
 
 
 def check_pinset(root, problems):
+    # Contamination closure is not re-implemented here: compute() runs the
+    # canonical bundle_entry_gate (symlink + non-regular, root and entries)
+    # as a zero-byte hard-stop before this function — or any other byte read
+    # — is reached. What remains is ordinary pinlist evidence semantics.
     root = Path(root)
     pinlist = root / 'CONSUMER_PINLIST.sha256'
-    if root.is_symlink():
-        problems.append('evidence root is a symlink')
-        return empty_pin_rows(PINS, True)
-    if pinlist.is_symlink():
-        problems.append('pinlist is a symlink')
-        return empty_pin_rows(PINS, True)
-    if reject_symlink_contamination(root, 'llm-provenance-capture', problems):
-        return empty_pin_rows(PINS, True)
     if not pinlist.is_file():
         problems.append('pinlist absent')
         return {}
@@ -277,6 +270,14 @@ def compute(repo):
     repo = Path(repo)
     root = repo / ROOT_REL
     problems = []
+    # Canonical composition: the whole-tree contamination gate is a zero-byte
+    # hard-stop — one symlink or non-regular entry anywhere under the capture
+    # root (or a symlinked root/evidence-scope ancestor) means no evidence
+    # byte is read at all. Detection is never read-and-judge; the gate runs
+    # before the pinlist, the source manifest and every vendored byte.
+    gate_problems = []
+    if bundle_entry_gate(root, 'llm-provenance-capture', gate_problems):
+        raise ValueError('llm-provenance-capture evidence tree contamination — zero bytes read: ' + '; '.join(gate_problems[:3]))
     pins = check_pinset(root, problems)
     manifest = validate_manifest(root, problems)
     config_raw = (root / 'agent/config.py').read_bytes()
