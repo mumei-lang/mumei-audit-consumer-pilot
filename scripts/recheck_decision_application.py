@@ -899,7 +899,12 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
         traversal_violations = []
         with tempfile.TemporaryDirectory() as tmp:
             trust_root = Path(tmp)
-            written: set[str] = set()
+            resolved_root = trust_root.resolve()
+            # Phase 1 — validation only: nothing is written until every
+            # reconstructable entry is proven safe, so a violation in a later
+            # entry can never leave partial writes inside the root.
+            pending: list[tuple[str, str]] = []
+            seen: set[str] = set()
             for entry in pin["files"]:
                 producer_path = entry.get("producer_path", "")
                 if "revision" in entry or entry.get("vendored") == NAMES.get("spec_after"):
@@ -907,24 +912,37 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
                 if not producer_path.startswith(("scenarios/", "scripts/")):
                     continue
                 safe_rel = contained_producer_relpath(producer_path)
-                target = trust_root / safe_rel if safe_rel is not None else None
-                # Belt and braces: even after component validation, confirm
-                # the resolved write target stays inside the temp root and
-                # never overwrites an existing path (duplicate entries could
-                # otherwise rewrite earlier reconstruction bytes).
-                resolved_root = trust_root.resolve()
-                if (
-                    safe_rel is None
-                    or safe_rel in written
-                    or target.exists()
-                    or target.is_symlink()
-                    or not str(target.resolve()).startswith(str(resolved_root) + "/")
-                ):
+                if safe_rel is None or safe_rel in seen:
                     traversal_violations.append(producer_path)
                     continue
-                written.add(safe_rel)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(blobs[entry["vendored"]])
+                seen.add(safe_rel)
+                pending.append((safe_rel, entry["vendored"]))
+            # File-vs-directory prefix conflicts are order-dependent crashes
+            # (writing `scenarios/a` then `mkdir` for `scenarios/a/b` raises
+            # FileExistsError); reject any pair where one path is a proper
+            # ancestor directory of another before any write happens.
+            for safe_rel, _vendored in pending:
+                parts = safe_rel.split("/")
+                for depth in range(1, len(parts)):
+                    ancestor = "/".join(parts[:depth])
+                    if ancestor in seen:
+                        traversal_violations.append(safe_rel)
+                        break
+            if not traversal_violations:
+                for safe_rel, vendored in pending:
+                    target = trust_root / safe_rel
+                    # Belt and braces: even after component validation, confirm
+                    # the resolved write target stays inside the temp root and
+                    # never overwrites an existing path.
+                    if (
+                        target.exists()
+                        or target.is_symlink()
+                        or not str(target.resolve()).startswith(str(resolved_root) + "/")
+                    ):
+                        traversal_violations.append(safe_rel)
+                        break
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(blobs[vendored])
             if traversal_violations:
                 trust = {"digest_edges_failed": [], "taxonomy_problems": []}
             else:

@@ -595,3 +595,73 @@ def test_duplicate_producer_path_fails_closed(l2_copy):
     repin(l2_copy)
     report = run(l2_copy)
     assert not _containment_check(report)["ok"]
+
+
+def _craft_entries(bundle, crafted_paths, position="front"):
+    """Rewrite reconstructable pin entries so they carry exactly the crafted
+    producer paths (in the given order), keeping vendored blobs intact."""
+    pin_path = bundle / "PINNED_SOURCE.json"
+    pin = json.loads(pin_path.read_text())
+    spec_after = _l2_spec_after(pin)
+    recon = [
+        e for e in pin["files"]
+        if "revision" not in e
+        and e.get("producer_path", "").startswith(("scenarios/", "scripts/"))
+        and e.get("vendored") != spec_after
+    ]
+    assert len(recon) >= len(crafted_paths), "fixture must carry enough reconstructable entries"
+    keep = recon[: len(crafted_paths)]
+    for entry, path in zip(keep, crafted_paths):
+        entry["producer_path"] = path
+    others = [e for e in pin["files"] if e not in keep]
+    if position == "front":
+        pin["files"] = list(keep) + others
+    else:
+        pin["files"] = others + list(keep)
+    pin_path.write_text(json.dumps(pin, indent=2) + "\n")
+    repin(bundle)
+
+
+def test_late_violation_writes_nothing_before_it(l2_copy):
+    # Valid entry first, traversal entry second: the two-phase rule must
+    # validate everything before writing anything, so the valid entry is
+    # never written either.
+    _craft_entries(l2_copy, ["scenarios/ok/x.mm", "scenarios/../../evil"])
+    write_calls = []
+    real_write_bytes = Path.write_bytes
+
+    def counting_write_bytes(self, data):
+        write_calls.append(str(self))
+        return real_write_bytes(self, data)
+
+    from unittest import mock
+
+    with mock.patch.object(Path, "write_bytes", counting_write_bytes):
+        report = run(l2_copy)
+    assert not _containment_check(report)["ok"]
+    assert write_calls == [], f"partial writes happened before the violation: {write_calls}"
+
+
+@pytest.mark.parametrize(
+    "paths",
+    [
+        ["scenarios/a", "scenarios/a/b"],
+        ["scenarios/a/b", "scenarios/a"],
+    ],
+    ids=["file-then-nested", "nested-then-file"],
+)
+def test_file_directory_prefix_conflict_fails_closed(l2_copy, paths):
+    # Either order must fail closed through the containment check — never an
+    # order-dependent FileExistsError traceback.
+    _craft_entries(l2_copy, paths)
+    report = run(l2_copy)  # raises if the reconstruction crashes
+    assert not _containment_check(report)["ok"]
+    assert report["outcome"] != "verified"
+
+
+def test_valid_nested_reconstruction_positive_control(l2_copy):
+    # Deeply nested valid paths whose intermediate directories are not
+    # themselves pin entries reconstruct without a containment violation.
+    _craft_entries(l2_copy, ["scenarios/x/y/z1.mm", "scenarios/x/y/z2.mm"])
+    report = run(l2_copy)
+    assert _containment_check(report)["ok"]
