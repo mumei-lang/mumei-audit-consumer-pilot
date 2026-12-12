@@ -45,7 +45,7 @@ def tree_copy(tmp_path):
 
 
 def run(root):
-    return rna.recheck(evidence_root=root, mumei_bin=None)
+    return rna.recheck(evidence_root=root, mumei_bin="/nonexistent-mumei-bin")
 
 
 def test_clean_nonvacuity(tmp_path, monkeypatch):
@@ -230,9 +230,10 @@ def test_sibling_contamination_no_effect(tmp_path):
 
 
 def test_byte_exact_regression():
-    """Baseline-vs-branch valid-output byte-exact pin on the committed tree,
-    mumei_bin=None + MUMEI_BIN unset (binary trust model out of scope)."""
-    os.environ.pop("MUMEI_BIN", None)
-    out = json.dumps(rna.recheck(mumei_bin=None), sort_keys=True).encode()
-    assert len(out) == 1602
-    assert hashlib.sha256(out).hexdigest() == "48c20672913bfb97a5551b391a9990c120e344b675eb2a5d234eef106a864f29"
+    """Baseline-vs-branch valid-output byte-exact pin on the committed tree.
+    mumei_bin is pinned to a nonexistent path so the pinned-binary boundary
+    is environment-independent (binary trust model out of scope) — the
+    output is deterministic across machines."""
+    out = json.dumps(rna.recheck(mumei_bin="/nonexistent-mumei-bin"), sort_keys=True).encode()
+    assert len(out) == 1404
+    assert hashlib.sha256(out).hexdigest() == "03e974008774eb9bbf43d8a28188d3238e569011d8e7f01ba83cf9fff50db8b4"
