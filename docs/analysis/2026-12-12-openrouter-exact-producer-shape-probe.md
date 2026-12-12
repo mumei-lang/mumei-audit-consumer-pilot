@@ -4,7 +4,7 @@ Status: **exact producer-preflight request-shape probe integrated; request-ID ab
 
 This addendum integrates exactly one newly captured consumer-controlled
 OpenRouter chat-completion probe using the reconstructed producer preflight
-request shape. It is not an audit-quality measurement, not a cohort
+request-body shape (not a claim of full TLS/header/wire identity). It is not an audit-quality measurement, not a cohort
 measurement, not a replay of any historical preflight, and not evidence about
 audit-call request shapes. No historical missing byte is recovered.
 
@@ -38,7 +38,7 @@ OpenRouter request body and requires exact byte equality with the new probe's
 - the fixed producer preflight user message.
 
 This establishes byte-level reproduction of the reconstructed producer
-preflight request shape for the new probe. It does not prove that any historical
+preflight request-body shape for the new probe. It does not prove that any historical
 network peer actually received the historical bytes, because those request bytes
 were not themselves recorded historically.
 
@@ -58,7 +58,7 @@ python3 scripts/capture_openrouter_preflight.py \
 The credential value was read only from the environment and is not recorded.
 Exactly one provider request was made for this capture. The capture script
 refuses to overwrite existing evidence files and withholds the response body if
-the credential is echoed in response content or in a non-omitted response header; credential-echoing non-omitted headers are excluded rather than recorded.
+the exact credential bytes/value appear in response content or in a non-omitted response header; credential-echoing non-omitted headers are excluded rather than recorded. This is a plaintext exact-match check only; partial, encoded, or otherwise transformed credential echoes are not guaranteed to be detected.
 
 For the HTTP 200 response:
 
@@ -139,10 +139,15 @@ python3 -m pytest -q tests/test_capture_openrouter_preflight.py tests/test_indep
 
 Expected validator result for each validator command: `outcome` is `verified`
 and `problems` is empty. The focused pytest result at integration time was
-`145 passed`. Validation is closed-world byte pinning plus independent
+`150 passed`. Validation is closed-world byte pinning plus independent
 recomputation from vendored bytes; it is not network-truth validation.
 
 ## Digest pins
+
+### Immutable probe artifact pins
+
+These rows are exact current-byte requirements for the immutable vendored probe
+evidence:
 
 | artifact | sha256 | bytes |
 | --- | --- | ---: |
@@ -150,12 +155,24 @@ recomputation from vendored bytes; it is not network-truth validation.
 | `evidence/openrouter-preflight-capture/producer-shape-2026-12-12/metadata.json` | `e8001face087727304e5221b0bdc780e36f1ffb004ce7d534c0560434bb7be88` | 2756 |
 | `evidence/openrouter-preflight-capture/producer-shape-2026-12-12/request-body.json` | `ac81db4f02badd614df8edd70d93e176684163ede22b51ab15474887a91b5ce5` | 233 |
 | `evidence/openrouter-preflight-capture/producer-shape-2026-12-12/response-body.bin` | `3a61b9b1666cd4fbe4a30a4b8da373be7d0480a318363175ee73c9e57f852e6b` | 3760 |
+
+### Integration-time rolling artifact pins
+
+These rows record the exact rolling artifact bytes at this integration. They
+are historical context for this report, not a requirement that future rolling
+metrics, pinlists, scripts, or validators keep these bytes. Current rolling
+artifacts are validated by their own lanes; the edge-reduction validator also
+hard-pins the current preflight pinlist byte identity until the next reviewed
+pinlist update.
+
+| artifact | sha256 | bytes |
+| --- | --- | ---: |
 | `evidence/openrouter-preflight-capture/CONSUMER_PINLIST.sha256` | `c99276498cd042944cf9be2709463a54bc352d9beb27dc39acedb861da688ecc` | 1118 |
 | `metrics/independent-reverification-edge-reduction/v0.json` | `348777794d833c41aa1d72f3939b4404e78e01364385baf3182b39f1bad88ccc` | 38409 |
 | `metrics/consumer-trust-report/v1.json` | `965a9a9c6d8dd6585252010c065ee8dedcadde28d0a4b2902d1b54660db745e3` | 34686 |
 | `metrics/acceptance-vocabulary-audit/v0.json` | `46f36e5f046b3234adc53a8d1e9f93f34275c7040ae667e1b9b197c819b8564f` | 88952 |
 | `scripts/capture_openrouter_preflight.py` | `fa9e03246dd6d70f9112acf24c547a12f6d947993a9dbf4bd4c619c1d4edeb3d` | 6489 |
-| `scripts/validate_independent_reverification_edge_reduction.py` | `1ceae15e5e785fd53702ebb0bfd63cb2fdaa897f75e672839bb52844cf62bcb5` | 50933 |
+| `scripts/validate_independent_reverification_edge_reduction.py` | `b2fbc9084e14a601a61f46584ca349db91cea6f34111d1c5c50110b4d0599735` | 53087 |
 
 These pins bind the exact inputs and generated metrics used for this
 integration. They are operational evidence pins, never correctness, approval,

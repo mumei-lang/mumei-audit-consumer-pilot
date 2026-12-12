@@ -450,6 +450,58 @@ def test_missing_pinlist_detected(tmp_path):
     assert v.validate(work, artifact)['problems']
 
 
+def test_preflight_evidence_symlink_rejected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    path = work / 'evidence/openrouter-preflight-capture/producer-shape-2026-12-12/request-body.json'
+    outside = tmp_path / 'outside-request-body.json'
+    outside.write_bytes(path.read_bytes())
+    path.unlink()
+    path.symlink_to(outside)
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert any('symlink evidence entries' in problem for problem in result['problems'])
+
+
+def test_preflight_pinlist_symlink_rejected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    pinlist = work / 'evidence/openrouter-preflight-capture/CONSUMER_PINLIST.sha256'
+    outside = tmp_path / 'outside-pinlist.sha256'
+    outside.write_bytes(pinlist.read_bytes())
+    pinlist.unlink()
+    pinlist.symlink_to(outside)
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert any('pinlist is a symlink' in problem for problem in result['problems'])
+
+
+def test_preflight_pinlist_row_order_mutation_detected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    pinlist = work / 'evidence/openrouter-preflight-capture/CONSUMER_PINLIST.sha256'
+    lines = pinlist.read_text().splitlines()
+    pinlist.write_text('\n'.join(reversed(lines)) + '\n')
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert any('pinlist byte identity mismatch' in problem for problem in result['problems'])
+
+
+def test_preflight_pinlist_malformed_row_fails_closed(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    pinlist = work / 'evidence/openrouter-preflight-capture/CONSUMER_PINLIST.sha256'
+    pinlist.write_text('not-a-valid-pinlist-row\n')
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert any('malformed pinlist row' in problem for problem in result['problems'])
+
+
+def test_preflight_pinlist_whitespace_mutation_detected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    pinlist = work / 'evidence/openrouter-preflight-capture/CONSUMER_PINLIST.sha256'
+    pinlist.write_text(pinlist.read_text() + '\n')
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert any('pinlist byte identity mismatch' in problem for problem in result['problems'])
+
+
 def test_forward_capture_raw_artifact_mutation_detected(tmp_path):
     work, artifact = copy_evidence(tmp_path)
     path = work / 'evidence/openrouter-preflight-forward-capture/lane-c-round5-2026-12-10/response-body.bin'
@@ -551,24 +603,30 @@ def test_final_integration_addendum_boundary():
 
 def test_exact_producer_shape_doc_digest_pins():
     doc = (ROOT / 'docs/analysis/2026-12-12-openrouter-exact-producer-shape-probe.md').read_text()
-    exact_pins = {
+    immutable_pins = {
         'evidence/openrouter-preflight-capture/producer-capture-openrouter-preflight.py': ('876c3a9f5a956917bb49d0d07a2ab966c504e0f011d2b0f2d13fe51a6851eb03', 7715),
         'evidence/openrouter-preflight-capture/producer-shape-2026-12-12/metadata.json': ('e8001face087727304e5221b0bdc780e36f1ffb004ce7d534c0560434bb7be88', 2756),
         'evidence/openrouter-preflight-capture/producer-shape-2026-12-12/request-body.json': ('ac81db4f02badd614df8edd70d93e176684163ede22b51ab15474887a91b5ce5', 233),
         'evidence/openrouter-preflight-capture/producer-shape-2026-12-12/response-body.bin': ('3a61b9b1666cd4fbe4a30a4b8da373be7d0480a318363175ee73c9e57f852e6b', 3760),
+    }
+    rolling_pins = {
         'evidence/openrouter-preflight-capture/CONSUMER_PINLIST.sha256': ('c99276498cd042944cf9be2709463a54bc352d9beb27dc39acedb861da688ecc', 1118),
         'metrics/independent-reverification-edge-reduction/v0.json': ('348777794d833c41aa1d72f3939b4404e78e01364385baf3182b39f1bad88ccc', 38409),
         'metrics/consumer-trust-report/v1.json': ('965a9a9c6d8dd6585252010c065ee8dedcadde28d0a4b2902d1b54660db745e3', 34686),
         'metrics/acceptance-vocabulary-audit/v0.json': ('46f36e5f046b3234adc53a8d1e9f93f34275c7040ae667e1b9b197c819b8564f', 88952),
         'scripts/capture_openrouter_preflight.py': ('fa9e03246dd6d70f9112acf24c547a12f6d947993a9dbf4bd4c619c1d4edeb3d', 6489),
-        'scripts/validate_independent_reverification_edge_reduction.py': ('1ceae15e5e785fd53702ebb0bfd63cb2fdaa897f75e672839bb52844cf62bcb5', 50933),
+        'scripts/validate_independent_reverification_edge_reduction.py': ('b2fbc9084e14a601a61f46584ca349db91cea6f34111d1c5c50110b4d0599735', 53087),
     }
-    for rel, (digest, size) in exact_pins.items():
+    import hashlib
+    for rel, (digest, size) in immutable_pins.items():
         assert f'| `{rel}` | `{digest}` | {size} |' in doc
-        path = ROOT / rel
-        raw = path.read_bytes()
-        import hashlib
+        raw = (ROOT / rel).read_bytes()
         assert (hashlib.sha256(raw).hexdigest(), len(raw)) == (digest, size)
+    for rel, (digest, size) in rolling_pins.items():
+        assert f'| `{rel}` | `{digest}` | {size} |' in doc
+        assert (ROOT / rel).is_file()
+    assert 'historical context for this report, not a requirement that future rolling' in doc
+    assert 'hard-pins the current preflight pinlist byte identity' in doc
 
 
 def test_exact_producer_shape_doc_boundary():

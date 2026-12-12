@@ -72,6 +72,13 @@ PREFLIGHT_PINS = {
     'producer-shape-2026-12-12/request-body.json': ('ac81db4f02badd614df8edd70d93e176684163ede22b51ab15474887a91b5ce5', 233),
     'producer-shape-2026-12-12/response-body.bin': ('3a61b9b1666cd4fbe4a30a4b8da373be7d0480a318363175ee73c9e57f852e6b', 3760),
 }
+PINLIST_PINS = {
+    'exact-environment': ('2cdf5b468be431bc7b97a78c4e255d44fcf397e69f24d66f91e9c6720ab84e80', 521),
+    'prompt-round2-vacuity': ('a98acd907f9f9e89b49793c58fdb0099756526babd0f48c4cf735bb23e31704b', 1134),
+    'openrouter-preflight': ('c99276498cd042944cf9be2709463a54bc352d9beb27dc39acedb861da688ecc', 1118),
+    'domain-lint-baseline': ('168b0d060c87fff2ec93a0de538846e7266cf59d5204e4c93f2cc384071466e9', 445),
+}
+
 PREFLIGHT_METADATA_KEYS = {
     'schema', 'captured_at', 'endpoint', 'method', 'model', 'temperature', 'key_env', 'key_present',
     'request_body_sha256', 'request_body_bytes', 'http_status', 'http_reason', 'response_headers',
@@ -195,22 +202,59 @@ def exact(a, b):
     return a == b
 
 
+def empty_pinset(expected):
+    return {
+        rel: {'sha256': None, 'bytes': None, 'pin_match': False, 'pinlist_match': False}
+        for rel in expected
+    }
+
+
 def check_pinset(root, expected, label, problems):
     root = Path(root)
+    if root.is_symlink():
+        problems.append(label + ': evidence root is a symlink')
+        return empty_pinset(expected)
     pinlist = root / 'CONSUMER_PINLIST.sha256'
+    if pinlist.is_symlink():
+        problems.append(label + ': pinlist is a symlink')
+        return empty_pinset(expected)
     if not pinlist.is_file():
         problems.append(label + ': pinlist absent')
-        return {}
+        return empty_pinset(expected)
+    pinlist_raw = pinlist.read_bytes()
+    pinlist_pin = PINLIST_PINS.get(label)
+    if pinlist_pin is not None and (sha_bytes(pinlist_raw), len(pinlist_raw)) != pinlist_pin:
+        problems.append(label + ': pinlist byte identity mismatch')
+    try:
+        pinlist_text = pinlist_raw.decode('utf-8')
+    except UnicodeDecodeError:
+        problems.append(label + ': pinlist is not utf-8')
+        return empty_pinset(expected)
     pins = {}
-    for line in pinlist.read_text().splitlines():
-        digest, size, rel = line.split(maxsplit=2)
+    for line_number, line in enumerate(pinlist_text.splitlines(), 1):
+        parts = line.split(maxsplit=2)
+        if len(parts) != 3:
+            problems.append(label + ': malformed pinlist row ' + str(line_number))
+            continue
+        digest, size_text, rel = parts
+        try:
+            size = int(size_text)
+        except ValueError:
+            problems.append(label + ': malformed pinlist size row ' + str(line_number))
+            continue
+        if len(digest) != 64 or any(ch not in '0123456789abcdef' for ch in digest) or size < 0:
+            problems.append(label + ': malformed pinlist row ' + str(line_number))
+            continue
         if rel in pins:
             problems.append(label + ': duplicate pinlist entry ' + rel)
-        pins[rel] = (digest, int(size))
+        pins[rel] = (digest, size)
+    symlinks = [str(p.relative_to(root)) for p in root.rglob('*') if p.is_symlink()]
+    if symlinks:
+        problems.append(label + ': symlink evidence entries ' + ','.join(sorted(symlinks)))
     actual = {
         str(p.relative_to(root))
         for p in root.rglob('*')
-        if p.is_file() and str(p.relative_to(root)) != 'CONSUMER_PINLIST.sha256'
+        if p.is_file() and not p.is_symlink() and str(p.relative_to(root)) != 'CONSUMER_PINLIST.sha256'
     }
     if set(pins) != actual:
         problems.append(label + ': pinlist file set mismatch')
@@ -219,7 +263,10 @@ def check_pinset(root, expected, label, problems):
     out = {}
     for rel, want in expected.items():
         path = root / rel
-        got = (sha_file(path), len(path.read_bytes())) if path.is_file() else (None, None)
+        if path.is_symlink():
+            got = (None, None)
+        else:
+            got = (sha_file(path), len(path.read_bytes())) if path.is_file() else (None, None)
         out[rel] = {'sha256': got[0], 'bytes': got[1], 'pin_match': got == want, 'pinlist_match': pins.get(rel) == got}
         if got != want or pins.get(rel) != got:
             problems.append(label + ': pin mismatch ' + rel)
