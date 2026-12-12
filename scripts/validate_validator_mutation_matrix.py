@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 import argparse,json,re,sys
 from pathlib import Path
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.validator-mutation-matrix/v0';KEYS={'schema','entries','summary','boundary'};E={'stage','validator_surface','mutation_test_file','mutation_test_count','coverage_state','notes'};SUM={'stages_total','covered','not_applicable','uncovered','matrix_state'}
 def validate(repo,p):
  pr=[]
@@ -18,10 +24,16 @@ def validate(repo,p):
    if state!='not_applicable_no_stage4_validator' or x['validator_surface'] is not None or x['mutation_test_file'] is not None or x['mutation_test_count']!=0:pr.append('stage4 must remain structural not_applicable')
    continue
   if state!='covered':pr.append(f'{x["stage"]}: expected covered')
+  closed={}
   for f in ('validator_surface','mutation_test_file'):
    rel=x[f]
-   if not isinstance(rel,str) or Path(rel).is_absolute() or '..' in Path(rel).parts or not (repo/rel).is_file():pr.append(f'{x["stage"]}: missing/unsafe {f}')
-  test=(repo/x['mutation_test_file']).read_text() if (repo/x['mutation_test_file']).is_file() else ''
+   rp=ec.pin_read_problems(repo,rel) if isinstance(rel,str) else [f'{f} is not a string path']
+   if rp:pr.extend(f'{x["stage"]}: {m}' for m in rp);closed[f]=False
+   else:closed[f]=True
+  for f in ('validator_surface','mutation_test_file'):
+   rel=x[f]
+   if closed.get(f) and (not isinstance(rel,str) or Path(rel).is_absolute() or '..' in Path(rel).parts or not (repo/rel).is_file()):pr.append(f'{x["stage"]}: missing/unsafe {f}')
+  test=(repo/x['mutation_test_file']).read_text() if closed.get('mutation_test_file') and isinstance(x['mutation_test_file'],str) and (repo/x['mutation_test_file']).is_file() else ''
   pats={
    'stage0':r'stage0.*fail|bundle_intermediate_loss|sidecar_manifest_shape|file_pin_positive_and_negative',
    'stage1':r'classification_mutation|aggregation_rows_mutation|baseline_label_mutation',

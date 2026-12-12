@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 import argparse,hashlib,json
 from pathlib import Path
+try:
+ import evidence_containment as ecm
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ecm
 S='mumei-audit-consumer-pilot.evidence-join-longitudinal-matrix/v0';ROOT={'schema','rows','boundary'};R={'join_id','path','sha256','byte_count','established_edges','unresolved','blocking_unresolved','edge_count'}
 def strict(p):
  def h(xs):
@@ -21,8 +27,10 @@ def validate(repo,p):
  total={'established_edges':0,'unresolved':0,'blocking_unresolved':0}
  for i,r in enumerate(rows):
   if not isinstance(r,dict) or set(r)!=R:pr.append(f'row {i} exact keys violation');continue
-  path=r.get('path');safe=isinstance(path,str) and path and not Path(path).is_absolute() and '..' not in Path(path).parts
-  if not safe or not (repo/path).is_file():pr.append(f'row {i} missing or unsafe');continue
+  path=r.get('path')
+  rp=ecm.pin_read_problems(repo,path) if isinstance(path,str) else ['pin path is not a string']
+  if rp:pr.extend(f'row {i}: {m}' for m in rp);continue
+  if not (repo/path).is_file():pr.append(f'row {i} missing or unsafe');continue
   b=(repo/path).read_bytes()
   if hashlib.sha256(b).hexdigest()!=r.get('sha256') or len(b)!=r.get('byte_count'):pr.append(f'row {i} digest drift')
   try:j=strict(repo/path)

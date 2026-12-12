@@ -2,6 +2,12 @@
 """Fail-closed validation for fresh-adopter golden-path migration artifacts."""
 import argparse,json
 from pathlib import Path
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 SCHEMA='mumei-audit-consumer-pilot.fresh-adopter-path/v0'
 TOP={'schema','path_id','golden_path','clean_fixture','path_mode','required_step_order','prohibited_deviations','clean_requirements','source_compatibility_expectation','boundary'}
 ORDER=['pre_register','capture_start','read_noise_gate_inputs','execute_noise_gate','capture_periodic_lane','capture_suppression_governance','record_friction','record_reviewer_time','validate_closeout']
@@ -19,7 +25,14 @@ def validate(repo,path):
  if d.get('required_step_order')!=ORDER:pr.append('required_step_order mismatch')
  if set(d.get('prohibited_deviations',[]))!=DEVS:pr.append('prohibited deviation closed set mismatch')
  if set(d.get('clean_requirements',{}))!=REQ or not all(d.get('clean_requirements',{}).values()):pr.append('clean requirements must be exact true set')
- gp=load(repo/d.get('golden_path',''),pr); cf=load(repo/d.get('clean_fixture',''),pr)
+ # pre-read closure on both repo-relative document references: symlinked or
+ # non-regular carriers are never opened
+ def load_closed(key):
+  rel=d.get(key,'')
+  rp=ec.pin_read_problems(repo,rel) if isinstance(rel,str) else [f'{key} path is not a string']
+  if rp:pr.extend(rp);return None
+  return load(repo/rel,pr)
+ gp=load_closed('golden_path');cf=load_closed('clean_fixture')
  if isinstance(gp,dict):
   if gp.get('step_order')!=d.get('required_step_order'):pr.append('golden path step order integration mismatch')
   records={r for s in gp.get('steps',[]) for r in s.get('expected_records',[]) if r.startswith('raw/')}

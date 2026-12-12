@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 import argparse,hashlib,json,re
 from pathlib import Path
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.round6-byte-copy-backfill/v0';OUT='mumei-audit-consumer-pilot.round6-byte-copy-backfill-validation/v0'
+ROUND6_TREE='evidence/iteration2-real-bundles/round6'
 ROOT_KEYS={'schema','policy','rows','aggregate','boundary'};ROW_KEYS={'row_id','cohort','candidate','prompt','byte_copy'};PIN_KEYS={'path','sha256','byte_count'};AGG_KEYS={'measured_rows','byte_copy_count','rate'}
 def strict(path):
  def pairs(xs):
@@ -15,6 +22,8 @@ def sha(p):
  b=p.read_bytes();return hashlib.sha256(b).hexdigest(),len(b)
 def pin(root,x,label,pr):
  if not isinstance(x,dict) or set(x)!=PIN_KEYS:pr.append(f'{label}: exact pin keys violation');return None
+ rp=ec.pin_read_problems(root,x['path'])
+ if rp:pr.extend(f'{label}: {m}' for m in rp);return None
  p=root/x['path']
  if not p.is_file():pr.append(f'{label}: pinned file missing');return None
  h,n=sha(p)
@@ -39,6 +48,12 @@ def generation_chain(repo):
 
 def validate(repo,p):
  pr=[]
+ # whole-tree hard-stop pregate on the closed round6 measurement bundle:
+ # contamination means zero bytes beneath the tree are ever read — the
+ # fixed report/generation reads and every dynamic candidate/prompt pin
+ # read all resolve inside this tree, so validation hard-stops here first.
+ if ec.bundle_entry_gate(repo/ROUND6_TREE,'round6 evidence tree',pr):
+  return out(pr)
  try:d=strict(p)
  except Exception:pr.append('strict json unreadable');return out(pr)
  if set(d)!=ROOT_KEYS:pr.append('exact root keys violation')

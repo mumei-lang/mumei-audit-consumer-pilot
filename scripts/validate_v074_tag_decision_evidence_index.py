@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 import argparse,hashlib,json
 from pathlib import Path
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.v074-tag-decision-evidence-index/v0';ROOT={'schema','source_inventory','entries','boundary'};E={'element','verification_status','verification_layer','inventory_state','reason','digest_pins'};P={'path','sha256','byte_count'}
 def strict(p):
  def h(xs):
@@ -17,7 +23,9 @@ def validate(repo,p):
  if set(d)!=ROOT:pr.append('exact root keys violation')
  if d.get('schema')!=S:pr.append('schema mismatch')
  sp=d.get('source_inventory')
- if sp!='metrics/v074-release-readiness-inventory/v0.json' or not (repo/sp).is_file():pr.append('source inventory missing');src={'entries':[]}
+ srp=ec.pin_read_problems(repo,sp) if isinstance(sp,str) else []
+ if srp:pr.extend(srp);src={'entries':[]}
+ elif sp!='metrics/v074-release-readiness-inventory/v0.json' or not (repo/sp).is_file():pr.append('source inventory missing');src={'entries':[]}
  else:src=strict(repo/sp)
  sm={e.get('element'):e for e in src.get('entries',[])}
  entries=d.get('entries')
@@ -36,8 +44,9 @@ def validate(repo,p):
   if not isinstance(pins,list) or [x.get('path') for x in pins if isinstance(x,dict)]!=refs:pr.append(f'entry {i} pin reference mismatch');continue
   for j,q in enumerate(pins):
    if not isinstance(q,dict) or set(q)!=P:pr.append(f'entry {i} pin {j} exact keys violation');continue
-   path=q.get('path');safe=isinstance(path,str) and path and not Path(path).is_absolute() and '..' not in Path(path).parts
-   if not safe:pr.append(f'entry {i} pin {j} unsafe');continue
+   path=q.get('path')
+   rp=ec.pin_read_problems(repo,path) if isinstance(path,str) else ['pin path is not a string']
+   if rp:pr.extend(f'entry {i} pin {j}: {m}' for m in rp);continue
    if not (repo/path).is_file():
     if q.get('sha256') is not None or q.get('byte_count') is not None:pr.append(f'entry {i} pin {j} missing artifact must stay unpinned')
    else:

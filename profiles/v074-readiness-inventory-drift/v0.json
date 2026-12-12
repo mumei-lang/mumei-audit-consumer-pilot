@@ -13,9 +13,9 @@
       "sha256": "c6e96d007f327a8b84581b83a14ce93306d3a5f8ab1548ac467049e82dcd705e"
     },
     {
-      "byte_count": 3683,
+      "byte_count": 4098,
       "path": "scripts/validate_schema_registry_crosscheck_tracking.py",
-      "sha256": "db488f1a8dc717c59fbbbd2d4a4cf85f450264b04641ffd1938396e0c5f1b96e"
+      "sha256": "8957b8a5752adee681b9e8811ec2a3924cdebaba158a7b3d58ac5dec0063be77"
     },
     {
       "byte_count": 1028,
