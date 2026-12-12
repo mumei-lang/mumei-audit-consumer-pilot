@@ -204,3 +204,25 @@ These addendum triples record the exact current validator bytes at the R5a
 migration; like the rolling rows they supersede, they are operational
 evidence pins, never correctness, approval, production-acceptance, or
 universal provider-behavior claims.
+
+### R5b containment migration transparent supersession addendum (2026-12-12)
+
+The rolling rows and the R5a addendum rows above are historical context by
+this document's own designation and remain byte-immutable. After this
+integration, `validate_independent_reverification_edge_reduction.py` was
+migrated onto the canonical zero-byte hard-stop containment composition
+(`bundle_entry_gate` over all seven vendored evidence trees before any
+evidence byte read in `compute()`) — a read-boundary containment change
+only: verdict/status/detail semantics on clean vendored evidence are
+byte-identical, and no evidence byte, raw capture, or historical row
+anywhere was rewritten. The superseded rolling script row and its exact
+post-migration byte identity is:
+
+| artifact | sha256 | bytes |
+| --- | --- | ---: |
+| `scripts/validate_independent_reverification_edge_reduction.py` | `30502f425286a984ac0638f9415f08c83d8d282704e4fff8f02511dea006ddac` | 54452 |
+
+This addendum triple records the exact current validator bytes at the R5b
+migration; like the rolling rows it supersedes, it is an operational
+evidence pin, never correctness, approval, production-acceptance, or
+universal provider-behavior claims.

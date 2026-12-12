@@ -459,7 +459,7 @@ def test_preflight_evidence_symlink_rejected(tmp_path):
     path.symlink_to(outside)
     result = v.validate(work, artifact)
     assert result['outcome'] == 'not_established'
-    assert any('evidence symlink containment violation' in problem for problem in result['problems'])
+    assert result['problems'] == ['vendored evidence unreadable: ValueError'], 'contamination is a zero-byte hard-stop, never read-and-judge'
 
 
 def test_preflight_evidence_root_symlink_rejected(tmp_path):
@@ -471,7 +471,7 @@ def test_preflight_evidence_root_symlink_rejected(tmp_path):
     root.symlink_to(outside, target_is_directory=True)
     result = v.validate(work, artifact)
     assert result['outcome'] == 'not_established'
-    assert any('evidence root is a symlink' in problem for problem in result['problems'])
+    assert result['problems'] == ['vendored evidence unreadable: ValueError'], 'contamination is a zero-byte hard-stop, never read-and-judge'
 
 
 def test_preflight_pinlist_symlink_rejected(tmp_path):
@@ -483,7 +483,7 @@ def test_preflight_pinlist_symlink_rejected(tmp_path):
     pinlist.symlink_to(outside)
     result = v.validate(work, artifact)
     assert result['outcome'] == 'not_established'
-    assert any('pinlist is a symlink' in problem for problem in result['problems'])
+    assert result['problems'] == ['vendored evidence unreadable: ValueError'], 'contamination is a zero-byte hard-stop, never read-and-judge'
 
 
 def test_preflight_pinlist_row_order_mutation_detected(tmp_path):
@@ -523,7 +523,7 @@ def test_parent_evidence_symlink_rejected(tmp_path):
     evidence.symlink_to(outside, target_is_directory=True)
     result = v.validate(work, artifact)
     assert result['outcome'] == 'not_established'
-    assert any('path component' in problem for problem in result['problems'])
+    assert result['problems'] == ['vendored evidence unreadable: ValueError'], 'contamination is a zero-byte hard-stop, never read-and-judge'
 
 
 def test_forward_capture_evidence_symlink_rejected_by_edge(tmp_path):
@@ -535,7 +535,7 @@ def test_forward_capture_evidence_symlink_rejected_by_edge(tmp_path):
     path.symlink_to(outside)
     result = v.validate(work, artifact)
     assert result['outcome'] == 'not_established'
-    assert any('openrouter-preflight-forward-capture' in problem and 'symlink containment' in problem for problem in result['problems'])
+    assert result['problems'] == ['vendored evidence unreadable: ValueError'], 'contamination is a zero-byte hard-stop, never read-and-judge'
 
 
 def test_forward_capture_pinlist_symlink_rejected_by_edge(tmp_path):
@@ -547,7 +547,7 @@ def test_forward_capture_pinlist_symlink_rejected_by_edge(tmp_path):
     pinlist.symlink_to(outside)
     result = v.validate(work, artifact)
     assert result['outcome'] == 'not_established'
-    assert any('openrouter-preflight-forward-capture' in problem and 'symlink containment' in problem for problem in result['problems'])
+    assert result['problems'] == ['vendored evidence unreadable: ValueError'], 'contamination is a zero-byte hard-stop, never read-and-judge'
 
 
 def test_schema_v2_evidence_symlink_rejected_by_edge(tmp_path):
@@ -559,7 +559,7 @@ def test_schema_v2_evidence_symlink_rejected_by_edge(tmp_path):
     path.symlink_to(outside)
     result = v.validate(work, artifact)
     assert result['outcome'] == 'not_established'
-    assert any('schema-v2-provenance-live' in problem and 'symlink containment' in problem for problem in result['problems'])
+    assert result['problems'] == ['vendored evidence unreadable: ValueError'], 'contamination is a zero-byte hard-stop, never read-and-judge'
 
 
 def test_llm_capture_evidence_symlink_rejected_by_edge(tmp_path):
@@ -571,7 +571,7 @@ def test_llm_capture_evidence_symlink_rejected_by_edge(tmp_path):
     path.symlink_to(outside)
     result = v.validate(work, artifact)
     assert result['outcome'] == 'not_established'
-    assert any('llm-provenance-capture' in problem and 'symlink containment' in problem for problem in result['problems'])
+    assert result['problems'] == ['vendored evidence unreadable: ValueError'], 'contamination is a zero-byte hard-stop, never read-and-judge'
 
 
 def test_forward_capture_raw_artifact_mutation_detected(tmp_path):

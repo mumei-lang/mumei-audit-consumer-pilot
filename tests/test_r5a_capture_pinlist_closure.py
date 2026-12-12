@@ -299,7 +299,8 @@ def test_shape_probe_doc_addendum_triples():
     for rel, (digest, size) in historical.items():
         assert f'| `{rel}` | `{digest}` | {size} |' in doc, 'historical rolling rows are byte-immutable'
     assert 'R5a containment migration transparent supersession addendum' in doc
-    addendum = doc.split('R5a containment migration transparent supersession addendum', 1)[1]
+    addendum_section = doc.split('R5a containment migration transparent supersession addendum', 1)[1]
+    addendum = addendum_section.split('\n### ', 1)[0]  # scope parse to the R5a section only
     triples = {}
     import re
     for match in re.finditer(r'\| `(scripts/[^`]+)` \| `([0-9a-f]{64})` \| (\d+) \|', addendum):

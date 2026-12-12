@@ -403,6 +403,7 @@ jobs:
           tests/test_prompt_strengthening_recheck.py
           tests/test_prompt_round2_recheck.py
           tests/test_independent_reverification_edge_reduction.py
+          tests/test_r5b_edge_reduction_closure.py
           tests/test_capture_openrouter_preflight.py
           tests/test_openrouter_preflight_forward_capture.py
           tests/test_llm_provenance_capture_static.py
