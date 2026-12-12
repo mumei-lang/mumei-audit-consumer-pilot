@@ -139,8 +139,9 @@ python3 -m pytest -q tests/test_capture_openrouter_preflight.py tests/test_indep
 
 Expected validator result for each validator command: `outcome` is `verified`
 and `problems` is empty. The focused pytest result at integration time was
-`150 passed`. Validation is closed-world byte pinning plus independent
-recomputation from vendored bytes; it is not network-truth validation.
+`160 passed`. Validation is closed-world byte pinning plus independent
+recomputation from vendored bytes; symlinked evidence path components or entries
+are rejected before hashing, and validation is not network-truth validation.
 
 ## Digest pins
 
@@ -162,8 +163,8 @@ These rows record the exact rolling artifact bytes at this integration. They
 are historical context for this report, not a requirement that future rolling
 metrics, pinlists, scripts, or validators keep these bytes. Current rolling
 artifacts are validated by their own lanes; the edge-reduction validator also
-hard-pins the current preflight pinlist byte identity until the next reviewed
-pinlist update.
+hard-pins the current byte identity of its direct evidence pinlists and the
+integrated downstream evidence pinlists until the next reviewed pinlist update.
 
 | artifact | sha256 | bytes |
 | --- | --- | ---: |
@@ -172,7 +173,11 @@ pinlist update.
 | `metrics/consumer-trust-report/v1.json` | `965a9a9c6d8dd6585252010c065ee8dedcadde28d0a4b2902d1b54660db745e3` | 34686 |
 | `metrics/acceptance-vocabulary-audit/v0.json` | `46f36e5f046b3234adc53a8d1e9f93f34275c7040ae667e1b9b197c819b8564f` | 88952 |
 | `scripts/capture_openrouter_preflight.py` | `fa9e03246dd6d70f9112acf24c547a12f6d947993a9dbf4bd4c619c1d4edeb3d` | 6489 |
-| `scripts/validate_independent_reverification_edge_reduction.py` | `b2fbc9084e14a601a61f46584ca349db91cea6f34111d1c5c50110b4d0599735` | 53087 |
+| `scripts/validate_independent_reverification_edge_reduction.py` | `e6f65f4ea6c062e842b5e8c55ccbc3ca364256a60314bfc4d9a23e65f69b00f4` | 53864 |
+| `scripts/evidence_containment.py` | `d6036048918650506baf7a4df5088b2c0816921c0fabab37e3309c9a9f4b40cd` | 2248 |
+| `scripts/validate_openrouter_preflight_forward_capture.py` | `f578769612779b7e544b6a130f1402d5977cd680ff47c75f8f6d35944dab8209` | 18332 |
+| `scripts/validate_lane_c_schema_v2_provenance_live.py` | `e5ff7e23a886647e3a5ee94bcfc7291bc67ed5e9538a5b7e440c9d93cff6a289` | 34309 |
+| `scripts/validate_llm_provenance_capture_static.py` | `88fc32a0bc93d56a408ca790a70cc89dbdabe8b1e0d8e5b0c4410d8f4066ca7d` | 17293 |
 
 These pins bind the exact inputs and generated metrics used for this
 integration. They are operational evidence pins, never correctness, approval,

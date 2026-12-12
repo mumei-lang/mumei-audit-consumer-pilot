@@ -228,6 +228,7 @@ on:
       - docs/analysis/2026-12-06-prompt-round2-consumer-recheck.md
       - scripts/capture_openrouter_preflight.py
       - scripts/recompute_domain_lint_baseline.py
+      - scripts/evidence_containment.py
       - scripts/replay_iteration2_exact_environment.py
       - scripts/validate_independent_reverification_edge_reduction.py
       - scripts/validate_openrouter_preflight_forward_capture.py

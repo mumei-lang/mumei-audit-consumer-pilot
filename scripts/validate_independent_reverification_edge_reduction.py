@@ -17,11 +17,16 @@ try:
     from scripts import (
         validate_openrouter_preflight_forward_capture as forward_preflight,
     )
+    from scripts.evidence_containment import (
+        empty_pin_rows,
+        reject_symlink_contamination,
+    )
 except ModuleNotFoundError:
     import recompute_domain_lint_baseline as baseline
     import validate_lane_c_schema_v2_provenance_live as schema_v2_live
     import validate_llm_provenance_capture_static as capture_static
     import validate_openrouter_preflight_forward_capture as forward_preflight
+    from evidence_containment import empty_pin_rows, reject_symlink_contamination
 
 S = 'mumei-audit-consumer-pilot.independent-reverification-edge-reduction/v0'
 VS = 'mumei-audit-consumer-pilot.independent-reverification-edge-reduction-validation/v0'
@@ -218,12 +223,16 @@ def check_pinset(root, expected, label, problems):
     if pinlist.is_symlink():
         problems.append(label + ': pinlist is a symlink')
         return empty_pinset(expected)
+    if reject_symlink_contamination(root, label, problems):
+        return empty_pin_rows(expected)
     if not pinlist.is_file():
         problems.append(label + ': pinlist absent')
         return empty_pinset(expected)
     pinlist_raw = pinlist.read_bytes()
     pinlist_pin = PINLIST_PINS.get(label)
-    if pinlist_pin is not None and (sha_bytes(pinlist_raw), len(pinlist_raw)) != pinlist_pin:
+    if pinlist_pin is None:
+        problems.append(label + ': pinlist byte pin not registered')
+    elif (sha_bytes(pinlist_raw), len(pinlist_raw)) != pinlist_pin:
         problems.append(label + ': pinlist byte identity mismatch')
     try:
         pinlist_text = pinlist_raw.decode('utf-8')
@@ -286,6 +295,12 @@ def vacuity_counts(artifact):
 def compute(repo):
     repo = Path(repo)
     problems = []
+    for downstream_root, downstream_label in [
+        ('evidence/openrouter-preflight-forward-capture', 'openrouter-preflight-forward-capture'),
+        ('evidence/mumei-agent-llm-provenance-capture', 'llm-provenance-capture'),
+        ('evidence/lane-c-schema-v2-provenance-live', 'schema-v2-provenance-live'),
+    ]:
+        reject_symlink_contamination(repo / downstream_root, downstream_label, problems)
 
     exact_root = repo / 'evidence/iteration2-exact-environment-replay'
     exact_pins = check_pinset(exact_root, EXACT_PINS, 'exact-environment', problems)

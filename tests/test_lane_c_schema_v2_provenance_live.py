@@ -207,6 +207,54 @@ def copy_evidence(tmp):
     return work, artifact
 
 
+def test_evidence_file_symlink_rejected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    path = work / 'evidence/lane-c-schema-v2-provenance-live/raw/preflight/response-body.bin'
+    outside = tmp_path / 'outside-response.bin'
+    outside.write_bytes(path.read_bytes())
+    path.unlink()
+    path.symlink_to(outside)
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert any('symlink containment' in problem for problem in result['problems'])
+
+
+def test_evidence_root_symlink_rejected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    root = work / 'evidence/lane-c-schema-v2-provenance-live'
+    outside = tmp_path / 'outside-evidence-root'
+    shutil.copytree(root, outside)
+    shutil.rmtree(root)
+    root.symlink_to(outside, target_is_directory=True)
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert any('evidence root is a symlink' in problem for problem in result['problems'])
+
+
+def test_pinlist_symlink_rejected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    pinlist = work / 'evidence/lane-c-schema-v2-provenance-live/CONSUMER_PINLIST.sha256'
+    outside = tmp_path / 'outside-pinlist.sha256'
+    outside.write_bytes(pinlist.read_bytes())
+    pinlist.unlink()
+    pinlist.symlink_to(outside)
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert any('pinlist is a symlink' in problem for problem in result['problems'])
+
+
+def test_parent_evidence_symlink_rejected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    evidence = work / 'evidence'
+    outside = tmp_path / 'evidence-outside'
+    shutil.copytree(evidence, outside)
+    shutil.rmtree(evidence)
+    evidence.symlink_to(outside, target_is_directory=True)
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert any('path component' in problem for problem in result['problems'])
+
+
 def test_raw_sidecar_mutation_detected(tmp_path):
     work, artifact = copy_evidence(tmp_path)
     path = work / 'evidence/lane-c-schema-v2-provenance-live/raw/artifacts/specimens/python/py-05-intutils/llm-provenance.jsonl'
@@ -268,7 +316,6 @@ def test_analysis_doc_digest_pins():
     exact_pins = {
         'metrics/lane-c-schema-v2-provenance-live/v0.json': ('eceff2a49a0e5573ce1bcd2d0aa1ba6e7c293c0e04ba252013a9f83658b3a629', 14472),
         'evidence/lane-c-schema-v2-provenance-live/CONSUMER_PINLIST.sha256': ('4cd32b2149b102e5d4538988f90cb3550cbf5f4350ad1b6dd3e3d5bcbe2d3527', 1802),
-        'scripts/validate_lane_c_schema_v2_provenance_live.py': ('a0ed51d04c6c6fed37245258b68aa72da768371e658d0b1659d6083b6af28cd9', 33622),
     }
     # Rolling shared scan/registry/edge-trust artifacts are validated in their own lanes;
     # these report pins are historical context rather than current-byte requirements.
@@ -279,6 +326,7 @@ def test_analysis_doc_digest_pins():
         '| `metrics/independent-reverification-edge-reduction/v0.json` | `dc3d3fd82cc5a8f725c0959780d4f7c5a43ae57a8fb7dcbbce6afb2c191d9dd9` | 32557 |',
         '| `metrics/consumer-trust-report/v1.json` | `9d73b8b0f715eabacb1873b1393bc3b7adc2e65c054bc25dc0b6708b040947ce` | 34686 |',
         '| `scripts/validate_independent_reverification_edge_reduction.py` | `a902fd32b5f3da23c086684c21add251bed92e30e2f63ad79467f9bc2683f5e8` | 39062 |',
+        '| `scripts/validate_lane_c_schema_v2_provenance_live.py` | `a0ed51d04c6c6fed37245258b68aa72da768371e658d0b1659d6083b6af28cd9` | 33622 |',
     ]
     for historical_pin in historical_shared_pins:
         assert historical_pin in doc

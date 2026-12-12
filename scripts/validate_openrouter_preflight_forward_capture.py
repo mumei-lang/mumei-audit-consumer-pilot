@@ -5,6 +5,14 @@ import hashlib
 import json
 from pathlib import Path
 
+try:
+    from scripts.evidence_containment import (
+        empty_pin_rows,
+        reject_symlink_contamination,
+    )
+except ModuleNotFoundError:  # direct script execution
+    from evidence_containment import empty_pin_rows, reject_symlink_contamination
+
 S = 'mumei-audit-consumer-pilot.openrouter-preflight-forward-capture/v0'
 VS = 'mumei-audit-consumer-pilot.openrouter-preflight-forward-capture-validation/v0'
 SOURCE_S = 'mumei-audit-consumer-pilot.openrouter-preflight-forward-capture-source/v0'
@@ -102,7 +110,16 @@ def exact(a, b):
 
 
 def check_pinset(root, problems):
+    root = Path(root)
     pinlist = root / 'CONSUMER_PINLIST.sha256'
+    if root.is_symlink():
+        problems.append('evidence root is a symlink')
+        return empty_pin_rows(PINS, False)
+    if pinlist.is_symlink():
+        problems.append('pinlist is a symlink')
+        return empty_pin_rows(PINS, False)
+    if reject_symlink_contamination(root, 'forward-capture', problems):
+        return empty_pin_rows(PINS, False)
     if not pinlist.is_file():
         problems.append('pinlist absent')
         return {}
@@ -126,7 +143,7 @@ def check_pinset(root, problems):
     out = {}
     for rel, want in PINS.items():
         path = root / rel
-        got = (sha_file(path), len(path.read_bytes())) if path.is_file() else (None, None)
+        got = (sha_file(path), len(path.read_bytes())) if path.is_file() and not path.is_symlink() else (None, None)
         out[rel] = {'sha256': got[0], 'bytes': got[1], 'pin_match': got == want, 'pinlist_match': pins.get(rel) == got}
         if got != want or pins.get(rel) != got:
             problems.append('pin mismatch ' + rel)

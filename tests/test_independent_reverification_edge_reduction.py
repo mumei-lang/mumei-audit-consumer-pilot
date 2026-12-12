@@ -459,7 +459,19 @@ def test_preflight_evidence_symlink_rejected(tmp_path):
     path.symlink_to(outside)
     result = v.validate(work, artifact)
     assert result['outcome'] == 'not_established'
-    assert any('symlink evidence entries' in problem for problem in result['problems'])
+    assert any('evidence symlink containment violation' in problem for problem in result['problems'])
+
+
+def test_preflight_evidence_root_symlink_rejected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    root = work / 'evidence/openrouter-preflight-capture'
+    outside = tmp_path / 'outside-preflight-root'
+    shutil.copytree(root, outside)
+    shutil.rmtree(root)
+    root.symlink_to(outside, target_is_directory=True)
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert any('evidence root is a symlink' in problem for problem in result['problems'])
 
 
 def test_preflight_pinlist_symlink_rejected(tmp_path):
@@ -500,6 +512,66 @@ def test_preflight_pinlist_whitespace_mutation_detected(tmp_path):
     result = v.validate(work, artifact)
     assert result['outcome'] == 'not_established'
     assert any('pinlist byte identity mismatch' in problem for problem in result['problems'])
+
+
+def test_parent_evidence_symlink_rejected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    evidence = work / 'evidence'
+    outside = tmp_path / 'evidence-outside'
+    shutil.copytree(evidence, outside)
+    shutil.rmtree(evidence)
+    evidence.symlink_to(outside, target_is_directory=True)
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert any('path component' in problem for problem in result['problems'])
+
+
+def test_forward_capture_evidence_symlink_rejected_by_edge(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    path = work / 'evidence/openrouter-preflight-forward-capture/lane-c-round5-2026-12-10/metadata.json'
+    outside = tmp_path / 'outside-forward-metadata.json'
+    outside.write_bytes(path.read_bytes())
+    path.unlink()
+    path.symlink_to(outside)
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert any('openrouter-preflight-forward-capture' in problem and 'symlink containment' in problem for problem in result['problems'])
+
+
+def test_forward_capture_pinlist_symlink_rejected_by_edge(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    pinlist = work / 'evidence/openrouter-preflight-forward-capture/CONSUMER_PINLIST.sha256'
+    outside = tmp_path / 'outside-forward-pinlist.sha256'
+    outside.write_bytes(pinlist.read_bytes())
+    pinlist.unlink()
+    pinlist.symlink_to(outside)
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert any('openrouter-preflight-forward-capture' in problem and 'symlink containment' in problem for problem in result['problems'])
+
+
+def test_schema_v2_evidence_symlink_rejected_by_edge(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    path = work / 'evidence/lane-c-schema-v2-provenance-live/raw/preflight/response-body.bin'
+    outside = tmp_path / 'outside-schema-response.bin'
+    outside.write_bytes(path.read_bytes())
+    path.unlink()
+    path.symlink_to(outside)
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert any('schema-v2-provenance-live' in problem and 'symlink containment' in problem for problem in result['problems'])
+
+
+def test_llm_capture_evidence_symlink_rejected_by_edge(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    path = work / 'evidence/mumei-agent-llm-provenance-capture/agent/config.py'
+    outside = tmp_path / 'outside-config.py'
+    outside.write_bytes(path.read_bytes())
+    path.unlink()
+    path.symlink_to(outside)
+    result = v.validate(work, artifact)
+    assert result['outcome'] == 'not_established'
+    assert any('llm-provenance-capture' in problem and 'symlink containment' in problem for problem in result['problems'])
 
 
 def test_forward_capture_raw_artifact_mutation_detected(tmp_path):
@@ -615,7 +687,11 @@ def test_exact_producer_shape_doc_digest_pins():
         'metrics/consumer-trust-report/v1.json': ('965a9a9c6d8dd6585252010c065ee8dedcadde28d0a4b2902d1b54660db745e3', 34686),
         'metrics/acceptance-vocabulary-audit/v0.json': ('46f36e5f046b3234adc53a8d1e9f93f34275c7040ae667e1b9b197c819b8564f', 88952),
         'scripts/capture_openrouter_preflight.py': ('fa9e03246dd6d70f9112acf24c547a12f6d947993a9dbf4bd4c619c1d4edeb3d', 6489),
-        'scripts/validate_independent_reverification_edge_reduction.py': ('b2fbc9084e14a601a61f46584ca349db91cea6f34111d1c5c50110b4d0599735', 53087),
+        'scripts/validate_independent_reverification_edge_reduction.py': ('e6f65f4ea6c062e842b5e8c55ccbc3ca364256a60314bfc4d9a23e65f69b00f4', 53864),
+        'scripts/evidence_containment.py': ('d6036048918650506baf7a4df5088b2c0816921c0fabab37e3309c9a9f4b40cd', 2248),
+        'scripts/validate_openrouter_preflight_forward_capture.py': ('f578769612779b7e544b6a130f1402d5977cd680ff47c75f8f6d35944dab8209', 18332),
+        'scripts/validate_lane_c_schema_v2_provenance_live.py': ('e5ff7e23a886647e3a5ee94bcfc7291bc67ed5e9538a5b7e440c9d93cff6a289', 34309),
+        'scripts/validate_llm_provenance_capture_static.py': ('88fc32a0bc93d56a408ca790a70cc89dbdabe8b1e0d8e5b0c4410d8f4066ca7d', 17293),
     }
     import hashlib
     for rel, (digest, size) in immutable_pins.items():
@@ -626,7 +702,7 @@ def test_exact_producer_shape_doc_digest_pins():
         assert f'| `{rel}` | `{digest}` | {size} |' in doc
         assert (ROOT / rel).is_file()
     assert 'historical context for this report, not a requirement that future rolling' in doc
-    assert 'hard-pins the current preflight pinlist byte identity' in doc
+    assert 'hard-pins the current byte identity of its direct evidence pinlists' in doc
 
 
 def test_exact_producer_shape_doc_boundary():
@@ -646,6 +722,7 @@ def test_exact_producer_shape_doc_boundary():
 def test_workflow_coverage():
     text = (ROOT / '.github/workflows/consumer-semantics.yml').read_text()
     assert 'scripts/validate_independent_reverification_edge_reduction.py' in text
+    assert 'scripts/evidence_containment.py' in text
     assert 'tests/test_independent_reverification_edge_reduction.py' in text
     assert 'metrics/independent-reverification-edge-reduction/**' in text
     assert 'docs/analysis/2026-12-10-independent-reverification-edge-reduction.md' in text
