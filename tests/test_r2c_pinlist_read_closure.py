@@ -20,11 +20,11 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import evidence_containment as ec  # noqa: E402
-import validate_lean_unknown_taxonomy_recheck as unknown  # noqa: E402
-import validate_receiver_alias_recheck as receiver  # noqa: E402
-import validate_specimen1713_recheck as specimen  # noqa: E402
-import validate_write_trace_recheck as wrtrace  # noqa: E402
+import evidence_containment as ec
+import validate_lean_unknown_taxonomy_recheck as unknown
+import validate_receiver_alias_recheck as receiver
+import validate_specimen1713_recheck as specimen
+import validate_write_trace_recheck as wrtrace
 
 
 def fake_repo(tmp_path, *evidence_dirs):
