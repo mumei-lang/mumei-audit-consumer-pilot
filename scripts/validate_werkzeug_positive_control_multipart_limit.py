@@ -92,6 +92,8 @@ PROBE_ROW_KEYS = {'phase', 'exit_code', 'stdout', 'stderr', 'stdout_json', 'env'
 PROBE_STDOUT_JSON_KEYS = {'base_executable', 'base_executable_realpath', 'base_prefix', 'executable', 'prefix', 'real_executable', 'version'}
 PROBE_PHASES = ['after_construction', 'before_werkzeug_multipart_vulnerable', 'before_werkzeug_multipart_patched']
 BASE_INTERPRETER_KEYS = {'path', 'realpath', 'installation_root'}
+PROBE_CODE = 'import json,os,sys; print(json.dumps({"base_executable":sys._base_executable,"base_executable_realpath":os.path.realpath(sys._base_executable),"base_prefix":sys.base_prefix,"executable":sys.executable,"prefix":sys.prefix,"real_executable":os.path.realpath(sys.executable),"version":sys.version.split()[0]},sort_keys=True,separators=(",",":")))'
+
 BOUNDARY = 'consumer byte pinning and structural recomputation only; never measurement truth, finding truth, exploitability, patch correctness, adequacy, approval, or production acceptance'
 
 PINS = {
@@ -677,6 +679,7 @@ def validate_harness_provenance(hp, manifest, artifact_root_abs, pinned_values, 
             problems.append('environment construction uv fixed flags mismatch')
         if command[9] != '--python' or command[11] != '--project':
             problems.append('environment construction uv python/project flag positions mismatch')
+
         for token in command:
             for flag in FORBIDDEN_FLAGS:
                 if flag in token:
@@ -686,6 +689,33 @@ def validate_harness_provenance(hp, manifest, artifact_root_abs, pinned_values, 
         problems.append('construction cwd is not an absolute path')
     elif is_contained(cwd, artifact_root_abs):
         problems.append('construction cwd inside the artifact root')
+
+    # Cross-field equality closure (fail-closed): the build root is derived
+    # consistently from recorded values, and every independent recording of
+    # it must agree — construction cwd, probe cwd, the `--project` token, and
+    # the venv interpreter path all pin the same build root. The uv argv0
+    # must equal the recorded uv_binary_path and the `--python` token must
+    # equal the recorded base interpreter path. These are cross-recordings of
+    # one measurement event; divergence is evidence tampering or incoherent
+    # assembly, never a valid shape.
+    command = hp['environment_construction_command']
+    if isinstance(command, list) and len(command) == 13 and all(isinstance(t, str) for t in command):
+        if command[0] != hp.get('uv_binary_path'):
+            problems.append('construction argv0 does not equal the recorded uv_binary_path')
+        base = hp.get('base_interpreter')
+        if isinstance(base, dict) and isinstance(base.get('path'), str) and command[10] != base['path']:
+            problems.append('construction --python token does not equal the recorded base interpreter path')
+        project_token = command[12]
+        cwd = hp['environment_construction_cwd']
+        if isinstance(cwd, str) and cwd.startswith('/') and project_token != cwd:
+            problems.append('construction --project token does not equal the construction cwd')
+        if isinstance(hp.get('venv_probe_cwd'), str) and hp['venv_probe_cwd'] != cwd:
+            problems.append('venv probe cwd does not equal the construction cwd build root')
+        pyexe = hp.get('python_executable')
+        if isinstance(pyexe, str) and isinstance(cwd, str) and cwd.startswith('/'):
+            expected_venv = cwd + '/.venv/bin/python'
+            if pyexe != expected_venv:
+                problems.append('python_executable is not exactly the build-root .venv interpreter')
     if hp['environment_construction_env_keyset'] != ['HOME', 'PATH', 'TMPDIR']:
         problems.append('construction env keyset is not exactly HOME/PATH/TMPDIR')
     values = hp['environment_construction_env_values']
@@ -720,6 +750,8 @@ def validate_harness_provenance(hp, manifest, artifact_root_abs, pinned_values, 
             problems.append('venv probe argv -B/-c positions mismatch')
         if argv[0] != hp['python_executable']:
             problems.append('venv probe argv interpreter is not the recorded lexical python_executable')
+        if argv[3] != PROBE_CODE:
+            problems.append('venv probe argv code is not the exact frozen probe source string')
     if hp['venv_probe_env_keyset'] != ENV_KEYSET:
         problems.append('venv probe env keyset is not the exact sorted closed allowlist')
     if not isinstance(hp['venv_probe_cwd'], str) or not hp['venv_probe_cwd'].startswith('/'):

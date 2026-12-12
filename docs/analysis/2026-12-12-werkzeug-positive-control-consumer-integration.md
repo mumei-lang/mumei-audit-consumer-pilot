@@ -169,8 +169,10 @@ no-read verification, strict JSON duplicate/non-finite/overflow rejection,
 candidate matching, solver bucket mapping, detection-state recomputation
 mutations, nonzero-exit degradation semantics with strict-vs-naive nonvacuity,
 run-manifest closure mutations (env drift, HOME/TMPDIR cross-role reuse, wrong
-order, merge binding, timestamps, probe canonical stdout, human-adjudication
-tampering), and report binding mutations. Current focused result: `68 passed`.
+order, merge binding, timestamps, probe canonical stdout, construction/probe
+build-root cross-field divergence, uv argv0/`--python` token/base interpreter
+divergence, exact probe-code mutation, human-adjudication
+tampering), and report binding mutations. Current focused result: `79 passed`.
 
 ## Digest pins
 
@@ -201,7 +203,7 @@ tampering), and report binding mutations. Current focused result: `68 passed`.
 | `metrics/acceptance-vocabulary-audit/v0.json` | `51b7fe30073adaa45ed697ec86930db8fe31274bb84f4dc2326e13d6a84ed311` | 89236 |
 | `profiles/schema-registry-crosscheck/v0.json` | `de5688425105f0b815f908768c8276c2d566812860bc9091327bd6dc72ee39fd` | 1380 |
 | `evidence/schema-registry/mumei-demo-registry-06141a9110c723a41352a16846d0bdceac1c614b.json` | `9888bc2096298120e4a7ccf7be25de26df86d09bb707a7796d393dae5987176d` | 56216 |
-| `scripts/validate_werkzeug_positive_control_multipart_limit.py` | `6d4cd590dcf0ffeea8d9ba60f2d1451bd22dfc96d9fb08239977308185c3b749` | 73037 |
+| `scripts/validate_werkzeug_positive_control_multipart_limit.py` | `042604ef794ebe0b1dcee9216a2b5ac883a29a550f024649ed84d79cfa702485` | 75420 |
 
 These pins are the exact inputs and generated outputs for this integration.
 They are historical context for this report, not a requirement that future

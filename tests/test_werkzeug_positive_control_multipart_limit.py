@@ -811,3 +811,89 @@ def test_execution_commit_constant_is_machinery_merge():
 def test_run_manifest_execution_commit_matches_actual():
     data = json.loads((EVIDENCE / 'raw' / 'run_manifest.json').read_text())
     assert data['mumei_demo_commit'] == 'a69e00786199c9ca77817e5d72e6f9efbc969169'
+
+
+def mutate_hp(work, mutate):
+    def run(data):
+        mutate(data['harness_provenance'])
+    mutate_run_manifest(work, run)
+
+
+def test_construction_cwd_divergence_fails(tmp_path, monkeypatch):
+    work = semantic_copy(tmp_path)
+    mutate_hp(work, lambda hp: hp.update(environment_construction_cwd='/tmp/other'))
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('--project token does not equal' in p or 'python_executable is not exactly' in p or 'venv probe cwd does not equal' in p for p in result['problems'])
+
+
+def test_probe_cwd_divergence_fails(tmp_path, monkeypatch):
+    work = semantic_copy(tmp_path)
+    mutate_hp(work, lambda hp: hp.update(venv_probe_cwd='/tmp/other'))
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('venv probe cwd does not equal the construction cwd build root' in p for p in result['problems'])
+
+
+def test_construction_project_token_divergence_fails(tmp_path, monkeypatch):
+    work = semantic_copy(tmp_path)
+    def mutate(hp):
+        cmd = list(hp['environment_construction_command'])
+        cmd[12] = '/tmp/other'
+        hp['environment_construction_command'] = cmd
+    mutate_hp(work, mutate)
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('--project token does not equal the construction cwd' in p for p in result['problems'])
+
+
+def test_construction_argv0_divergence_fails(tmp_path, monkeypatch):
+    work = semantic_copy(tmp_path)
+    def mutate(hp):
+        cmd = list(hp['environment_construction_command'])
+        cmd[0] = '/tmp/other-uv'
+        hp['environment_construction_command'] = cmd
+    mutate_hp(work, mutate)
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('argv0 does not equal the recorded uv_binary_path' in p for p in result['problems'])
+
+
+def test_construction_python_token_divergence_fails(tmp_path, monkeypatch):
+    work = semantic_copy(tmp_path)
+    def mutate(hp):
+        cmd = list(hp['environment_construction_command'])
+        cmd[10] = '/tmp/other-python'
+        hp['environment_construction_command'] = cmd
+    mutate_hp(work, mutate)
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('--python token does not equal the recorded base interpreter path' in p for p in result['problems'])
+
+
+def test_base_interpreter_path_divergence_fails(tmp_path, monkeypatch):
+    work = semantic_copy(tmp_path)
+    def mutate(hp):
+        hp['base_interpreter'] = dict(hp['base_interpreter'], path='/tmp/other-python')
+    mutate_hp(work, mutate)
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('--python token does not equal the recorded base interpreter path' in p for p in result['problems'])
+
+
+def test_probe_code_mutation_fails(tmp_path, monkeypatch):
+    work = semantic_copy(tmp_path)
+    def mutate(hp):
+        argv = list(hp['venv_probe_argv'])
+        argv[3] = 'print(1)'
+        hp['venv_probe_argv'] = argv
+    mutate_hp(work, mutate)
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('exact frozen probe source string' in p for p in result['problems'])
+
+
+def test_probe_code_constant_matches_vendored():
+    data = json.loads((EVIDENCE / 'raw' / 'run_manifest.json').read_text())
+    assert data['harness_provenance']['venv_probe_argv'][3] == v.PROBE_CODE
+    assert len(v.PROBE_CODE) == 343
