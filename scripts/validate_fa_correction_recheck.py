@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
-import argparse,hashlib,json,random,re
+import argparse
+import hashlib
+import json
+import random
+import re
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.fa-correction-recheck/v0';R=Path('evidence/fa-correction-recheck');P=Path('evidence/prompt-strengthening-recheck/producer')
 def strict(p):
  def hook(xs):
@@ -31,14 +42,18 @@ def series(repo,cohort,arm,bucket):
 def table(repo,cohort,bucket):
  a=series(repo,cohort,'A',bucket);b=series(repo,cohort,'B',bucket);d=[x-y for x,y in zip(a,b)];return {'faA':a,'faB':b,'mean_faA':round(sum(a)/5,2),'mean_faB':round(sum(b)/5,2),'mean_difference':round(sum(d)/5,2),'bootstrap_interval_seed0':boot(d)}
 def compute(repo):
- root=repo/R;problems=[];pinlist={}
- for line in (root/'CONSUMER_PINLIST.sha256').read_text().splitlines():
-  h,b,rel=line.split(maxsplit=2);pinlist[rel]=(h,int(b))
- actual={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and p.name!='CONSUMER_PINLIST.sha256'}
- if set(pinlist)!=actual:problems.append('consumer pinlist file set mismatch')
- for rel,(h,b) in pinlist.items():
-  p=root/rel
-  if not p.is_file() or sha(p)!=h or len(p.read_bytes())!=b:problems.append('consumer pinlist mismatch '+rel)
+ root=repo/R;problems=[]
+ # note: legacy silently overwrote duplicate pinlist entries — helper detection
+ # is an intentional strengthening; valid evidence has no duplicates
+ ec.consumer_pinlist_verify(root,problems)
+ # cross-tree binding: measurement artifacts are read from the independent
+ # prompt-strengthening evidence tree (repo/P) — gate it as its own
+ # containment root before ANY byte of it is consumed; the full-tree scan
+ # covers every nested artifact path the cohort loops read below
+ xtree=repo/'evidence/prompt-strengthening-recheck'
+ xgate=[]
+ if ec.bundle_entry_gate(xtree,'prompt-strengthening cross tree',xgate):
+  raise ValueError('prompt-strengthening cross tree contamination — zero bytes read: '+'; '.join(xgate[:3]))
  artifact_pins={'replication':{},'first_run':{}}
  for cohort,exp,prefix in [('replication',REP_EXP,'multiround-replication'),('first_run',FIRST_EXP,'multiround')]:
   for name,h in exp.items():

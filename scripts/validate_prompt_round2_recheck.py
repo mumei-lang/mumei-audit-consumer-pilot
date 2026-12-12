@@ -1,6 +1,16 @@
 #!/usr/bin/env python3
-import argparse,hashlib,json,random
+import argparse
+import hashlib
+import json
+import random
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.prompt-round2-recheck/v0';R=Path('evidence/prompt-round2-recheck');P=R/'producer'
 PINS={'round1-armA':('3aa246285314a23e57b103796b013ca67b183aa0cad78bda1523493ec274acb3',183913),'round1-armB':('beee643d5ee1e9f6c0680632fff145df5c46596610deeaa8ea6aa76296e1781c',182790),'round2-armA':('2d96f729fe00eb1f8ca93c2ca6c4d0e792a1260c3b3cdbb6ec732f1499c4b924',176138),'round2-armB':('741e1ef9801b3fb3a51fdae957945f3f8d2ec95d7393649da8df50868ce34a9c',177271),'round3-armA':('8659cf67c74e3fe33bcbc852867d087c937f184d8ef428cbb5e3e8e135afc257',179224),'round3-armB':('ee1d12d81e02c2d7332edb54cd46395a972f4356ab598359f0d264c1c0decde5',177107),'round4-armA':('874e951ff9bc30d53aae8df1bb7eb7872510114e93503bce82f1b51b10d998cf',182674),'round4-armB':('905b70f4dc1b1c32214a559de0e92819755a57d74588e755b0368431b4a716cc',177893),'round5-armA':('8ca9fb67953f20bea93e0294010ffb6859df95e1ff03dc80f55e2332f93a6aa8',181544),'round5-armB':('8e78a84ce7a9077a195d405be4bb599796a4d8b5106edaf558a27099d27aafdf',175961)}
 def strict_bytes(b):
@@ -27,16 +37,8 @@ def rowcounts(x):
  run=x['runs'][0]
  return {'cases':len(run),'false_acceptance':sum(r['buggy']['outcome']=='proven' and r['fixed']['outcome']=='proven' for r in run),'both_right':sum(r['buggy']['outcome']=='refuted' and r['fixed']['outcome']=='proven' for r in run),'false_acceptance_ids':sorted(r['id'] for r in run if r['buggy']['outcome']=='proven' and r['fixed']['outcome']=='proven'),'buggy_proven_fixed_not_proven_ids':sorted(r['id'] for r in run if r['buggy']['outcome']=='proven' and r['fixed']['outcome']!='proven'),'usage_attempts':{str(k):sum(1 for r in run if (r.get('usage') or {}).get('attempts')==k) for k in sorted({(r.get('usage') or {}).get('attempts') for r in run},key=str)},'prompt_hash':x.get('prompt_hash'),'model':x.get('model'),'verifier':x.get('verifier'),'recorded_at':x.get('recorded_at')}
 def compute(repo):
- root=repo/R;prod=root/'producer';problems=[];pin={}
- for line in (root/'CONSUMER_PINLIST.sha256').read_text().splitlines():
-  h,b,rel=line.split(maxsplit=2)
-  if rel in pin:problems.append('duplicate consumer pinlist entry '+rel)
-  pin[rel]=(h,int(b))
- actual={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and p.name not in {'CONSUMER_PINLIST.sha256','.gitattributes'}}
- if set(pin)!=actual:problems.append('consumer pinlist file set mismatch')
- for rel,(h,b) in pin.items():
-  p=root/rel
-  if not p.is_file() or sha(p)!=h or len(p.read_bytes())!=b:problems.append('consumer pinlist mismatch '+rel)
+ root=repo/R;prod=root/'producer';problems=[]
+ ec.consumer_pinlist_verify(root,problems,exempt={'.gitattributes'})
  artifact_checks={};rows={}
  for name,(want,wb) in PINS.items():
   p=prod/'artifacts'/(name+'.json');ok=p.is_file() and sha(p)==want and len(p.read_bytes())==wb
