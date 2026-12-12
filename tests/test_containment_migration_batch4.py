@@ -331,3 +331,99 @@ def test_batch4_canonical_wiring():
     # spec_validation_boundary deliberately untouched in this batch
     spec_src = (ROOT / "scripts" / "spec_validation_boundary.py").read_text()
     assert "evidence_containment" not in spec_src or "pin_read_problems" not in spec_src
+
+
+
+
+# ---------------------------------------------------------------------------
+# round-2 c91a blocking fix: v1 input pin blocklist bypass
+# ---------------------------------------------------------------------------
+
+
+def _repin_file(bundle, rel_in_bundle):
+    pin = load(bundle, "PINNED_SOURCE.json")
+    data = (bundle / rel_in_bundle).read_bytes()
+    for entry in pin["files"]:
+        if entry["path"] == rel_in_bundle:
+            entry["sha256"] = sha(data)
+            if "bytes" in entry:
+                entry["bytes"] = len(data)
+            write_pin(bundle, pin)
+            return True
+    return False
+
+
+def test_replacement_v1_input_pin_blocklist_bypass_closed(tmp_path):
+    """c91a repro shape: a v1 candidates artifact whose inputs.validation.path
+    is a lane-blocklisted but strict-valid confined path (tmp/...) must fail
+    even after fully honest re-pinning — pin_read_problems alone is lexical
+    and does not own the lane first-component policy."""
+    bundle = clone(tmp_path, RM_SRC)
+    ev = bundle / "artifacts" / "replacement_measurement"
+    cands = sorted((ev / "candidates_v1").glob("*.json"))
+    if not cands:
+        pytest.skip("no candidates_v1 artifacts in vendored bundle")
+    target_doc = cands[0]
+    doc = json.loads(target_doc.read_text())
+    inp = (doc.get("inputs") or {}).get("validation") or {}
+    if not inp.get("path"):
+        pytest.skip("candidate carries no inputs.validation pin")
+
+    evil_rel = "tmp/GO03-evil-input.json"
+    # non-vacuity precondition: the strict lexical layer ALONE accepts this path —
+    # only the lane blocklist composition rejects it
+    assert ec.strict_relpath(evil_rel) is not None
+    assert not rm._is_stable_relative_path(evil_rel)
+
+    evil_bytes = b'{"evil": "blocklist-bypass-attempt"}'
+    evil_target = ev / evil_rel
+    evil_target.parent.mkdir(parents=True, exist_ok=True)
+    evil_target.write_bytes(evil_bytes)
+    inp["path"] = evil_rel
+    inp["sha256"] = sha(evil_bytes)
+    target_doc.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
+
+    # fully honest re-pin: candidate artifact bytes AND the planted evil file
+    # are both correctly pinned, so the ONLY remaining signal is the
+    # stable-path rejection — a pass here means the blocklist was bypassed
+    cand_rel_in_bundle = str(target_doc.relative_to(bundle))
+    assert _repin_file(bundle, cand_rel_in_bundle), "candidate artifact must be pinned"
+    pin = load(bundle, "PINNED_SOURCE.json")
+    evil_rel_in_bundle = str(evil_target.relative_to(bundle))
+    pin["files"].append({"path": evil_rel_in_bundle, "sha256": sha(evil_bytes), "bytes": len(evil_bytes)})
+    write_pin(bundle, pin)
+
+    result = rm.run(bundle)
+    blob = json.dumps(result, default=str)
+    assert result["status"] == "fail", f"blocklist bypass must never pass: {blob[:300]}"
+    assert "not a stable relative reference" in blob, blob[:400]
+
+
+def test_wrong_root_lane_read_precision_batch4(tmp_path):
+    """Lane-level wrong-root isolation: pin validation is bypassed entirely by
+    honest re-pinning, so the ONLY failure source is a lane-level recomputation
+    (pack cross-pin digest mismatch in refinement-candidates). If lane reads
+    used the module-global bundle instead of the caller's clone, the mutation
+    would be invisible and this test would pass vacuously."""
+    bundle = clone(tmp_path, RC_SRC)
+    pin = load(bundle, "PINNED_SOURCE.json")
+    lane_artifact_rel = next(iter(rc.LANES.values()))
+    artifact = bundle / lane_artifact_rel
+    original = artifact.read_bytes()
+    # mutate artifact bytes: same parseable shape is impossible to guarantee
+    # generically, so corrupt one byte inside the JSON whitespace-tolerantly —
+    # simplest robust mutation: append a trailing whitespace-only change that
+    # alters bytes but not semantics? No — the cross-pin must break, so ANY
+    # byte change works since digests are byte-exact.
+    artifact.write_bytes(original + b"\n")
+    # honest re-pin of the mutated artifact in PINNED_SOURCE: pin validation
+    # now passes for this file; but the producer pack.json CONTENT still pins
+    # the original digest, so the lane cross-pin recomputation must fail
+    assert _repin_file(bundle, lane_artifact_rel)
+    result = rc.run(bundle)
+    blob = json.dumps(result, default=str)
+    assert result["status"] == "fail", blob[:300]
+    assert "cross-pin" in blob or "pack" in blob, blob[:400]
+    # control: pin validation itself is clean — the failure is purely lane-level
+    pin_problems = [p for p in result["top_level_problems"] if "digest mismatch" in p]
+    assert not pin_problems, f"pin validation must be clean after honest repin: {pin_problems}"

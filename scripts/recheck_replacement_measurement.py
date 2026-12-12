@@ -437,6 +437,8 @@ def check_measurement(bundle_root: Path) -> dict:
         sha = inp.get("sha256")
         if not p or not _is_hex64(sha):
             v1_input_bad.append((f.name, "inputs pin missing")); continue
+        if not _is_stable_relative_path(p):
+            v1_input_bad.append((f.name, "inputs pin path is not a stable relative reference")); continue
         target = ev_root / p
         input_read = evidence_containment.pin_read_problems(ev_root, p)
         if input_read or not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != sha:
