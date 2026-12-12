@@ -19,8 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import evidence_containment as ec
-import validate_antecedent_vacuity_recheck as vacuity
 import validate_antecedent_correction_recheck as correction
+import validate_antecedent_vacuity_recheck as vacuity
 import validate_callee_precondition_recheck as callee
 import validate_detector_batch_recheck as detector
 import validate_lane_c_round2_recheck as round2
@@ -335,3 +335,19 @@ def test_correction_clean_cross_tree_nonvacuity(tmp_path, monkeypatch):
     counter = ReadCounter(monkeypatch)
     correction.compute(repo)
     assert len(counter.under(repo / "evidence/antecedent-exclusion-recheck")) >= 1
+
+
+# ------------------------------------------------- drift addendum pin check
+
+
+def test_addendum_current_pins_match_committed_bytes():
+    """The drift addendum's current-script pins must match committed bytes —
+    recomputed here so the document can never silently diverge again."""
+    import hashlib
+
+    doc = (ROOT / "docs/analysis/2026-12-12-r2a-consumer-pinlist-containment-script-drift.md").read_text()
+    for script in ["validate_detector_batch_recheck.py", "validate_lane_c_round4_recheck.py"]:
+        raw = (ROOT / "scripts" / script).read_bytes()
+        sha = hashlib.sha256(raw).hexdigest()
+        assert sha in doc, f"{script}: current sha256 {sha} not pinned in addendum"
+        assert str(len(raw)) in doc, f"{script}: current byte count {len(raw)} not in addendum"

@@ -18,7 +18,7 @@ historical consumer-recheck reports:
 
 | script | original pinned sha256 (historical identity) | original bytes | current sha256 after R2a migration | current bytes |
 |---|---|---:|---|---:|
-| `scripts/validate_detector_batch_recheck.py` | `f66ff78e5443f6a29c5a2241141cb73df317f375b51301fe8b417eb443a17169` | 6588 | `37729a33ec5dc875f8caa569d71bab614b24ba624a492f0499b5d01c2a6d77a9` | 6660 |
+| `scripts/validate_detector_batch_recheck.py` | `f66ff78e5443f6a29c5a2241141cb73df317f375b51301fe8b417eb443a17169` | 6588 | `f4d5a3e2fbcb7fe0711d1f8b2750690c46d9d642e2833bff48ee2ff818d01352` | 6656 |
 | `scripts/validate_lane_c_round4_recheck.py` | `e4c94746a334e554ab76ef3b37546196adb02104602b2da225d652f27e2c233d` | 22308 | `3f6af7f21a740c328f494b6f62101c1c0744d06d12e6252c6b239856e7e56d79` | 22061 |
 
 The pinned artifacts in the original reports — the evidence bundles,
@@ -57,13 +57,24 @@ Neither report is modified. This addendum is the transparent record of the
 drift; future containment migrations that touch pinned scripts must add
 their own addenda rather than editing the original pins.
 
+## Revision note (2026-12-12, same-day)
+
+The first version of this addendum pinned the detector-batch script at
+`37729a33…7169` (6660 bytes), computed before the final lint-parity cleanup
+commit in the same PR removed an unused variable. The current exact-head
+digest (`f4d5a3e2…1352`, 6656 bytes) is pinned below and in the narrative
+table above; the intermediate digest is recorded here so no version of this
+document ever mismatches a committed tree state. A regression test
+(`tests/test_r2a_pinlist_read_closure.py::test_addendum_current_pins_match_committed_bytes`)
+recomputes the current pins from committed bytes.
+
 ## Digest pins for this addendum
 
 Raw artifact digests this document derives statements from (sha256):
 
 | artifact | sha256 | bytes |
 |---|---|---:|
-| `scripts/validate_detector_batch_recheck.py` (current) | `37729a33ec5dc875f8caa569d71bab614b24ba624a492f0499b5d01c2a6d77a9` | 6660 |
+| `scripts/validate_detector_batch_recheck.py` (current) | `f4d5a3e2fbcb7fe0711d1f8b2750690c46d9d642e2833bff48ee2ff818d01352` | 6656 |
 | `scripts/validate_lane_c_round4_recheck.py` (current) | `3f6af7f21a740c328f494b6f62101c1c0744d06d12e6252c6b239856e7e56d79` | 22061 |
 
 The original-script digests are independently restatable from the git object

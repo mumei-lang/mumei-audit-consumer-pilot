@@ -198,10 +198,6 @@ def consumer_pinlist_verify(pin_root, problems, *, gate_root=None, pinlist_path=
         raise ValueError(f"{label} tree contamination — zero bytes read: " + "; ".join(gate_problems[:3]))
 
     # mechanism 2: pinlist read closure relative to the pinlist's own parent
-    try:
-        pinlist_rel = str(pinlist_path.relative_to(pinlist_path.parent)) if pinlist_path.parent == pinlist_path else pinlist_path.name
-    except Exception:
-        pinlist_rel = pinlist_path.name
     plp = pin_read_problems(pinlist_path.parent, pinlist_path.name)
     if plp:
         raise ValueError(f"{label} unreadable fail-closed: " + "; ".join(plp))
