@@ -76,45 +76,27 @@ def _sha(b: bytes) -> str:
 # `bundle/` direct entries are exactly the nested fileset. Unknown direct
 # entries are closed-set violations, never read; absent required files stay
 # legacy missing_evidence semantics — missing names are never violations.
-TOP_LEVEL_ENTRIES = frozenset({"PINNED_SOURCE.json", "acceptance.json", "source.mm", "bundle"})
-BUNDLE_ENTRIES = frozenset({"native-bundle.json", "program", "program.ll", "program.o", "proof-cert.json"})
-
-
-def _shape_scan(directory: Path, allowed: frozenset, label: str, problems: list[str]) -> None:
-    """Name-listing-only closed-set scan — never reads a byte."""
-    try:
-        names = sorted(os.listdir(directory))
-    except OSError:
-        problems.append(f"{label}: unreadable — closed shape unverifiable")
-        return
-    for name in names:
-        if name not in allowed:
-            problems.append(f"{label}: closed-set violation — unknown entry {name!r} never read")
+TOP_LEVEL_FILES = ("PINNED_SOURCE.json", "acceptance.json", "source.mm")
+BUNDLE_FILES = ("native-bundle.json", "program", "program.ll", "program.o", "proof-cert.json")
 
 
 def nested_pack_gate_problems(evidence_root: Path) -> list[str]:
-    """Whole-tree canonical gate + two-stage exact shape scan for the
-    native-object-acceptance nested fixed tree. Non-empty return = hard stop:
-    no byte under the root may be read. Absent root yields [] — ordinary
-    absence is the legacy missing_evidence path, never contamination. The
-    canonical gate covers symlink/non-regular entries across the whole tree
-    (one evidence tree — recursive gating is not overbroad here) including
-    evidence-scope ancestor components; this module adds only the two-stage
-    closed-set shape scan. Lexical binding throughout: .resolve() never
-    erases symlink identity. Local composition (R4c standalone): when a
-    shared fixed-name helper lands in main this can migrate onto it."""
+    """Two-stage composition over the canonical fixed_pack_shape_gate helper
+    for the native-object-acceptance nested fixed tree. Non-empty return =
+    hard stop: no byte under the root may be read. Absent root yields [] —
+    ordinary absence is the legacy missing_evidence path, never
+    contamination. Stage 1 closes the top level with `bundle` as the single
+    allowed directory; stage 2 closes the nested bundle exact set. The
+    canonical helper supplies the whole-tree symlink/non-regular gate,
+    lexical binding, and the closed-set scan; this module supplies only the
+    two-level shape composition."""
     problems: list[str] = []
     root = Path(evidence_root)
-    if not os.path.lexists(root):
+    if ec.fixed_pack_shape_gate(root, TOP_LEVEL_FILES, allowed_dirs=("bundle",), label="native-object-acceptance root", problems=problems):
         return problems
-    if ec.bundle_entry_gate(root, "native-object-acceptance evidence", problems):
-        return problems
-    if not root.is_dir():
-        return problems  # non-dir root: legacy malformed/missing semantics
-    _shape_scan(root, TOP_LEVEL_ENTRIES, "native-object-acceptance root", problems)
     bundle = root / "bundle"
     if bundle.is_dir():
-        _shape_scan(bundle, BUNDLE_ENTRIES, "native-object-acceptance bundle", problems)
+        ec.fixed_pack_shape_gate(bundle, BUNDLE_FILES, label="native-object-acceptance bundle", problems=problems)
     return problems
 
 
