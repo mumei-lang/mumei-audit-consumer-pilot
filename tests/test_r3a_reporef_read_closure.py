@@ -12,8 +12,6 @@ import shutil
 import sys
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -201,7 +199,7 @@ def test_xcheck_scan_root_symlink_rejected(tmp_path):
     repo = xcheck_repo(tmp_path)
     real = tmp_path / "real-src"
     real.mkdir()
-    (real / "x.py").write_text('"mumei-demo.invented-scan/v1"')
+    (real / "x.py").write_text('("mumei-demo.invented-scan" "/v1")')
     os.symlink(real, repo / "src")
     profile = scan_profile(repo, tmp_path, ["src"])
     r = crosscheck.validate(repo, profile)
@@ -214,7 +212,7 @@ def test_xcheck_scan_nested_symlinked_file_not_followed(tmp_path, monkeypatch):
     repo = xcheck_repo(tmp_path)
     (repo / "src").mkdir()
     victim = tmp_path / "victim.py"
-    victim.write_text('"mumei-demo.invented-scan/v1"')
+    victim.write_text('("mumei-demo.invented-scan" "/v1")')
     victim_before = victim.read_bytes()
     os.symlink(victim, repo / "src" / "link.py")
     profile = scan_profile(repo, tmp_path, ["src"])
@@ -231,7 +229,7 @@ def test_xcheck_scan_nested_symlinked_dir_not_followed(tmp_path):
     (repo / "src").mkdir()
     outside = tmp_path / "outside-dir"
     outside.mkdir()
-    (outside / "y.py").write_text('"mumei-demo.invented-scan/v1"')
+    (outside / "y.py").write_text('("mumei-demo.invented-scan" "/v1")')
     os.symlink(outside, repo / "src" / "linkdir")
     profile = scan_profile(repo, tmp_path, ["src"])
     r = crosscheck.validate(repo, profile)
@@ -383,8 +381,7 @@ def test_evidence_join_row_victim_never_read(tmp_path, monkeypatch):
         "evidence/evidence-join",
     ])
     rows = json.loads((ROOT / "metrics/evidence-join-longitudinal/v0.json").read_text())["rows"]
-    first = rows[0]["path"]
-    target = repo / first
+    target = repo / rows[0]["path"]
     victim = tmp_path / "victim"
     victim.write_bytes(target.read_bytes())
     victim_before = victim.read_bytes()
@@ -417,8 +414,6 @@ def test_evidence_join_parent_symlink_rejected(tmp_path):
         "metrics/evidence-join-longitudinal/v0.json",
         "evidence/evidence-join",
     ])
-    rows = json.loads((ROOT / "metrics/evidence-join-longitudinal/v0.json").read_text())["rows"]
-    first = rows[0]["path"]  # evidence/evidence-join/<file>
     real = tmp_path / "real-join"
     shutil.copytree(repo / "evidence/evidence-join", real)
     shutil.rmtree(repo / "evidence/evidence-join")
