@@ -6,8 +6,17 @@ Only a root `outcome` is treated as consumer acceptance vocabulary. Root
 process payload, never canonicalized as acceptance verdicts. Historical bytes
 are never rewritten.
 """
-import argparse,hashlib,json
+import argparse
+import hashlib
+import json
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 SCHEMA='mumei-audit-consumer-pilot.acceptance-vocabulary-audit/v0'
 PIN='evidence/demo-evidence-pack/v0/PINNED_SOURCE.json'
 PACK='evidence/demo-evidence-pack/v0/pack'
@@ -46,6 +55,12 @@ def demo_evidence_pack_surface(root,profile):
  pin_path=root/PIN;pack=root/PACK
  if not pin_path.exists() or not pack.is_dir():return missing,[]
  problems=[]
+ contam=[]
+ if ec.bundle_entry_gate(root/'evidence/demo-evidence-pack/v0','bundle',contam):
+  return {'status':'not_established','reason':'bundle contamination — never read'},contam
+ plp=ec.pinlist_read_closure(root/'evidence/demo-evidence-pack/v0')
+ if plp:
+  return {'status':'not_established','reason':'pin unreadable fail-closed'},plp
  try:pin=strict(pin_path)
  except Exception:
   return {'status':'not_established','reason':'pin is not strict unique-key JSON'},[PIN+': strict json unreadable']
@@ -64,6 +79,8 @@ def demo_evidence_pack_surface(root,profile):
  for rel in sorted(set(expected)-set(actual)):problems.append(PIN+': missing vendored file '+rel)
  for rel in sorted(set(actual)-set(expected)):problems.append(PIN+': unpinned vendored file '+rel)
  for rel in sorted(set(expected)&set(actual)):
+  erp=ec.pin_read_problems(pack,rel)
+  if erp:problems.extend(erp);continue
   b=actual[rel].read_bytes();row=expected[rel]
   if row.get('sha256')!=hashlib.sha256(b).hexdigest():problems.append(PIN+': sha256 mismatch '+rel)
   if row.get('byte_count')!=len(b):problems.append(PIN+': byte count mismatch '+rel)
@@ -98,6 +115,12 @@ def release_artifact_surface(root,profile):
  pin_path=root/REL_PIN;pack=root/REL_PACK
  if not pin_path.exists() or not pack.is_dir():return missing,[]
  problems=[]
+ contam=[]
+ if ec.bundle_entry_gate(root/'evidence/release-artifact-v0.7.3','bundle',contam):
+  return {'status':'not_established','reason':'bundle contamination — never read'},contam
+ plp=ec.pinlist_read_closure(root/'evidence/release-artifact-v0.7.3')
+ if plp:
+  return {'status':'not_established','reason':'pin unreadable fail-closed'},plp
  try:pin=strict(pin_path)
  except Exception:return {'status':'not_established','reason':'pin is not strict unique-key JSON'},[REL_PIN+': strict json unreadable']
  if pin.get('schema')!='mumei-audit-consumer-pilot.release-artifact-pin/v0':problems.append(REL_PIN+': unexpected schema')
@@ -114,6 +137,8 @@ def release_artifact_surface(root,profile):
  for rel in sorted(set(expected)-set(actual)):problems.append(REL_PIN+': missing vendored file '+rel)
  for rel in sorted(set(actual)-set(expected)):problems.append(REL_PIN+': unpinned vendored file '+rel)
  for rel in sorted(set(expected)&set(actual)):
+  erp=ec.pin_read_problems(pack,rel)
+  if erp:problems.extend(erp);continue
   b=actual[rel].read_bytes();row=expected[rel]
   if row.get('sha256')!=hashlib.sha256(b).hexdigest():problems.append(REL_PIN+': sha256 mismatch '+rel)
   if row.get('byte_count')!=len(b):problems.append(REL_PIN+': byte count mismatch '+rel)

@@ -1,6 +1,16 @@
 #!/usr/bin/env python3
-import argparse,glob,hashlib,json,re
+import argparse
+import hashlib
+import json
+import re
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.replay-sidecar-recheck/v0';R=Path('evidence/replay-sidecar-recheck');B=Path('evidence/iteration2-real-bundles')
 Z3='a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4';EX='b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f'
 def js(p):
@@ -34,10 +44,16 @@ def replay_row_consistency(row):
  return expected_status,bad_match
 
 def scan(root):
- problems=[];base=root/R;pin=js(base/'PINNED_SOURCE.json');pin_files=pin['files'];pin_paths=[x['path'] for x in pin_files];exp={x['path']:x for x in pin_files};act={str(x.relative_to(base)):x for d in ('producer-docs','manifests','reconstruction-reports') for x in (base/d).rglob('*') if x.is_file()}
+ problems=[];base=root/R
+ if ec.bundle_entry_gate(base,'bundle',problems):return {'schema':S,'surface':'replay sidecar reconstruction evidence','rounds':{}},problems
+ plp=ec.pinlist_read_closure(base)
+ if plp:return {'schema':S,'surface':'replay sidecar reconstruction evidence','rounds':{}},plp
+ pin=js(base/'PINNED_SOURCE.json');pin_files=pin['files'];pin_paths=[x['path'] for x in pin_files];exp={x['path']:x for x in pin_files};act={str(x.relative_to(base)):x for d in ('producer-docs','manifests','reconstruction-reports') for x in (base/d).rglob('*') if x.is_file()}
  if len(pin_paths)!=len(set(pin_paths)):problems.append('duplicate pin path')
  for x in sorted(set(exp)^set(act)):problems.append('pin coverage mismatch '+x)
  for x in sorted(set(exp)&set(act)):
+  erp=ec.pin_read_problems(base,x)
+  if erp:problems.extend(erp);continue
   b=act[x].read_bytes()
   if exp[x]['sha256']!=hashlib.sha256(b).hexdigest() or exp[x]['byte_count']!=len(b):problems.append('pin digest mismatch '+x)
  try:claims=producer_table(root)
@@ -46,6 +62,11 @@ def scan(root):
  for n in (4,5,6):
   name=f'round{n}';claim=claims[name];pc=claim['port_count'];rc=claim['rows_replayed'];rep=claim['reproduced'];div=claim['diverged'];ne=claim['not_established']
   m=js(base/'manifests'/f'{name}.json');rr_path=base/'reconstruction-reports'/f'{name}.replay-report.json';rr=js(rr_path);rows=[];report_files=sorted((root/B/name).glob('report*.json'))
+  nc=[]
+  if ec.bundle_entry_gate(root/B/name,'nested bundle',nc):
+   raise ValueError('nested bundle contamination — never read: '+'; '.join(nc[:3]))
+  nplp=ec.pinlist_read_closure(root/B/name)
+  if nplp:raise ValueError('nested pinlist unreadable fail-closed: '+'; '.join(nplp))
   bundle_pin=js(root/B/name/'PINNED_SOURCE.json');bundle_paths=[x['path'] for x in bundle_pin.get('files',[])]
   if len(bundle_paths)!=len(set(bundle_paths)):problems.append('duplicate pinned source path')
   bundle_pm={x['path']:x.get('sha256') for x in bundle_pin.get('files',[])};report_pin_checks={}

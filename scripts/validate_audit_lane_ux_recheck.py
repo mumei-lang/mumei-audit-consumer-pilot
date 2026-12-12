@@ -1,7 +1,16 @@
 #!/usr/bin/env python3
 """Consumer consistency re-check for verified/hypothesis audit-lane UX evidence."""
-import argparse,hashlib,json
+import argparse
+import hashlib
+import json
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 SCHEMA='mumei-audit-consumer-pilot.audit-lane-ux-recheck/v0';ROOT=Path('evidence/audit-lane-ux-recheck')
 def strict(p):
  def h(xs):
@@ -13,18 +22,30 @@ def strict(p):
  return json.loads(p.read_text(),object_pairs_hook=h)
 def scan(root):
  problems=[];base=root/ROOT
+ if ec.bundle_entry_gate(base,'bundle',problems):return {'schema':SCHEMA},problems
+ plp=ec.pinlist_read_closure(base)
+ if plp:return {'schema':SCHEMA},plp
  try:pin=strict(base/'PINNED_SOURCE.json')
  except Exception:return {'schema':SCHEMA},['pin strict json unreadable']
- exp={r['path']:r for r in pin.get('files',[]) if isinstance(r,dict)};actual={str(p.relative_to(base)):p for d in ('capture','producer-docs') for p in (base/d).rglob('*') if p.is_file() and p.name!='.gitattributes'}
+ pin_rows=[r for r in pin.get('files',[]) if isinstance(r,dict)]
+ pin_paths=[r['path'] for r in pin_rows if isinstance(r.get('path'),str)]
+ if len(pin_paths)!=len(set(pin_paths)):problems.append('duplicate pinned source path — ambiguous registrations never trusted')
+ exp={r['path']:r for r in pin_rows};actual={str(p.relative_to(base)):p for d in ('capture','producer-docs') for p in (base/d).rglob('*') if p.is_file() and p.name!='.gitattributes'}
  for x in sorted(set(exp)-set(actual)):problems.append('missing vendored file '+x)
  for x in sorted(set(actual)-set(exp)):problems.append('unpinned vendored file '+x)
  for x in sorted(set(exp)&set(actual)):
+  erp=ec.pin_read_problems(base,x)
+  if erp:problems.extend(erp);continue
   b=actual[x].read_bytes()
   if exp[x].get('sha256')!=hashlib.sha256(b).hexdigest():problems.append('pin sha256 mismatch '+x)
   if exp[x].get('byte_count')!=len(b):problems.append('pin byte mismatch '+x)
- cap=base/'capture';pins=strict(cap/'pins.json');pinbad=[]
+ cap=base/'capture';nested_plp=ec.pin_read_problems(base,'capture/pins.json')
+ if nested_plp:return {'schema':SCHEMA},nested_plp
+ pins=strict(cap/'pins.json');pinbad=[]
  for rel,row in pins.items():
   p=cap/rel
+  rrp=ec.pin_read_problems(cap,rel)
+  if rrp:pinbad.extend(rrp);continue
   if not p.exists():pinbad.append(rel+':missing');continue
   b=p.read_bytes();blob=hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
   if row.get('sha256')!=hashlib.sha256(b).hexdigest() or row.get('bytes')!=len(b) or row.get('git_blob_sha')!=blob:pinbad.append(rel)

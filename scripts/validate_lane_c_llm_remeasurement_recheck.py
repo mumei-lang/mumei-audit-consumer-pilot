@@ -1,6 +1,16 @@
 #!/usr/bin/env python3
-import argparse,hashlib,json,re
+import argparse
+import hashlib
+import json
+import re
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.lane-c-llm-remeasurement-recheck/v0'
 BASE=Path('evidence/lane-c-llm-remeasurement/2026-12-06')
 BASELINE_DOC=Path('evidence/benchmark-recheck-preparation/producer-docs/AUDIT_SUMMARY_WITH_LLM.md')
@@ -24,11 +34,23 @@ def digest_pin_status(root,doc):
   if got!=want:problems.append('digest pin mismatch '+path)
  return rows,problems
 def baseline_rows(repo):
+ # the baseline doc lives in an independent evidence tree
+ # (evidence/benchmark-recheck-preparation), outside the lane-c remeasurement
+ # root — the lane-c gate cannot cover it, so the baseline tree gets its own
+ # entry gate and the doc read its own closure; contamination here is a
+ # fail-closed raise, never a silent read
+ baseline_root=repo/'evidence/benchmark-recheck-preparation'
+ contam=[]
+ if ec.bundle_entry_gate(baseline_root,'baseline tree',contam):
+  raise ValueError('baseline tree contamination — never read: '+'; '.join(contam[:3]))
+ doc_rel='producer-docs/AUDIT_SUMMARY_WITH_LLM.md'
+ drp=ec.pin_read_problems(baseline_root,doc_rel)
+ if drp:raise ValueError('baseline doc unreadable fail-closed: '+'; '.join(drp))
  text=(repo/BASELINE_DOC).read_text();out={}
  for line in text.splitlines():
   m=re.match(r'\| \[([^\]]+)\]\([^)]*\) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| \d+/\d+ \|',line)
   if m:out[m.group(1)]={'total':int(m.group(2)),'detected':int(m.group(3)),'function_flagged':int(m.group(4)),'missed':int(m.group(5))}
- total=re.search(r'^\| \*\*Total\*\* \| \*\*171\*\* \| \*\*(\d+)\*\* \| \*\*53\*\* \| \*\*106\*\* \|',text,re.M)
+ total=re.search(r'^\| \*\*Total\*\* \| \*\*171\*\* \| \*\*(\d+)\*\* \| \*\*53\*\* \| \*\*106\*\* \|',text,re.MULTILINE)
  return out,int(total.group(1)) if total else -1
 def coverage_rows(root):
  out={}
@@ -40,10 +62,18 @@ def agg(rows,names):
  sel=[rows[n]['counts'] for n in names]
  return {k:sum(c[k] for c in sel) for k in ['total','detected','function_flagged','missed']}
 def compute(repo):
- root=repo/BASE;problems=[];pin=strict(root/'PINNED_SOURCE.json')
+ root=repo/BASE;problems=[]
+ contam=[]
+ if ec.bundle_entry_gate(root,'bundle',contam):
+  raise ValueError('bundle contamination — never read: '+'; '.join(contam[:3]))
+ plp=ec.pinlist_read_closure(root)
+ if plp:raise ValueError('pinlist unreadable fail-closed: '+'; '.join(plp))
+ pin=strict(root/'PINNED_SOURCE.json')
  pin_paths=[x['path'] for x in pin['files']]
  if len(pin_paths)!=len(set(pin_paths)):problems.append('duplicate pinned source path')
  for x in pin['files']:
+  erp=ec.pin_read_problems(root,x['path'])
+  if erp:problems.extend(erp);continue
   p=root/x['path'];b=p.read_bytes() if p.is_file() else b''
   if not p.is_file():problems.append('missing '+x['path'])
   elif hashlib.sha256(b).hexdigest()!=x['sha256'] or len(b)!=x['byte_count']:problems.append('digest drift '+x['path'])
@@ -59,7 +89,7 @@ def compute(repo):
  fixed_comp={k:sum(rows[n]['fixed_finding_counts'][k] for n in measured) for k in ['total','defect_evidence','real','false_positive','unreviewed']}
  fixed_alarm=sum(rows[n]['fixed_false_alarms'] for n in measured)
  table_section=doc.split('| specimen | counted attempts | successful attempt | notes |',1)[1].split('Attempt counts are',1)[0]
- table=[x for x in re.findall(r'^\| ([a-z0-9-]+) \| ([^|]+) \| ([^|]+) \|([^|]*)\|$',table_section,re.M) if x[0]!='---']
+ table=[x for x in re.findall(r'^\| ([a-z0-9-]+) \| ([^|]+) \| ([^|]+) \|([^|]*)\|$',table_section,re.MULTILINE) if x[0]!='---']
  retry_not=[x[0] for x in table if 'not_measured' in x[3]]
  retry_complete=sorted(x[0] for x in table)==sorted(set(BASELINE_COHORT)|{'py-05-intutils','py-06-payment-posting','py-07-seq-posting','py-08-payout-split','ts-04-invoice-discount'})
  selection_disclosure='there is no selection among multiple successful runs' in doc and 'exactly one data set per specimen' in doc

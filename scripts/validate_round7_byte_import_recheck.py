@@ -1,8 +1,17 @@
 #!/usr/bin/env python3
 """Independent consumer re-check of mumei-demo#771 round7 byte import closure."""
-import argparse,hashlib,json
+import argparse
+import hashlib
+import json
 from collections import Counter
 from pathlib import Path
+
+try:
+ import evidence_containment as ec
+except ImportError:
+ import sys as _sysc
+ _sysc.path.insert(0,str(Path(__file__).resolve().parent))
+ import evidence_containment as ec
 S='mumei-audit-consumer-pilot.round7-byte-import-recheck/v0';R=Path('evidence/round7-byte-import-recheck');B=Path('evidence/iteration2-real-bundles/round7')
 def js(p):
  def h(xs):
@@ -16,19 +25,39 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def blob(p):
  b=p.read_bytes();return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
 def pin_problems(root):
- p=[];base=root/R;pin=js(base/'PINNED_SOURCE.json');pin_paths=[x['path'] for x in pin.get('files',[])]
+ p=[];base=root/R
+ if ec.bundle_entry_gate(base,'bundle',p):return p
+ plp=ec.pinlist_read_closure(base)
+ if plp:return plp
+ pin=js(base/'PINNED_SOURCE.json');pin_paths=[x['path'] for x in pin.get('files',[])]
  if len(pin_paths)!=len(set(pin_paths)):p.append('duplicate pinned source path')
  exp={x['path']:x for x in pin.get('files',[])};act={str(x.relative_to(base)):x for x in base.rglob('*') if x.is_file() and x.name!='PINNED_SOURCE.json'}
  for x in sorted(set(exp)^set(act)):p.append('pin coverage mismatch '+x)
  for x in sorted(set(exp)&set(act)):
+  erp=ec.pin_read_problems(base,x)
+  if erp:p.extend(erp);continue
   b=act[x].read_bytes()
   if exp[x].get('sha256')!=hashlib.sha256(b).hexdigest() or exp[x].get('byte_count')!=len(b):p.append('pin digest mismatch '+x)
  if pin.get('producer_commit')!='1d00c8984297080b0b0bf63e65a2d6bb7bd64190':p.append('producer commit pin mismatch')
  return p
 def scan(root):
+ # hard-stop ordering: outer contamination means zero reads under the outer
+ # root; nested round7 contamination means zero reads under nested roots —
+ # and consumer_path entries point into the nested trees, so the nested
+ # gates must run BEFORE the import-index byte comparison loop, not after
+ outer_gate=[]
+ if ec.bundle_entry_gate(root/R,'bundle',outer_gate):
+  raise ValueError('bundle contamination — zero bytes read: '+'; '.join(outer_gate[:3]))
+ nested_gate=[]
+ for lane in ('naturalistic','protection'):
+  ec.bundle_entry_gate(root/B/lane,'nested bundle',nested_gate)
+ if nested_gate:
+  raise ValueError('nested bundle contamination — zero bytes read: '+'; '.join(nested_gate[:3]))
  problems=pin_problems(root);base=root/R;idx=js(base/'producer-import-index.json');files=idx.get('files',[]);keys=[(x.get('lane'),x.get('path')) for x in files];duplicates=len(keys)-len(set(keys));imports={'entries':len(files),'duplicate_entries':duplicates,'by_lane':{},'consumer_byte_matches':0,'git_blob_matches':0,'missing':[],'mismatched':[]}
  for x in files:
   lane=x.get('lane');imports['by_lane'][lane]=imports['by_lane'].get(lane,0)+1;p=root/x.get('consumer_path','')
+  crp=ec.pin_read_problems(root,x.get('consumer_path',''))
+  if crp:imports['mismatched'].append(x.get('path'));continue
   if not p.is_file():imports['missing'].append(x.get('path'));continue
   b=p.read_bytes()
   if hashlib.sha256(b).hexdigest()!=x.get('sha256') or len(b)!=x.get('byte_count'):imports['mismatched'].append(x.get('path'));continue
@@ -37,7 +66,11 @@ def scan(root):
  if idx.get('producer_repo')!='mumei-lang/mumei-demo' or idx.get('producer_commit')!='1d00c8984297080b0b0bf63e65a2d6bb7bd64190' or len(files)!=650 or duplicates or imports['by_lane']!={'naturalistic':403,'protection':247} or imports['mismatched'] or imports['consumer_byte_matches']!=642 or imports['git_blob_matches']!=642 or len(imports['missing'])!=8:problems.append('producer import index independent byte comparison mismatch')
  chains={}
  for lane,rows_n,access_n,cand_n in [('naturalistic',60,243,58),('protection',29,119,29)]:
-  cp=base/'producer-artifacts'/f'{lane}.chain.json';raw=root/B/lane;ch=js(cp);gen=js(raw/'generation_evidence.json');meas=js(raw/'measurement_manifest.json');fr=js(raw/'freeze_handoff.json');rows=gen.get('row_artifact_chain') or [];access=meas.get('artifact_access_log') or []
+  cp=base/'producer-artifacts'/f'{lane}.chain.json';raw=root/B/lane
+  nc=[]
+  if ec.bundle_entry_gate(raw,'nested bundle',nc):
+   raise ValueError('nested bundle contamination — never read: '+'; '.join(nc[:3]))
+  ch=js(cp);gen=js(raw/'generation_evidence.json');meas=js(raw/'measurement_manifest.json');fr=js(raw/'freeze_handoff.json');rows=gen.get('row_artifact_chain') or [];access=meas.get('artifact_access_log') or []
   cand={x.get('candidate_sha256') for x in rows if x.get('candidate_sha256')};md={x.get('artifact_sha256') for x in access if x.get('artifact_sha256')};hits=sum(d in md for d in cand)
   clo=ch.get('generation_to_measurement_closure',{});summ=ch.get('summary',{})
   expected_refs=[(fr.get('manifest_reference'),fr.get('manifest_digest'))]
