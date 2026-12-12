@@ -69,14 +69,14 @@ Assessment metric:
 
 | artifact | sha256 | bytes |
 |---|---:|---:|
-| `metrics/consumer-mutation-operators/v0.json` | `f33f0e368f871a2f60b482e05569721c661f7bd5cae2d558a71650ea62207cfc` | 18529 |
+| `metrics/consumer-mutation-operators/v0.json` | `563c6f2234c3eac73f4d5aa7f4e4b38d4f6435373e1922ccaa26d81e72afad44` | 18529 |
 
 Implementation and corpus pins recorded inside the assessment:
 
 | input | sha256 | bytes |
 |---|---:|---:|
 | `scripts/consumer_mutation_operators.py` | `24bb84d001216bc242f5c5b6ed9caf4301bd4751833df48105275bafcdf21a95` | 15044 |
-| `scripts/build_consumer_mutation_operators.py` | `75973c7a627357a0aeab3a31d9fae5310a6de154efe9de8c58c28d650d95129a` | 17883 |
+| `scripts/build_consumer_mutation_operators.py` | `253167421b083df8f690a2fd8aa72f9ce84fb25dc6e787ff0df3c752bc30753d` | 20405 |
 | `scripts/validate_consumer_mutation_operators.py` | `b3b17d1722fdf9e102c9990d343e1721b1151f57881010172e94c540717a9337` | 2772 |
 | `evidence/consumer-mutation-operators/CONSUMER_PINLIST.sha256` | `8625a16e3497c23697108a4cb28904f2b5c43ff30ae3e8628e8b889efbbfea52` | 24374 |
 

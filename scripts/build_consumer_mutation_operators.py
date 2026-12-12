@@ -15,8 +15,10 @@ from pathlib import Path
 
 try:
     from scripts import consumer_mutation_operators as operators
+    from scripts import evidence_containment as ec
 except ModuleNotFoundError:  # direct script execution
     import consumer_mutation_operators as operators
+    import evidence_containment as ec
 
 SCHEMA = "mumei-audit-consumer-pilot.consumer-mutation-operators/v0"
 CORPUS_ROOT = Path("evidence/consumer-mutation-operators/corpus")
@@ -67,31 +69,70 @@ def check_file_pin(path: Path, expected: tuple[str, int], label: str, problems: 
     return actual
 
 
+def fixed_evidence_path(repo: Path, rel: str, label: str) -> Path:
+    """Pre-read closure for a fixed vendored-evidence artifact inside the repo.
+
+    Zero-byte hard-stop: symlink targets/parents and non-regular entries are
+    never opened or read — contamination raises ValueError, surfacing through
+    the callers' existing ``(OSError, ValueError, KeyError, TypeError)``
+    handling as not_established, matching the hard-stop no-read contract.
+    Ordinary absence is NOT contamination: the path is returned and the
+    caller's legacy absent-evidence degradation applies unchanged. The repo
+    root itself is trusted harness input; an active attacker racing the check
+    and the read inside the same directory is out of scope.
+    """
+    closure = ec.pin_read_problems(repo, rel)
+    if closure:
+        raise ValueError(f"{label} contamination — zero bytes read: " + "; ".join(closure))
+    return repo / rel
+
+
 def validate_corpus_pinlist(repo: Path, problems: list[str]) -> dict:
+    """Canonical-composition corpus pinlist validation.
+
+    Migrated onto ``consumer_pinlist_verify``: whole-tree gate (zero-byte
+    hard-stop on any symlink/non-regular entry anywhere under
+    ``evidence/consumer-mutation-operators``), pinlist read closure, strict
+    lexical entry validation, duplicate detection and file-set closedness.
+    Per-entry digest verification stays in this caller so the legacy output
+    shape and degradation messages are preserved byte-exactly; every entry
+    read is individually pre-closed with ``pin_read_problems``.
+    """
+    corpus_root = repo / CORPUS_ROOT
+    gate_root = repo / "evidence" / "consumer-mutation-operators"
     pinlist_path = repo / PINLIST
+    entries: dict = {}
+    try:
+        entries = ec.consumer_pinlist_verify(
+            corpus_root, problems,
+            gate_root=gate_root, pinlist_path=pinlist_path,
+            label="corpus pinlist", verify=False,
+        )
+    except ValueError:
+        # contamination/unreadable pinlist hard-stop: zero bytes under the
+        # tree were read. Degrade exactly like the legacy malformed path so
+        # assessment construction still completes — but callers must treat
+        # the corpus as unreadable and skip every corpus byte read.
+        problems.append("corpus pinlist malformed")
+        pin = {"sha256": None, "bytes": None}
+        return {
+            "pinlist": {**pin, "pinned_sha256_match": False},
+            "files": 0,
+            "file_set_exact": False,
+            "digest_mismatches": [],
+            "contamination_hard_stop": True,
+        }, entries
     pin = file_pin(pinlist_path)
     if (pin["sha256"], pin["bytes"]) != (CORPUS_PINLIST_SHA256, CORPUS_PINLIST_BYTES):
         problems.append("corpus pinlist digest/byte pin mismatch")
-    entries = {}
-    try:
-        lines = pinlist_path.read_text().splitlines()
-        for line in lines:
-            digest, size, rel = line.split(maxsplit=2)
-            if rel.startswith("/") or ".." in Path(rel).parts:
-                problems.append(f"corpus pinlist unsafe path {rel}")
-                continue
-            if rel in entries:
-                problems.append(f"corpus pinlist duplicate entry {rel}")
-            entries[rel] = (digest, int(size))
-    except (OSError, ValueError):
-        problems.append("corpus pinlist malformed")
-        entries = {}
-    corpus_root = repo / CORPUS_ROOT
     actual_files = {str(path.relative_to(corpus_root)) for path in corpus_root.rglob("*") if path.is_file()}
-    if set(entries) != actual_files:
-        problems.append("corpus pinlist file set mismatch")
     bad = []
     for rel, expected in entries.items():
+        entry_closure = ec.pin_read_problems(corpus_root, rel)
+        if entry_closure:
+            problems.extend(entry_closure)
+            bad.append(rel)
+            continue
         path = corpus_root / rel
         if not path.is_file():
             bad.append(rel)
@@ -106,7 +147,7 @@ def validate_corpus_pinlist(repo: Path, problems: list[str]) -> dict:
         "files": len(entries),
         "file_set_exact": set(entries) == actual_files,
         "digest_mismatches": sorted(bad),
-    }
+    }, entries
 
 
 def mutant_pairs(mutants: list[dict]) -> list[list[str]]:
@@ -118,8 +159,10 @@ def row_pairs(rows: list[dict]) -> list[list[str]]:
 
 
 def assess_round(repo: Path, name: str, corpus: dict[str, dict], problems: list[str]) -> dict:
-    benchmark_path = repo / BENCHMARK_ROOT / f"{name}.json"
-    mutation_path = repo / MUTATION_ROOT / f"{name}.json"
+    benchmark_rel = f"{BENCHMARK_ROOT}/{name}.json"
+    mutation_rel = f"{MUTATION_ROOT}/{name}.json"
+    benchmark_path = fixed_evidence_path(repo, benchmark_rel, f"{name} benchmark")
+    mutation_path = fixed_evidence_path(repo, mutation_rel, f"{name} mutation")
     benchmark_pin = check_file_pin(benchmark_path, BENCHMARK_PINS[name], f"{name} benchmark", problems)
     mutation_pin = check_file_pin(mutation_path, MUTATION_PINS[name], f"{name} mutation", problems)
     benchmark = operators.strict_json(benchmark_path)
@@ -246,12 +289,18 @@ def assess_round(repo: Path, name: str, corpus: dict[str, dict], problems: list[
 def compute(repo: Path) -> tuple[list[str], dict]:
     repo = Path(repo)
     problems: list[str] = []
-    corpus_report = validate_corpus_pinlist(repo, problems)
-    try:
-        corpus = operators.load_corpus(repo / CORPUS_ROOT)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    corpus_report, _pin_entries = validate_corpus_pinlist(repo, problems)
+    if corpus_report.get("contamination_hard_stop"):
+        # zero-byte hard-stop: the corpus tree is contaminated, so no corpus
+        # byte may be read at all. Rounds degrade through missing-corpus
+        # semantics without touching evidence bytes.
         corpus = {}
-        problems.append("corpus unreadable: " + type(exc).__name__)
+    else:
+        try:
+            corpus = operators.load_corpus(repo / CORPUS_ROOT)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            corpus = {}
+            problems.append("corpus unreadable: " + type(exc).__name__)
     rounds = {}
     totals = {
         "mutation_cases": 0,
