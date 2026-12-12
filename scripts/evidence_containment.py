@@ -59,3 +59,147 @@ def empty_pin_rows(expected, include_blob=False):
             row['git_blob_match'] = False
         rows[rel] = row
     return rows
+
+
+# ---------------------------------------------------------------------------
+# Canonical strict-relative-path and safe-write closure (F2/F3 migration).
+#
+# These helpers generalize the producer_path traversal fix from
+# recheck_decision_application.py (#389) so every validator that reads pin
+# entry paths or writes evidence/report output shares one implementation
+# instead of re-growing its own. The semantics are fail-closed throughout:
+# anything ambiguous is rejected, never sanitized into acceptance.
+# ---------------------------------------------------------------------------
+
+import os
+import posixpath
+
+
+def strict_relpath(value):
+    """Return a validated confined POSIX relative path, or None when unsafe.
+
+    Union of the containment rules that grew up per-script: the value must be
+    a non-empty string without absolute/drive/tilde prefixes, backslashes or
+    NUL bytes, no empty/``.``/``..`` components, and it must already be in
+    normalized form (``posixpath.normpath`` is a no-op). Anything else — a
+    traversal, a symlink-ambiguity carrier, or merely sloppy input — is
+    rejected rather than repaired, because normalization decisions belong to
+    the producer, not to the consumer guessing intent.
+    """
+    if not isinstance(value, str) or not value:
+        return None
+    if value.startswith(("/", "~")):
+        return None
+    if len(value) >= 2 and value[1] == ":":
+        return None
+    if "\\" in value or "\x00" in value:
+        return None
+    parts = value.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        return None
+    if posixpath.normpath(value) != value:
+        return None
+    return value
+
+
+def strict_relpath_prefixed(value, prefixes):
+    """strict_relpath additionally confined to one of the allowed prefixes."""
+    rel = strict_relpath(value)
+    if rel is None:
+        return None
+    if not any(rel.startswith(prefix) for prefix in prefixes):
+        return None
+    return rel
+
+
+def write_target_problems(root, rel):
+    """Return fail-closed problem strings for writing ``rel`` inside ``root``.
+
+    Checks, in order: the relative path itself is strict; the resolved target
+    stays inside the resolved root (symlink-containing intermediate
+    components cannot escape); the target does not already exist and is not
+    a symlink; no existing file blocks a required parent directory. Returns
+    an empty list when the write may proceed. Never writes anything.
+    """
+    problems = []
+    root = Path(root)
+    if strict_relpath(rel) is None:
+        return [f"write target is not a strict contained POSIX relpath: {rel!r}"]
+    resolved_root = root.resolve()
+    target = root / rel
+    try:
+        resolved = target.resolve()
+    except OSError:
+        return [f"write target unresolvable: {rel!r}"]
+    if not str(resolved).startswith(str(resolved_root) + "/"):
+        problems.append(f"write target escapes the output root: {rel!r}")
+        return problems
+    if target.is_symlink():
+        problems.append(f"write target is a symlink — never followed: {rel!r}")
+    elif target.exists():
+        problems.append(f"write target already exists — overwrite refused: {rel!r}")
+    # file/directory prefix conflict with existing bytes: a parent component
+    # that is an existing file makes mkdir crash or, worse, silently writes
+    # somewhere unintended after manual resolution
+    parts = rel.split("/")
+    for depth in range(1, len(parts)):
+        parent = root / "/".join(parts[:depth])
+        if parent.is_symlink():
+            problems.append(f"write target parent component is a symlink: {'/'.join(parts[:depth])!r}")
+            break
+        if parent.exists() and not parent.is_dir():
+            problems.append(f"write target parent component is an existing file: {'/'.join(parts[:depth])!r}")
+            break
+    return problems
+
+
+def safe_write_bytes(root, rel, data, atomic=True):
+    """Write ``data`` to ``root/rel`` with fail-closed closure.
+
+    Returns None on success or a problem string on any violation. The write
+    never overwrites, never follows a symlink, never escapes the root, and —
+    with ``atomic=True`` — never leaves a partial file behind: the bytes are
+    written to a temporary sibling and atomically linked into place, so a
+    crash mid-write yields no target at all rather than truncated evidence.
+    """
+    problems = write_target_problems(root, rel)
+    if problems:
+        return problems[0]
+    root = Path(root)
+    target = root / rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if atomic:
+        tmp = target.parent / (target.name + ".tmp-containment-write")
+        try:
+            if tmp.exists() or tmp.is_symlink():
+                tmp.unlink()
+            with open(tmp, "wb") as handle:
+                handle.write(data)
+            # os.link is an atomic exclusive create: it fails rather than
+            # overwriting when the target appeared concurrently
+            os.link(tmp, target)
+        except FileExistsError:
+            return f"write target appeared concurrently — overwrite refused: {rel!r}"
+        except OSError as exc:
+            return f"write failed fail-closed: {rel!r} ({exc.__class__.__name__})"
+        finally:
+            try:
+                if tmp.exists():
+                    tmp.unlink()
+            except OSError:
+                pass
+    else:
+        try:
+            with open(target, "xb") as handle:
+                handle.write(data)
+        except FileExistsError:
+            return f"write target already exists — overwrite refused: {rel!r}"
+        except OSError as exc:
+            return f"write failed fail-closed: {rel!r} ({exc.__class__.__name__})"
+    return None
+
+
+def safe_write_text(root, rel, text, atomic=True):
+    """safe_write_bytes for UTF-8 text output."""
+    return safe_write_bytes(root, rel, text.encode("utf-8"), atomic=atomic)
+
