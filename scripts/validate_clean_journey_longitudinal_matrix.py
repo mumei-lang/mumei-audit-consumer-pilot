@@ -13,7 +13,13 @@ SKEYS={'executions_in_series','canonical_fixture_count','pre_canonical_execution
 EXPECTED=['raw/gate-reading-record.json','raw/friction-log.json','raw/review-record.json','raw/verification-run-record.json','raw/suppression-governance.json','raw/reviewer-time-events.jsonl','raw/noise-gate-inputs.json','raw/noise-gate-results.json','raw/capture-log.json','raw/adoption-manifest.json','raw/periodic-lane/run-metadata.json','raw/periodic-lane/freshness-validation.json']
 def sha(v):return isinstance(v,str) and len(v)==64 and all(c in '0123456789abcdef' for c in v)
 def exact(x,k):return isinstance(x,dict) and set(x)==k
-def safe(rel):return isinstance(rel,str) and rel and not Path(rel).is_absolute() and '..' not in Path(rel).parts
+try:
+    from scripts.evidence_containment import strict_relpath as _strict_relpath
+except ModuleNotFoundError:  # direct script execution
+    from evidence_containment import strict_relpath as _strict_relpath
+def safe(rel):
+    """Canonical containment validation lives in evidence_containment."""
+    return _strict_relpath(rel) is not None
 def strict_text(text):
  def hook(pairs):
   out={}

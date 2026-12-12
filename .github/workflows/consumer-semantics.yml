@@ -344,6 +344,7 @@ jobs:
           tests/test_ci_lane_coverage.py
           tests/test_clean_journey_fixture.py
           tests/test_clean_journey_longitudinal_matrix.py
+          tests/test_containment_migration_batch.py
           tests/test_golden_path.py
           tests/test_golden_path_crosscheck.py
           tests/test_fresh_adopter_path.py
