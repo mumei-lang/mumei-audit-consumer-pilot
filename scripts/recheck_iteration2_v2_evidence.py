@@ -16,6 +16,7 @@ import re
 import sys
 from pathlib import Path
 
+import evidence_containment
 import iteration2_producer_compatibility as producer_compat
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -867,6 +868,12 @@ def validate_cross(report, plan, problems: list, refusal_aware: bool = False) ->
 
 def load_bundle(bundle: Path):
     problems = []
+    contamination = []
+    if evidence_containment.reject_symlink_contamination(bundle, "bundle", contamination):
+        return None, {}, {}, problems + contamination
+    pin_read = evidence_containment.pin_read_problems(bundle, "PINNED_SOURCE.json")
+    if pin_read:
+        return None, {}, {}, problems + [f"PINNED_SOURCE.json: {rp}" for rp in pin_read]
     pin_path = bundle / "PINNED_SOURCE.json"
     if not pin_path.exists():
         return None, {}, {}, ["bundle: PINNED_SOURCE.json absent"]
@@ -908,8 +915,12 @@ def load_bundle(bundle: Path):
         rel = entry["path"]
         if role not in {"plan", "report", "artifact"}:
             problems.append(f"{path_label}.role: unsupported")
-        if not isinstance(rel, str) or not rel or rel.startswith("/") or "\\" in rel or ".." in Path(rel).parts:
+        if evidence_containment.strict_relpath(rel) is None:
             problems.append(f"{path_label}.path: unsafe")
+            continue
+        read_problems = evidence_containment.pin_read_problems(bundle, rel)
+        if read_problems:
+            problems.extend(f"{path_label}.path: {rp}" for rp in read_problems)
             continue
         full = bundle / rel
         if not full.exists():

@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+import evidence_containment
 import iteration2_producer_compatibility as producer_compat
 import recheck_iteration2_v2_evidence as base
 
@@ -112,6 +113,10 @@ def validate_manifest(manifest, problems):
 
 def load_bundle(bundle):
     problems=[]; pin_path=bundle/"PINNED_SOURCE.json"
+    contamination=[]
+    if evidence_containment.reject_symlink_contamination(bundle,"bundle",contamination): return None,{},[],{},problems+contamination
+    pin_read=evidence_containment.pin_read_problems(bundle,"PINNED_SOURCE.json")
+    if pin_read: return None,{},[],{},problems+[f"PINNED_SOURCE.json: {rp}" for rp in pin_read]
     if not pin_path.exists(): return None,{},[],{},problems+["bundle: PINNED_SOURCE.json absent"]
     pin=base.parse_strict(pin_path.read_bytes(),"PINNED_SOURCE.json",problems)
     if not isinstance(pin,dict) or pin.get("schema")!=BUNDLE_SCHEMA:
@@ -136,7 +141,9 @@ def load_bundle(bundle):
         if set(e)!=expected: problems.append(f"{p}: exact keys violation"); continue
         if not isinstance(role,str) or (role not in roles and role!="artifact"): problems.append(f"{p}.role: unsupported"); continue
         rel=e["path"]
-        if not isinstance(rel,str) or rel.startswith("/") or "\\" in rel or ".." in Path(rel).parts: problems.append(f"{p}.path: unsafe"); continue
+        if evidence_containment.strict_relpath(rel) is None: problems.append(f"{p}.path: unsafe"); continue
+        read_problems=evidence_containment.pin_read_problems(bundle,rel)
+        if read_problems: problems.extend(f"{p}.path: {rp}" for rp in read_problems); continue
         full=bundle/rel
         if not full.exists(): problems.append(f"{p}: bytes missing"); continue
         data=full.read_bytes()

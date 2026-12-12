@@ -9,6 +9,7 @@ import re
 import sys
 from pathlib import Path
 
+import evidence_containment
 import iteration2_producer_compatibility as producer_compat
 import recheck_iteration2_v2_evidence as base
 
@@ -107,7 +108,7 @@ def validate_evidence(e,problems):
             path=f"evidence.workspace_manifest[{i}]"
             if exact(x,{"path","sha256","byte_count"},path,problems):
                 p=x["path"]
-                if not isinstance(p,str) or not p or p.startswith("/") or "\\" in p or ".." in p.split("/") or p in seen: problems.append(f"{path}.path: invalid or duplicate")
+                if evidence_containment.strict_relpath(p) is None or p in seen: problems.append(f"{path}.path: invalid or duplicate")
                 seen.add(p)
                 if not issha(x["sha256"]): problems.append(f"{path}.sha256: malformed")
                 if not isinstance(x["byte_count"],int) or isinstance(x["byte_count"],bool) or x["byte_count"]<0: problems.append(f"{path}.byte_count: invalid")
@@ -183,6 +184,10 @@ def forbidden_access(entry):
 
 def load_bundle(root):
     problems=[]; pin_path=root/"PINNED_SOURCE.json"
+    contamination=[]
+    if evidence_containment.reject_symlink_contamination(root,"bundle",contamination): return {},{},{},{},problems+contamination
+    pin_read=evidence_containment.pin_read_problems(root,"PINNED_SOURCE.json")
+    if pin_read: return {},{},{},{},problems+[f"PINNED_SOURCE.json: {rp}" for rp in pin_read]
     if not pin_path.exists(): return {}, {}, {}, {}, problems+["PINNED_SOURCE.json: bytes absent"]
     pin=parse(pin_path.read_bytes(),"PINNED_SOURCE.json",problems) or {}
     if pin.get("schema")!=BUNDLE_SCHEMA: problems.append("pin.schema: generation lane consumes iteration2 v1 bundles only")
@@ -202,7 +207,9 @@ def load_bundle(root):
         if set(e)!=want: problems.append(f"{path}: exact keys violation"); continue
         if role not in {"plan","report","measurement_manifest","invalidation_record","artifact"}: problems.append(f"{path}.role: unsupported"); continue
         rel=e.get("path")
-        if not isinstance(rel,str) or not rel or rel.startswith("/") or "\\" in rel or ".." in rel.split("/"): problems.append(f"{path}.path: unsafe"); continue
+        if evidence_containment.strict_relpath(rel) is None: problems.append(f"{path}.path: unsafe"); continue
+        read_problems=evidence_containment.pin_read_problems(root,rel)
+        if read_problems: problems.extend(f"{path}.path: {rp}" for rp in read_problems); continue
         full=root/rel
         if not full.exists(): problems.append(f"{path}: bytes absent"); continue
         data=full.read_bytes()

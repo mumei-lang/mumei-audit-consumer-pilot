@@ -400,3 +400,85 @@ def test_docstring_declares_active_adversary_outside_threat_model():
     assert "outside the threat model" in doc or "threat-model" in doc.lower() or "threat model" in doc
     assert "private controlled directory" in doc
     assert "pre-planted" in doc
+
+
+# ---------------------------------------------------------------------------
+# pin_read_problems: read-side closure (post-#392 review)
+# ---------------------------------------------------------------------------
+
+import os as _os
+
+import evidence_containment as ec
+
+
+def test_pin_read_problems_clean_file(tmp_path):
+    (tmp_path / "a").mkdir()
+    (tmp_path / "a" / "f.json").write_bytes(b"x")
+    assert ec.pin_read_problems(tmp_path, "a/f.json") == []
+
+
+def test_pin_read_problems_missing_file_is_not_contamination(tmp_path):
+    """Absence is the caller's problem to report; the closure stays silent."""
+    assert ec.pin_read_problems(tmp_path, "absent.json") == []
+
+
+def test_pin_read_problems_symlink_target_rejected(tmp_path):
+    victim = tmp_path / "victim"
+    victim.write_bytes(b"data")
+    link = tmp_path / "link.json"
+    link.symlink_to(victim)
+    problems = ec.pin_read_problems(tmp_path, "link.json")
+    assert any("symlink" in p for p in problems)
+
+
+def test_pin_read_problems_symlink_parent_rejected(tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "f.json").write_bytes(b"data")
+    link = tmp_path / "linkdir"
+    link.symlink_to(outside, target_is_directory=True)
+    problems = ec.pin_read_problems(tmp_path, "linkdir/f.json")
+    assert any("symlink" in p for p in problems)
+
+
+def test_pin_read_problems_dangling_symlink_rejected(tmp_path):
+    link = tmp_path / "dangling.json"
+    link.symlink_to(tmp_path / "nonexistent")
+    problems = ec.pin_read_problems(tmp_path, "dangling.json")
+    assert any("symlink" in p for p in problems)
+
+
+def test_pin_read_problems_directory_rejected(tmp_path):
+    (tmp_path / "adir").mkdir()
+    problems = ec.pin_read_problems(tmp_path, "adir")
+    assert any("regular file" in p for p in problems)
+
+
+def test_pin_read_problems_fifo_rejected(tmp_path):
+    if not hasattr(_os, "mkfifo"):
+        return
+    _os.mkfifo(tmp_path / "fifo")
+    problems = ec.pin_read_problems(tmp_path, "fifo")
+    assert any("regular file" in p for p in problems)
+
+
+def test_pin_read_problems_traversal_rejected(tmp_path):
+    assert ec.pin_read_problems(tmp_path, "../escape.json")
+    assert ec.pin_read_problems(tmp_path, "a/../b.json")
+    assert ec.pin_read_problems(tmp_path, "")
+
+
+def test_pin_read_problems_symlink_escape_resolution(tmp_path):
+    """A symlinked parent resolving outside the root is caught by containment
+    resolution even before the lstat checks."""
+    outside = tmp_path.parent / f"{tmp_path.name}-sib"
+    outside.mkdir(exist_ok=True)
+    try:
+        (outside / "f.json").write_bytes(b"x")
+        link = tmp_path / "esc"
+        link.symlink_to(outside, target_is_directory=True)
+        problems = ec.pin_read_problems(tmp_path, "esc/f.json")
+        assert problems
+    finally:
+        import shutil
+        shutil.rmtree(outside, ignore_errors=True)
