@@ -1,7 +1,23 @@
 #!/usr/bin/env python3
-"""Fail-closed structural validation for the measurement-series index."""
-import argparse,json
+"""Fail-closed structural validation for the measurement-series index.
+
+Vendored-evidence trust boundary: the hardcoded round1-7 plan/report/benchmark/
+prompt reads below are fixed evidence paths composed from the repository root,
+not operator-supplied trusted input. Every byte read passes through the shared
+pre-read containment closure (``evidence_containment.pin_read_problems`` /
+``fixed_tree_root_problems``): symlinked/non-regular targets and parent
+components yield zero bytes read, and prompt globs only enumerate entries
+after the prompts tree root itself is closed. Absence stays ordinary missing
+evidence with the legacy degradation semantics unchanged.
+"""
+import argparse
+import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import evidence_containment as ec
+
 SCHEMA="mumei-audit-consumer-pilot.measurement-series-index/v0"
 TOP={"schema","index_version","rounds","cross_round_links","boundary"}
 ROW={"round_id","lane_structure","defect_population","cohort_composition","guidance_versions","machinery_revisions","corpus","structural_notes","source_references"}
@@ -18,14 +34,20 @@ def strict(path,problems):
  try:return json.loads(path.read_text(),object_pairs_hook=hook)
  except Exception:problems.append("index unreadable strict json");return None
 def sha(v):return isinstance(v,str) and len(v)==64 and all(c in "0123456789abcdef" for c in v)
-def load_json(path):
+def load_json(path,repo=None,problems=None,label=None):
  def hook(pairs):
   out={}
   for k,v in pairs:
    if k in out:raise ValueError("duplicate")
    out[k]=v
   return out
- try:return json.loads(path.read_text(),object_pairs_hook=hook)
+ try:
+  if repo is not None:
+   rel=str(path.relative_to(repo))
+   text=ec.guarded_fixed_read_text(repo,rel,label or rel,problems if problems is not None else [])
+   if text is None:return None
+   return json.loads(text,object_pairs_hook=hook)
+  return json.loads(path.read_text(),object_pairs_hook=hook)
  except Exception:return None
 def infer_repo(path):
  try:
@@ -35,10 +57,10 @@ def infer_repo(path):
 def rowmap(rows):return {(x.get("id"),x.get("run")):x for x in rows if isinstance(x,dict)}
 def deep_round67(repo,doc,problems,inv):
  rounds={r.get("round_id"):r for r in doc.get("rounds",[]) if isinstance(r,dict)}
- r6=load_json(repo/"evidence/iteration2-real-bundles/round6/inputs/baseline_report_round6.json")
- p6=load_json(repo/"evidence/iteration2-real-bundles/round6/plan.json")
- lanes={x:load_json(repo/f"evidence/iteration2-real-bundles/round7/{x}/iteration1.json") for x in ("protection","naturalistic")}
- plans={x:load_json(repo/f"evidence/iteration2-real-bundles/round7/{x}/plan.json") for x in ("protection","naturalistic")}
+ r6=load_json(repo/"evidence/iteration2-real-bundles/round6/inputs/baseline_report_round6.json",repo,problems,"round6 baseline report")
+ p6=load_json(repo/"evidence/iteration2-real-bundles/round6/plan.json",repo,problems,"round6 plan")
+ lanes={x:load_json(repo/f"evidence/iteration2-real-bundles/round7/{x}/iteration1.json",repo,problems,f"round7 {x} iteration1") for x in ("protection","naturalistic")}
+ plans={x:load_json(repo/f"evidence/iteration2-real-bundles/round7/{x}/plan.json",repo,problems,f"round7 {x} plan") for x in ("protection","naturalistic")}
  if not all(isinstance(x,dict) for x in [r6,p6,*lanes.values(),*plans.values()]):problems.append("round-6/7 cross-round evidence unreadable");return
  rows6=rowmap(r6.get("rows",[]))
  if len(rows6)!=75:problems.append("round-6 cross-round evidence must contain exactly 75 unique rows")
@@ -76,11 +98,13 @@ def deep_rounds15(repo,doc,problems,inv):
  import hashlib
  for i in range(1,6):
   root=repo/f"evidence/iteration2-real-bundles/round{i}"
-  plan=load_json(root/"plan.json");bench=load_json(root/"inputs/benchmark.json")
+  round_rel=f"evidence/iteration2-real-bundles/round{i}"
+  plan=load_json(root/"plan.json",repo,problems,f"round-{i} plan");bench=load_json(root/"inputs/benchmark.json",repo,problems,f"round-{i} benchmark")
   if not isinstance(plan,dict) or not isinstance(bench,dict):problems.append(f"round-{i} evidence unreadable");return
   plans[i]=plan;keysets[i]=plan_keys(plan)
-  try:corpus[i]=hashlib.sha256((root/"inputs/benchmark.json").read_bytes()).hexdigest()
-  except Exception:problems.append(f"round-{i} benchmark bytes unreadable");return
+  bench_bytes=ec.guarded_fixed_read_bytes(repo,f"{round_rel}/inputs/benchmark.json",f"round-{i} benchmark bytes",problems)
+  if bench_bytes is None:problems.append(f"round-{i} benchmark bytes unreadable");return
+  corpus[i]=hashlib.sha256(bench_bytes).hexdigest()
   idx=rounds.get(f"round-{i}",{})
   counts={c:len(plan.get("cohorts",{}).get(c,{}).get("keys",[])) for c in ("training","confirmatory","held_out","auxiliary")}
   if idx.get("defect_population",{}).get("row_count")!=len(keysets[i]) or idx.get("defect_population",{}).get("defect_count")!=len({k[0] for k in keysets[i]}):problems.append(f"round-{i}: defect population does not recompute")
@@ -88,10 +112,30 @@ def deep_rounds15(repo,doc,problems,inv):
   cc=idx.get("cohort_composition",{})
   if any(cc.get(c)!=n for c,n in counts.items()):problems.append(f"round-{i}: cohort composition does not recompute")
   lines=[]
-  try:
-   for pp in sorted((root/"generation/prompts").glob("*/*.txt")):
-    lines.extend(x for x in pp.read_text().splitlines() if x.startswith("defect-agnostic strengthening principles:"))
-  except Exception:pass
+  prompts_rel=f"{round_rel}/generation/prompts"
+  tree_closure=ec.fixed_tree_root_problems(repo,prompts_rel)
+  if tree_closure:
+   problems.extend(f"round-{i}: {x}" for x in tree_closure)
+  else:
+   # recursive no-follow whole-tree gate: the root closure alone is not enough —
+   # a nested child symlink inside the prompts tree would redirect enumeration
+   # outside the bundle before any per-file closure could run. The glob only
+   # enumerates after the canonical symlink/non-regular scans (os.walk with
+   # followlinks=False — never descends into symlinked directories) pass.
+   prompts_root=root/"generation/prompts"
+   contaminated=ec.reject_symlink_contamination(prompts_root,f"round-{i} prompts",problems)
+   contaminated=ec.reject_non_regular_contamination(prompts_root,f"round-{i} prompts",problems) or contaminated
+   if contaminated:
+    pass
+   else:
+    try:
+     for pp in sorted(prompts_root.glob("*/*.txt")):
+      try:entry_rel=str(pp.relative_to(repo))
+      except ValueError:continue
+      entry_text=ec.guarded_fixed_read_text(repo,entry_rel,f"round-{i} prompt {entry_rel}",problems)
+      if entry_text is None:continue
+      lines.extend(x for x in entry_text.splitlines() if x.startswith("defect-agnostic strengthening principles:"))
+    except Exception:pass
   if not lines or len(set(lines))!=1:problems.append(f"round-{i}: guidance line is not uniform across vendored prompts")
   elif hashlib.sha256(lines[0].encode()).hexdigest()!=idx.get("guidance_versions",{}).get("sha256"):problems.append(f"round-{i}: guidance digest does not recompute")
   me=plan.get("measurement_executor",{})
@@ -100,8 +144,9 @@ def deep_rounds15(repo,doc,problems,inv):
   ci=idx.get("corpus",{})
   if ci.get("sha256")!=corpus[i] or ci.get("case_count")!=len(bench.get("cases",[])):problems.append(f"round-{i}: corpus digest/case count does not recompute")
   inv[f"round{i}_rows_verified"]=len(keysets[i])
- try:corpus[6]=hashlib.sha256((repo/"evidence/iteration2-real-bundles/round6/inputs/benchmark.json").read_bytes()).hexdigest()
- except Exception:problems.append("round-6 benchmark bytes unreadable")
+ bench6=ec.guarded_fixed_read_bytes(repo,"evidence/iteration2-real-bundles/round6/inputs/benchmark.json","round-6 benchmark bytes",problems)
+ if bench6 is None:problems.append("round-6 benchmark bytes unreadable")
+ else:corpus[6]=hashlib.sha256(bench6).hexdigest()
  expected={1:"expansion_machine_verified",2:"expansion_machine_verified",3:"expansion_machine_verified",4:"same_defect_population_same_rows",5:"same_defect_population_extended_runs"}
  for link in doc.get("cross_round_links",[])[:5]:
   a=int(link.get("from_round","round-0").split("-")[-1]);b=int(link.get("to_round","round-0").split("-")[-1])

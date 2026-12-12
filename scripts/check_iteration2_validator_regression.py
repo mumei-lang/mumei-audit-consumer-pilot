@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cross-round consumer-validator regression fixture checks."""
-import argparse,hashlib,json,os,sys
+import argparse,hashlib,json,sys
 from pathlib import Path
 import evidence_containment as ec
 import replay_iteration2_measurement_stage01 as stage01
@@ -8,41 +8,11 @@ import replay_iteration2_measurement_stage3 as stage3
 import replay_iteration2_measurement_stage5 as stage5
 
 
-def fixed_tree_root_problems(root,rel):
-    """Zero-read closure for a fixed evidence tree root composed by this driver.
-
-    ``pin_read_problems`` cannot close a directory target (its final component
-    must be a regular file), so the same closure is composed here for tree
-    roots: strict relpath; every component — including the final one — inside
-    the trusted root must not be a symlink; the resolved target must stay
-    inside the resolved trusted root; an existing target must be a real
-    directory. Ordinary absence is NOT contamination: it returns no problems
-    and the caller's legacy missing-evidence degradation decides. The driver
-    composes fixed evidence paths, so unlike the operator-supplied ``--root``
-    the composed tree roots are vendored-evidence surface, never trusted input.
-    """
-    if ec.strict_relpath(rel) is None:
-        return [f"fixed evidence tree root is not a strict contained relpath: {rel!r}"]
-    parts=rel.split('/')
-    for depth in range(1,len(parts)+1):
-        comp=root/'/'.join(parts[:depth])
-        if comp.is_symlink():
-            return [f"fixed evidence tree root component is a symlink: {'/'.join(parts[:depth])!r}"]
-    target=root/rel
-    try:
-        resolved_root=root.resolve()
-        resolved=target.resolve()
-    except (OSError,RuntimeError):
-        return [f"fixed evidence tree root unresolvable: {rel!r}"]
-    if not str(resolved).startswith(str(resolved_root)+'/') and resolved!=resolved_root:
-        return [f"fixed evidence tree root escapes the trusted root: {rel!r}"]
-    if os.path.lexists(target):
-        import stat as _st
-        mode=os.lstat(target).st_mode
-        if not _st.S_ISDIR(mode):
-            return [f"fixed evidence tree root is not a real directory: {rel!r}"]
-    return []
-
+# canonical containment closure (evidence_containment.fixed_tree_root_problems) —
+# the local pre-canonical copy was removed in R6c; the message wording differs but
+# the closure semantics are identical and byte-exact output is unaffected (clean
+# trees record no closure problems).
+fixed_tree_root_problems = ec.fixed_tree_root_problems
 
 def check(root=Path('.'),fixture_path=None):
     fixture_path=fixture_path or root/'tests/fixtures/iteration2-validator-regression-manifest.json'

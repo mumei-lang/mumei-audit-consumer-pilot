@@ -1,28 +1,40 @@
 #!/usr/bin/env python3
-import argparse,json,sys
+import argparse
+import json
+import sys
 from pathlib import Path
+
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import evidence_containment as ec
+
 S='mumei-audit-consumer-pilot.adoption-noise-longitudinal/v0';T={'schema','policy','executions','measurement_series_signals','boundary'};E={'execution','freshness_gate','ordering_deviation_count','trigger_fallback_used','source_root'}
+
+def _fixed_json(repo,rel,label,pr):
+ data=ec.guarded_fixed_read_bytes(repo,rel,label,pr)
+ if data is None:return None
+ try:return json.loads(data)
+ except (ValueError,TypeError):return None
 
 def _rows_total(plan):
  return sum(len(((plan.get('cohorts') or {}).get(c) or {}).get('keys') or []) for c in ('training','held_out','auxiliary','confirmatory'))
 
-def _outcome_counts(base):
+def _outcome_counts(repo,base_rel,pr):
  total=ne=0
  for c in ('training','held_out','auxiliary','confirmatory'):
-  rp=base/f'report.{c}.json'
-  if rp.exists():
-   rows=json.loads(rp.read_text()).get('rows',[]);total+=len(rows);ne+=sum(1 for r in rows if r.get('classification')=='not_established')
+  d=_fixed_json(repo,f'{base_rel}/report.{c}.json',f'{base_rel} report.{c}',pr)
+  if isinstance(d,dict):
+   rows=d.get('rows',[]);total+=len(rows);ne+=sum(1 for r in rows if r.get('classification')=='not_established')
  return ne,total
 
 def check_real_series(repo,d,pr):
  ss=d.get('measurement_series_signals',[])
  if not isinstance(ss,list) or len(ss)!=8:return
  try:
-  r6=repo/'evidence/iteration2-real-bundles/round6'
-  p6=json.loads((r6/'plan.json').read_text());ref6=len((p6.get('candidate_generation') or {}).get('refused_rows') or []);den6=_rows_total(p6);ne6,tot6=_outcome_counts(r6)
+  r6rel='evidence/iteration2-real-bundles/round6'
+  p6=_fixed_json(repo,f'{r6rel}/plan.json','round-6 plan',pr);ref6=len((p6.get('candidate_generation') or {}).get('refused_rows') or []);den6=_rows_total(p6);ne6,tot6=_outcome_counts(repo,r6rel,pr)
   for j in range(1,6):
-   base=repo/f'evidence/iteration2-real-bundles/round{j}';plan=json.loads((base/'plan.json').read_text());ref=len((plan.get('candidate_generation') or {}).get('refused_rows') or []);den=_rows_total(plan);ne,tot=_outcome_counts(base);x=ss[j-1]
+   brel=f'evidence/iteration2-real-bundles/round{j}';plan=_fixed_json(repo,f'{brel}/plan.json',f'round-{j} plan',pr);ref=len((plan.get('candidate_generation') or {}).get('refused_rows') or []);den=_rows_total(plan);ne,tot=_outcome_counts(repo,brel,pr);x=ss[j-1]
    for f,n,dd in [('refusal_rate',ref,den),('not_established_rate',ne,tot)]:
     v=x.get(f) or {}
     if v.get('numerator')!=n or v.get('denominator')!=dd or v.get('rate')!=n/dd:pr.append(f'round-{j} {f} does not recompute')
@@ -32,19 +44,29 @@ def check_real_series(repo,d,pr):
    v=x.get(f) or {}
    if v.get('numerator')!=n or v.get('denominator')!=den or v.get('rate')!=n/den:pr.append(f'round-6 {f} does not recompute')
   import re
-  text=(repo/'evidence/iteration2-real-bundles/round7/round7-measurement-report.md').read_text()
-  m=re.search(r'^\| baseline-copy-byte-identical \| (\d+) \| (\d+) \|$',text,re.M)
+  text=ec.guarded_fixed_read_text(repo,'evidence/iteration2-real-bundles/round7/round7-measurement-report.md','round-7 measurement report',pr)
+  if text is None:raise ValueError('report unreadable')
+  m=re.search(r'^\| baseline-copy-byte-identical \| (\d+) \| (\d+) \|$',text,re.MULTILINE)
   if not m:pr.append('round-7 byte-copy table row missing');return
   copies={'protection':int(m.group(1)),'naturalistic':int(m.group(2))}
   try:
    from scripts.validate_round6_byte_copy_backfill import validate as validate_backfill
-   bv=validate_backfill(repo,repo/'evidence/semantic-copy-round6-byte-copy-backfill/v0.json')
+   # caller-side zero-byte closure: the backfill artifact path is fixed evidence
+   # composed by this validator, not operator-supplied trusted input, so the
+   # callee's trusted-artifact boundary cannot be delegated the containment
+   # decision. Closure failure degrades as unreadable without reading a byte.
+   backfill_rel='evidence/semantic-copy-round6-byte-copy-backfill/v0.json'
+   backfill_closure=ec.pin_read_problems(repo,backfill_rel)
+   if backfill_closure:
+    pr.extend(f'round-6 byte-copy backfill: {x}' for x in backfill_closure)
+    raise ValueError('backfill artifact closure failure')
+   bv=validate_backfill(repo,repo/backfill_rel)
    inv=bv.get('inventory') or {};v=x.get('byte_copy_rate') or {}
    if bv.get('outcome')!='verified' or v.get('numerator')!=inv.get('byte_copy_count') or v.get('denominator')!=inv.get('measured_rows') or v.get('rate')!=inv.get('rate'):pr.append('round-6 byte_copy_rate does not recompute from backfill')
   except Exception as e:pr.append(f'round-6 byte-copy backfill unreadable: {e.__class__.__name__}')
   for x in ss[6:]:
-   lane=x.get('lane');base=repo/'evidence/iteration2-real-bundles/round7'/lane
-   plan=json.loads((base/'plan.json').read_text());ref=len((plan.get('candidate_generation') or {}).get('refused_rows') or []);den=_rows_total(plan);ne,tot=_outcome_counts(base)
+   lane=x.get('lane');lrel=f'evidence/iteration2-real-bundles/round7/{lane}'
+   plan=_fixed_json(repo,f'{lrel}/plan.json',f'round-7 {lane} plan',pr);ref=len((plan.get('candidate_generation') or {}).get('refused_rows') or []);den=_rows_total(plan);ne,tot=_outcome_counts(repo,lrel,pr)
    for f,n,dd in [('refusal_rate',ref,den),('not_established_rate',ne,tot),('byte_copy_rate',copies[lane],tot)]:
     v=x.get(f) or {}
     if v.get('numerator')!=n or v.get('denominator')!=dd or v.get('rate')!=n/dd:pr.append(f'round-7 {lane} {f} does not recompute')

@@ -461,6 +461,81 @@ def pin_read_problems(root, rel):
     return []
 
 
+
+def fixed_tree_root_problems(root, rel):
+    """Return fail-closed problems for using ``root/rel`` as a fixed evidence
+    tree root (directory), without reading any bytes beneath it.
+
+    ``pin_read_problems`` closes single-file reads only (its final component
+    must be a regular file). Tree roots need the same containment shape with a
+    directory final component:
+
+    - ``rel`` must be a strict contained POSIX relpath;
+    - no parent component inside the root may be a symlink;
+    - the final component itself must not be a symlink (a symlinked tree root
+      silently redirects every read beneath it outside the bundle);
+    - the resolved target must stay inside the resolved root;
+    - the target, when it exists, must be a real directory per ``lstat``.
+
+    Absence is ordinary missing evidence, not contamination — returns no
+    problem and lets the caller apply its legacy missing-evidence degradation.
+    """
+    root = Path(root)
+    if strict_relpath(rel) is None:
+        return [f"fixed tree root is not a strict contained POSIX relpath: {rel!r}"]
+    parts = rel.split("/")
+    for depth in range(1, len(parts) + 1):
+        component = root / "/".join(parts[:depth])
+        if component.is_symlink():
+            return [f"fixed tree root component is a symlink: {'/'.join(parts[:depth])!r}"]
+    target = root / rel
+    try:
+        resolved_root = root.resolve()
+        resolved = target.resolve()
+    except (OSError, RuntimeError):
+        return [f"fixed tree root unresolvable (symlink loop or IO error): {rel!r}"]
+    if not str(resolved).startswith(str(resolved_root) + "/") and resolved != resolved_root:
+        return [f"fixed tree root escapes the bundle root: {rel!r}"]
+    try:
+        st = os.lstat(target)
+    except OSError:
+        return []
+    if not _stat.S_ISDIR(st.st_mode):
+        return [f"fixed tree root is not a real directory: {rel!r}"]
+    return []
+
+
+def guarded_fixed_read_bytes(root, rel, label, problems):
+    """Read ``root/rel`` only after the full pre-read containment closure.
+
+    Returns the file bytes, or ``None`` without reading a single byte when the
+    closure fails; each closure problem is recorded with the caller's ``label``
+    prefix. Unreadable/absent files return ``None`` without a problem here —
+    absence and legacy missing-evidence degradation stay the caller's
+    semantics, exactly as before. The closure never follows symlinks and never
+    opens FIFOs/sockets/devices, so a contaminated target yields zero bytes
+    read and no blocking.
+    """
+    closure = pin_read_problems(root, rel)
+    if closure:
+        problems.extend(f"{label}: {x}" for x in closure)
+        return None
+    try:
+        return (Path(root) / rel).read_bytes()
+    except OSError:
+        return None
+
+
+def guarded_fixed_read_text(root, rel, label, problems, encoding="utf-8"):
+    """``guarded_fixed_read_bytes`` decoded as text; same zero-byte closure."""
+    data = guarded_fixed_read_bytes(root, rel, label, problems)
+    if data is None:
+        return None
+    try:
+        return data.decode(encoding)
+    except (UnicodeDecodeError, ValueError):
+        return None
+
 def write_target_problems(root, rel):
     """Return fail-closed problem strings for writing ``rel`` inside ``root``.
 
