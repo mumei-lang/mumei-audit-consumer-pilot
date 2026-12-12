@@ -14,11 +14,14 @@ import argparse
 import hashlib
 import sys as _sxsys
 from pathlib import Path as _P2
+
 _sxsys.path.insert(0, str(_P2(__file__).resolve().parent))
-import semantic_export as sx
 import json
 import sys
 from pathlib import Path
+
+import evidence_containment as ec
+import semantic_export as sx
 
 REPORT_SCHEMA = "mumei-audit-consumer-pilot.payment-ledger-recheck/v0"
 REQUIREMENT_IDS = [*(f"P{i}" for i in range(1, 9)), *(f"L{i}" for i in range(1, 7)), *(f"X{i}" for i in range(1, 5))]
@@ -37,10 +40,30 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+# Compile-time closed set of the payment-ledger flat pack — the exact vendored
+# basenames. Anything outside this set is a closed-set violation, never read.
+PACK_REQUIRED_FILES = (
+    "PINNED_SOURCE.json",
+    "README.md",
+    "agent_traceability.json",
+    "mutation_controls.json",
+    "pack.json",
+    "payment_ledger.mm",
+    "requirements.json",
+    "spec_validation_current.json",
+    "template_split_cents_provenance.mm",
+)
+
+
 class Pack:
-    def __init__(self, directory: Path):
+    def __init__(self, directory: Path, allowed=PACK_REQUIRED_FILES):
         self.directory = directory
-        self.files = {p.name: p.read_bytes() for p in sorted(directory.iterdir()) if p.is_file()} if directory.is_dir() else {}
+        self.files = {}
+        if directory.is_dir():
+            for name in sorted(allowed):
+                candidate = directory / name
+                if candidate.is_file():
+                    self.files[name] = candidate.read_bytes()
 
     def get(self, name: str) -> bytes | None:
         return self.files.get(name)
@@ -355,7 +378,7 @@ def check_spec_validation_boundary(pack: Pack) -> dict:
     scripts or the solver — structural consistency only, never independent
     solver evidence."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from spec_validation_boundary import validate_spec_validation_doc, structural_detail
+    from spec_validation_boundary import structural_detail, validate_spec_validation_doc
     raw = pack.get("spec_validation_current.json")
     if raw is None:
         return {
@@ -479,7 +502,36 @@ def check_producer_metadata(pack: Pack) -> dict:
     return {"name": name, "edge_class": edge_class, "status": "established", "detail": detail}
 
 
+def containment_report(problems: list[str]) -> dict:
+    checks = [{
+        "name": "evidence_containment",
+        "edge_class": "content_identity",
+        "status": "failed",
+        "detail": "; ".join(problems),
+    }]
+    never = [
+        {"edge": name, "status": "not_established", "detail": "never established by design"}
+        for name in NEVER_ESTABLISHED
+    ]
+    return {
+        "schema": REPORT_SCHEMA,
+        "ok": False,
+        "checks": checks,
+        "semantic": sx.export_from_checks(checks, NEVER_ESTABLISHED),
+        "never_established": never,
+        "independence_disclosure": (
+            "content identity, reference arithmetic, matrix structural consistency and "
+            "boundary consistency are independent consumer recomputation. mumei verification "
+            "and mutation reruns depend on trusting the explicitly supplied mumei binary; "
+            "without it they are not_established, never silently skipped."
+        ),
+    }
+
+
 def recheck(directory: Path) -> dict:
+    gate_problems: list[str] = []
+    if ec.fixed_pack_shape_gate(directory, PACK_REQUIRED_FILES, label="payment-ledger pack", problems=gate_problems):
+        return containment_report(gate_problems)
     pack = Pack(directory)
     checks = [safe(fn, pack) for fn in (
         check_content_identity,

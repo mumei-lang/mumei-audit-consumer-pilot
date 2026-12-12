@@ -305,6 +305,48 @@ def consumer_pinlist_verify(pin_root, problems, *, gate_root=None, pinlist_path=
     return entries
 
 
+def fixed_pack_shape_gate(root, required_files, optional_files=(), allowed_dirs=(), label="fixed evidence pack", problems=None):
+    """Whole-root gate + closed-set shape scan for fixed-name flat evidence packs.
+
+    Returns True = hard stop: contamination or a closed-set violation means no
+    byte under root may be read and the caller must fail closed without
+    constructing the pack. Returns False when the tree is clean — or absent,
+    because ordinary absent evidence is the caller's legacy semantics domain,
+    never a contamination hard-stop.
+
+    Semantics:
+    1. ``bundle_entry_gate`` first — one symlink/nonregular entry anywhere in
+       the tree is a zero-byte hard-stop.
+    2. shape scan is name-listing only (os.listdir); no byte is read.
+    3. any direct entry outside required+optional+allowed_dirs — regular
+       files included — is a closed-set violation: fail-closed hard-stop,
+       never read.
+    4. required file absent is ordinary absent evidence (not contamination);
+       optional file absent is entirely non-error. Neither is decided here —
+       the scan never treats missing names as violations.
+    5. root binding is lexical; symlink identity is never resolved away.
+    """
+    if problems is None:
+        problems = []
+    root = Path(root)
+    if not os.path.lexists(root):
+        return False  # ordinary absence — legacy missing-evidence semantics
+    if bundle_entry_gate(root, label, problems):
+        return True
+    if not root.is_dir():
+        return False  # non-dir non-symlink root: legacy absent/malformed semantics
+    allowed = set(required_files) | set(optional_files) | set(allowed_dirs)
+    try:
+        names = os.listdir(root)
+    except OSError:
+        problems.append(f"{label}: root unreadable — closed shape unverifiable")
+        return True
+    bad = sorted(name for name in names if name not in allowed)
+    for name in bad:
+        problems.append(f"{label}: closed-set violation — unknown entry {name!r} never read")
+    return bool(bad)
+
+
 def empty_pin_rows(expected, include_blob=False):
     """Return fail-closed pin rows when evidence must not be read."""
     rows = {}
