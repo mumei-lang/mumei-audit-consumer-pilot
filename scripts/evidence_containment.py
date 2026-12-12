@@ -72,7 +72,14 @@ def non_regular_contamination(root):
     The scan never enters containment-external listings: if any path
     component of root is a symlink, or root itself is a symlink, no walk
     happens at all (symlink_contamination owns that report), and os.walk
-    with followlinks=False never descends into symlinked directories."""
+    with followlinks=False never descends into symlinked directories.
+
+    Scope note: "any path component" inherits the evidence_components()
+    scope — components at and below the LAST 'evidence' path segment of the
+    absolute root (or the whole absolute path when no 'evidence' segment
+    exists). Ancestors above that segment are the deployer's controlled
+    private directory tree by threat model, not part of the vendored
+    evidence root."""
     root = Path(root)
     # path-component symlink pre-check: a symlinked ancestor means walking
     # root would list containment-external entries — refuse the scan entirely

@@ -38,6 +38,8 @@ import json
 import sys
 from pathlib import Path
 
+import evidence_containment
+
 import sys as _sxsys
 _sxsys.path.insert(0, str(Path(__file__).resolve().parent))
 import semantic_export as sx
@@ -80,14 +82,15 @@ def _is_hex64(value) -> bool:
 
 
 def _is_stable_relative_path(value) -> bool:
-    if not isinstance(value, str) or not value:
+    # canonical lexical closure first — traversal, backslash, drive, tilde,
+    # dot/empty components and non-normalized carriers are all rejected there
+    if evidence_containment.strict_relpath(value) is None:
         return False
-    if value.startswith("/") or "\\" in value or (len(value) > 1 and value[1] == ":"):
-        return False
-    parts = value.split("/")
-    if ".." in parts:
-        return False
-    return parts[0] not in {"tmp", "var", "run", "home", "Users"}
+    # lane-specific defense-in-depth blocklist, deliberately NOT absorbed into
+    # the canonical helper (parent policy decision): these first components are
+    # never legitimate vendored-evidence roots in this lane even when lexically
+    # valid relpaths, and weakening them is out of scope
+    return value.split("/")[0] not in {"tmp", "var", "run", "home", "Users"}
 
 
 def _walk_refs(node: object, out: list) -> None:
@@ -105,6 +108,10 @@ def _walk_refs(node: object, out: list) -> None:
 def check_lane(lane: str, artifact_rel: str, bundle_root: Path) -> dict:
     problems: list[str] = []
     artifact_path = bundle_root / artifact_rel
+    artifact_read = evidence_containment.pin_read_problems(bundle_root, artifact_rel)
+    if artifact_read:
+        return {"lane": lane, "artifact": artifact_rel, "status": "fail",
+                "problems": [f"vendored artifact unreadable fail-closed: {rp}" for rp in artifact_read]}
     if not artifact_path.is_file():
         return {"lane": lane, "artifact": artifact_rel, "status": "fail",
                 "problems": [f"vendored artifact missing: {artifact_rel} — vendoring chain broken"]}
@@ -143,6 +150,10 @@ def check_lane(lane: str, artifact_rel: str, bundle_root: Path) -> dict:
         if not _is_hex64(digest):
             continue  # shape problems already reported by structural validation
         target = bundle_root / path
+        ref_read = evidence_containment.pin_read_problems(bundle_root, path)
+        if ref_read:
+            problems.extend(f"{label}: {rp}" for rp in ref_read)
+            continue
         if not target.is_file():
             problems.append(f"{label}: referenced input is not resolvable in the vendored bundle — degradation stays artifact-local but resolution must not be fabricated")
             continue
@@ -157,7 +168,10 @@ def check_lane(lane: str, artifact_rel: str, bundle_root: Path) -> dict:
     pack_rel = str(Path(artifact_rel).parent / "evidence" / "pack.json")
     pack_path = bundle_root / pack_rel
     pack_pin = {"status": "not_checked", "detail": "pack.json not vendored"}
-    if pack_path.is_file():
+    pack_read = evidence_containment.pin_read_problems(bundle_root, pack_rel)
+    if pack_read:
+        problems.extend(f"vendored pack unreadable fail-closed: {rp}" for rp in pack_read)
+    elif pack_path.is_file():
         try:
             pack = json.loads(pack_path.read_text(encoding="utf-8"))
             stem = Path(artifact_rel).stem
@@ -260,6 +274,10 @@ def validate_pinned_source(pin: object, bundle_root: Path) -> tuple[list[str], o
         size = entry.get("bytes")
         if not isinstance(size, int) or isinstance(size, bool) or size < 0:
             problems.append(f"PINNED_SOURCE {path}: bytes missing or not a non-negative integer")
+        read_problems = evidence_containment.pin_read_problems(bundle_root, path)
+        if read_problems:
+            problems.extend(f"PINNED_SOURCE {path}: {rp}" for rp in read_problems)
+            continue
         fpath = bundle_root / path
         if not fpath.is_file():
             problems.append(f"PINNED_SOURCE file missing: {path}")
@@ -280,7 +298,18 @@ def run(bundle_root: Path) -> dict:
     pin_path = bundle_root / "PINNED_SOURCE.json"
     producer_commit = None
     problems_top: list[str] = []
-    if pin_path.is_file():
+    contamination: list[str] = []
+    contaminated = evidence_containment.reject_symlink_contamination(bundle_root, "bundle", contamination)
+    if evidence_containment.reject_non_regular_contamination(bundle_root, "bundle", contamination):
+        contaminated = True
+    if contaminated:
+        problems_top.extend(contamination)
+    pin_entry_read = evidence_containment.pin_read_problems(bundle_root, "PINNED_SOURCE.json")
+    if pin_entry_read:
+        problems_top.extend(f"PINNED_SOURCE.json: {rp}" for rp in pin_entry_read)
+    elif contaminated:
+        pass  # a contaminated bundle is never read further — not even the pinlist
+    elif pin_path.is_file():
         try:
             pin = json.loads(pin_path.read_text(encoding="utf-8"))
             pin_problems, producer_commit = validate_pinned_source(pin, bundle_root)
@@ -290,7 +319,7 @@ def run(bundle_root: Path) -> dict:
     else:
         problems_top.append("PINNED_SOURCE.json missing — no evidence of which producer bytes were consumed")
 
-    lanes = {lane: check_lane(lane, rel, bundle_root) for lane, rel in LANES.items()}
+    lanes = {} if contaminated else {lane: check_lane(lane, rel, bundle_root) for lane, rel in LANES.items()}
     failing = [lane for lane, r in lanes.items() if r["status"] != "pass"]
     return {
         "schema": REPORT_SCHEMA,
