@@ -63,6 +63,52 @@ def reject_symlink_contamination(root, label, problems):
     return bool(violations)
 
 
+def non_regular_contamination(root):
+    """Return non-regular-file contamination (FIFOs, sockets, devices) without
+    ever opening them. A vendored evidence bundle must contain only regular
+    files and directories; anything else is a blocking-read or device-access
+    trap for validators that read pin-controlled or lane-controlled paths.
+
+    The scan never enters containment-external listings: if any path
+    component of root is a symlink, or root itself is a symlink, no walk
+    happens at all (symlink_contamination owns that report), and os.walk
+    with followlinks=False never descends into symlinked directories."""
+    root = Path(root)
+    # path-component symlink pre-check: a symlinked ancestor means walking
+    # root would list containment-external entries — refuse the scan entirely
+    component_hits = [display for path, display in evidence_components(root) if path.is_symlink()]
+    if component_hits:
+        return []
+    if root.is_symlink() or not root.is_dir():
+        return []
+    hits = []
+    import stat as _st
+    try:
+        for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+            base = Path(dirpath)
+            for name in filenames:
+                candidate = base / name
+                try:
+                    st = os.lstat(candidate)
+                except OSError:
+                    continue
+                if _st.S_ISLNK(st.st_mode):
+                    continue  # symlinks are symlink_contamination's territory
+                if not _st.S_ISREG(st.st_mode):
+                    hits.append(('entry', str(candidate.relative_to(root))))
+        return hits
+    except OSError:
+        return [('unreadable root', str(root))]
+
+
+def reject_non_regular_contamination(root, label, problems):
+    """Append fail-closed problems for non-regular evidence entries."""
+    violations = non_regular_contamination(root)
+    for kind, path in violations:
+        problems.append(f'{label}: evidence non-regular-file contamination ({kind}) {path}')
+    return bool(violations)
+
+
 def empty_pin_rows(expected, include_blob=False):
     """Return fail-closed pin rows when evidence must not be read."""
     rows = {}

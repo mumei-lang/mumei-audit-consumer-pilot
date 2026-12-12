@@ -39,6 +39,8 @@ import json
 import sys
 from pathlib import Path
 
+import evidence_containment
+
 import sys as _sxsys
 _sxsys.path.insert(0, str(Path(__file__).resolve().parent))
 import semantic_export as sx
@@ -87,12 +89,14 @@ def _is_hex64(value) -> bool:
 
 
 def _is_stable_relative_path(value) -> bool:
-    if not isinstance(value, str) or not value:
+    # canonical lexical closure first — traversal, backslash, drive, tilde,
+    # dot/empty components and non-normalized carriers are all rejected there
+    if evidence_containment.strict_relpath(value) is None:
         return False
-    if value.startswith("/") or "\\" in value or (len(value) > 1 and value[1] == ":"):
-        return False
-    if ".." in value.split("/"):
-        return False
+    # lane-specific defense-in-depth blocklist, deliberately NOT absorbed into
+    # the canonical helper (parent policy decision): these first components are
+    # never legitimate vendored-evidence roots in this lane even when lexically
+    # valid relpaths, and weakening them is out of scope
     return value.split("/")[0] not in {"tmp", "var", "run", "home", "Users"}
 
 
@@ -145,6 +149,10 @@ def validate_pinned_source(pin: object, bundle_root: Path) -> tuple[list[str], o
         size = entry.get("bytes")
         if not isinstance(size, int) or isinstance(size, bool) or size < 0:
             problems.append(f"PINNED_SOURCE {path}: bytes missing or not a non-negative integer")
+        read_problems = evidence_containment.pin_read_problems(bundle_root, path)
+        if read_problems:
+            problems.extend(f"PINNED_SOURCE {path}: {rp}" for rp in read_problems)
+            continue
         fpath = bundle_root / path
         if not fpath.is_file():
             problems.append(f"PINNED_SOURCE file missing: {path}")
@@ -164,6 +172,9 @@ def validate_pinned_source(pin: object, bundle_root: Path) -> tuple[list[str], o
 def check_readiness(bundle_root: Path) -> dict:
     problems: list[str] = []
     report_path = bundle_root / REPORT_REL
+    report_read = evidence_containment.pin_read_problems(bundle_root, REPORT_REL)
+    if report_read:
+        return {"status": "fail", "problems": [f"vendored artifact unreadable fail-closed: {rp}" for rp in report_read], "independent_recomputations": {}}
     if not report_path.is_file():
         return {"status": "fail", "problems": [f"vendored artifact missing: {REPORT_REL} — vendoring chain broken"], "independent_recomputations": {}}
     try:
@@ -193,6 +204,10 @@ def check_readiness(bundle_root: Path) -> dict:
             problems.append(f"inputs.{key}: sha256 missing or malformed — digest binding must be explicit")
             continue
         target = bundle_root / path
+        input_read = evidence_containment.pin_read_problems(bundle_root, path)
+        if input_read:
+            problems.extend(f"inputs.{key}: {rp}" for rp in input_read)
+            continue
         if not target.is_file():
             problems.append(f"inputs.{key}: referenced input is not resolvable in the vendored bundle")
             continue
@@ -386,7 +401,16 @@ def run(bundle_root: Path) -> dict:
     pin_path = bundle_root / "PINNED_SOURCE.json"
     producer_commit = None
     problems_top: list[str] = []
-    if pin_path.is_file():
+    contamination: list[str] = []
+    contaminated = evidence_containment.reject_symlink_contamination(bundle_root, "bundle", contamination)
+    if evidence_containment.reject_non_regular_contamination(bundle_root, "bundle", contamination):
+        contaminated = True
+    if contaminated:
+        problems_top.extend(contamination)
+    pin_entry_read = evidence_containment.pin_read_problems(bundle_root, "PINNED_SOURCE.json")
+    if pin_entry_read:
+        problems_top.extend(f"PINNED_SOURCE.json: {rp}" for rp in pin_entry_read)
+    elif pin_path.is_file():
         try:
             pin = json.loads(pin_path.read_text(encoding="utf-8"))
             pin_problems, producer_commit = validate_pinned_source(pin, bundle_root)
@@ -396,7 +420,7 @@ def run(bundle_root: Path) -> dict:
     else:
         problems_top.append("PINNED_SOURCE.json missing — no evidence of which producer bytes were consumed")
 
-    lane = check_readiness(bundle_root)
+    lane = {"status": "fail", "problems": ["bundle symlink contamination — lane inputs never read"], "independent_recomputations": {}} if contaminated else check_readiness(bundle_root)
     recomputed = lane.get("independent_recomputations") or {}
     pack_pin = lane.get("pack_cross_pin") or {}
     lane["semantic"] = sx.make_export(

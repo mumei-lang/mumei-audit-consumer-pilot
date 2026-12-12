@@ -346,6 +346,7 @@ jobs:
           tests/test_clean_journey_longitudinal_matrix.py
           tests/test_containment_migration_batch.py
           tests/test_containment_migration_batch2.py
+          tests/test_containment_migration_batch3.py
           tests/test_golden_path.py
           tests/test_golden_path_crosscheck.py
           tests/test_fresh_adopter_path.py

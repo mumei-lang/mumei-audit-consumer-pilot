@@ -41,6 +41,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evidence_containment
 import semantic_export as sx
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -131,12 +132,14 @@ def _is_hex64(value) -> bool:
 
 
 def _is_stable_relative_path(value) -> bool:
-    if not isinstance(value, str) or not value:
+    # canonical lexical closure first — traversal, backslash, drive, tilde,
+    # dot/empty components and non-normalized carriers are all rejected there
+    if evidence_containment.strict_relpath(value) is None:
         return False
-    if value.startswith("/") or "\\" in value or (len(value) > 1 and value[1] == ":"):
-        return False
-    if ".." in value.split("/"):
-        return False
+    # lane-specific defense-in-depth blocklist, deliberately NOT absorbed into
+    # the canonical helper (parent policy decision): these first components are
+    # never legitimate vendored-evidence roots in this lane even when lexically
+    # valid relpaths, and weakening them is out of scope
     return value.split("/")[0] not in {"tmp", "var", "run", "home", "Users"}
 
 
@@ -246,6 +249,10 @@ def validate_pinned_source(pin: object, bundle_root: Path) -> list[str]:
         size = entry.get("bytes")
         if not isinstance(size, int) or isinstance(size, bool) or size < 0:
             problems.append(f"PINNED_SOURCE {path}: bytes missing or not a non-negative integer")
+        read_problems = evidence_containment.pin_read_problems(bundle_root, path)
+        if read_problems:
+            problems.extend(f"PINNED_SOURCE {path}: {rp}" for rp in read_problems)
+            continue
         fpath = bundle_root / path
         if not fpath.is_file():
             problems.append(f"PINNED_SOURCE file missing: {path}")
@@ -1043,7 +1050,19 @@ def run(bundle_root: Path) -> dict:
     pin_path = bundle_root / "PINNED_SOURCE.json"
     problems_top: list[str] = []
     producer_commit = None
-    if pin_path.is_file():
+    contamination: list[str] = []
+    contaminated = evidence_containment.reject_symlink_contamination(bundle_root, "bundle", contamination)
+    nr_hits: list[str] = []
+    if evidence_containment.reject_non_regular_contamination(bundle_root, "bundle", nr_hits):
+        contamination.extend(nr_hits)
+        contaminated = True
+    if contaminated:
+        problems_top.extend(contamination)
+    pin_read = evidence_containment.pin_read_problems(bundle_root, "PINNED_SOURCE.json")
+    if pin_read:
+        problems_top.extend(f"PINNED_SOURCE.json: {rp}" for rp in pin_read)
+        pin = None
+    elif pin_path.is_file():
         try:
             pin = json.loads(pin_path.read_text(encoding="utf-8"))
             problems_top.extend(validate_pinned_source(pin, bundle_root))
@@ -1055,8 +1074,12 @@ def run(bundle_root: Path) -> dict:
         problems_top.append("PINNED_SOURCE.json missing — no evidence of which producer bytes were consumed")
 
     lanes = {}
-    for lane, cfg in LANES.items():
-        lanes[lane] = check_lane(bundle_root, lane, cfg)
+    if not contaminated:
+        # a contaminated bundle is never read further: lane validation would
+        # follow the very symlinks the scan detected, so fail-closed means
+        # no lane reads at all rather than reads judged invalid afterwards
+        for lane, cfg in LANES.items():
+            lanes[lane] = check_lane(bundle_root, lane, cfg)
     any_fail = any(l["status"] != "pass" for l in lanes.values())
     return {
         "schema": REPORT_SCHEMA,
