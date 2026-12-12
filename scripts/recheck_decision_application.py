@@ -103,6 +103,28 @@ PROHIBITED_UPGRADE_TOKENS = (
 STATUS_KEYS = {"status", "state", "decision", "outcome", "verdict", "readiness", "classification"}
 
 
+def contained_producer_relpath(value) -> str | None:
+    """Return a validated POSIX relative producer path, or None when unsafe.
+
+    Producer-controlled pin entries feed a reconstruction write inside a
+    temporary directory. A ``startswith(("scenarios/", "scripts/"))`` filter
+    alone does not stop traversal: ``scenarios/../../evil`` passes it and
+    escapes the root. This validation is fail-closed: absolute paths,
+    backslashes, NUL bytes, empty/``.``/``..`` components and duplicate
+    separators are all rejected before any join happens.
+    """
+    if not isinstance(value, str) or not value:
+        return None
+    if value.startswith("/") or "\\" in value or "\x00" in value:
+        return None
+    parts = value.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        return None
+    if not value.startswith(("scenarios/", "scripts/")):
+        return None
+    return value
+
+
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -874,21 +896,65 @@ def recheck(bundle: Path | None = None) -> tuple[dict, int]:
     )
     trust_ready = isinstance(command, dict) and command.get("decision") in {"accept", "narrow_domain"} and all(NAMES.get(role) in blobs for role in trust_roles)
     if trust_ready:
+        traversal_violations = []
         with tempfile.TemporaryDirectory() as tmp:
             trust_root = Path(tmp)
+            resolved_root = trust_root.resolve()
+            # Phase 1 — validation only: nothing is written until every
+            # reconstructable entry is proven safe, so a violation in a later
+            # entry can never leave partial writes inside the root.
+            pending: list[tuple[str, str]] = []
+            seen: set[str] = set()
             for entry in pin["files"]:
                 producer_path = entry.get("producer_path", "")
-                if (
-                    "revision" in entry
-                    or entry.get("vendored") == NAMES.get("spec_after")
-                    or not producer_path.startswith(("scenarios/", "scripts/"))
-                ):
+                if "revision" in entry or entry.get("vendored") == NAMES.get("spec_after"):
                     continue
-                target = trust_root / producer_path
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(blobs[entry["vendored"]])
-            trust = mtr.rederive_lane_report(trust_root / "scenarios", LANE)
+                if not producer_path.startswith(("scenarios/", "scripts/")):
+                    continue
+                safe_rel = contained_producer_relpath(producer_path)
+                if safe_rel is None or safe_rel in seen:
+                    traversal_violations.append(producer_path)
+                    continue
+                seen.add(safe_rel)
+                pending.append((safe_rel, entry["vendored"]))
+            # File-vs-directory prefix conflicts are order-dependent crashes
+            # (writing `scenarios/a` then `mkdir` for `scenarios/a/b` raises
+            # FileExistsError); reject any pair where one path is a proper
+            # ancestor directory of another before any write happens.
+            for safe_rel, _vendored in pending:
+                parts = safe_rel.split("/")
+                for depth in range(1, len(parts)):
+                    ancestor = "/".join(parts[:depth])
+                    if ancestor in seen:
+                        traversal_violations.append(safe_rel)
+                        break
+            if not traversal_violations:
+                for safe_rel, vendored in pending:
+                    target = trust_root / safe_rel
+                    # Belt and braces: even after component validation, confirm
+                    # the resolved write target stays inside the temp root and
+                    # never overwrites an existing path.
+                    if (
+                        target.exists()
+                        or target.is_symlink()
+                        or not str(target.resolve()).startswith(str(resolved_root) + "/")
+                    ):
+                        traversal_violations.append(safe_rel)
+                        break
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(blobs[vendored])
+            if traversal_violations:
+                trust = {"digest_edges_failed": [], "taxonomy_problems": []}
+            else:
+                trust = mtr.rederive_lane_report(trust_root / "scenarios", LANE)
         trust_failures = list(trust.get("digest_edges_failed") or []) + list(trust.get("taxonomy_problems") or [])
+        check(
+            "trust_report_reconstruction_containment",
+            not traversal_violations,
+            "producer paths in the pinned reconstruction set are strict contained POSIX relpaths — no traversal, duplication or pre-existing-path overwrite"
+            if not traversal_violations
+            else "unsafe producer_path entries rejected fail-closed: " + "; ".join(sorted(set(traversal_violations))[:5]),
+        )
         check(
             "trust_report_digest_cascade",
             not trust_failures,

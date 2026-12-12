@@ -464,3 +464,204 @@ def test_easter3_report_surface_unchanged_by_generalization():
     assert report["packet_binding_source"] == "digest-bound vendored bytes — recomputed independently; never producer text"
     assert report["chain_binding_basis"].startswith("retrieval-recorded evidence is producer-declared acquisition evidence only")
     assert report["producer_revision"] == "64d9e5cfa17eff9604b3b4b12eb79944aea9ead3"
+
+
+# ---------- producer_path containment (trust reconstruction writes) ----------
+# The easter3 bundle never activates trust reconstruction (its lane descriptor
+# carries no trust roles); the payment-l2 bundle does, so containment tests use
+# it as the base fixture.
+
+L2_BUNDLE = ROOT / "evidence" / "decision-application-payment-l2"
+
+
+@pytest.fixture()
+def l2_copy(tmp_path):
+    target = tmp_path / "l2bundle"
+    shutil.copytree(L2_BUNDLE, target)
+    return target
+
+
+def _l2_spec_after(pin):
+    return (pin.get("lane_descriptor", {}).get("artifact_names") or {}).get("spec_after")
+
+
+def _first_reconstructable_entry(pin):
+    spec_after = _l2_spec_after(pin)
+    for entry in pin["files"]:
+        producer_path = entry.get("producer_path", "")
+        if (
+            "revision" not in entry
+            and producer_path.startswith(("scenarios/", "scripts/"))
+            and entry.get("vendored") != spec_after
+        ):
+            return entry
+    return None
+
+
+def _evil_pin_entry(bundle, evil_path):
+    """Point one reconstructable pin entry at an unsafe producer path.
+
+    Digests are re-pinned so the pin layer passes and the containment check
+    is the isolated failure surface.
+    """
+    pin_path = bundle / "PINNED_SOURCE.json"
+    pin = json.loads(pin_path.read_text())
+    target_entry = _first_reconstructable_entry(pin)
+    assert target_entry is not None, "fixture must carry a reconstructable entry"
+    target_entry["producer_path"] = evil_path
+    pin_path.write_text(json.dumps(pin, indent=2) + "\n")
+    repin(bundle)
+
+
+def _containment_check(report):
+    return next(c for c in report["checks"] if c["check"] == "trust_report_reconstruction_containment")
+
+
+def test_payment_l2_trust_reconstruction_active_positive_control(l2_copy):
+    report = run(l2_copy)
+    names = [c["check"] for c in report["checks"]]
+    assert "trust_report_digest_cascade" in names, "fixture must exercise the reconstruction path"
+    assert "trust_report_reconstruction_containment" in names
+    assert _containment_check(report)["ok"]
+
+
+@pytest.mark.parametrize(
+    "evil_path",
+    [
+        "scenarios/../../evil",
+        "scripts/../../../tmp/x",
+        "scenarios//x",
+        "scenarios/./x",
+        "scenarios/..\\x",
+    ],
+    ids=["dotdot-scenarios", "dotdot-scripts", "empty-component", "dot-component", "backslash"],
+)
+def test_unsafe_producer_path_fails_closed(l2_copy, evil_path):
+    _evil_pin_entry(l2_copy, evil_path)
+    report = run(l2_copy)
+    containment = _containment_check(report)
+    assert not containment["ok"], containment
+    assert report["outcome"] != "verified"
+
+
+def test_absolute_producer_path_is_never_written(l2_copy, tmp_path):
+    # An absolute path never carries the scenarios//scripts/ prefix, so it is
+    # not part of the reconstruction set at all: the engine must not write it
+    # anywhere. (Prefix-carrying traversal variants are covered by the
+    # fail-closed parametrized tests above.)
+    _evil_pin_entry(l2_copy, "/etc/poc_absolute_marker")
+    run(l2_copy)
+    assert not Path("/etc/poc_absolute_marker").exists()
+    stray = list(tmp_path.glob("**/poc_absolute_marker"))
+    assert stray == []
+
+
+def test_traversal_write_never_lands_outside_tempdir(l2_copy, tmp_path):
+    _evil_pin_entry(l2_copy, "scenarios/../poc_escape_marker")
+    report = run(l2_copy)
+    assert not _containment_check(report)["ok"]
+    stray = list(tmp_path.glob("**/poc_escape_marker"))
+    assert stray == [], f"traversal write landed at {stray}"
+    import tempfile
+    assert not (Path(tempfile.gettempdir()) / "poc_escape_marker").exists()
+
+
+def test_contained_producer_relpath_unit():
+    assert rda.contained_producer_relpath("scenarios/x/y.mm") == "scenarios/x/y.mm"
+    assert rda.contained_producer_relpath("scripts/a.py") == "scripts/a.py"
+    for bad in (
+        "scenarios/../../evil",
+        "scripts/../x",
+        "/absolute",
+        "scenarios//double",
+        "scenarios/./dot",
+        "scenarios/..",
+        "scenarios\\x",
+        "",
+        None,
+        42,
+        "scenarios/x\x00y",
+    ):
+        assert rda.contained_producer_relpath(bad) is None, bad
+
+
+def test_duplicate_producer_path_fails_closed(l2_copy):
+    pin_path = l2_copy / "PINNED_SOURCE.json"
+    pin = json.loads(pin_path.read_text())
+    dup_source = _first_reconstructable_entry(pin)
+    assert dup_source is not None
+    pin["files"].append(dict(dup_source))
+    pin_path.write_text(json.dumps(pin, indent=2) + "\n")
+    repin(l2_copy)
+    report = run(l2_copy)
+    assert not _containment_check(report)["ok"]
+
+
+def _craft_entries(bundle, crafted_paths, position="front"):
+    """Rewrite reconstructable pin entries so they carry exactly the crafted
+    producer paths (in the given order), keeping vendored blobs intact."""
+    pin_path = bundle / "PINNED_SOURCE.json"
+    pin = json.loads(pin_path.read_text())
+    spec_after = _l2_spec_after(pin)
+    recon = [
+        e for e in pin["files"]
+        if "revision" not in e
+        and e.get("producer_path", "").startswith(("scenarios/", "scripts/"))
+        and e.get("vendored") != spec_after
+    ]
+    assert len(recon) >= len(crafted_paths), "fixture must carry enough reconstructable entries"
+    keep = recon[: len(crafted_paths)]
+    for entry, path in zip(keep, crafted_paths):
+        entry["producer_path"] = path
+    others = [e for e in pin["files"] if e not in keep]
+    if position == "front":
+        pin["files"] = list(keep) + others
+    else:
+        pin["files"] = others + list(keep)
+    pin_path.write_text(json.dumps(pin, indent=2) + "\n")
+    repin(bundle)
+
+
+def test_late_violation_writes_nothing_before_it(l2_copy):
+    # Valid entry first, traversal entry second: the two-phase rule must
+    # validate everything before writing anything, so the valid entry is
+    # never written either.
+    _craft_entries(l2_copy, ["scenarios/ok/x.mm", "scenarios/../../evil"])
+    write_calls = []
+    real_write_bytes = Path.write_bytes
+
+    def counting_write_bytes(self, data):
+        write_calls.append(str(self))
+        return real_write_bytes(self, data)
+
+    from unittest import mock
+
+    with mock.patch.object(Path, "write_bytes", counting_write_bytes):
+        report = run(l2_copy)
+    assert not _containment_check(report)["ok"]
+    assert write_calls == [], f"partial writes happened before the violation: {write_calls}"
+
+
+@pytest.mark.parametrize(
+    "paths",
+    [
+        ["scenarios/a", "scenarios/a/b"],
+        ["scenarios/a/b", "scenarios/a"],
+    ],
+    ids=["file-then-nested", "nested-then-file"],
+)
+def test_file_directory_prefix_conflict_fails_closed(l2_copy, paths):
+    # Either order must fail closed through the containment check — never an
+    # order-dependent FileExistsError traceback.
+    _craft_entries(l2_copy, paths)
+    report = run(l2_copy)  # raises if the reconstruction crashes
+    assert not _containment_check(report)["ok"]
+    assert report["outcome"] != "verified"
+
+
+def test_valid_nested_reconstruction_positive_control(l2_copy):
+    # Deeply nested valid paths whose intermediate directories are not
+    # themselves pin entries reconstruct without a containment violation.
+    _craft_entries(l2_copy, ["scenarios/x/y/z1.mm", "scenarios/x/y/z2.mm"])
+    report = run(l2_copy)
+    assert _containment_check(report)["ok"]
