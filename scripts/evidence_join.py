@@ -121,6 +121,20 @@ def build_examples(root=Path('.')):
     joins.append({"schema":"mumei-audit-consumer-pilot.evidence-join/v0","join_id":"t7-third-audit-migration-v0","created_at":"2026-12-05T00:00:00Z","subjects":[],"artifacts":migart,"edges":[{"edge_id":"e1","from_artifact":"migration-execution","to_artifact":"audit","subject":None,"edge_kind":"audit_finding_reference","taxonomy":"producer_declared","establishment":"producer_declared","evidence":["migration-execution"],"notes":"migration execution embeds producer-declared audit summary; this is not independent recomputation","consumer_opt_in":False}],"unresolved":[{"subject":None,"artifact_pair":["audit","migration-execution"],"reason":"execution log and certificate chain absent from this artifact pair","required_evidence":["execution log bytes","proof certificate bytes","explicit chain join key"],"blocking":True}],"boundary":"evidence linkage only"})
     return joins
 
+def optional_present(root,rel):
+    """Inclusion test for optional fixed builder artifact candidates. The
+    candidate path itself is compile-time fixed — only its presence is
+    optional. A present-but-contaminated candidate (FIFO/socket/device,
+    dangling or victim symlink, non-regular carrier) is NEVER ordinary
+    absence: skipping it would silently downgrade the evidence composition
+    from the fixed set to a smaller one. Closure therefore runs before the
+    existence test — non-empty closure hard-stops the build; closure-empty
+    true absence remains the ordinary skip."""
+    closure=artifact_read_closure(Path(root),rel)
+    if closure:
+        raise ValueError('builder optional artifact closure — zero silent downgrade: '+'; '.join(closure[:3]))
+    return (Path(root)/rel).is_file()
+
 def build_round7_real(root=Path('.')):
     joins=[]
     shared=artifact('evidence/iteration2-real-bundles/round7/round7-measurement-report.md','other','shared-measurement-report','unversioned-markdown-report')
@@ -132,7 +146,7 @@ def build_round7_real(root=Path('.')):
         reports=[]
         for cohort in ('training','held_out','auxiliary','confirmatory'):
             rp=base/f'report.{cohort}.json'
-            if (root/rp).is_file():
+            if optional_present(root,str(rp)):
                 aid=f'report-{cohort}' ; arts.append(artifact(str(rp),'other',aid,'mumei-demo.iteration2-measurement-report/v1'));reports.append((aid,cohort))
         edges=[
           {"edge_id":"e-plan-manifest","from_artifact":"plan","to_artifact":"candidates-manifest","subject":"lane","edge_kind":"independent_recomputation","taxonomy":"finite_observation","establishment":"established","evidence":["plan","candidates-manifest","stage1-result"],"notes":"stage1 replays refusal-aware exact lane coverage from vendored bytes; structural linkage only","consumer_opt_in":False},
@@ -157,14 +171,14 @@ def build_rounds456_real(root=Path('.')):
         stage_ids={}
         for name in stage_candidates:
             p=base/'consumer_verification'/name
-            if (root/p).is_file():
+            if optional_present(root,str(p)):
                 aid=name[:-5].replace('measurement-replay-','')
                 stage_ids[name]=aid
                 arts.append(artifact(str(p),'other',aid,'consumer-validation-result'))
         reports=[]
         for cohort in ('training','held_out','auxiliary','confirmatory'):
             rp=base/f'report.{cohort}.json'
-            if (root/rp).is_file():
+            if optional_present(root,str(rp)):
                 aid=f'report-{cohort}';arts.append(artifact(str(rp),'other',aid,'mumei-demo.iteration2-measurement-report/v1'));reports.append((aid,cohort))
         s1=stage_ids.get('stage1-result.json') or stage_ids.get('measurement-replay-stage1-result.json')
         s3=stage_ids.get('stage3-result.json') or stage_ids.get('measurement-replay-stage3-result.json')

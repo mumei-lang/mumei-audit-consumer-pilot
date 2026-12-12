@@ -265,3 +265,101 @@ def test_builder_clean_output_byte_exact(tmp_path, monkeypatch):
     assert all(j['artifacts'] for j in built), 'builder output nonvacuity — artifacts pinned'
     committed = json.loads((REPO / JOIN_DOC).read_text())
     assert built[0]['artifacts'] == committed['artifacts'], 'builder artifact pins byte-identical to the committed join artifact'
+
+# --- builder optional artifact closure regression (PR #417 blocking review) ---
+# A present-but-contaminated optional fixed candidate (FIFO / dangling or
+# victim symlink / non-regular) is never ordinary absence: pre-fix the
+# .is_file() inclusion test silently downgraded the evidence composition
+# (13 -> 12 artifacts); post-fix the build hard-stops with zero bytes read.
+
+def copy_rounds(tmp_path, rounds):
+    import shutil
+    work = tmp_path / 'repo'
+    for rnd in rounds:
+        shutil.copytree(Path(f'evidence/iteration2-real-bundles/{rnd}'), work / f'evidence/iteration2-real-bundles/{rnd}')
+    return work
+
+@pytest.fixture
+def chdir():
+    import os
+    cwd = os.getcwd()
+    def go(path):
+        os.chdir(path)
+    yield go
+    os.chdir(cwd)
+
+def test_builder_round7_report_fifo_hard_stop(tmp_path, chdir):
+    work = copy_rounds(tmp_path, ['round7'])
+    target = work / 'evidence/iteration2-real-bundles/round7/protection/report.training.json'
+    target.unlink()
+    os.mkfifo(target)
+    chdir(work)
+    with pytest.raises(ValueError, match='zero silent downgrade'):
+        ej.build_round7_real()
+
+def test_builder_round7_report_dangling_symlink_hard_stop(tmp_path, chdir):
+    work = copy_rounds(tmp_path, ['round7'])
+    target = work / 'evidence/iteration2-real-bundles/round7/protection/report.training.json'
+    target.unlink()
+    target.symlink_to(tmp_path / 'nonexistent-victim')
+    chdir(work)
+    with pytest.raises(ValueError, match='zero silent downgrade'):
+        ej.build_round7_real()
+
+def test_builder_round7_report_valid_symlink_victim_zero_read(tmp_path, chdir, monkeypatch):
+    work = copy_rounds(tmp_path, ['round7'])
+    victim = tmp_path / 'victim-outside'
+    victim.write_bytes(b'victim-bytes')
+    target = work / 'evidence/iteration2-real-bundles/round7/protection/report.training.json'
+    target.unlink()
+    target.symlink_to(victim)
+    counter = ReadCounter(monkeypatch)
+    chdir(work)
+    with pytest.raises(ValueError):
+        ej.build_round7_real()
+    assert not any('victim-outside' in str(r) for r in counter.records)
+
+def test_builder_rounds456_stage_fifo_hard_stop(tmp_path, chdir):
+    work = copy_rounds(tmp_path, ['round4', 'round5', 'round6'])
+    target = work / 'evidence/iteration2-real-bundles/round4/consumer_verification/exact-executor-replay-result.json'
+    target.unlink()
+    os.mkfifo(target)
+    chdir(work)
+    with pytest.raises(ValueError, match='zero silent downgrade'):
+        ej.build_rounds456_real()
+
+def test_builder_rounds456_report_dangling_symlink_hard_stop(tmp_path, chdir):
+    work = copy_rounds(tmp_path, ['round4', 'round5', 'round6'])
+    target = work / 'evidence/iteration2-real-bundles/round4/report.training.json'
+    target.unlink()
+    target.symlink_to(tmp_path / 'nonexistent-victim')
+    chdir(work)
+    with pytest.raises(ValueError, match='zero silent downgrade'):
+        ej.build_rounds456_real()
+
+def test_builder_rounds456_stage_dangling_symlink_hard_stop(tmp_path, chdir):
+    work = copy_rounds(tmp_path, ['round4', 'round5', 'round6'])
+    target = work / 'evidence/iteration2-real-bundles/round5/consumer_verification/measurement-replay-stage1-result.json'
+    if not target.exists():
+        pytest.skip('round5 candidate absent in vendored evidence')
+    target.unlink()
+    target.symlink_to(tmp_path / 'nonexistent-victim')
+    chdir(work)
+    with pytest.raises(ValueError, match='zero silent downgrade'):
+        ej.build_rounds456_real()
+
+def test_builder_optional_ordinary_absent_still_skips(tmp_path, chdir):
+    work = copy_rounds(tmp_path, ['round7'])
+    (work / 'evidence/iteration2-real-bundles/round7/protection/report.training.json').unlink()
+    chdir(work)
+    joins = ej.build_round7_real()
+    counts = [len(j['artifacts']) for j in joins]
+    assert counts[0] == 12  # ordinary skip: composition shrinks by design, no hard-stop
+
+def test_builder_clean_outputs_byte_exact_after_closure_fix(chdir, tmp_path):
+    import hashlib
+    work = copy_rounds(tmp_path, ['round4', 'round5', 'round6', 'round7'])
+    chdir(work)
+    blob = json.dumps(ej.build_round7_real() + ej.build_rounds456_real(), sort_keys=True).encode()
+    assert hashlib.sha256(blob).hexdigest() == '77eeb9a5a97244f4bdd2d696f8e2a1a96acbb264adb8fabc69e8e60548132ed7'
+    assert len(blob) == 45836
