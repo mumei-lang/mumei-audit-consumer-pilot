@@ -116,6 +116,37 @@ def reject_non_regular_contamination(root, label, problems):
     return bool(violations)
 
 
+def bundle_entry_gate(root, label, problems):
+    """Combined whole-bundle contamination pregate: symlink + non-regular.
+
+    Returns True when the bundle is contaminated — callers must treat True as
+    a hard stop: no byte inside the bundle may be read afterwards, because
+    any read could follow the very carriers the gate detected. Detection is
+    never 'read and judge invalid afterwards'; it is no-read."""
+    contaminated = reject_symlink_contamination(root, label, problems)
+    if reject_non_regular_contamination(root, label, problems):
+        contaminated = True
+    return contaminated
+
+
+def pinlist_read_closure(root, rel="PINNED_SOURCE.json"):
+    """Read-side closure for the pinlist itself: strict relpath + symlink /
+    non-regular / escape refusal via pin_read_problems. Returns the problem
+    list — non-empty means the pinlist must never be opened. An absent
+    pinlist yields [] here (absence is the caller's schema-level problem,
+    never a read)."""
+    return pin_read_problems(root, rel)
+
+
+def strict_pin_path_problems(path, index=None):
+    """Lexical closure for one pin-entry path: strict POSIX relpath or a
+    fail-closed problem string list. Empty list means clean."""
+    label = f"PINNED_SOURCE files[{index}].path" if index is not None else "pin path"
+    if strict_relpath(path) is None:
+        return [f"{label} {path!r} is not a strict contained POSIX relpath"]
+    return []
+
+
 def empty_pin_rows(expected, include_blob=False):
     """Return fail-closed pin rows when evidence must not be read."""
     rows = {}
