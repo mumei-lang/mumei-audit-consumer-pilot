@@ -35,7 +35,7 @@ def test_openrouter_preflight_literal_registered_in_refreshed_registry():
  r=result();entry=next(x for x in r['entries'] if x['schema_literal']=='mumei-demo.openrouter-preflight/v0')
  assert entry['classification']=='registered'
  assert 'scripts/validate_openrouter_preflight_forward_capture.py' in entry['reference_paths']
- profile=json.loads(PROFILE.read_text());assert profile['producer_commit']=='9de2528ba8c35f75c58ce8b61b364975ffda7ca8'
+ profile=json.loads(PROFILE.read_text());assert profile['producer_commit']=='06141a9110c723a41352a16846d0bdceac1c614b'
 
 
 def test_schema_v2_integration_literals_registered_in_refreshed_registry():
@@ -50,3 +50,9 @@ def test_starlette_positive_control_literal_registered_in_refreshed_registry():
  r=result();entry=next(x for x in r['entries'] if x['schema_literal']=='mumei-demo.oss-positive-control-target-manifest/v0')
  assert entry['classification']=='registered'
  assert 'scripts/validate_starlette_positive_control_form_limit.py' in entry['reference_paths']
+
+
+def test_werkzeug_positive_control_literal_registered_in_refreshed_registry():
+ r=result();entry=next(x for x in r['entries'] if x['schema_literal']=='mumei-demo.oss-positive-control-target-manifest/v1')
+ assert entry['classification']=='registered'
+ assert 'scripts/validate_werkzeug_positive_control_multipart_limit.py' in entry['reference_paths']
