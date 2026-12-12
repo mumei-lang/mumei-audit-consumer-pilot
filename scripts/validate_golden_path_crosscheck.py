@@ -1,16 +1,24 @@
 #!/usr/bin/env python3
-import argparse,hashlib,json
+import argparse
+import hashlib
+import json
 from pathlib import Path
-from scripts.validate_golden_path import validate as validate_golden
+
 from scripts.validate_fresh_adopter_path import validate as validate_fresh
+from scripts.validate_golden_path import validate as validate_golden
+
 S='mumei-audit-consumer-pilot.golden-path-crosscheck/v0';OUT='mumei-audit-consumer-pilot.golden-path-crosscheck-validation/v0'
 KEYS={'schema','golden_path','fresh_adopter_path','source_fixture','evidence_root','artifact_index','decision_record','boundary'}
 def load(p):
  try:return json.loads(p.read_text())
  except Exception:return None
 try:
+    from scripts.evidence_containment import bundle_entry_gate as _bundle_entry_gate
+    from scripts.evidence_containment import pin_read_problems as _pin_read_problems
     from scripts.evidence_containment import strict_relpath as _strict_relpath
 except ModuleNotFoundError:  # direct script execution
+    from evidence_containment import bundle_entry_gate as _bundle_entry_gate
+    from evidence_containment import pin_read_problems as _pin_read_problems
     from evidence_containment import strict_relpath as _strict_relpath
 def safe(x):
     """Canonical containment validation lives in evidence_containment: strict
@@ -28,6 +36,10 @@ def validate(repo,p):
  refs=['golden_path','fresh_adopter_path','source_fixture','evidence_root','artifact_index','decision_record']
  if any(not safe(d.get(k)) for k in refs):pr.append('unsafe reference path');return out(pr)
  gp=repo/d['golden_path'];fp=repo/d['fresh_adopter_path'];sf=repo/d['source_fixture']
+ refclose=[]
+ for k in ('golden_path','fresh_adopter_path','source_fixture'):
+  refclose.extend(_pin_read_problems(repo,d[k]))
+ if refclose:pr.extend(refclose);return out(pr)
  gv=validate_golden(repo,gp);fv=validate_fresh(repo,fp)
  if gv.get('outcome')!='verified':pr.append('golden path interface validator not verified')
  if fv.get('outcome')!='verified':pr.append('fresh-adopter interface validator not verified')
@@ -37,7 +49,13 @@ def validate(repo,p):
  if g.get('step_order')!=f.get('required_step_order'):pr.append('golden/fresh step-order interface mismatch')
  if c.get('evidence_root')!=d['evidence_root'] or c.get('artifact_index_path')!=d['artifact_index']:pr.append('fixture evidence-root interface mismatch')
  if set(c.get('declared_deviations',[]))!=set(f.get('prohibited_deviations',[])):pr.append('deviation vocabulary mismatch')
- root=repo/d['evidence_root'];idx=load(root/d['artifact_index']);noise=load(root/d['decision_record'])
+ root=repo/d['evidence_root']
+ if _bundle_entry_gate(root,'golden-path-crosscheck evidence',pr):return out(pr)
+ xref=[]
+ for k in ('artifact_index','decision_record'):
+  xref.extend(_pin_read_problems(root,d[k]))
+ if xref:pr.extend(xref);return out(pr)
+ idx=load(root/d['artifact_index']);noise=load(root/d['decision_record'])
  if not isinstance(idx,dict) or not isinstance(noise,dict):pr.append('artifact index or decision record unreadable');return out(pr)
  files={x.get('path'):x for x in idx.get('files',[]) if isinstance(x,dict)}
  missing=[]
@@ -45,6 +63,9 @@ def validate(repo,p):
   if not safe(rel):
    pr.append(f'required record path is not a strict contained POSIX relpath: {rel!r}')
    continue
+  rp=_pin_read_problems(root,rel)
+  if rp:
+   pr.extend(rp);continue
   path=root/rel;x=files.get(rel)
   if not path.is_file() or not isinstance(x,dict):missing.append(rel);continue
   h,n=sha(path)

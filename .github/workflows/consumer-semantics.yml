@@ -361,6 +361,7 @@ jobs:
           tests/test_r2c_pinlist_read_closure.py
           tests/test_r2d_pinlist_read_closure.py
           tests/test_r3a_reporef_read_closure.py
+          tests/test_r3b_journey_closure.py
           tests/test_r3c_starlette_form_limit_closure.py
           tests/test_golden_path.py
           tests/test_golden_path_crosscheck.py
