@@ -113,6 +113,8 @@ def validate_manifest(manifest, problems):
 
 def load_bundle(bundle):
     problems=[]; pin_path=bundle/"PINNED_SOURCE.json"
+    contamination=[]
+    if evidence_containment.reject_symlink_contamination(bundle,"bundle",contamination): problems.extend(contamination)
     if not pin_path.exists(): return None,{},[],{},problems+["bundle: PINNED_SOURCE.json absent"]
     pin=base.parse_strict(pin_path.read_bytes(),"PINNED_SOURCE.json",problems)
     if not isinstance(pin,dict) or pin.get("schema")!=BUNDLE_SCHEMA:
@@ -138,6 +140,8 @@ def load_bundle(bundle):
         if not isinstance(role,str) or (role not in roles and role!="artifact"): problems.append(f"{p}.role: unsupported"); continue
         rel=e["path"]
         if evidence_containment.strict_relpath(rel) is None: problems.append(f"{p}.path: unsafe"); continue
+        read_problems=evidence_containment.pin_read_problems(bundle,rel)
+        if read_problems: problems.extend(f"{p}.path: {rp}" for rp in read_problems); continue
         full=bundle/rel
         if not full.exists(): problems.append(f"{p}: bytes missing"); continue
         data=full.read_bytes()

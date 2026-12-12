@@ -246,3 +246,150 @@ def test_old_inline_accepted_strict_rejects(carrier):
     old_gen_inline = isinstance(carrier, str) and bool(carrier) and not carrier.startswith("/") and "\\" not in carrier and ".." not in carrier.split("/")
     assert old_v2_inline or old_gen_inline or carrier == "", f"expected old helper to accept {carrier!r}"
     assert evidence_containment.strict_relpath(carrier) is None
+
+
+# ---------------------------------------------------------------------------
+# read-side closure: symlink/non-regular pin targets never read (#392 review)
+# ---------------------------------------------------------------------------
+
+
+def _symlink_repro(bundle, victim, repin_writer):
+    """Review repro: replace the first pin entry with a symlink whose target
+    is outside the bundle, pinning the victim's real bytes — lexical checks
+    cannot catch this because the pin strings and digests are consistent."""
+    pin = load(bundle, "PINNED_SOURCE.json")
+    entry = pin["files"][0]
+    original = bundle / entry["path"]
+    data = victim.read_bytes()
+    entry["sha256"] = sha(data)
+    original.unlink()
+    original.symlink_to(victim)
+    repin_writer(bundle, pin)
+    return entry["path"]
+
+
+def _repin_indent(bundle, pin):
+    (bundle / "PINNED_SOURCE.json").write_text(json.dumps(pin, indent=2, sort_keys=True) + "\n")
+
+
+def _repin_compact(bundle, pin):
+    (bundle / "PINNED_SOURCE.json").write_text(json.dumps(pin, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
+
+
+def test_generation_symlinked_pin_target_never_passes(tmp_path):
+    bundle = clone(tmp_path, GEN_SRC)
+    victim = tmp_path / "victim-outside.json"
+    victim.write_bytes((bundle / load(bundle, "PINNED_SOURCE.json")["files"][0]["path"]).read_bytes())
+    _symlink_repro(bundle, victim, _repin_indent)
+    problems = _report_problems(gen.recheck(bundle))
+    assert problems, "symlinked pin target must fail closed even with matching bytes"
+    assert any("symlink" in p for p in problems), problems
+
+
+def test_v2_symlinked_pin_target_never_passes(tmp_path):
+    bundle = clone(tmp_path, V2_SRC)
+    victim = tmp_path / "victim-outside.json"
+    victim.write_bytes((bundle / load(bundle, "PINNED_SOURCE.json")["files"][0]["path"]).read_bytes())
+    _symlink_repro(bundle, victim, _repin_indent)
+    problems = _report_problems(v2.recheck(bundle))
+    assert problems, "symlinked pin target must fail closed even with matching bytes"
+    assert any("symlink" in p for p in problems), problems
+
+
+def test_v1_symlinked_pin_target_never_passes(tmp_path):
+    bundle = clone(tmp_path, V1_SRC)
+    victim = tmp_path / "victim-outside.json"
+    victim.write_bytes((bundle / load(bundle, "PINNED_SOURCE.json")["files"][0]["path"]).read_bytes())
+    _symlink_repro(bundle, victim, _repin_compact)
+    problems = _report_problems(v1.recheck(bundle))
+    assert problems, "symlinked pin target must fail closed even with matching bytes"
+    assert any("symlink" in p for p in problems), problems
+
+
+def test_v2_symlinked_parent_component_rejected(tmp_path):
+    bundle = clone(tmp_path, V2_SRC)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    payload = (bundle / load(bundle, "PINNED_SOURCE.json")["files"][0]["path"]).read_bytes()
+    (outside / "escape.json").write_bytes(payload)
+    linkdir = bundle / "artifacts-link"
+    linkdir.symlink_to(outside, target_is_directory=True)
+    pin = load(bundle, "PINNED_SOURCE.json")
+    pin["files"][0]["path"] = "artifacts-link/escape.json"
+    pin["files"][0]["sha256"] = sha(payload)
+    _repin_indent(bundle, pin)
+    problems = _report_problems(v2.recheck(bundle))
+    assert any("symlink" in p for p in problems), problems
+
+
+def test_v2_dangling_symlink_target_rejected(tmp_path):
+    bundle = clone(tmp_path, V2_SRC)
+    pin = load(bundle, "PINNED_SOURCE.json")
+    target = bundle / pin["files"][0]["path"]
+    target.unlink()
+    target.symlink_to(bundle / "does-not-exist")
+    _repin_indent(bundle, pin)
+    problems = _report_problems(v2.recheck(bundle))
+    assert any("symlink" in p for p in problems), problems
+
+
+def test_v2_directory_pin_target_structured_not_crash(tmp_path):
+    bundle = clone(tmp_path, V2_SRC)
+    pin = load(bundle, "PINNED_SOURCE.json")
+    target = bundle / pin["files"][0]["path"]
+    target.unlink()
+    target.mkdir()
+    _repin_indent(bundle, pin)
+    result = v2.recheck(bundle)  # must not raise IsADirectoryError
+    problems = _report_problems(result)
+    assert any("regular file" in p for p in problems), problems
+
+
+def test_v1_directory_pin_target_structured_not_crash(tmp_path):
+    bundle = clone(tmp_path, V1_SRC)
+    pin = load(bundle, "PINNED_SOURCE.json")
+    target = bundle / pin["files"][0]["path"]
+    target.unlink()
+    target.mkdir()
+    _repin_compact(bundle, pin)
+    result = v1.recheck(bundle)
+    problems = _report_problems(result)
+    assert any("regular file" in p for p in problems), problems
+
+
+def test_generation_directory_pin_target_structured_not_crash(tmp_path):
+    bundle = clone(tmp_path, GEN_SRC)
+    pin = load(bundle, "PINNED_SOURCE.json")
+    target = bundle / pin["files"][0]["path"]
+    target.unlink()
+    target.mkdir()
+    _repin_indent(bundle, pin)
+    result = gen.recheck(bundle)
+    problems = _report_problems(result)
+    assert any("regular file" in p for p in problems), problems
+
+
+def test_v2_fifo_pin_target_never_read(tmp_path):
+    os = pytest.importorskip("os")
+    if not hasattr(os, "mkfifo"):
+        pytest.skip("mkfifo unavailable")
+    bundle = clone(tmp_path, V2_SRC)
+    pin = load(bundle, "PINNED_SOURCE.json")
+    target = bundle / pin["files"][0]["path"]
+    target.unlink()
+    os.mkfifo(target)
+    _repin_indent(bundle, pin)
+    result = v2.recheck(bundle)  # must complete — a FIFO read would block forever
+    problems = _report_problems(result)
+    assert any("regular file" in p for p in problems), problems
+
+
+def test_pin_read_problems_canonical_wiring():
+    for script in (
+        "recheck_iteration2_generation_evidence.py",
+        "recheck_iteration2_v2_evidence.py",
+        "recheck_iteration2_v2_evidence_v1.py",
+    ):
+        source = (ROOT / "scripts" / script).read_text()
+        assert "pin_read_problems" in source, script
+        assert "reject_symlink_contamination" in source, script

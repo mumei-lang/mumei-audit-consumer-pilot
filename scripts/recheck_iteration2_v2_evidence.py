@@ -868,6 +868,9 @@ def validate_cross(report, plan, problems: list, refusal_aware: bool = False) ->
 
 def load_bundle(bundle: Path):
     problems = []
+    contamination = []
+    if evidence_containment.reject_symlink_contamination(bundle, "bundle", contamination):
+        problems.extend(contamination)
     pin_path = bundle / "PINNED_SOURCE.json"
     if not pin_path.exists():
         return None, {}, {}, ["bundle: PINNED_SOURCE.json absent"]
@@ -911,6 +914,10 @@ def load_bundle(bundle: Path):
             problems.append(f"{path_label}.role: unsupported")
         if evidence_containment.strict_relpath(rel) is None:
             problems.append(f"{path_label}.path: unsafe")
+            continue
+        read_problems = evidence_containment.pin_read_problems(bundle, rel)
+        if read_problems:
+            problems.extend(f"{path_label}.path: {rp}" for rp in read_problems)
             continue
         full = bundle / rel
         if not full.exists():

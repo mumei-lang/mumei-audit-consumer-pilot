@@ -126,6 +126,57 @@ def strict_relpath_prefixed(value, prefixes):
     return rel
 
 
+import stat as _stat
+
+
+def pin_read_problems(root, rel):
+    """Return fail-closed problems for reading pinned bytes at ``root/rel``.
+
+    Lexical strictness alone does not close the read side: a symlinked pin
+    target or parent component silently redirects ``read_bytes`` outside the
+    bundle, and a non-regular target (directory, FIFO, socket, device) either
+    crashes the read or blocks it. Checks, in order, without reading a single
+    byte of the target:
+
+    - ``rel`` must be a strict contained POSIX relpath;
+    - the resolved target must stay inside the resolved root;
+    - no parent component inside the root may be a symlink;
+    - the target itself must not be a symlink (``lstat``-based — ``is_file``
+      follows symlinks and must not be trusted here);
+    - the target must be a regular file per ``lstat``/``stat.S_ISREG``.
+
+    Scope, consistent with the module threat model: pre-planted symlinks and
+    non-regular files are always closed; an active attacker racing the check
+    and the read inside the same directory is out of scope — pin consumers
+    read from controlled bundle copies.
+    """
+    root = Path(root)
+    if strict_relpath(rel) is None:
+        return [f"pin read path is not a strict contained POSIX relpath: {rel!r}"]
+    parts = rel.split("/")
+    for depth in range(1, len(parts)):
+        parent = root / "/".join(parts[:depth])
+        if parent.is_symlink():
+            return [f"pin read parent component is a symlink: {'/'.join(parts[:depth])!r}"]
+    target = root / rel
+    try:
+        resolved_root = root.resolve()
+        resolved = target.resolve()
+    except (OSError, RuntimeError):
+        return [f"pin read path unresolvable (symlink loop or IO error): {rel!r}"]
+    if not str(resolved).startswith(str(resolved_root) + "/") and resolved != resolved_root:
+        return [f"pin read target escapes the bundle root: {rel!r}"]
+    try:
+        st = os.lstat(target)
+    except OSError:
+        return []  # absence is the caller's problem to report, not contamination
+    if _stat.S_ISLNK(st.st_mode):
+        return [f"pin read target is a symlink — never followed: {rel!r}"]
+    if not _stat.S_ISREG(st.st_mode):
+        return [f"pin read target is not a regular file (directory/FIFO/socket/device): {rel!r}"]
+    return []
+
+
 def write_target_problems(root, rel):
     """Return fail-closed problem strings for writing ``rel`` inside ``root``.
 

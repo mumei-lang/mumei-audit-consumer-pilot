@@ -184,6 +184,8 @@ def forbidden_access(entry):
 
 def load_bundle(root):
     problems=[]; pin_path=root/"PINNED_SOURCE.json"
+    contamination=[]
+    if evidence_containment.reject_symlink_contamination(root,"bundle",contamination): problems.extend(contamination)
     if not pin_path.exists(): return {}, {}, {}, {}, problems+["PINNED_SOURCE.json: bytes absent"]
     pin=parse(pin_path.read_bytes(),"PINNED_SOURCE.json",problems) or {}
     if pin.get("schema")!=BUNDLE_SCHEMA: problems.append("pin.schema: generation lane consumes iteration2 v1 bundles only")
@@ -204,6 +206,8 @@ def load_bundle(root):
         if role not in {"plan","report","measurement_manifest","invalidation_record","artifact"}: problems.append(f"{path}.role: unsupported"); continue
         rel=e.get("path")
         if evidence_containment.strict_relpath(rel) is None: problems.append(f"{path}.path: unsafe"); continue
+        read_problems=evidence_containment.pin_read_problems(root,rel)
+        if read_problems: problems.extend(f"{path}.path: {rp}" for rp in read_problems); continue
         full=root/rel
         if not full.exists(): problems.append(f"{path}: bytes absent"); continue
         data=full.read_bytes()
