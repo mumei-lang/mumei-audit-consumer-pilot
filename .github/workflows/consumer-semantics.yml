@@ -348,6 +348,7 @@ jobs:
           tests/test_containment_migration_batch2.py
           tests/test_containment_migration_batch3.py
           tests/test_containment_migration_batch4.py
+          tests/test_containment_migration_batch5.py
           tests/test_golden_path.py
           tests/test_golden_path_crosscheck.py
           tests/test_fresh_adopter_path.py

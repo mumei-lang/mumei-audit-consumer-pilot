@@ -328,9 +328,8 @@ def test_batch4_canonical_wiring():
         assert "pin_read_problems" in source, script
         assert "strict_relpath" in source, script
         assert '"tmp", "var", "run", "home", "Users"' in source, script
-    # spec_validation_boundary deliberately untouched in this batch
-    spec_src = (ROOT / "scripts" / "spec_validation_boundary.py").read_text()
-    assert "evidence_containment" not in spec_src or "pin_read_problems" not in spec_src
+    # spec_validation_boundary was deliberately untouched at batch-4 time;
+    # batch 5 (#395) subsequently migrated it — see test_containment_migration_batch5
 
 
 
