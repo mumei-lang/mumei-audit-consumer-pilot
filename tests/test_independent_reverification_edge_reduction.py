@@ -133,8 +133,55 @@ def test_fresh_probe_exact():
     assert all(data['checks'].values())
     assert data['checks']['request_id_expose_token_not_misread_as_emission'] is True
     assert 'single direct-HTTP probe with the pinned consumer request shape only' in data['not_established']
-    assert 'exact producer-preflight request-shape reproduction' in data['not_established']
+    assert 'does not itself reproduce the producer request shape' in data['not_established']
     assert 'per-audit-call wire completeness' in data['not_established']
+
+
+def test_producer_shape_probe_exact():
+    data = metric()['openrouter_preflight']['producer_shape_probe']
+    assert data['capture_id'] == 'producer-shape-2026-12-12'
+    assert data['http_status'] == 200
+    assert data['http_reason'] == 'OK'
+    assert data['request_body_sha256'] == 'ac81db4f02badd614df8edd70d93e176684163ede22b51ab15474887a91b5ce5'
+    assert data['request_body_bytes'] == 233
+    assert data['response_body_sha256'] == '3a61b9b1666cd4fbe4a30a4b8da373be7d0480a318363175ee73c9e57f852e6b'
+    assert data['response_body_bytes'] == 3760
+    assert data['body_top_level_keys'] == [
+        'choices',
+        'created',
+        'id',
+        'model',
+        'object',
+        'provider',
+        'service_tier',
+        'system_fingerprint',
+        'usage',
+    ]
+    assert data['body_request_id_key_present'] is False
+    assert data['request_id_header_present'] is False
+    assert data['expose_headers_request_id_token_present'] is True
+    assert data['x_generation_id_matches_body_id'] is True
+    assert data['credential_like_headers_omitted'] is True
+    assert len(data['captured_noncredential_header_names']) == 16
+    assert 'request-id' not in data['captured_noncredential_header_names']
+    assert 'x-request-id' not in data['captured_noncredential_header_names']
+    assert data['producer_script']['path'] == 'producer-capture-openrouter-preflight.py'
+    assert data['producer_script']['sha256'] == '876c3a9f5a956917bb49d0d07a2ab966c504e0f011d2b0f2d13fe51a6851eb03'
+    assert data['producer_script']['bytes'] == 7715
+    assert data['producer_script']['source'] == {
+        'repo': 'mumei-lang/mumei-demo',
+        'commit': '9de2528ba8c35f75c58ce8b61b364975ffda7ca8',
+        'path': 'scripts/capture_openrouter_preflight.py',
+    }
+    assert set(data['producer_script']) == {'path', 'sha256', 'bytes', 'source', 'static_shape_checks'}
+    assert len(data['checks']) == 21
+    assert all(data['checks'].values())
+    assert all(data['producer_script']['static_shape_checks'].values())
+    assert data['producer_script']['static_shape_checks']['top_level_key_order_exact'] is True
+    assert data['checks']['request_body_exact_producer_reconstruction'] is True
+    assert data['checks']['forward_captures_single_attempt_no_compatibility'] is True
+    assert 'byte-pinned reconstructed producer preflight request shape' in data['established']
+    assert 'narrows but does not close the request-ID absence cause' in data['not_established']
 
 
 def test_forward_preflight_integration():
@@ -267,6 +314,22 @@ def test_fresh_probe_boundary_mutation_fails(tmp_path):
     assert mismatch(tmp_path, lambda x: x['openrouter_preflight']['fresh_probe'].__setitem__('not_established', 'provider behavior universally established'))
 
 
+def test_producer_shape_request_id_mutation_fails(tmp_path):
+    assert mismatch(tmp_path, lambda x: x['openrouter_preflight']['producer_shape_probe'].__setitem__('request_id_header_present', True))
+
+
+def test_producer_shape_reconstruction_mutation_fails(tmp_path):
+    assert mismatch(tmp_path, lambda x: x['openrouter_preflight']['producer_shape_probe']['checks'].__setitem__('request_body_exact_producer_reconstruction', False))
+
+
+def test_producer_shape_static_check_mutation_fails(tmp_path):
+    assert mismatch(tmp_path, lambda x: x['openrouter_preflight']['producer_shape_probe']['producer_script']['static_shape_checks'].__setitem__('top_level_key_order_exact', False))
+
+
+def test_producer_shape_boundary_mutation_fails(tmp_path):
+    assert mismatch(tmp_path, lambda x: x['openrouter_preflight']['producer_shape_probe'].__setitem__('not_established', 'request-ID absence cause closed'))
+
+
 def test_forward_capture_boundary_mutation_fails(tmp_path):
     assert mismatch(tmp_path, lambda x: x['openrouter_preflight']['forward_capture']['not_established'].__setitem__('network_authenticity', 'established'))
 
@@ -360,6 +423,20 @@ def test_preflight_artifact_mutation_detected(tmp_path):
     assert v.validate(work, artifact)['problems']
 
 
+def test_producer_shape_request_artifact_mutation_detected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    path = work / 'evidence/openrouter-preflight-capture/producer-shape-2026-12-12/request-body.json'
+    path.write_bytes(path.read_bytes() + b' ')
+    assert v.validate(work, artifact)['problems']
+
+
+def test_producer_shape_producer_script_mutation_detected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    path = work / 'evidence/openrouter-preflight-capture/producer-capture-openrouter-preflight.py'
+    path.write_bytes(path.read_bytes() + b' ')
+    assert v.validate(work, artifact)['problems']
+
+
 def test_baseline_artifact_mutation_detected(tmp_path):
     work, artifact = copy_evidence(tmp_path)
     path = work / 'evidence/domain-lint-baseline-recheck/llm-contract-openai__gpt-6-luna.measurement-input.json'
@@ -419,7 +496,7 @@ def test_evidence_has_no_secret_or_cookie_material():
                 assert b'__cf_bm' not in data
                 assert b'set-cookie' not in data.lower()
     sensitive = {'authorization', 'proxy-authorization', 'set-cookie', 'cookie', 'payment-receipt', 'payment-response', 'x-api-key'}
-    for capture in ['org-key-2026-12-10', 'valid-openrouter-key-2026-12-11']:
+    for capture in ['org-key-2026-12-10', 'valid-openrouter-key-2026-12-11', 'producer-shape-2026-12-12']:
         metadata = json.loads((ROOT / 'evidence/openrouter-preflight-capture' / capture / 'metadata.json').read_text())
         header_names = {k.lower() for k, _v in metadata['response_headers']}
         assert not sensitive & header_names
@@ -472,6 +549,42 @@ def test_final_integration_addendum_boundary():
     assert 'current fresh consumer-controlled OpenRouter HTTP 200 probe' in text
 
 
+def test_exact_producer_shape_doc_digest_pins():
+    doc = (ROOT / 'docs/analysis/2026-12-12-openrouter-exact-producer-shape-probe.md').read_text()
+    exact_pins = {
+        'evidence/openrouter-preflight-capture/producer-capture-openrouter-preflight.py': ('876c3a9f5a956917bb49d0d07a2ab966c504e0f011d2b0f2d13fe51a6851eb03', 7715),
+        'evidence/openrouter-preflight-capture/producer-shape-2026-12-12/metadata.json': ('e8001face087727304e5221b0bdc780e36f1ffb004ce7d534c0560434bb7be88', 2756),
+        'evidence/openrouter-preflight-capture/producer-shape-2026-12-12/request-body.json': ('ac81db4f02badd614df8edd70d93e176684163ede22b51ab15474887a91b5ce5', 233),
+        'evidence/openrouter-preflight-capture/producer-shape-2026-12-12/response-body.bin': ('3a61b9b1666cd4fbe4a30a4b8da373be7d0480a318363175ee73c9e57f852e6b', 3760),
+        'evidence/openrouter-preflight-capture/CONSUMER_PINLIST.sha256': ('c99276498cd042944cf9be2709463a54bc352d9beb27dc39acedb861da688ecc', 1118),
+        'metrics/independent-reverification-edge-reduction/v0.json': ('348777794d833c41aa1d72f3939b4404e78e01364385baf3182b39f1bad88ccc', 38409),
+        'metrics/consumer-trust-report/v1.json': ('965a9a9c6d8dd6585252010c065ee8dedcadde28d0a4b2902d1b54660db745e3', 34686),
+        'metrics/acceptance-vocabulary-audit/v0.json': ('46f36e5f046b3234adc53a8d1e9f93f34275c7040ae667e1b9b197c819b8564f', 88952),
+        'scripts/capture_openrouter_preflight.py': ('fa9e03246dd6d70f9112acf24c547a12f6d947993a9dbf4bd4c619c1d4edeb3d', 6489),
+        'scripts/validate_independent_reverification_edge_reduction.py': ('1ceae15e5e785fd53702ebb0bfd63cb2fdaa897f75e672839bb52844cf62bcb5', 50933),
+    }
+    for rel, (digest, size) in exact_pins.items():
+        assert f'| `{rel}` | `{digest}` | {size} |' in doc
+        path = ROOT / rel
+        raw = path.read_bytes()
+        import hashlib
+        assert (hashlib.sha256(raw).hexdigest(), len(raw)) == (digest, size)
+
+
+def test_exact_producer_shape_doc_boundary():
+    text = ' '.join((ROOT / 'docs/analysis/2026-12-12-openrouter-exact-producer-shape-probe.md').read_text().split())
+    for phrase in [
+        'exactly one newly captured consumer-controlled',
+        'not an audit-quality measurement',
+        'does not prove that any historical network peer actually received',
+        'no request ID appeared in either the response-body top-level keys or the captured non-credential response headers',
+        'not cryptographic proof of network truth',
+        'does not close the pre-change audit-capture or schema-v2 audit-call request-ID residual items',
+        'never correctness, approval, production-acceptance, or universal provider-behavior claims',
+    ]:
+        assert phrase in text
+
+
 def test_workflow_coverage():
     text = (ROOT / '.github/workflows/consumer-semantics.yml').read_text()
     assert 'scripts/validate_independent_reverification_edge_reduction.py' in text
@@ -479,3 +592,5 @@ def test_workflow_coverage():
     assert 'metrics/independent-reverification-edge-reduction/**' in text
     assert 'docs/analysis/2026-12-10-independent-reverification-edge-reduction.md' in text
     assert 'docs/analysis/2026-12-11-independent-reverification-edge-final-integration.md' in text
+    assert 'docs/analysis/2026-12-12-openrouter-exact-producer-shape-probe.md' in text
+    assert 'tests/test_capture_openrouter_preflight.py' in text

@@ -248,6 +248,8 @@ on:
       - metrics/openrouter-preflight-forward-capture/**
       - docs/analysis/2026-12-11-openrouter-preflight-forward-capture-final-state.md
       - docs/analysis/2026-12-11-openrouter-request-id-fresh-probe-partial-resolution.md
+      - docs/analysis/2026-12-12-openrouter-exact-producer-shape-probe.md
+      - tests/test_capture_openrouter_preflight.py
       - scripts/consumer_mutation_operators.py
       - scripts/build_consumer_mutation_operators.py
       - scripts/validate_consumer_mutation_operators.py
@@ -375,6 +377,7 @@ jobs:
           tests/test_prompt_strengthening_recheck.py
           tests/test_prompt_round2_recheck.py
           tests/test_independent_reverification_edge_reduction.py
+          tests/test_capture_openrouter_preflight.py
           tests/test_openrouter_preflight_forward_capture.py
           tests/test_llm_provenance_capture_static.py
           tests/test_lane_c_schema_v2_provenance_live.py

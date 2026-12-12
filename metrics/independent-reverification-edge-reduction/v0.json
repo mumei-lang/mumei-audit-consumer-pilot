@@ -219,6 +219,30 @@
         "pinlist_match": true,
         "sha256": "974194a4844daee103f1eb9c501cd130978252ca65ea74742abd314142b8563a"
       },
+      "producer-capture-openrouter-preflight.py": {
+        "bytes": 7715,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "876c3a9f5a956917bb49d0d07a2ab966c504e0f011d2b0f2d13fe51a6851eb03"
+      },
+      "producer-shape-2026-12-12/metadata.json": {
+        "bytes": 2756,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "e8001face087727304e5221b0bdc780e36f1ffb004ce7d534c0560434bb7be88"
+      },
+      "producer-shape-2026-12-12/request-body.json": {
+        "bytes": 233,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "ac81db4f02badd614df8edd70d93e176684163ede22b51ab15474887a91b5ce5"
+      },
+      "producer-shape-2026-12-12/response-body.bin": {
+        "bytes": 3760,
+        "pin_match": true,
+        "pinlist_match": true,
+        "sha256": "3a61b9b1666cd4fbe4a30a4b8da373be7d0480a318363175ee73c9e57f852e6b"
+      },
       "valid-openrouter-key-2026-12-11/metadata.json": {
         "bytes": 2325,
         "pin_match": true,
@@ -419,7 +443,7 @@
       "expose_headers_request_id_token_present": true,
       "http_reason": "OK",
       "http_status": 200,
-      "not_established": "single direct-HTTP probe with the pinned consumer request shape only; universal provider behavior, exact producer-preflight request-shape reproduction, audit SDK exposure behavior, per-audit-call wire completeness, historical preflights, and cryptographic network authenticity remain unresolved",
+      "not_established": "single direct-HTTP probe with the pinned consumer request shape only; this consumer-minimal probe does not itself reproduce the producer request shape, and universal provider behavior, audit SDK exposure behavior, per-audit-call wire completeness, historical preflights, and cryptographic network authenticity remain unresolved",
       "request_id_header_present": false,
       "response_body_bytes": 3540,
       "response_body_sha256": "1f95719b281c2c026b7915443ec7c1d8b6f6d3c8bc489acb7a849b2497ba4c3c",
@@ -431,6 +455,125 @@
     "historical_prompt_round2_http200": "producer_reported_not_independently_byte_established",
     "http_status": 401,
     "model": "openai/gpt-6-luna",
+    "producer_shape_probe": {
+      "artifact_pins": {
+        "producer-capture-openrouter-preflight.py": {
+          "bytes": 7715,
+          "pin_match": true,
+          "pinlist_match": true,
+          "sha256": "876c3a9f5a956917bb49d0d07a2ab966c504e0f011d2b0f2d13fe51a6851eb03"
+        },
+        "producer-shape-2026-12-12/metadata.json": {
+          "bytes": 2756,
+          "pin_match": true,
+          "pinlist_match": true,
+          "sha256": "e8001face087727304e5221b0bdc780e36f1ffb004ce7d534c0560434bb7be88"
+        },
+        "producer-shape-2026-12-12/request-body.json": {
+          "bytes": 233,
+          "pin_match": true,
+          "pinlist_match": true,
+          "sha256": "ac81db4f02badd614df8edd70d93e176684163ede22b51ab15474887a91b5ce5"
+        },
+        "producer-shape-2026-12-12/response-body.bin": {
+          "bytes": 3760,
+          "pin_match": true,
+          "pinlist_match": true,
+          "sha256": "3a61b9b1666cd4fbe4a30a4b8da373be7d0480a318363175ee73c9e57f852e6b"
+        }
+      },
+      "body_request_id_key_present": false,
+      "body_top_level_keys": [
+        "choices",
+        "created",
+        "id",
+        "model",
+        "object",
+        "provider",
+        "service_tier",
+        "system_fingerprint",
+        "usage"
+      ],
+      "capture_id": "producer-shape-2026-12-12",
+      "captured_noncredential_header_names": [
+        "access-control-allow-origin",
+        "access-control-expose-headers",
+        "alt-svc",
+        "cf-ray",
+        "connection",
+        "content-type",
+        "date",
+        "permissions-policy",
+        "referrer-policy",
+        "server",
+        "server-timing",
+        "strict-transport-security",
+        "transfer-encoding",
+        "x-content-type-options",
+        "x-generation-id",
+        "x-openrouter-release"
+      ],
+      "checks": {
+        "body_shape_match": true,
+        "body_top_level_keys_exact": true,
+        "boundary_match": true,
+        "credential_like_headers_omitted": true,
+        "endpoint_method_model_match": true,
+        "forward_captures_single_attempt_no_compatibility": true,
+        "http_200_ok": true,
+        "key_env_shape_match": true,
+        "metadata_exact_keys": true,
+        "metadata_schema_match": true,
+        "producer_script_metadata_match": true,
+        "producer_script_pin_match": true,
+        "producer_script_static_shape_exact": true,
+        "request_body_digest_match": true,
+        "request_body_exact_producer_reconstruction": true,
+        "request_id_absent_from_body_keys": true,
+        "request_id_absent_from_captured_headers": true,
+        "request_id_expose_token_not_misread_as_emission": true,
+        "request_shape_match": true,
+        "response_body_digest_match": true,
+        "x_generation_id_matches_body_id": true
+      },
+      "credential_like_headers_omitted": true,
+      "established": "one fresh consumer-controlled direct-HTTP OpenRouter probe used the byte-pinned reconstructed producer preflight request shape and returned HTTP 200; neither the response-body top-level keys nor the captured non-credential response headers contain an emitted request-id/x-request-id header",
+      "expose_headers_request_id_token_present": true,
+      "http_reason": "OK",
+      "http_status": 200,
+      "not_established": "single direct-HTTP probe only; universal provider behavior, historical preflight network truth, audit SDK exposure behavior, per-audit-call wire completeness, and cryptographic network authenticity remain unresolved, so this narrows but does not close the request-ID absence cause",
+      "producer_script": {
+        "bytes": 7715,
+        "path": "producer-capture-openrouter-preflight.py",
+        "sha256": "876c3a9f5a956917bb49d0d07a2ab966c504e0f011d2b0f2d13fe51a6851eb03",
+        "source": {
+          "commit": "9de2528ba8c35f75c58ce8b61b364975ffda7ca8",
+          "path": "scripts/capture_openrouter_preflight.py",
+          "repo": "mumei-lang/mumei-demo"
+        },
+        "static_shape_checks": {
+          "body_assign_present": true,
+          "function_present": true,
+          "json_dumps_body_encode_exact": true,
+          "max_tokens_32_exact": true,
+          "message_shape_exact": true,
+          "model_is_parameter": true,
+          "openrouter_usage_insertion_exact": true,
+          "parseable": true,
+          "response_format_exact": true,
+          "returns_body": true,
+          "seed_zero_exact": true,
+          "temperature_zero_exact": true,
+          "top_level_key_order_exact": true
+        }
+      },
+      "request_body_bytes": 233,
+      "request_body_sha256": "ac81db4f02badd614df8edd70d93e176684163ede22b51ab15474887a91b5ce5",
+      "request_id_header_present": false,
+      "response_body_bytes": 3760,
+      "response_body_sha256": "3a61b9b1666cd4fbe4a30a4b8da373be7d0480a318363175ee73c9e57f852e6b",
+      "x_generation_id_matches_body_id": true
+    },
     "raw_response_body_established_for_new_probe": true,
     "response_body_error": "API key expired.",
     "response_body_sha256": "974194a4844daee103f1eb9c501cd130978252ca65ea74742abd314142b8563a",

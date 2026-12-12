@@ -269,11 +269,19 @@ def test_request_id_fresh_probe_addendum_pins():
         "scripts/validate_independent_reverification_edge_reduction.py": ("ff68d015f8b410a4037d31dc0052c24c930884bb133fb1709362a812a44226ad", 32419),
         "scripts/build_consumer_trust_report_v1.py": ("83245e511e5d05c33bdea8cfcbcc8cc8ff45c5bf0c8e48404f241d358d283e10", 9319),
         "scripts/validate_consumer_trust_report_v1.py": ("0cc2287bde62e61371a1b4c91b58fc4c6328afdd7833b22afc4e0234bfe3fe02", 3285),
+        "evidence/openrouter-preflight-capture/CONSUMER_PINLIST.sha256": ("d482b349e87cb7a1f5ae35524f0014e10f6b2f7e1e1c28bc71b0864584d74a68", 670),
     }
     for rel, (digest, size) in exact_pins.items():
         assert f"| `{rel}` | `{digest}` | {size} |" in text
-    for root in [EVIDENCE, PREFLIGHT_EVIDENCE]:
-        for path in root.rglob("*"):
+    # The addendum's pin table is historical context. Later probe captures and
+    # the rolling pinlist are validated in the edge-reduction lane rather than
+    # retroactively rewritten into this report.
+    for path in EVIDENCE.rglob("*"):
+        if path.is_file():
+            digest, size = sha(path)
+            assert f"| `{path.relative_to(ROOT)}` | `{digest}` | {size} |" in text
+    for capture in ["org-key-2026-12-10", "valid-openrouter-key-2026-12-11"]:
+        for path in (PREFLIGHT_EVIDENCE / capture).rglob("*"):
             if path.is_file():
                 digest, size = sha(path)
                 assert f"| `{path.relative_to(ROOT)}` | `{digest}` | {size} |" in text

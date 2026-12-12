@@ -267,18 +267,18 @@ def test_analysis_doc_digest_pins():
     doc = (ROOT / 'docs/analysis/2026-12-11-schema-v2-provenance-live-consumer-integration.md').read_text()
     exact_pins = {
         'metrics/lane-c-schema-v2-provenance-live/v0.json': ('eceff2a49a0e5573ce1bcd2d0aa1ba6e7c293c0e04ba252013a9f83658b3a629', 14472),
-        'metrics/independent-reverification-edge-reduction/v0.json': ('dc3d3fd82cc5a8f725c0959780d4f7c5a43ae57a8fb7dcbbce6afb2c191d9dd9', 32557),
-        'metrics/consumer-trust-report/v1.json': ('9d73b8b0f715eabacb1873b1393bc3b7adc2e65c054bc25dc0b6708b040947ce', 34686),
         'evidence/lane-c-schema-v2-provenance-live/CONSUMER_PINLIST.sha256': ('4cd32b2149b102e5d4538988f90cb3550cbf5f4350ad1b6dd3e3d5bcbe2d3527', 1802),
         'scripts/validate_lane_c_schema_v2_provenance_live.py': ('a0ed51d04c6c6fed37245258b68aa72da768371e658d0b1659d6083b6af28cd9', 33622),
-        'scripts/validate_independent_reverification_edge_reduction.py': ('a902fd32b5f3da23c086684c21add251bed92e30e2f63ad79467f9bc2683f5e8', 39062),
     }
-    # Rolling shared scan/registry artifacts are validated in their own lanes;
+    # Rolling shared scan/registry/edge-trust artifacts are validated in their own lanes;
     # these report pins are historical context rather than current-byte requirements.
     historical_shared_pins = [
         '| `metrics/acceptance-vocabulary-audit/v0.json` | `29351d6d89dadcb8d6014479cd5f43d86ae6893580e65b386a17f0819e71726e` | 88671 |',
         '| `profiles/schema-registry-crosscheck/v0.json` | `25716bd4816cde9bd42726a905a3e4042f715156cc6db6244aaf772e382e5f78` | 1380 |',
         '| `evidence/schema-registry/mumei-demo-registry-03119518d3f73078de9e60499018443c9217bc5d.json` | `0d20170288db4421e76b4a6d70c81ff8a7d6ae597e12b6ff226f9093cd68105e` | 52447 |',
+        '| `metrics/independent-reverification-edge-reduction/v0.json` | `dc3d3fd82cc5a8f725c0959780d4f7c5a43ae57a8fb7dcbbce6afb2c191d9dd9` | 32557 |',
+        '| `metrics/consumer-trust-report/v1.json` | `9d73b8b0f715eabacb1873b1393bc3b7adc2e65c054bc25dc0b6708b040947ce` | 34686 |',
+        '| `scripts/validate_independent_reverification_edge_reduction.py` | `a902fd32b5f3da23c086684c21add251bed92e30e2f63ad79467f9bc2683f5e8` | 39062 |',
     ]
     for historical_pin in historical_shared_pins:
         assert historical_pin in doc
