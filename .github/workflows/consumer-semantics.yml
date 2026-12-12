@@ -365,6 +365,7 @@ jobs:
           tests/test_r3b_journey_closure.py
           tests/test_r3b_object_sidecar_closure.py
           tests/test_r4b_easter3_closure.py
+          tests/test_r4c_native_object_closure.py
           tests/test_r3c_starlette_form_limit_closure.py
           tests/test_r3b_capture_closure.py
           tests/test_golden_path.py
