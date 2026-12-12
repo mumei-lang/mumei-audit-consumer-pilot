@@ -9,6 +9,13 @@ def evidence_components(path):
     when the final evidence directory itself is not a symlink. The repository
     root may itself be reached through a symlink in a checkout environment, so
     only components at or below the evidence root are inspected.
+
+    Limitation, deliberate: components above the last ``evidence`` component
+    are not inspected, so a symlinked checkout or repository root is invisible
+    to this scan. That is a containment-scope decision, not an oversight —
+    checkout environments legitimately use symlinked paths, and the evidence
+    boundary starts at the evidence root. Callers requiring whole-path
+    scrutiny must layer it separately.
     """
     absolute = Path(path).absolute()
     parts = absolute.parts
@@ -32,12 +39,18 @@ def symlink_contamination(root):
         return [('evidence root', str(root))]
     if not root.is_dir():
         return []
+    # os.walk with followlinks=False: rglob would descend into symlinked
+    # directories before flagging them, reading containment-external listings
+    # — exactly what the check exists to prevent
     try:
-        return [
-            ('entry', str(path.relative_to(root)))
-            for path in root.rglob('*')
-            if path.is_symlink()
-        ]
+        hits = []
+        for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+            base = Path(dirpath)
+            for name in dirnames + filenames:
+                candidate = base / name
+                if candidate.is_symlink():
+                    hits.append(('entry', str(candidate.relative_to(root))))
+        return hits
     except OSError:
         return [('unreadable root', str(root))]
 
@@ -73,6 +86,7 @@ def empty_pin_rows(expected, include_blob=False):
 
 import os
 import posixpath
+import tempfile
 
 
 def strict_relpath(value):
@@ -125,12 +139,17 @@ def write_target_problems(root, rel):
     root = Path(root)
     if strict_relpath(rel) is None:
         return [f"write target is not a strict contained POSIX relpath: {rel!r}"]
-    resolved_root = root.resolve()
+    try:
+        resolved_root = root.resolve()
+    except (OSError, RuntimeError) as exc:
+        # RuntimeError: symlink loop; OSError: unreadable component — both are
+        # fail-closed problems, never crashes
+        return [f"output root unresolvable ({exc.__class__.__name__}): {root!r}"]
     target = root / rel
     try:
         resolved = target.resolve()
-    except OSError:
-        return [f"write target unresolvable: {rel!r}"]
+    except (OSError, RuntimeError) as exc:
+        return [f"write target unresolvable ({exc.__class__.__name__}): {rel!r}"]
     if not str(resolved).startswith(str(resolved_root) + "/"):
         problems.append(f"write target escapes the output root: {rel!r}")
         return problems
@@ -167,34 +186,41 @@ def safe_write_bytes(root, rel, data, atomic=True):
         return problems[0]
     root = Path(root)
     target = root / rel
-    target.parent.mkdir(parents=True, exist_ok=True)
     if atomic:
-        tmp = target.parent / (target.name + ".tmp-containment-write")
+        tmp = None
         try:
-            if tmp.exists() or tmp.is_symlink():
-                tmp.unlink()
-            with open(tmp, "wb") as handle:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            # Random O_EXCL temporary creation: a predictable sibling name
+            # would let an attacker pre-plant or race a symlink into the
+            # exact path between unlink and open (TOCTOU), and unlinking a
+            # pre-existing temp destroys bytes we do not own. mkstemp is
+            # atomic exclusive creation with an unpredictable name.
+            fd, tmp_name = tempfile.mkstemp(dir=target.parent, prefix=target.name + ".", suffix=".tmp-containment-write")
+            tmp = Path(tmp_name)
+            with os.fdopen(fd, "wb") as handle:
                 handle.write(data)
             # os.link is an atomic exclusive create: it fails rather than
             # overwriting when the target appeared concurrently
             os.link(tmp, target)
         except FileExistsError:
             return f"write target appeared concurrently — overwrite refused: {rel!r}"
-        except OSError as exc:
+        except (OSError, RuntimeError) as exc:
             return f"write failed fail-closed: {rel!r} ({exc.__class__.__name__})"
         finally:
-            try:
-                if tmp.exists():
-                    tmp.unlink()
-            except OSError:
-                pass
+            if tmp is not None:
+                try:
+                    if tmp.exists() or tmp.is_symlink():
+                        tmp.unlink()
+                except OSError:
+                    pass
     else:
         try:
+            target.parent.mkdir(parents=True, exist_ok=True)
             with open(target, "xb") as handle:
                 handle.write(data)
         except FileExistsError:
             return f"write target already exists — overwrite refused: {rel!r}"
-        except OSError as exc:
+        except (OSError, RuntimeError) as exc:
             return f"write failed fail-closed: {rel!r} ({exc.__class__.__name__})"
     return None
 

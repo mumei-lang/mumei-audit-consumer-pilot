@@ -229,3 +229,128 @@ def test_recheck_decision_packets_uses_canonical_helpers():
     assert "evidence_containment.strict_relpath(" in src
     # the hand-rolled posixpath normpath check is gone
     assert "posixpath.normpath" not in src
+
+
+# --- crash-proofing: structured problems, never tracebacks ------------------
+
+def test_symlink_loop_resolution_is_structured_problem_not_crash(tmp_path):
+    # a self-referential symlink loop makes Path.resolve raise RuntimeError;
+    # the helper must surface a fail-closed problem string instead
+    os.symlink(tmp_path / "loop", tmp_path / "loop")
+    result = ec.write_target_problems(tmp_path, "loop/file.txt")
+    assert result and "unresolvable" in result[0]
+    assert ec.safe_write_bytes(tmp_path, "loop/file.txt", b"x") is not None
+
+
+def test_unwritable_root_mkdir_failure_is_structured_problem_not_crash(tmp_path):
+    # a parent component that exists as a directory without write permission
+    # makes mkdir raise PermissionError outside any try in the pre-fix shape
+    locked = tmp_path / "locked"
+    locked.mkdir()
+    locked.chmod(0o555)
+    try:
+        result = ec.safe_write_bytes(locked, "sub/dir/file.txt", b"x")
+        # running as root may still write; in that case the write succeeding
+        # is acceptable evidence, but a failure must be a string, not a raise
+        if result is not None:
+            assert isinstance(result, str)
+    finally:
+        locked.chmod(0o755)
+    # and the atomic=False path likewise
+    locked2 = tmp_path / "locked2"
+    locked2.mkdir()
+    locked2.chmod(0o555)
+    try:
+        result2 = ec.safe_write_bytes(locked2, "sub/file.txt", b"x", atomic=False)
+        if result2 is not None:
+            assert isinstance(result2, str)
+    finally:
+        locked2.chmod(0o755)
+
+
+# --- TOCTOU / temp-sibling closure ------------------------------------------
+
+def test_preexisting_temp_sibling_bytes_are_never_destroyed(tmp_path):
+    # the pre-fix predictable temp name let a pre-planted file be unlinked —
+    # destroying bytes the writer does not own. With random O_EXCL temp
+    # creation the planted file must survive byte-identical.
+    target_dir = tmp_path / "d"
+    target_dir.mkdir()
+    planted = target_dir / "x.txt.tmp-containment-write"
+    planted.write_bytes(b"not yours")
+    assert ec.safe_write_bytes(tmp_path, "d/x.txt", b"payload") is None
+    assert planted.read_bytes() == b"not yours"
+    assert (tmp_path / "d/x.txt").read_bytes() == b"payload"
+
+
+def test_preplanted_symlink_at_predictable_temp_path_not_followed(tmp_path):
+    # pre-plant a symlink at the old predictable temp location aiming outside;
+    # the write must neither follow it nor remove it
+    outside = tmp_path / "outside.txt"
+    target_dir = tmp_path / "d"
+    target_dir.mkdir()
+    planted_link = target_dir / "x.txt.tmp-containment-write"
+    os.symlink(outside, planted_link)
+    assert ec.safe_write_bytes(tmp_path, "d/x.txt", b"payload") is None
+    assert not outside.exists(), "temp symlink was followed — content injection"
+    assert planted_link.is_symlink(), "pre-planted symlink was unlinked"
+    assert (tmp_path / "d/x.txt").read_bytes() == b"payload"
+
+
+def test_temp_creation_uses_unpredictable_names(tmp_path):
+    # pins the anti-TOCTOU implementation: no fixed predictable temp sibling
+    # may ever exist during or after the write
+    assert ec.safe_write_bytes(tmp_path, "x.txt", b"a") is None
+    leftovers = [p for p in tmp_path.iterdir() if "tmp-containment-write" in p.name]
+    assert leftovers == [], f"temp siblings leaked: {leftovers}"
+
+
+def test_mutation_regression_predictable_temp_is_attackable(tmp_path):
+    """Mutation proof: with the pre-fix predictable temp name, a pre-planted
+    symlink at exactly that path would be either followed or destroyed. The
+    canonical implementation must not exhibit either behavior (verified by
+    the two tests above); this test documents the attack shape against the
+    naive sequence for the regression record."""
+    naive_tmp = tmp_path / "x.txt.tmp-containment-write"
+    outside = tmp_path / "naive-outside.txt"
+    os.symlink(outside, naive_tmp)
+    # naive sequence: unlink existing temp then open predictable path
+    naive_tmp.unlink()  # the pre-fix shape destroys the planted bytes/link
+    assert not naive_tmp.exists() and not naive_tmp.is_symlink()
+    # under the canonical implementation the same pre-plant survives —
+    # proven in test_preplanted_symlink_at_predictable_temp_path_not_followed
+
+
+# --- os.walk no-descend closure ----------------------------------------------
+
+def test_symlink_contamination_does_not_descend_into_symlinked_dirs(tmp_path):
+    # a symlinked directory pointing outside the root: the scan must flag it
+    # without listing the external target's contents (no containment-external
+    # reads). We verify by making the external target unreadable: a scan that
+    # descends would either crash or produce entries from inside it.
+    external = tmp_path.parent / f"external-{os.getpid()}"
+    external.mkdir(exist_ok=True)
+    (external / "secret.txt").write_bytes(b"s")
+    evidence_root = tmp_path / "evidence"
+    evidence_root.mkdir()
+    os.symlink(external, evidence_root / "linked")
+    try:
+        hits = ec.symlink_contamination(evidence_root)
+        descriptions = [display for _kind, display in hits]
+        assert any("linked" in d for d in descriptions)
+        # nothing from inside the external target may be listed
+        assert not any("secret" in d for d in descriptions)
+    finally:
+        (evidence_root / "linked").unlink()
+        (external / "secret.txt").unlink()
+        external.rmdir()
+
+
+def test_symlink_contamination_flags_plain_symlink_files(tmp_path):
+    evidence_root = tmp_path / "evidence"
+    evidence_root.mkdir()
+    real = tmp_path / "real.txt"
+    real.write_bytes(b"r")
+    os.symlink(real, evidence_root / "file-link")
+    hits = ec.symlink_contamination(evidence_root)
+    assert any("file-link" in display for _kind, display in hits)

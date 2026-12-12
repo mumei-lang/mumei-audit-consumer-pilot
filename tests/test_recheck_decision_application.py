@@ -627,16 +627,24 @@ def test_late_violation_writes_nothing_before_it(l2_copy):
     # validate everything before writing anything, so the valid entry is
     # never written either.
     _craft_entries(l2_copy, ["scenarios/ok/x.mm", "scenarios/../../evil"])
-    write_calls = []
-    real_write_bytes = Path.write_bytes
-
-    def counting_write_bytes(self, data):
-        write_calls.append(str(self))
-        return real_write_bytes(self, data)
-
+    # Non-vacuous observation point: the reconstruction writes exclusively
+    # through evidence_containment.safe_write_bytes (os.link/open based, so
+    # a Path.write_bytes mock would observe nothing and pass vacuously).
+    # Wrap the canonical helper itself and count invocations — if the
+    # two-phase rule regresses and the valid entry is written before the
+    # violation is seen, exactly one call happens here.
     from unittest import mock
 
-    with mock.patch.object(Path, "write_bytes", counting_write_bytes):
+    import evidence_containment
+
+    write_calls = []
+    real_safe_write = evidence_containment.safe_write_bytes
+
+    def counting_safe_write(root, rel, data, atomic=True):
+        write_calls.append(rel)
+        return real_safe_write(root, rel, data, atomic=atomic)
+
+    with mock.patch.object(evidence_containment, "safe_write_bytes", counting_safe_write):
         report = run(l2_copy)
     assert not _containment_check(report)["ok"]
     assert write_calls == [], f"partial writes happened before the violation: {write_calls}"
