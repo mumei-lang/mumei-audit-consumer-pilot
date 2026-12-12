@@ -789,3 +789,25 @@ def test_probe_base_realpath_mutation_fails(tmp_path, monkeypatch):
     result = repin(work, monkeypatch)
     assert result['outcome'] == 'not_established'
     assert any('canonical compact JSON' in p or 'base_executable_realpath' in p for p in result['problems'])
+
+
+def test_wrong_execution_commit_fails(tmp_path, monkeypatch):
+    """Nonvacuous: the mumei_demo_commit equality is strict, not vacuous —
+    a mutated execution commit must not verify."""
+    work = semantic_copy(tmp_path)
+    def mutate(data):
+        data['mumei_demo_commit'] = '1' * 40
+    mutate_run_manifest(work, mutate)
+    result = repin(work, monkeypatch)
+    assert result['outcome'] == 'not_established'
+    assert any('machinery execution commit' in p for p in result['problems'])
+
+
+def test_execution_commit_constant_is_machinery_merge():
+    assert v.EXECUTION_COMMIT == 'a69e00786199c9ca77817e5d72e6f9efbc969169'
+    assert v.EXECUTION_COMMIT != v.SOURCE_COMMIT
+
+
+def test_run_manifest_execution_commit_matches_actual():
+    data = json.loads((EVIDENCE / 'raw' / 'run_manifest.json').read_text())
+    assert data['mumei_demo_commit'] == 'a69e00786199c9ca77817e5d72e6f9efbc969169'

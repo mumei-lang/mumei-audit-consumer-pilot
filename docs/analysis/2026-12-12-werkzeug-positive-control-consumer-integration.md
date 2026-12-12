@@ -27,6 +27,11 @@ production acceptance.
 
 The upstream measurement itself was the single pre-registered execution bound
 to pre-registration merge commit `40ff738f57ba28ad61ee47d71add70aa4cbb46b6`.
+Commit distinction, deliberate: the byte copy source commit `880cc7c8587b80176dc0ab7af0b48e2af8c66e0e`
+is the evidence-publication merge the artifacts were copied from, while the
+run manifest `mumei_demo_commit` `a69e00786199c9ca77817e5d72e6f9efbc969169`
+is the machinery merge the measurement itself ran at; the validator pins
+both as strict separate equalities.
 The consumer validator checks that recorded execution binding, exact target
 pins, input snapshot pins, run order, the frozen 28-token audit argv array
 shape, the closed 9-key environment allowlist with exact static assignments,
@@ -196,7 +201,7 @@ tampering), and report binding mutations. Current focused result: `68 passed`.
 | `metrics/acceptance-vocabulary-audit/v0.json` | `51b7fe30073adaa45ed697ec86930db8fe31274bb84f4dc2326e13d6a84ed311` | 89236 |
 | `profiles/schema-registry-crosscheck/v0.json` | `de5688425105f0b815f908768c8276c2d566812860bc9091327bd6dc72ee39fd` | 1380 |
 | `evidence/schema-registry/mumei-demo-registry-06141a9110c723a41352a16846d0bdceac1c614b.json` | `9888bc2096298120e4a7ccf7be25de26df86d09bb707a7796d393dae5987176d` | 56216 |
-| `scripts/validate_werkzeug_positive_control_multipart_limit.py` | `7365412a35fdd089df7803dcc1e6a186e1768f37bc7e852ceb6476b8b485db9d` | 72746 |
+| `scripts/validate_werkzeug_positive_control_multipart_limit.py` | `6d4cd590dcf0ffeea8d9ba60f2d1451bd22dfc96d9fb08239977308185c3b749` | 73037 |
 
 These pins are the exact inputs and generated outputs for this integration.
 They are historical context for this report, not a requirement that future

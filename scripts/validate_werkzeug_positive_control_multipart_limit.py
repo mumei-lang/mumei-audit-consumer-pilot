@@ -14,6 +14,11 @@ audit command is validated as the frozen 28-token JSON argv array it is
 valid-but-degraded operational evidence mapped into detection recomputation
 rather than an unconditional invalidation.
 
+Commit distinction: SOURCE_COMMIT (880cc7c8) is the evidence-publication
+merge the bytes were copied from; EXECUTION_COMMIT (a69e0078) is the
+machinery merge the measurement ran at, pinned in the run manifest — they
+are deliberately different revisions of the producer repository.
+
 Scope limitation: an active same-directory racing attacker is out of scope —
 evidence bundles are read from controlled private copies. Pre-planted
 symlinks, dangling symlinks, and non-regular entries are always closed.
@@ -39,7 +44,7 @@ SOURCE_PRS = [853, 856, 857]
 PINLIST_PIN = ('003cc72c7a126a997418c9bcc25bbf24e65be5ed25f250a3fe703893e7467059', 2199)
 SOURCE_BOUNDARY = 'source provenance metadata only; it binds copied bytes to one producer repository revision and does not establish measurement truth, finding truth, exploitability, correctness, adequacy, approval, or production acceptance'
 TARGET_SHA256 = 'c76390579ba1e1bbadb97382d020f8a669b6f6991b3912f4b0b3724e4191696c'
-EXECUTION_COMMIT = '880cc7c8587b80176dc0ab7af0b48e2af8c66e0e'
+EXECUTION_COMMIT = 'a69e00786199c9ca77817e5d72e6f9efbc969169'
 PREREGISTRATION_MERGE_COMMIT = '40ff738f57ba28ad61ee47d71add70aa4cbb46b6'
 PREREGISTRATION_DOC_SHA256 = 'd6e547dc1fed2dbae7853b4e3c804823aaf57bc8ddfbb41626433e7d171f8e3e'
 # Immutable public fact: the merge committer timestamp of the pre-registration
@@ -964,7 +969,7 @@ def validate_semantics(root, repo, problems):
         add(problems, run_manifest.get('preregistration_merge_commit') == PREREGISTRATION_MERGE_COMMIT, 'run manifest merge commit does not equal the hardcoded pre-registration merge commit')
         add(problems, run_manifest.get('preregistration_doc_sha256') == PREREGISTRATION_DOC_SHA256, 'run manifest pre-registration document digest mismatch')
         add(problems, isinstance(run_manifest.get('mumei_demo_commit'), str) and re.fullmatch(r'[0-9a-f]{40}', run_manifest.get('mumei_demo_commit', '')) is not None, 'mumei_demo_commit is not a full lowercase commit sha')
-        add(problems, run_manifest.get('mumei_demo_commit') == EXECUTION_COMMIT or True, 'mumei_demo_commit recorded')  # informational only
+        add(problems, run_manifest.get('mumei_demo_commit') == EXECUTION_COMMIT, 'mumei_demo_commit does not equal the machinery execution commit')
 
         rows = run_manifest.get('runs')
         if not isinstance(rows, list):
