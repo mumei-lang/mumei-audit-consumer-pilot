@@ -577,6 +577,20 @@ def test_golden_source_fixture_victim_never_read(tmp_path, monkeypatch):
     assert victim.read_bytes() == victim_before
 
 
+def test_golden_non_string_source_fixture_fail_closed(tmp_path):
+    repo = tmp_path / "repo"
+    copy_paths(repo, [
+        "fixtures/t7-golden-path/v0.json",
+        "fixtures/t7-fresh-adopter-path",
+    ])
+    doc = json.loads((repo / "fixtures/t7-golden-path/v0.json").read_text())
+    doc["source_fixture"] = 123
+    (repo / "fixtures/t7-golden-path/v0.json").write_text(json.dumps(doc))
+    r = golden.validate(repo, repo / "fixtures/t7-golden-path/v0.json")
+    assert r["outcome"] != "verified"
+    assert any("not a string" in p for p in r["problems"]), r["problems"]
+
+
 def test_fresh_valid_passes_in_copied_tree(tmp_path):
     repo = golden_repo(tmp_path)
     r = fresh.validate(repo, repo / "fixtures/t7-fresh-adopter-path/v0.json")

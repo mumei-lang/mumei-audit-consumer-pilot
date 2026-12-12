@@ -55,7 +55,7 @@ def validate(repo:Path,path:Path):
      for dep in s["required_inputs"]:
       if pos.get(dep,999)>=pos.get(s.get("step_id"),-1):problems.append(f"{s.get('step_id')}: dependency must precede step")
   sf=doc["source_fixture"]
-  srp=ec.pin_read_problems(repo,sf) if isinstance(sf,str) else []
+  srp=ec.pin_read_problems(repo,sf) if isinstance(sf,str) else ["source_fixture path is not a string"]
   if srp:problems.extend(srp);fixture=None
   elif isinstance(sf,str) and not Path(sf).is_absolute():fixture=strict(repo/sf,problems)
   else:fixture=None
