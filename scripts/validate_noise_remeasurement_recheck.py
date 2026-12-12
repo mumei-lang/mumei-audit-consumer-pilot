@@ -30,9 +30,11 @@ def compute(repo):
  # entries get strict lexical/duplicate validation through the helper with
  # verify=False because this validator records per-entry digest metadata in
  # its output instead of only problem-listing mismatches (byte-exact output
- # semantics). File-set closedness stays off: producer-docs legitimately
- # contains unpinned nested audit.json artifacts beyond the pin entries.
- entries=ec.consumer_pinlist_verify(root/'producer-docs',problems,gate_root=root,pinlist_path=root/'CONSUMER_PINLIST.sha256',fileset=False,verify=False)
+ # semantics). The tree is exactly closed: producer-docs contains only the
+ # three pinned documents (fileset=True) and the evidence root contains only
+ # the pinlist plus the producer-docs directory (shape assertion) — any
+ # stray regular entry at either level is a fail-closed problem.
+ entries=ec.consumer_pinlist_verify(root/'producer-docs',problems,gate_root=root,pinlist_path=root/'CONSUMER_PINLIST.sha256',fileset=True,verify=False,shape=({'CONSUMER_PINLIST.sha256'},{'producer-docs'}))
  pin={}
  for n,(h,b) in entries.items():
   xrp=ec.pin_read_problems(root/'producer-docs',n)

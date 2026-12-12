@@ -209,3 +209,88 @@ def test_strengthening_tree_root_pinlist_binding(tmp_path):
         with pytest.raises(ValueError, match="contamination|symlink"):
             strengthening.compute(repo)
     assert [c for c in calls if c.startswith(str(counter_key))] == []
+
+
+# ------------------------------------------------ closed root shape (R2d fix)
+
+
+def test_noise_root_stray_rejected(tmp_path):
+    repo = fake_repo(tmp_path, "noise-remeasurement-recheck")
+    base = repo / "evidence/noise-remeasurement-recheck"
+    (base / "stray-root.txt").write_text("stray")
+    problems, _r = noise.compute(repo)
+    assert any("stray entry outside the closed root shape" in p for p in problems), problems
+
+
+def test_noise_producer_docs_stray_rejected(tmp_path):
+    repo = fake_repo(tmp_path, "noise-remeasurement-recheck")
+    base = repo / "evidence/noise-remeasurement-recheck/producer-docs"
+    (base / "stray.txt").write_text("stray")
+    problems, _r = noise.compute(repo)
+    assert any("file set mismatch" in p for p in problems), problems
+
+
+def test_noise_nested_audit_json_rejected(tmp_path):
+    """The current vendored tree contains no unpinned nested audit.json —
+    one appearing later is closed-set drift, never a legitimate artifact."""
+    repo = fake_repo(tmp_path, "noise-remeasurement-recheck")
+    nested = repo / "evidence/noise-remeasurement-recheck/producer-docs/nested"
+    nested.mkdir()
+    (nested / "audit.json").write_text("{}")
+    problems, _r = noise.compute(repo)
+    assert any("file set mismatch" in p for p in problems), problems
+
+
+def test_noise_root_symlink_stray_hard_stop(tmp_path):
+    repo = fake_repo(tmp_path, "noise-remeasurement-recheck")
+    base = repo / "evidence/noise-remeasurement-recheck"
+    victim = tmp_path / "victim"
+    victim.write_bytes(b"x")
+    os.symlink(victim, base / "stray-symlink")
+    with pytest.raises(ValueError, match="contamination|symlink"):
+        noise.compute(repo)
+
+
+def test_strengthening_root_stray_rejected(tmp_path):
+    repo = fake_repo(tmp_path, "prompt-strengthening-recheck")
+    tree = repo / "evidence/prompt-strengthening-recheck"
+    (tree / "stray-root.txt").write_text("stray")
+    problems, _r = strengthening.compute(repo)
+    assert any("stray entry outside the closed root shape" in p for p in problems), problems
+
+
+def test_strengthening_producer_stray_rejected(tmp_path):
+    """Contrast case: a stray inside producer/ is caught by the pinlist
+    fileset closure, while the tree-root stray above needs the shape
+    assertion — both must fail closed."""
+    repo = fake_repo(tmp_path, "prompt-strengthening-recheck")
+    (repo / "evidence/prompt-strengthening-recheck/producer/stray.txt").write_text("stray")
+    problems, _r = strengthening.compute(repo)
+    assert any("file set mismatch" in p for p in problems), problems
+
+
+def test_strengthening_root_symlink_stray_hard_stop(tmp_path):
+    repo = fake_repo(tmp_path, "prompt-strengthening-recheck")
+    tree = repo / "evidence/prompt-strengthening-recheck"
+    victim = tmp_path / "victim"
+    victim.write_bytes(b"x")
+    os.symlink(victim, tree / "stray-symlink")
+    with pytest.raises(ValueError, match="contamination|symlink"):
+        strengthening.compute(repo)
+
+
+def test_shape_closure_exact_both_directions(tmp_path):
+    """Shape closure is exact in both directions: a missing required entry
+    is as much a shape violation as a stray (helper-level, since a missing
+    producer-docs makes the vendored evidence unreadable regardless)."""
+    import evidence_containment as ec
+    root = tmp_path / "tree"
+    root.mkdir()
+    (root / "CONSUMER_PINLIST.sha256").write_text("x")
+    missing = ec.root_shape_problems(root, {"CONSUMER_PINLIST.sha256"}, {"producer-docs"}, label="t")
+    assert any("required entry missing" in p for p in missing), missing
+    (root / "producer-docs").mkdir()
+    assert ec.root_shape_problems(root, {"CONSUMER_PINLIST.sha256"}, {"producer-docs"}, label="t") == []
+    (root / "extra").write_text("x")
+    stray = ec.root_shape_problems(root, {"CONSUMER_PINLIST.sha256"}, {"producer-docs"}, label="t")
+    assert any("stray entry outside the closed root shape" in p for p in stray), stray

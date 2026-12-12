@@ -44,8 +44,12 @@ def compute(repo):
  # legacy silently overwrote duplicate entries — helper detection is an
  # intentional strengthening, valid evidence has no duplicates.
  # NOTE: this tree is itself the cross-tree source for fa-correction — that
- # direction is closed on the fa-correction consumer side (merged in R2b)
- ec.consumer_pinlist_verify(root,problems,gate_root=repo/R.parent,pinlist_path=repo/R.parent/'CONSUMER_PINLIST.sha256')
+ # direction is closed on the fa-correction consumer side (merged in R2b).
+ # The tree root itself is exactly closed: only the pinlist file and the
+ # producer/ directory may exist at the top level — a stray regular entry
+ # directly under the tree root is a fail-closed problem (the producer
+ # subtree fileset closure cannot see it).
+ ec.consumer_pinlist_verify(root,problems,gate_root=repo/R.parent,pinlist_path=repo/R.parent/'CONSUMER_PINLIST.sha256',shape=({'CONSUMER_PINLIST.sha256'},{'producer'}))
  pins={
  'single/baseline-2026-12-06-three-runs.json':'4a1ab7f39ea0e8632dc61d8da00d24af6eb6296dca34f6be2d1b8654355fbd50',
  'single/canonical-final-config.json':'1321682b1d80bda23b58b4efefe302c9af5425289716ac093700d5008de67e3d',
