@@ -1,0 +1,90 @@
+{
+  "boundary": "new exact-producer-shape raw-response-body capture only; credential-like headers are omitted; one probe does not establish universal provider behavior, historical preflights, audit SDK behavior, per-call wire completeness, or network authenticity",
+  "captured_at": "2026-12-12T01:02:24.347102Z",
+  "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+  "http_reason": "OK",
+  "http_status": 200,
+  "key_env": "OPENROUTER_API_KEY",
+  "key_present": true,
+  "method": "POST",
+  "model": "openai/gpt-6-luna",
+  "producer_script_sha256": "876c3a9f5a956917bb49d0d07a2ab966c504e0f011d2b0f2d13fe51a6851eb03",
+  "producer_script_source": {
+    "commit": "9de2528ba8c35f75c58ce8b61b364975ffda7ca8",
+    "path": "scripts/capture_openrouter_preflight.py",
+    "repo": "mumei-lang/mumei-demo"
+  },
+  "request_body_bytes": 233,
+  "request_body_sha256": "ac81db4f02badd614df8edd70d93e176684163ede22b51ab15474887a91b5ce5",
+  "request_shape": "producer-preflight-v0",
+  "response_body_bytes": 3760,
+  "response_body_sha256": "3a61b9b1666cd4fbe4a30a4b8da373be7d0480a318363175ee73c9e57f852e6b",
+  "response_headers": [
+    [
+      "Date",
+      "Sat, 12 Dec 2026 01:02:24 GMT"
+    ],
+    [
+      "Content-Type",
+      "application/json"
+    ],
+    [
+      "Transfer-Encoding",
+      "chunked"
+    ],
+    [
+      "Connection",
+      "close"
+    ],
+    [
+      "Server-Timing",
+      "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=1042"
+    ],
+    [
+      "Access-Control-Allow-Origin",
+      "*"
+    ],
+    [
+      "X-Generation-Id",
+      "gen-1797037343-hhMZOLvbgnYueKqbClHq"
+    ],
+    [
+      "access-control-expose-headers",
+      "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray"
+    ],
+    [
+      "x-openrouter-release",
+      "api;8c946094-a113-43e8-8845-9c3d00ab151b"
+    ],
+    [
+      "Permissions-Policy",
+      "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")"
+    ],
+    [
+      "Referrer-Policy",
+      "no-referrer, strict-origin-when-cross-origin"
+    ],
+    [
+      "X-Content-Type-Options",
+      "nosniff"
+    ],
+    [
+      "Strict-Transport-Security",
+      "max-age=63072000; includeSubDomains"
+    ],
+    [
+      "Server",
+      "cloudflare"
+    ],
+    [
+      "CF-RAY",
+      "a688cda39fbbcb73-PDX"
+    ],
+    [
+      "alt-svc",
+      "h3=\":443\"; ma=86400"
+    ]
+  ],
+  "schema": "mumei-audit-consumer-pilot.openrouter-producer-shape-preflight-capture/v0",
+  "temperature": 0
+}

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate the independent-reverification edge-reduction evidence lane."""
 import argparse
+import ast
 import hashlib
 import json
 from pathlib import Path
@@ -16,11 +17,16 @@ try:
     from scripts import (
         validate_openrouter_preflight_forward_capture as forward_preflight,
     )
+    from scripts.evidence_containment import (
+        empty_pin_rows,
+        reject_symlink_contamination,
+    )
 except ModuleNotFoundError:
     import recompute_domain_lint_baseline as baseline
     import validate_lane_c_schema_v2_provenance_live as schema_v2_live
     import validate_llm_provenance_capture_static as capture_static
     import validate_openrouter_preflight_forward_capture as forward_preflight
+    from evidence_containment import empty_pin_rows, reject_symlink_contamination
 
 S = 'mumei-audit-consumer-pilot.independent-reverification-edge-reduction/v0'
 VS = 'mumei-audit-consumer-pilot.independent-reverification-edge-reduction-validation/v0'
@@ -66,12 +72,28 @@ PREFLIGHT_PINS = {
     'valid-openrouter-key-2026-12-11/metadata.json': ('f70dad585427928b233824d99b1c5422e2c2fe9c2ac72fad8e34c5c89393dd61', 2325),
     'valid-openrouter-key-2026-12-11/request-body.json': ('62ba8b66f943565f6c25c0a027b1da60bb835b4c7e023e988489b0eebc7199e2', 111),
     'valid-openrouter-key-2026-12-11/response-body.bin': ('1f95719b281c2c026b7915443ec7c1d8b6f6d3c8bc489acb7a849b2497ba4c3c', 3540),
+    'producer-capture-openrouter-preflight.py': ('876c3a9f5a956917bb49d0d07a2ab966c504e0f011d2b0f2d13fe51a6851eb03', 7715),
+    'producer-shape-2026-12-12/metadata.json': ('e8001face087727304e5221b0bdc780e36f1ffb004ce7d534c0560434bb7be88', 2756),
+    'producer-shape-2026-12-12/request-body.json': ('ac81db4f02badd614df8edd70d93e176684163ede22b51ab15474887a91b5ce5', 233),
+    'producer-shape-2026-12-12/response-body.bin': ('3a61b9b1666cd4fbe4a30a4b8da373be7d0480a318363175ee73c9e57f852e6b', 3760),
 }
+PINLIST_PINS = {
+    'exact-environment': ('2cdf5b468be431bc7b97a78c4e255d44fcf397e69f24d66f91e9c6720ab84e80', 521),
+    'prompt-round2-vacuity': ('a98acd907f9f9e89b49793c58fdb0099756526babd0f48c4cf735bb23e31704b', 1134),
+    'openrouter-preflight': ('c99276498cd042944cf9be2709463a54bc352d9beb27dc39acedb861da688ecc', 1118),
+    'domain-lint-baseline': ('168b0d060c87fff2ec93a0de538846e7266cf59d5204e4c93f2cc384071466e9', 445),
+}
+
 PREFLIGHT_METADATA_KEYS = {
     'schema', 'captured_at', 'endpoint', 'method', 'model', 'temperature', 'key_env', 'key_present',
     'request_body_sha256', 'request_body_bytes', 'http_status', 'http_reason', 'response_headers',
     'response_body_sha256', 'response_body_bytes', 'boundary',
 }
+PRODUCER_SHAPE_METADATA_KEYS = PREFLIGHT_METADATA_KEYS | {'request_shape', 'producer_script_sha256', 'producer_script_source'}
+PRODUCER_SHAPE_BODY_KEYS = [
+    'choices', 'created', 'id', 'model', 'object', 'provider', 'service_tier', 'system_fingerprint', 'usage',
+]
+PRODUCER_SHAPE_BOUNDARY = 'new exact-producer-shape raw-response-body capture only; credential-like headers are omitted; one probe does not establish universal provider behavior, historical preflights, audit SDK behavior, per-call wire completeness, or network authenticity'
 PREFLIGHT_SENSITIVE_HEADERS = {'authorization', 'proxy-authorization', 'set-cookie', 'cookie', 'payment-receipt', 'payment-response', 'x-api-key'}
 PREFLIGHT_REQUEST_ID_HEADERS = {'request-id', 'x-request-id'}
 REPORTED_VACUITY = {
@@ -109,6 +131,72 @@ def sha_file(path):
     return sha_bytes(Path(path).read_bytes())
 
 
+def producer_script_static_shape_checks(script_text):
+    try:
+        tree = ast.parse(script_text)
+    except SyntaxError:
+        return {'parseable': False}
+    function = next((node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == '_request_body'), None)
+    if function is None:
+        return {'parseable': True, 'function_present': False}
+    body_assign = next((node for node in function.body if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) and node.targets[0].id == 'body' and isinstance(node.value, ast.Dict)), None)
+    usage_if = next((node for node in function.body if isinstance(node, ast.If) and isinstance(node.test, ast.Name) and node.test.id == 'openrouter'), None)
+    return_node = next((node for node in function.body if isinstance(node, ast.Return)), None)
+    checks = {'parseable': True, 'function_present': True, 'body_assign_present': body_assign is not None}
+    if body_assign is not None:
+        keys = [key.value if isinstance(key, ast.Constant) and isinstance(key.value, str) else None for key in body_assign.value.keys]
+        values = dict(zip(keys, body_assign.value.values, strict=True))
+        def literal(node):
+            try:
+                return ast.literal_eval(node)
+            except (ValueError, TypeError):
+                return None
+        checks.update({
+            'top_level_key_order_exact': keys == ['model', 'messages', 'temperature', 'seed', 'max_tokens', 'response_format'],
+            'model_is_parameter': isinstance(values.get('model'), ast.Name) and values['model'].id == 'model',
+            'message_shape_exact': literal(values.get('messages')) == [{'role': 'user', 'content': 'Reply with JSON only: {"ok": true}.'}],
+            'temperature_zero_exact': literal(values.get('temperature')) == 0,
+            'seed_zero_exact': literal(values.get('seed')) == 0,
+            'max_tokens_32_exact': literal(values.get('max_tokens')) == 32,
+            'response_format_exact': literal(values.get('response_format')) == {'type': 'json_object'},
+        })
+    if usage_if is not None and len(usage_if.body) == 1 and isinstance(usage_if.body[0], ast.Assign):
+        assign = usage_if.body[0]
+        target = assign.targets[0] if len(assign.targets) == 1 else None
+        try:
+            usage_value = ast.literal_eval(assign.value)
+        except (ValueError, TypeError):
+            usage_value = None
+        checks['openrouter_usage_insertion_exact'] = (
+            isinstance(target, ast.Subscript)
+            and isinstance(target.value, ast.Name)
+            and target.value.id == 'body'
+            and isinstance(target.slice, ast.Constant)
+            and target.slice.value == 'usage'
+            and usage_value == {'include': True}
+        )
+    else:
+        checks['openrouter_usage_insertion_exact'] = False
+    checks['returns_body'] = isinstance(return_node, ast.Return) and isinstance(return_node.value, ast.Name) and return_node.value.id == 'body'
+    checks['json_dumps_body_encode_exact'] = 'data=json.dumps(body).encode()' in script_text
+    return checks
+
+
+def expected_producer_shape_request_bytes():
+    # Independent reconstruction of mumei-demo capture_openrouter_preflight's
+    # initial one-attempt OpenRouter request body.
+    request_obj = {
+        'model': 'openai/gpt-6-luna',
+        'messages': [{'role': 'user', 'content': 'Reply with JSON only: {"ok": true}.'}],
+        'temperature': 0,
+        'seed': 0,
+        'max_tokens': 32,
+        'response_format': {'type': 'json_object'},
+        'usage': {'include': True},
+    }
+    return json.dumps(request_obj).encode()
+
+
 def exact(a, b):
     if type(a) is not type(b):
         return False
@@ -119,22 +207,63 @@ def exact(a, b):
     return a == b
 
 
+def empty_pinset(expected):
+    return {
+        rel: {'sha256': None, 'bytes': None, 'pin_match': False, 'pinlist_match': False}
+        for rel in expected
+    }
+
+
 def check_pinset(root, expected, label, problems):
     root = Path(root)
+    if root.is_symlink():
+        problems.append(label + ': evidence root is a symlink')
+        return empty_pinset(expected)
     pinlist = root / 'CONSUMER_PINLIST.sha256'
+    if pinlist.is_symlink():
+        problems.append(label + ': pinlist is a symlink')
+        return empty_pinset(expected)
+    if reject_symlink_contamination(root, label, problems):
+        return empty_pin_rows(expected)
     if not pinlist.is_file():
         problems.append(label + ': pinlist absent')
-        return {}
+        return empty_pinset(expected)
+    pinlist_raw = pinlist.read_bytes()
+    pinlist_pin = PINLIST_PINS.get(label)
+    if pinlist_pin is None:
+        problems.append(label + ': pinlist byte pin not registered')
+    elif (sha_bytes(pinlist_raw), len(pinlist_raw)) != pinlist_pin:
+        problems.append(label + ': pinlist byte identity mismatch')
+    try:
+        pinlist_text = pinlist_raw.decode('utf-8')
+    except UnicodeDecodeError:
+        problems.append(label + ': pinlist is not utf-8')
+        return empty_pinset(expected)
     pins = {}
-    for line in pinlist.read_text().splitlines():
-        digest, size, rel = line.split(maxsplit=2)
+    for line_number, line in enumerate(pinlist_text.splitlines(), 1):
+        parts = line.split(maxsplit=2)
+        if len(parts) != 3:
+            problems.append(label + ': malformed pinlist row ' + str(line_number))
+            continue
+        digest, size_text, rel = parts
+        try:
+            size = int(size_text)
+        except ValueError:
+            problems.append(label + ': malformed pinlist size row ' + str(line_number))
+            continue
+        if len(digest) != 64 or any(ch not in '0123456789abcdef' for ch in digest) or size < 0:
+            problems.append(label + ': malformed pinlist row ' + str(line_number))
+            continue
         if rel in pins:
             problems.append(label + ': duplicate pinlist entry ' + rel)
-        pins[rel] = (digest, int(size))
+        pins[rel] = (digest, size)
+    symlinks = [str(p.relative_to(root)) for p in root.rglob('*') if p.is_symlink()]
+    if symlinks:
+        problems.append(label + ': symlink evidence entries ' + ','.join(sorted(symlinks)))
     actual = {
         str(p.relative_to(root))
         for p in root.rglob('*')
-        if p.is_file() and str(p.relative_to(root)) != 'CONSUMER_PINLIST.sha256'
+        if p.is_file() and not p.is_symlink() and str(p.relative_to(root)) != 'CONSUMER_PINLIST.sha256'
     }
     if set(pins) != actual:
         problems.append(label + ': pinlist file set mismatch')
@@ -143,7 +272,10 @@ def check_pinset(root, expected, label, problems):
     out = {}
     for rel, want in expected.items():
         path = root / rel
-        got = (sha_file(path), len(path.read_bytes())) if path.is_file() else (None, None)
+        if path.is_symlink():
+            got = (None, None)
+        else:
+            got = (sha_file(path), len(path.read_bytes())) if path.is_file() else (None, None)
         out[rel] = {'sha256': got[0], 'bytes': got[1], 'pin_match': got == want, 'pinlist_match': pins.get(rel) == got}
         if got != want or pins.get(rel) != got:
             problems.append(label + ': pin mismatch ' + rel)
@@ -163,6 +295,12 @@ def vacuity_counts(artifact):
 def compute(repo):
     repo = Path(repo)
     problems = []
+    for downstream_root, downstream_label in [
+        ('evidence/openrouter-preflight-forward-capture', 'openrouter-preflight-forward-capture'),
+        ('evidence/mumei-agent-llm-provenance-capture', 'llm-provenance-capture'),
+        ('evidence/lane-c-schema-v2-provenance-live', 'schema-v2-provenance-live'),
+    ]:
+        reject_symlink_contamination(repo / downstream_root, downstream_label, problems)
 
     exact_root = repo / 'evidence/iteration2-exact-environment-replay'
     exact_pins = check_pinset(exact_root, EXACT_PINS, 'exact-environment', problems)
@@ -302,6 +440,59 @@ def compute(repo):
     }
     if not all(fresh_checks.values()):
         problems.append('openrouter-preflight: fresh valid-key capture content mismatch')
+
+    shape_metadata = strict(pre_root / 'producer-shape-2026-12-12/metadata.json')
+    shape_body = (pre_root / 'producer-shape-2026-12-12/response-body.bin').read_bytes()
+    shape_body_json = strict_bytes(shape_body)
+    shape_request_body = (pre_root / 'producer-shape-2026-12-12/request-body.json').read_bytes()
+    shape_script = (pre_root / 'producer-capture-openrouter-preflight.py').read_bytes()
+    shape_script_text = shape_script.decode('utf-8')
+    shape_header_map = {str(k).lower(): v for k, v in shape_metadata.get('response_headers', [])}
+    shape_header_names = set(shape_header_map)
+    shape_exposed_header_tokens = {x.strip().lower() for x in str(shape_header_map.get('access-control-expose-headers', '')).split(',')}
+    shape_body_keys = sorted(shape_body_json)
+    shape_body_request_id_key_present = any(str(key).lower() in forward_preflight.REQUEST_ID_BODY_KEYS for key in shape_body_json)
+    shape_request_id_header_present = bool(shape_header_names & PREFLIGHT_REQUEST_ID_HEADERS)
+    shape_credential_headers_omitted = not (shape_header_names & PREFLIGHT_SENSITIVE_HEADERS)
+    forward_shape_inputs = []
+    for capture_id in ['lane-c-round5-2026-12-10', 'prompt-round3-2026-12-10', 'lane-c-provenance-live-2026-12-11']:
+        forward_metadata = strict(repo / 'evidence/openrouter-preflight-forward-capture' / capture_id / 'metadata.json')
+        forward_shape_inputs.append(
+            forward_metadata.get('attempts') == 1
+            and forward_metadata.get('compatibility_dropped') == []
+            and forward_metadata.get('base_url_host') == 'openrouter.ai'
+            and forward_metadata.get('model') == 'openai/gpt-6-luna'
+        )
+    shape_checks = {
+        'metadata_schema_match': shape_metadata.get('schema') == 'mumei-audit-consumer-pilot.openrouter-producer-shape-preflight-capture/v0',
+        'metadata_exact_keys': set(shape_metadata) == PRODUCER_SHAPE_METADATA_KEYS,
+        'http_200_ok': shape_metadata.get('http_status') == 200 and shape_metadata.get('http_reason') == 'OK',
+        'endpoint_method_model_match': shape_metadata.get('endpoint') == 'https://openrouter.ai/api/v1/chat/completions' and shape_metadata.get('method') == 'POST' and shape_metadata.get('model') == 'openai/gpt-6-luna' and shape_metadata.get('temperature') == 0,
+        'key_env_shape_match': shape_metadata.get('key_env') == 'OPENROUTER_API_KEY' and shape_metadata.get('key_present') is True,
+        'request_shape_match': shape_metadata.get('request_shape') == 'producer-preflight-v0',
+        'request_body_exact_producer_reconstruction': shape_request_body == expected_producer_shape_request_bytes(),
+        'request_body_digest_match': shape_metadata.get('request_body_sha256') == sha_bytes(shape_request_body) and shape_metadata.get('request_body_bytes') == len(shape_request_body),
+        'response_body_digest_match': shape_metadata.get('response_body_sha256') == sha_bytes(shape_body) and shape_metadata.get('response_body_bytes') == len(shape_body),
+        'body_shape_match': shape_body_json.get('object') == 'chat.completion' and shape_body_json.get('model') == 'openai/gpt-6-luna' and isinstance(shape_body_json.get('choices'), list) and len(shape_body_json.get('choices')) == 1,
+        'body_top_level_keys_exact': shape_body_keys == PRODUCER_SHAPE_BODY_KEYS,
+        'x_generation_id_matches_body_id': isinstance(shape_header_map.get('x-generation-id'), str) and isinstance(shape_body_json.get('id'), str) and shape_header_map.get('x-generation-id') == shape_body_json.get('id'),
+        'request_id_absent_from_body_keys': not shape_body_request_id_key_present,
+        'request_id_absent_from_captured_headers': not shape_request_id_header_present,
+        'request_id_expose_token_not_misread_as_emission': 'request-id' in shape_exposed_header_tokens and not shape_request_id_header_present,
+        'credential_like_headers_omitted': shape_credential_headers_omitted,
+        'boundary_match': shape_metadata.get('boundary') == PRODUCER_SHAPE_BOUNDARY,
+        'producer_script_pin_match': sha_bytes(shape_script) == '876c3a9f5a956917bb49d0d07a2ab966c504e0f011d2b0f2d13fe51a6851eb03' and len(shape_script) == 7715,
+        'producer_script_metadata_match': shape_metadata.get('producer_script_sha256') == sha_bytes(shape_script) and shape_metadata.get('producer_script_source') == {
+            'repo': 'mumei-lang/mumei-demo',
+            'commit': '9de2528ba8c35f75c58ce8b61b364975ffda7ca8',
+            'path': 'scripts/capture_openrouter_preflight.py',
+        },
+        'producer_script_static_shape_exact': all(producer_script_static_shape_checks(shape_script_text).values()),
+        'forward_captures_single_attempt_no_compatibility': all(forward_shape_inputs),
+    }
+    if not all(shape_checks.values()):
+        problems.append('openrouter-preflight: producer-shape capture content mismatch')
+
     preflight = {
         'artifact_pins': pre_pins,
         'http_status': metadata.get('http_status'),
@@ -330,7 +521,34 @@ def compute(repo):
             'credential_like_headers_omitted': fresh_credential_headers_omitted,
             'checks': fresh_checks,
             'established': 'one fresh consumer-controlled direct-HTTP OpenRouter probe returned HTTP 200; neither the response-body top-level keys nor the captured non-credential response headers contain an emitted request-id/x-request-id header; request-id appears only as an Access-Control-Expose-Headers token',
-            'not_established': 'single direct-HTTP probe with the pinned consumer request shape only; universal provider behavior, exact producer-preflight request-shape reproduction, audit SDK exposure behavior, per-audit-call wire completeness, historical preflights, and cryptographic network authenticity remain unresolved',
+            'not_established': 'single direct-HTTP probe with the pinned consumer request shape only; this consumer-minimal probe does not itself reproduce the producer request shape, and universal provider behavior, audit SDK exposure behavior, per-audit-call wire completeness, historical preflights, and cryptographic network authenticity remain unresolved',
+        },
+        'producer_shape_probe': {
+            'capture_id': 'producer-shape-2026-12-12',
+            'artifact_pins': {rel: pre_pins[rel] for rel in PREFLIGHT_PINS if rel.startswith('producer-shape-2026-12-12/') or rel == 'producer-capture-openrouter-preflight.py'},
+            'http_status': shape_metadata.get('http_status'),
+            'http_reason': shape_metadata.get('http_reason'),
+            'request_body_sha256': sha_bytes(shape_request_body),
+            'request_body_bytes': len(shape_request_body),
+            'response_body_sha256': sha_bytes(shape_body),
+            'response_body_bytes': len(shape_body),
+            'body_top_level_keys': shape_body_keys,
+            'body_request_id_key_present': shape_body_request_id_key_present,
+            'captured_noncredential_header_names': sorted(shape_header_names),
+            'request_id_header_present': shape_request_id_header_present,
+            'expose_headers_request_id_token_present': 'request-id' in shape_exposed_header_tokens,
+            'x_generation_id_matches_body_id': shape_checks['x_generation_id_matches_body_id'],
+            'credential_like_headers_omitted': shape_credential_headers_omitted,
+            'producer_script': {
+                'path': 'producer-capture-openrouter-preflight.py',
+                'static_shape_checks': producer_script_static_shape_checks(shape_script_text),
+                'sha256': sha_bytes(shape_script),
+                'bytes': len(shape_script),
+                'source': shape_metadata.get('producer_script_source'),
+            },
+            'checks': shape_checks,
+            'established': 'one fresh consumer-controlled direct-HTTP OpenRouter probe used the byte-pinned reconstructed producer preflight request shape and returned HTTP 200; neither the response-body top-level keys nor the captured non-credential response headers contain an emitted request-id/x-request-id header',
+            'not_established': 'single direct-HTTP probe only; universal provider behavior, historical preflight network truth, audit SDK exposure behavior, per-audit-call wire completeness, and cryptographic network authenticity remain unresolved, so this narrows but does not close the request-ID absence cause',
         },
         'historical_lane_c_round4_http200': 'producer_reported_not_independently_byte_established',
         'historical_prompt_round2_http200': 'producer_reported_not_independently_byte_established',

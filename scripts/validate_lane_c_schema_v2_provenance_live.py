@@ -5,6 +5,14 @@ import hashlib
 import json
 from pathlib import Path
 
+try:
+    from scripts.evidence_containment import (
+        empty_pin_rows,
+        reject_symlink_contamination,
+    )
+except ModuleNotFoundError:  # direct script execution
+    from evidence_containment import empty_pin_rows, reject_symlink_contamination
+
 S = 'mumei-audit-consumer-pilot.lane-c-schema-v2-provenance-live/v0'
 VS = 'mumei-audit-consumer-pilot.lane-c-schema-v2-provenance-live-validation/v0'
 SOURCE_S = 'mumei-audit-consumer-pilot.lane-c-schema-v2-provenance-live-source/v0'
@@ -132,7 +140,16 @@ def exact(a, b):
 
 
 def check_pinset(root, problems):
+    root = Path(root)
     pinlist = root / 'CONSUMER_PINLIST.sha256'
+    if root.is_symlink():
+        problems.append('evidence root is a symlink')
+        return empty_pin_rows(PINS, True)
+    if pinlist.is_symlink():
+        problems.append('pinlist is a symlink')
+        return empty_pin_rows(PINS, True)
+    if reject_symlink_contamination(root, 'schema-v2-provenance-live', problems):
+        return empty_pin_rows(PINS, True)
     if not pinlist.is_file():
         problems.append('pinlist absent')
         return {}
@@ -159,9 +176,10 @@ def check_pinset(root, problems):
     out = {}
     for rel, want in PINS.items():
         path = root / rel
-        raw = path.read_bytes() if path.is_file() else b''
-        got = (sha_bytes(raw), len(raw)) if path.is_file() else (None, None)
-        blob_match = git_blob_sha1(raw) == BLOBS[rel] if rel in BLOBS and path.is_file() else None
+        readable = path.is_file() and not path.is_symlink()
+        raw = path.read_bytes() if readable else b''
+        got = (sha_bytes(raw), len(raw)) if readable else (None, None)
+        blob_match = git_blob_sha1(raw) == BLOBS[rel] if rel in BLOBS and readable else None
         out[rel] = {
             'sha256': got[0],
             'bytes': got[1],

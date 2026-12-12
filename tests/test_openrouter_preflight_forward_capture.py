@@ -199,6 +199,54 @@ def test_response_body_mutation_detected(tmp_path):
     assert v.validate(work, artifact)["outcome"] == "not_established"
 
 
+def test_evidence_file_symlink_rejected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    path = work / "evidence/openrouter-preflight-forward-capture/lane-c-round5-2026-12-10/metadata.json"
+    outside = tmp_path / "outside-metadata.json"
+    outside.write_bytes(path.read_bytes())
+    path.unlink()
+    path.symlink_to(outside)
+    result = v.validate(work, artifact)
+    assert result["outcome"] == "not_established"
+    assert any("symlink containment" in problem for problem in result["problems"])
+
+
+def test_evidence_root_symlink_rejected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    root = work / "evidence/openrouter-preflight-forward-capture"
+    outside = tmp_path / "outside-evidence-root"
+    shutil.copytree(root, outside)
+    shutil.rmtree(root)
+    root.symlink_to(outside, target_is_directory=True)
+    result = v.validate(work, artifact)
+    assert result["outcome"] == "not_established"
+    assert any("evidence root is a symlink" in problem for problem in result["problems"])
+
+
+def test_pinlist_symlink_rejected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    pinlist = work / "evidence/openrouter-preflight-forward-capture/CONSUMER_PINLIST.sha256"
+    outside = tmp_path / "outside-pinlist.sha256"
+    outside.write_bytes(pinlist.read_bytes())
+    pinlist.unlink()
+    pinlist.symlink_to(outside)
+    result = v.validate(work, artifact)
+    assert result["outcome"] == "not_established"
+    assert any("pinlist is a symlink" in problem for problem in result["problems"])
+
+
+def test_parent_evidence_symlink_rejected(tmp_path):
+    work, artifact = copy_evidence(tmp_path)
+    evidence = work / "evidence"
+    outside = tmp_path / "evidence-outside"
+    shutil.copytree(evidence, outside)
+    shutil.rmtree(evidence)
+    evidence.symlink_to(outside, target_is_directory=True)
+    result = v.validate(work, artifact)
+    assert result["outcome"] == "not_established"
+    assert any("path component" in problem for problem in result["problems"])
+
+
 def test_metadata_mutation_detected(tmp_path):
     work, artifact = copy_evidence(tmp_path)
     path = work / "evidence/openrouter-preflight-forward-capture/prompt-round3-2026-12-10/metadata.json"
@@ -269,11 +317,19 @@ def test_request_id_fresh_probe_addendum_pins():
         "scripts/validate_independent_reverification_edge_reduction.py": ("ff68d015f8b410a4037d31dc0052c24c930884bb133fb1709362a812a44226ad", 32419),
         "scripts/build_consumer_trust_report_v1.py": ("83245e511e5d05c33bdea8cfcbcc8cc8ff45c5bf0c8e48404f241d358d283e10", 9319),
         "scripts/validate_consumer_trust_report_v1.py": ("0cc2287bde62e61371a1b4c91b58fc4c6328afdd7833b22afc4e0234bfe3fe02", 3285),
+        "evidence/openrouter-preflight-capture/CONSUMER_PINLIST.sha256": ("d482b349e87cb7a1f5ae35524f0014e10f6b2f7e1e1c28bc71b0864584d74a68", 670),
     }
     for rel, (digest, size) in exact_pins.items():
         assert f"| `{rel}` | `{digest}` | {size} |" in text
-    for root in [EVIDENCE, PREFLIGHT_EVIDENCE]:
-        for path in root.rglob("*"):
+    # The addendum's pin table is historical context. Later probe captures and
+    # the rolling pinlist are validated in the edge-reduction lane rather than
+    # retroactively rewritten into this report.
+    for path in EVIDENCE.rglob("*"):
+        if path.is_file():
+            digest, size = sha(path)
+            assert f"| `{path.relative_to(ROOT)}` | `{digest}` | {size} |" in text
+    for capture in ["org-key-2026-12-10", "valid-openrouter-key-2026-12-11"]:
+        for path in (PREFLIGHT_EVIDENCE / capture).rglob("*"):
             if path.is_file():
                 digest, size = sha(path)
                 assert f"| `{path.relative_to(ROOT)}` | `{digest}` | {size} |" in text
