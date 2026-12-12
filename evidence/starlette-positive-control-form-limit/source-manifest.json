@@ -1,0 +1,146 @@
+{
+  "boundary": "source provenance metadata only; it binds copied bytes to one producer repository revision and does not establish measurement truth, finding truth, exploitability, correctness, adequacy, approval, or production acceptance",
+  "files": [
+    {
+      "bytes": 11063,
+      "copied_path": "docs/2026-12-11-starlette-positive-control-execution.md",
+      "sha256": "0a7daa47e69ec460f416dd155859ba50f91a3aebb59d95b895c8b778fa4913c0",
+      "source_git_blob": "e68ba5362015a5e4bd4780d468161824cbb79fa2",
+      "source_path": "docs/analysis/2026-12-11-starlette-positive-control-execution.md"
+    },
+    {
+      "bytes": 27076,
+      "copied_path": "docs/2026-12-11-starlette-positive-control-preregistration.md",
+      "sha256": "13d027a3a7d6a92c99168741d41690434d7e20abcd91917958de27c4b1b1b788",
+      "source_git_blob": "df7a73e80e44d43e4b3fec31bc218d2274eba48f",
+      "source_path": "docs/analysis/2026-12-11-starlette-positive-control-preregistration.md"
+    },
+    {
+      "bytes": 1883,
+      "copied_path": "raw/input_snapshot_manifest.json",
+      "sha256": "b69ea3b87cb1efe598672ebc8b5824170b59ed12465ef63b379da4170461495a",
+      "source_git_blob": "1763e9cad43c3d6199d04999ec6215e01edc78da",
+      "source_path": "proofs/oss_positive_control_starlette_form_limit/input_snapshot_manifest.json"
+    },
+    {
+      "bytes": 12079,
+      "copied_path": "raw/inputs/patched/starlette/formparsers.py",
+      "sha256": "748b5a89cb7ab2a54b994b3cd9d96db0b5250f33c0481a193c807cc722257ec6",
+      "source_git_blob": "3f3c598f45428436e518ea70555525fe41a0942c",
+      "source_path": "proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py"
+    },
+    {
+      "bytes": 12708,
+      "copied_path": "raw/inputs/patched/starlette/requests.py",
+      "sha256": "8691b01ae49ecfa085fe6419343678f73b77c92fc63a411106a77d8e9bf0ac44",
+      "source_git_blob": "d4f3f4be6d2159b0c2a5838f13ea2ce7e683398e",
+      "source_path": "proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py"
+    },
+    {
+      "bytes": 11143,
+      "copied_path": "raw/inputs/vulnerable/starlette/formparsers.py",
+      "sha256": "02ce7ad4d0c090cedc6fda32a8efe2b14bd40c24eba92f70aa9be7979a8606dc",
+      "source_git_blob": "b339f39dfa9602648dc9e49d06053e40e005948b",
+      "source_path": "proofs/oss_positive_control_starlette_form_limit/inputs/vulnerable/starlette/formparsers.py"
+    },
+    {
+      "bytes": 12303,
+      "copied_path": "raw/inputs/vulnerable/starlette/requests.py",
+      "sha256": "8ff5749426520d23b0ed5960ff591bcca59c32c3b2a4cf3543578a968b0b35f6",
+      "source_git_blob": "1b036567f6dbee53274407d595cc933bdadf263b",
+      "source_path": "proofs/oss_positive_control_starlette_form_limit/inputs/vulnerable/starlette/requests.py"
+    },
+    {
+      "bytes": 4406,
+      "copied_path": "raw/run_manifest.json",
+      "sha256": "29628c1d83e14288d1ca26b2fc51e5c12cecea86fc8dcbce8f47e98e106add4d",
+      "source_git_blob": "51756847a4834c8c7f329ebdf4c274b0855e77c3",
+      "source_path": "proofs/oss_positive_control_starlette_form_limit/run_manifest.json"
+    },
+    {
+      "bytes": 1518,
+      "copied_path": "raw/starlette-LICENSE.md",
+      "sha256": "dcb95677a02240243187e964f941847d19b17821cf99e5afae684fab328c19bf",
+      "source_git_blob": "d16a60ec5b9963ef86b35a52ac92227014618e6c",
+      "source_path": "proofs/oss_positive_control_starlette_form_limit/starlette-LICENSE.md"
+    },
+    {
+      "bytes": 108339,
+      "copied_path": "raw/starlette_form_patched.audit.json",
+      "sha256": "cf0c34c23bf2476c450bef77933acfa72033829cfd96e6c195c577074f097a24",
+      "source_git_blob": "678e450d3f30f7c5c0bb6656eb4c7685b5d57d27",
+      "source_path": "proofs/oss_positive_control_starlette_form_limit/starlette_form_patched.audit.json"
+    },
+    {
+      "bytes": 3026,
+      "copied_path": "raw/starlette_form_patched.sarif.json",
+      "sha256": "c521c65af3a448ab6d7ac5bcf0a1d117fa9bc86f870e02d0505d9d36c9fa19ae",
+      "source_git_blob": "3bc4ec9da820a6882a48ccd1ece837d37bb704e3",
+      "source_path": "proofs/oss_positive_control_starlette_form_limit/starlette_form_patched.sarif.json"
+    },
+    {
+      "bytes": 0,
+      "copied_path": "raw/starlette_form_patched.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "source_path": "proofs/oss_positive_control_starlette_form_limit/starlette_form_patched.stderr.txt"
+    },
+    {
+      "bytes": 0,
+      "copied_path": "raw/starlette_form_patched.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "source_path": "proofs/oss_positive_control_starlette_form_limit/starlette_form_patched.stdout.txt"
+    },
+    {
+      "bytes": 106268,
+      "copied_path": "raw/starlette_form_vulnerable.audit.json",
+      "sha256": "5792491dec32dbacb7f37c74aeeccfcf9d22ea2a52185875855133979b1b1e16",
+      "source_git_blob": "51408f78b67b53d8d1c953d1e2c7d3c2aaf09b82",
+      "source_path": "proofs/oss_positive_control_starlette_form_limit/starlette_form_vulnerable.audit.json"
+    },
+    {
+      "bytes": 3026,
+      "copied_path": "raw/starlette_form_vulnerable.sarif.json",
+      "sha256": "85f001d6b3dc835947ada317b0f5369ebac5113f0cf13c27823a71868cb47354",
+      "source_git_blob": "e4a6d3510f51c4dd1aa218de7080678b93a881a1",
+      "source_path": "proofs/oss_positive_control_starlette_form_limit/starlette_form_vulnerable.sarif.json"
+    },
+    {
+      "bytes": 0,
+      "copied_path": "raw/starlette_form_vulnerable.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "source_path": "proofs/oss_positive_control_starlette_form_limit/starlette_form_vulnerable.stderr.txt"
+    },
+    {
+      "bytes": 0,
+      "copied_path": "raw/starlette_form_vulnerable.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "source_path": "proofs/oss_positive_control_starlette_form_limit/starlette_form_vulnerable.stdout.txt"
+    },
+    {
+      "bytes": 6225,
+      "copied_path": "raw/target_manifest.json",
+      "sha256": "346c4d5e6ed5da701a49ef198eb0ff11d9ea49298538cc620782b13ea200664f",
+      "source_git_blob": "1a7a4f97df90387df9e351d207d2c28000261927",
+      "source_path": "proofs/oss_positive_control_starlette_form_limit/target_manifest.json"
+    },
+    {
+      "bytes": 21513,
+      "copied_path": "raw/triage_verdicts.json",
+      "sha256": "59c534c5e4ecd08656a034af72eba622786ebce788ae788343e00c77520fd391",
+      "source_git_blob": "88f0a232ed4d0e36eedb5a4c74aa4c8a15368513",
+      "source_path": "proofs/oss_positive_control_starlette_form_limit/triage_verdicts.json"
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.starlette-positive-control-source/v0",
+  "source_commit": "9de2528ba8c35f75c58ce8b61b364975ffda7ca8",
+  "source_pull_requests": [
+    846,
+    848,
+    849
+  ],
+  "source_repo": "mumei-lang/mumei-demo"
+}
