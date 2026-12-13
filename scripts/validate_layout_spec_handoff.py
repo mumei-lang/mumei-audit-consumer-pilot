@@ -204,6 +204,26 @@ REVIEWED_LAYOUTS = {
         "docs/schemas/human-decision-command.md",
         "5b6367dac3326fd29d443ae35c0ecdf87ce60e3011dc0183a40f422298692240",
     ),
+    "mumei-demo.execution-log-chain/v0": (
+        "scripts/validate_round7_byte_import_recheck.py",
+        "docs/schemas/execution-log-chain-v0.md",
+        "68025fdff55ac16cbc842ad50c3b4e06d8311a8bd959bb1466ff7cc577d34f3a",
+    ),
+    "mumei-demo.ymd2ord-agent-spec-quality/v0": (
+        "scripts/recheck_ymd2ord_pack.py",
+        "docs/schemas/ymd2ord-evidence-family-v0.md",
+        "69730a8017c0bb8ce1facf749ea5bd56fe5d55f88224338efcd34054b4a5d96f",
+    ),
+    "mumei-demo.easter3-evidence-pack/v0": (
+        "scripts/recheck_easter3_pack.py",
+        "docs/schemas/lane-evidence-pack-family-v0.md",
+        "8a181b7621ca4539df2859c4511c286211b678c856d12a2db5991e7bc72458e0",
+    ),
+    "mumei-demo.payment-ledger-evidence-pack/v0": (
+        "scripts/recheck_payment_ledger_pack.py",
+        "docs/schemas/lane-evidence-pack-family-v0.md",
+        "8a181b7621ca4539df2859c4511c286211b678c856d12a2db5991e7bc72458e0",
+    ),
 }
 PIN_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-handoff-pin/v0"
 PROFILE_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"

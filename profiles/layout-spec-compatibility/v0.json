@@ -405,6 +405,50 @@
         "The command branch does not separately validate rationale and affected_rows values merely because their keys are required. Clause shape and mechanical comparison do not establish semantic equivalence, correctness or approval."
       ],
       "validator": "scripts/recheck_decision_application.py"
+    },
+    {
+      "enforced_fields": [
+        "scan checks the pinned Round 7 lane IDs, schema, event-list size and exact multiset of reference/digest pairs against freeze, generation and measurement evidence. It checks candidate closure counts, digest coverage and each closure row's measurement-access flag."
+      ],
+      "layout_spec_sha256": "68025fdff55ac16cbc842ad50c3b4e06d8311a8bd959bb1466ff7cc577d34f3a",
+      "schema_id": "mumei-demo.execution-log-chain/v0",
+      "unchecked": [
+        "Limited to the two vendored Round 7 lanes. It counts recorded byte-reverification markers rather than recreating the producer's per-reference resolver; it does not enforce all event fields, ordering, or producer CLI, containment and degraded-input behavior."
+      ],
+      "validator": "scripts/validate_round7_byte_import_recheck.py"
+    },
+    {
+      "enforced_fields": [
+        "check_agent_spec_quality_boundary dispatches to validate_generated_artifact when the optional artifact is present. It checks the schema, recognizes not_established, and otherwise checks deterministic-generation provenance, embedded fidelity schema, disclaimer markers and contract status vocabulary."
+      ],
+      "layout_spec_sha256": "69730a8017c0bb8ce1facf749ea5bd56fe5d55f88224338efcd34054b4a5d96f",
+      "schema_id": "mumei-demo.ymd2ord-agent-spec-quality/v0",
+      "unchecked": [
+        "Does not require a reason or the spec's verbatim unavailability boundary for not_established. Does not execute the producer script or independently establish fidelity, and does not require a generated artifact to be present."
+      ],
+      "validator": "scripts/recheck_ymd2ord_pack.py"
+    },
+    {
+      "enforced_fields": [
+        "check_content_identity checks exact pack schema and each listed artifact's SHA-256 against its vendored basename and requires content_identity edge classes. check_producer_metadata rejects unsupported or stronger-than-expected classifications where applicable."
+      ],
+      "layout_spec_sha256": "8a181b7621ca4539df2859c4511c286211b678c856d12a2db5991e7bc72458e0",
+      "schema_id": "mumei-demo.easter3-evidence-pack/v0",
+      "unchecked": [
+        "Does not require an exact pack key set, verify the candidate field or pin the producer metadata note and boundary prose verbatim. Artifact digest checks do not establish the truth of producer claims."
+      ],
+      "validator": "scripts/recheck_easter3_pack.py"
+    },
+    {
+      "enforced_fields": [
+        "check_content_identity checks exact pack schema, ordered artifact IDs, unique basenames, digests, content_identity edge classes and exact never_established vocabulary without duplicates. Metadata checks reject overclaims under the applicable taxonomy; the template row is pinned as provenance-only."
+      ],
+      "layout_spec_sha256": "8a181b7621ca4539df2859c4511c286211b678c856d12a2db5991e7bc72458e0",
+      "schema_id": "mumei-demo.payment-ledger-evidence-pack/v0",
+      "unchecked": [
+        "Does not require an exact pack key set or validate the candidate or producer metadata note. Taxonomy version drift degrades metadata to structural-only checking rather than rejecting the pack on that basis."
+      ],
+      "validator": "scripts/recheck_payment_ledger_pack.py"
     }
   ],
   "schema": "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"
