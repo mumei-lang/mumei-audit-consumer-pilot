@@ -169,6 +169,41 @@ REVIEWED_LAYOUTS = {
         "docs/schemas/ymd2ord-evidence-family-v0.md",
         "69730a8017c0bb8ce1facf749ea5bd56fe5d55f88224338efcd34054b4a5d96f",
     ),
+    "mumei-demo.decision-actor-policy/v0": (
+        "scripts/validate_decision_evidence.py",
+        "docs/schemas/decision-actor-policy-v0.md",
+        "e00bd4a91007e3c84144ef242af71a8f1e0b5a942a7b98eb67eb32ea82802532",
+    ),
+    "mumei-demo.external-decision-event/v0": (
+        "scripts/validate_decision_evidence.py",
+        "docs/schemas/external-decision-event-v0.md",
+        "0fe8d945e10478e17f3646d419c565fee88833e4e9103ea94e7f2aa3e98e3b3e",
+    ),
+    "mumei-demo.human-decision-application/v0": (
+        "scripts/recheck_decision_application.py",
+        "docs/schemas/human-decision-application-v0.md",
+        "c7f5ef91f2d8a20fce4206097e3fc9068f1d9201341b41beda4a72831529d72e",
+    ),
+    "mumei-demo.human-decision-packet/v0": (
+        "scripts/recheck_decision_packets.py",
+        "docs/schemas/human-decision-packet-v0.md",
+        "abac64fb9b4e30261d69270cfa096f03fd3ead354dd64c719bb61ce8b2ac93ec",
+    ),
+    "mumei-demo.human-decision-command/v0": (
+        "scripts/recheck_decision_application.py",
+        "docs/schemas/human-decision-command.md",
+        "5b6367dac3326fd29d443ae35c0ecdf87ce60e3011dc0183a40f422298692240",
+    ),
+    "mumei-demo.human-decision-command/v1": (
+        "scripts/recheck_decision_application.py",
+        "docs/schemas/human-decision-command.md",
+        "5b6367dac3326fd29d443ae35c0ecdf87ce60e3011dc0183a40f422298692240",
+    ),
+    "mumei-demo.human-decision-command/v2": (
+        "scripts/recheck_decision_application.py",
+        "docs/schemas/human-decision-command.md",
+        "5b6367dac3326fd29d443ae35c0ecdf87ce60e3011dc0183a40f422298692240",
+    ),
 }
 PIN_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-handoff-pin/v0"
 PROFILE_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"
