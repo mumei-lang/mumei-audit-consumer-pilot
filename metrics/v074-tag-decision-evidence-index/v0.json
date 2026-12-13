@@ -4,9 +4,9 @@
     {
       "digest_pins": [
         {
-          "byte_count": 1380,
+          "byte_count": 1397,
           "path": "profiles/schema-registry-crosscheck/v0.json",
-          "sha256": "de5688425105f0b815f908768c8276c2d566812860bc9091327bd6dc72ee39fd"
+          "sha256": "adb64175e01cf88563b40154f91e98924caec19a24a033c2d1441cef95225f94"
         },
         {
           "byte_count": 918,
