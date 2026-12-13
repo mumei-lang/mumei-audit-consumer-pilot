@@ -34,6 +34,16 @@ NEW_SPECS = {
     "mumei-demo.iteration2-generation-evidence/v0": "docs/schemas/iteration2-generation-evidence-v0.md",
     "mumei-demo.iteration2-generation-policy/v0": "docs/schemas/iteration2-generation-policy-v0.md",
     "mumei-demo.iteration2-generation-refusals/v0": "docs/schemas/iteration2-generation-refusals-v0.md",
+    "mumei-demo.baseline-witness-retention-evaluation/v0": "docs/schemas/baseline-witness-retention-evaluation-v0.md",
+    "mumei-demo.iteration2-invalidation-record/v0": "docs/schemas/iteration2-invalidation-record-v0.md",
+    "mumei-demo.iteration2-measurement-manifest/v0": "docs/schemas/iteration2-measurement-manifest-v0.md",
+    "mumei-demo.iteration2-measurement-report/v1": "docs/schemas/iteration2-measurement-report-v1.md",
+    "mumei-demo.iteration2-replay-sidecar/v0": "docs/schemas/iteration2-replay-sidecar-v0.md",
+    "mumei-demo.iteration2-row-evidence/v0": "docs/schemas/iteration2-row-evidence-v0.md",
+    "mumei-demo.replacement-implementation-recheck/v0": "docs/schemas/replacement-recheck-family.md",
+    "mumei-demo.replay-sidecar-reconstruction/v0": "docs/schemas/replay-sidecar-reconstruction-v0.md",
+    "mumei-demo.replay-witness-evaluation/v0": "docs/schemas/iteration2-machinery-family.md",
+    "mumei-demo.replay-witness-evaluation/v1": "docs/schemas/iteration2-machinery-family.md",
 }
 
 
@@ -57,7 +67,7 @@ class Handoff:
         self.profile = repo / PROFILE
         self.profile.parent.mkdir(parents=True)
         shutil.copyfile(ROOT / PROFILE, self.profile)
-        for path in (COPY_SPEC, SELF_SPEC, *NEW_SPECS.values()):
+        for path in dict.fromkeys((COPY_SPEC, SELF_SPEC, *NEW_SPECS.values())):
             target = self.bundle / path
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / BUNDLE / path, target)
@@ -120,7 +130,7 @@ class Handoff:
 def handoff(tmp_path):
     bundle = Handoff(tmp_path)
     result = bundle.result("verified")
-    assert result["inventory"] == {"schemas": 15, "pinned": 14, "unpinned": 1}
+    assert result["inventory"] == {"schemas": 25, "pinned": 24, "unpinned": 1}
     assert [row["schema_id"] for row in result["bindings"]] == [COPY, *NEW_SPECS]
     return bundle
 
@@ -147,7 +157,7 @@ def test_repaired_all_producer_layers_cannot_replace_independent_digest(handoff)
     registry["entries"][0] = handoff.registry_row(COPY, COPY_SPEC)
     handoff.repair(registry)
     result = handoff.result("not_established", "consumer binding lacks a matching pinned layout spec")
-    assert result["inventory"]["schemas"] == 15
+    assert result["inventory"]["schemas"] == 25
 
     profile = load(handoff.profile)
     profile["bindings"][0]["layout_spec_sha256"] = registry["entries"][0]["layout_spec_sha256"]
@@ -160,30 +170,40 @@ def test_repaired_all_producer_layers_cannot_replace_independent_digest(handoff)
 def test_repaired_new_binding_cannot_override_reviewed_layout(handoff, schema_id, change):
     path = NEW_SPECS[schema_id]
     spec = handoff.bundle / path
+    sharing_ids = {key for key, value in NEW_SPECS.items() if value == path}
+    shared = len(sharing_ids) > 1
+    profile = load(handoff.profile)
+    if shared and change == "bytes":
+        # Both bindings see the altered bytes; exercise the target binding first.
+        profile["bindings"].sort(key=lambda row: row["schema_id"] != schema_id)
+        dump(handoff.profile, profile)
     if change == "bytes":
         spec.write_bytes(spec.read_bytes() + b"\n")
     elif change == "path":
         new_path = path.removesuffix(".md") + "-replacement.md"
-        spec.rename(handoff.bundle / new_path)
+        if shared:
+            shutil.copyfile(spec, handoff.bundle / new_path)
+        else:
+            spec.rename(handoff.bundle / new_path)
         path = new_path
     else:
-        spec.unlink()
+        if not shared:
+            spec.unlink()
         path = None
     registry = load(handoff.bundle / REGISTRY)
+    changed_ids = sharing_ids if change == "bytes" else {schema_id}
+    assert changed_ids <= {row["id"] for row in registry["entries"]}
     for index, row in enumerate(registry["entries"]):
-        if row["id"] == schema_id:
-            replacement = handoff.registry_row(schema_id, path)
-            registry["entries"][index] = replacement
-            break
-    else:
-        pytest.fail(f"fixture missing {schema_id}")
+        if row["id"] in changed_ids:
+            registry["entries"][index] = handoff.registry_row(row["id"], path)
     handoff.repair(registry)
     result = handoff.result("not_established", f"consumer binding lacks a matching pinned layout spec: {schema_id}")
-    assert result["inventory"]["schemas"] == 15
+    assert result["inventory"]["schemas"] == 25
     if change == "bytes":
-        profile = load(handoff.profile)
-        row = next(row for row in profile["bindings"] if row["schema_id"] == schema_id)
-        row["layout_spec_sha256"] = replacement["layout_spec_sha256"]
+        sha = content(path, spec.read_bytes())["sha256"]
+        for row in profile["bindings"]:
+            if row["schema_id"] in changed_ids:
+                row["layout_spec_sha256"] = sha
         dump(handoff.profile, profile)
         handoff.result("not_established", f"profile digest differs from consumer reference: {schema_id}")
 
@@ -196,7 +216,7 @@ def test_repaired_unpinned_consumer_target_remains_inventory_only(handoff):
     registry["entries"][0] = handoff.registry_row(COPY, None)
     handoff.repair(registry)
     result = handoff.result("not_established", "consumer binding lacks a matching pinned layout spec")
-    assert result["inventory"] == {"schemas": 15, "pinned": 13, "unpinned": 2}
+    assert result["inventory"] == {"schemas": 25, "pinned": 23, "unpinned": 2}
     dump(handoff.profile, {**load(handoff.profile), "bindings": []})
     handoff.result("inconclusive", "no compatibility binding")
     result = cli(handoff.repo)

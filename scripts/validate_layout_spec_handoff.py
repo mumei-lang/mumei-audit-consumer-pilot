@@ -25,6 +25,8 @@ VALIDATOR = "scripts/assess_semantic_copy_canonical_alignment.py"
 PROVENANCE_VALIDATOR = "scripts/validate_lane_c_schema_v2_provenance_live.py"
 GENERATION_VALIDATOR = "scripts/recheck_iteration2_generation_evidence.py"
 ITERATION2_V2_VALIDATOR = "scripts/recheck_iteration2_v2_evidence.py"
+ITERATION2_PROTOCOL_VALIDATOR = "scripts/recheck_iteration2_v2_evidence_v1.py"
+ITERATION2_REPLAY_VALIDATOR = "scripts/replay_iteration2_measurement_stage01.py"
 # Consumer-reviewed spec revisions. Do not derive these from the profile or producer bundle.
 REVIEWED_LAYOUTS = {
     "mumei-demo.iteration2-candidate-manifest/v0": (
@@ -61,6 +63,56 @@ REVIEWED_LAYOUTS = {
         ITERATION2_V2_VALIDATOR,
         "docs/schemas/iteration2-generation-refusals-v0.md",
         "b4fdd824085e9bbab4441abb5886f253202ca75c37e8742a3489b393d29d415a",
+    ),
+    "mumei-demo.baseline-witness-retention-evaluation/v0": (
+        ITERATION2_V2_VALIDATOR,
+        "docs/schemas/baseline-witness-retention-evaluation-v0.md",
+        "a9be346715fefbcb0f64c60f3ccbee010aa38a183d6dcf23fa30b20070753c98",
+    ),
+    "mumei-demo.iteration2-invalidation-record/v0": (
+        ITERATION2_PROTOCOL_VALIDATOR,
+        "docs/schemas/iteration2-invalidation-record-v0.md",
+        "104d35c195da33dc02d59d53e41b3061ef379d33ea55c1682f6be9f2c402ccca",
+    ),
+    "mumei-demo.iteration2-measurement-manifest/v0": (
+        ITERATION2_PROTOCOL_VALIDATOR,
+        "docs/schemas/iteration2-measurement-manifest-v0.md",
+        "d6bf5eefbce464dae9aec180b8d45011b988a03f8bbeae1568d2ac7c3e55b4e2",
+    ),
+    "mumei-demo.iteration2-measurement-report/v1": (
+        ITERATION2_V2_VALIDATOR,
+        "docs/schemas/iteration2-measurement-report-v1.md",
+        "fdd8362272819c3e9e50815c62f5df452e62ba9f74ada582386c62cb92603fb9",
+    ),
+    "mumei-demo.iteration2-replay-sidecar/v0": (
+        ITERATION2_REPLAY_VALIDATOR,
+        "docs/schemas/iteration2-replay-sidecar-v0.md",
+        "c07420ec1f753dff9588b7a942a1a35436407f2095e0faad43010bd376dc8c10",
+    ),
+    "mumei-demo.iteration2-row-evidence/v0": (
+        ITERATION2_REPLAY_VALIDATOR,
+        "docs/schemas/iteration2-row-evidence-v0.md",
+        "d6a487b4be8da5a407be68e9b2266d052d080ab6892c61dba385837eccb3282e",
+    ),
+    "mumei-demo.replacement-implementation-recheck/v0": (
+        ITERATION2_V2_VALIDATOR,
+        "docs/schemas/replacement-recheck-family.md",
+        "b78cefa2f5ce51ae66ba1dde58f445bf28f35ec7c387c5a73f259e8d97f3ef9f",
+    ),
+    "mumei-demo.replay-sidecar-reconstruction/v0": (
+        "scripts/validate_replay_sidecar_recheck.py",
+        "docs/schemas/replay-sidecar-reconstruction-v0.md",
+        "19b1d91b6e23047e42e2512ed5f4181c13300d98b5309cf40fbdfc03f718f0d7",
+    ),
+    "mumei-demo.replay-witness-evaluation/v0": (
+        ITERATION2_V2_VALIDATOR,
+        "docs/schemas/iteration2-machinery-family.md",
+        "a1ddbdbb7d819430ecc33d9793a191566724dda88fb0b703c53ba19c53425722",
+    ),
+    "mumei-demo.replay-witness-evaluation/v1": (
+        ITERATION2_V2_VALIDATOR,
+        "docs/schemas/iteration2-machinery-family.md",
+        "a1ddbdbb7d819430ecc33d9793a191566724dda88fb0b703c53ba19c53425722",
     ),
     "mumei-demo.openrouter-preflight/v0": (
         "scripts/validate_openrouter_preflight_forward_capture.py",
