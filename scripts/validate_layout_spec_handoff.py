@@ -12,7 +12,7 @@ import assess_semantic_copy_canonical_alignment as alignment
 import evidence_containment as ec
 
 PRODUCER = "mumei-lang/mumei-demo"
-COMMIT = "7a01e9bdc21de1e32e8e4290b3ad893ef687253d"
+COMMIT = "238a1576c6ef3b8a1a5b6a45fb01575c993c7121"
 BUNDLE = f"evidence/schema-registry/layout-spec-handoff/{COMMIT}"
 PROFILE = "profiles/layout-spec-compatibility/v0.json"
 PIN = "PINNED_SOURCE.json"
@@ -132,12 +132,12 @@ REVIEWED_LAYOUTS = {
     "mumei-demo.oss-positive-control-target-manifest/v0": (
         "scripts/validate_starlette_positive_control_form_limit.py",
         "docs/schemas/oss-positive-control-target-manifest-v0.md",
-        "e2086d80dc5bb3ac1f465f0f9b9630b47e073501b903f003b900608e0673e79b",
+        "51d07f07b9c6a0ba8d26a3f7fc3e44cdb4a335995141f0f7dce51176c6cd99b4",
     ),
     "mumei-demo.oss-positive-control-target-manifest/v1": (
         "scripts/validate_werkzeug_positive_control_multipart_limit.py",
         "docs/schemas/oss-positive-control-target-manifest-v1.md",
-        "bb72ed734ad8d99ddf2d1ada36d44a32bcd3bfbd142c8f8839fd53547b3dbc67",
+        "ecaa43c58957a830b7448a01b40fdf12f325304edbc1c89eb64f16cf002b9ec7",
     ),
     "mumei-demo.migration-readiness/v0": (
         "scripts/recheck_migration_readiness.py",
@@ -208,6 +208,11 @@ REVIEWED_LAYOUTS = {
         "scripts/validate_round7_byte_import_recheck.py",
         "docs/schemas/execution-log-chain-v0.md",
         "68025fdff55ac16cbc842ad50c3b4e06d8311a8bd959bb1466ff7cc577d34f3a",
+    ),
+    "mumei-demo.negative-domain-mutation-sensitivity/v0": (
+        "scripts/validate_independent_reverification_edge_reduction.py",
+        "docs/schemas/negative-domain-mutation-sensitivity-v0.md",
+        "e3884ea7457f54d5e87a32fbbb1c5fea4d90b0fc8765fd960f84e55bb513fa53",
     ),
     "mumei-demo.ymd2ord-agent-spec-quality/v0": (
         "scripts/recheck_ymd2ord_pack.py",

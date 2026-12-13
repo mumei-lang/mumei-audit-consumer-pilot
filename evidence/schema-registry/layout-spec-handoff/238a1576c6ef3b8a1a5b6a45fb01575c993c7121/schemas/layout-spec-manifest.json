@@ -236,44 +236,56 @@
     },
     {
       "layout_spec": "docs/schemas/human-intake-family-v0.md",
-      "layout_spec_bytes": 19092,
-      "layout_spec_sha256": "04b781e3bcb775a224c529c0113f6c08891ab554a91bcecd0df437cf2889a013",
+      "layout_spec_bytes": 21996,
+      "layout_spec_sha256": "cfdbda63478067465642e9e3446c1eac30707c87a012e883a18886ec50ed9383",
+      "schema_id": "mumei-demo.human-intake-answer-transcript/v0"
+    },
+    {
+      "layout_spec": "docs/schemas/human-intake-family-v0.md",
+      "layout_spec_bytes": 21996,
+      "layout_spec_sha256": "cfdbda63478067465642e9e3446c1eac30707c87a012e883a18886ec50ed9383",
       "schema_id": "mumei-demo.human-intake-attestation/v0"
     },
     {
       "layout_spec": "docs/schemas/human-intake-family-v0.md",
-      "layout_spec_bytes": 19092,
-      "layout_spec_sha256": "04b781e3bcb775a224c529c0113f6c08891ab554a91bcecd0df437cf2889a013",
+      "layout_spec_bytes": 21996,
+      "layout_spec_sha256": "cfdbda63478067465642e9e3446c1eac30707c87a012e883a18886ec50ed9383",
+      "schema_id": "mumei-demo.human-intake-attestation/v1"
+    },
+    {
+      "layout_spec": "docs/schemas/human-intake-family-v0.md",
+      "layout_spec_bytes": 21996,
+      "layout_spec_sha256": "cfdbda63478067465642e9e3446c1eac30707c87a012e883a18886ec50ed9383",
       "schema_id": "mumei-demo.human-intake-capture/v0"
     },
     {
       "layout_spec": "docs/schemas/human-intake-family-v0.md",
-      "layout_spec_bytes": 19092,
-      "layout_spec_sha256": "04b781e3bcb775a224c529c0113f6c08891ab554a91bcecd0df437cf2889a013",
+      "layout_spec_bytes": 21996,
+      "layout_spec_sha256": "cfdbda63478067465642e9e3446c1eac30707c87a012e883a18886ec50ed9383",
       "schema_id": "mumei-demo.human-intake-challenge/v0"
     },
     {
       "layout_spec": "docs/schemas/human-intake-family-v0.md",
-      "layout_spec_bytes": 19092,
-      "layout_spec_sha256": "04b781e3bcb775a224c529c0113f6c08891ab554a91bcecd0df437cf2889a013",
+      "layout_spec_bytes": 21996,
+      "layout_spec_sha256": "cfdbda63478067465642e9e3446c1eac30707c87a012e883a18886ec50ed9383",
       "schema_id": "mumei-demo.human-intake-channel-capture-link/v0"
     },
     {
       "layout_spec": "docs/schemas/human-intake-family-v0.md",
-      "layout_spec_bytes": 19092,
-      "layout_spec_sha256": "04b781e3bcb775a224c529c0113f6c08891ab554a91bcecd0df437cf2889a013",
+      "layout_spec_bytes": 21996,
+      "layout_spec_sha256": "cfdbda63478067465642e9e3446c1eac30707c87a012e883a18886ec50ed9383",
       "schema_id": "mumei-demo.human-intake-channel-evidence/v0"
     },
     {
       "layout_spec": "docs/schemas/human-intake-family-v0.md",
-      "layout_spec_bytes": 19092,
-      "layout_spec_sha256": "04b781e3bcb775a224c529c0113f6c08891ab554a91bcecd0df437cf2889a013",
+      "layout_spec_bytes": 21996,
+      "layout_spec_sha256": "cfdbda63478067465642e9e3446c1eac30707c87a012e883a18886ec50ed9383",
       "schema_id": "mumei-demo.human-intake-provenance/v0"
     },
     {
       "layout_spec": "docs/schemas/human-intake-family-v0.md",
-      "layout_spec_bytes": 19092,
-      "layout_spec_sha256": "04b781e3bcb775a224c529c0113f6c08891ab554a91bcecd0df437cf2889a013",
+      "layout_spec_bytes": 21996,
+      "layout_spec_sha256": "cfdbda63478067465642e9e3446c1eac30707c87a012e883a18886ec50ed9383",
       "schema_id": "mumei-demo.human-intake-validation/v0"
     },
     {
@@ -523,9 +535,9 @@
       "schema_id": "mumei-demo.native-boundary-replay/v1"
     },
     {
-      "layout_spec": "docs/schemas/measurement-machinery-family.md",
-      "layout_spec_bytes": 2016,
-      "layout_spec_sha256": "9a27ba05149e43905b335330ab7162b8809097d1b4a2ccb5679cb4c873393f14",
+      "layout_spec": "docs/schemas/negative-domain-mutation-sensitivity-v0.md",
+      "layout_spec_bytes": 6328,
+      "layout_spec_sha256": "e3884ea7457f54d5e87a32fbbb1c5fea4d90b0fc8765fd960f84e55bb513fa53",
       "schema_id": "mumei-demo.negative-domain-mutation-sensitivity/v0"
     },
     {
@@ -536,14 +548,14 @@
     },
     {
       "layout_spec": "docs/schemas/oss-positive-control-target-manifest-v0.md",
-      "layout_spec_bytes": 4872,
-      "layout_spec_sha256": "e2086d80dc5bb3ac1f465f0f9b9630b47e073501b903f003b900608e0673e79b",
+      "layout_spec_bytes": 5522,
+      "layout_spec_sha256": "51d07f07b9c6a0ba8d26a3f7fc3e44cdb4a335995141f0f7dce51176c6cd99b4",
       "schema_id": "mumei-demo.oss-positive-control-target-manifest/v0"
     },
     {
       "layout_spec": "docs/schemas/oss-positive-control-target-manifest-v1.md",
-      "layout_spec_bytes": 6760,
-      "layout_spec_sha256": "bb72ed734ad8d99ddf2d1ada36d44a32bcd3bfbd142c8f8839fd53547b3dbc67",
+      "layout_spec_bytes": 7398,
+      "layout_spec_sha256": "ecaa43c58957a830b7448a01b40fdf12f325304edbc1c89eb64f16cf002b9ec7",
       "schema_id": "mumei-demo.oss-positive-control-target-manifest/v1"
     },
     {
@@ -620,14 +632,14 @@
     },
     {
       "layout_spec": "docs/schemas/release-decision-family-v0.md",
-      "layout_spec_bytes": 5798,
-      "layout_spec_sha256": "5c42224d77d977150f82d438a1880f53743e2d2ff98244f1c5c409ee75cc947b",
+      "layout_spec_bytes": 6020,
+      "layout_spec_sha256": "f2b64d19ca3170894f85b988468fb1b48bae45f412c3d3cb2f88b74800f54842",
       "schema_id": "mumei-demo.release-decision-packet/v0"
     },
     {
       "layout_spec": "docs/schemas/release-decision-family-v0.md",
-      "layout_spec_bytes": 5798,
-      "layout_spec_sha256": "5c42224d77d977150f82d438a1880f53743e2d2ff98244f1c5c409ee75cc947b",
+      "layout_spec_bytes": 6020,
+      "layout_spec_sha256": "f2b64d19ca3170894f85b988468fb1b48bae45f412c3d3cb2f88b74800f54842",
       "schema_id": "mumei-demo.release-decision-sheet/v0"
     },
     {
@@ -698,8 +710,8 @@
     },
     {
       "layout_spec": "docs/schemas/scored-sheet-evaluation-plan-v0.md",
-      "layout_spec_bytes": 4568,
-      "layout_spec_sha256": "843097d98c91471be5fcc12c48296352b11a02aaa72ac6ac4077c218349b1243",
+      "layout_spec_bytes": 7056,
+      "layout_spec_sha256": "7947d41b8b38ff1c1e8667e95796b03b262d37b25089a4e19f980f2afe772538",
       "schema_id": "mumei-demo.scored-sheet-evaluation-plan/v0"
     },
     {
@@ -728,32 +740,32 @@
     },
     {
       "layout_spec": "docs/schemas/starlette-positive-control-adjudication-family-v0.md",
-      "layout_spec_bytes": 29441,
-      "layout_spec_sha256": "392c9868fb21180199dea69bd5005090fbabf6c9102c05f54de9e37384fbe7ab",
+      "layout_spec_bytes": 29200,
+      "layout_spec_sha256": "9f93cc5dc005214027e4c40f1b6e3affea59310499d70e813b929a61ea3694e3",
       "schema_id": "mumei-demo.starlette-positive-control-adjudication-packet/v0"
     },
     {
       "layout_spec": "docs/schemas/starlette-positive-control-adjudication-family-v0.md",
-      "layout_spec_bytes": 29441,
-      "layout_spec_sha256": "392c9868fb21180199dea69bd5005090fbabf6c9102c05f54de9e37384fbe7ab",
+      "layout_spec_bytes": 29200,
+      "layout_spec_sha256": "9f93cc5dc005214027e4c40f1b6e3affea59310499d70e813b929a61ea3694e3",
       "schema_id": "mumei-demo.starlette-positive-control-adjudication-validation/v0"
     },
     {
       "layout_spec": "docs/schemas/starlette-positive-control-adjudication-family-v0.md",
-      "layout_spec_bytes": 29441,
-      "layout_spec_sha256": "392c9868fb21180199dea69bd5005090fbabf6c9102c05f54de9e37384fbe7ab",
+      "layout_spec_bytes": 29200,
+      "layout_spec_sha256": "9f93cc5dc005214027e4c40f1b6e3affea59310499d70e813b929a61ea3694e3",
       "schema_id": "mumei-demo.starlette-positive-control-adjudication/v0"
     },
     {
       "layout_spec": "docs/schemas/t7c2-family-v0.md",
-      "layout_spec_bytes": 32327,
-      "layout_spec_sha256": "7029b9396c428eca3cce298dc3990bda1e165493310f31bc3ff126ec9c958023",
+      "layout_spec_bytes": 32493,
+      "layout_spec_sha256": "9cbdede10935ffd5ac76217f2f742798256985a43626184ab26118870f6ff4b5",
       "schema_id": "mumei-demo.t7c2-answer-key/v0"
     },
     {
       "layout_spec": "docs/schemas/t7c2-family-v0.md",
-      "layout_spec_bytes": 32327,
-      "layout_spec_sha256": "7029b9396c428eca3cce298dc3990bda1e165493310f31bc3ff126ec9c958023",
+      "layout_spec_bytes": 32493,
+      "layout_spec_sha256": "9cbdede10935ffd5ac76217f2f742798256985a43626184ab26118870f6ff4b5",
       "schema_id": "mumei-demo.t7c2-blinded-packet/v0"
     },
     {
@@ -770,50 +782,50 @@
     },
     {
       "layout_spec": "docs/schemas/t7c2-family-v0.md",
-      "layout_spec_bytes": 32327,
-      "layout_spec_sha256": "7029b9396c428eca3cce298dc3990bda1e165493310f31bc3ff126ec9c958023",
+      "layout_spec_bytes": 32493,
+      "layout_spec_sha256": "9cbdede10935ffd5ac76217f2f742798256985a43626184ab26118870f6ff4b5",
       "schema_id": "mumei-demo.t7c2-packets-manifest/v0"
     },
     {
       "layout_spec": "docs/schemas/t7c2-family-v0.md",
-      "layout_spec_bytes": 32327,
-      "layout_spec_sha256": "7029b9396c428eca3cce298dc3990bda1e165493310f31bc3ff126ec9c958023",
+      "layout_spec_bytes": 32493,
+      "layout_spec_sha256": "9cbdede10935ffd5ac76217f2f742798256985a43626184ab26118870f6ff4b5",
       "schema_id": "mumei-demo.t7c2-reviewer-verdicts/v0"
     },
     {
       "layout_spec": "docs/schemas/t7c2-family-v0.md",
-      "layout_spec_bytes": 32327,
-      "layout_spec_sha256": "7029b9396c428eca3cce298dc3990bda1e165493310f31bc3ff126ec9c958023",
+      "layout_spec_bytes": 32493,
+      "layout_spec_sha256": "9cbdede10935ffd5ac76217f2f742798256985a43626184ab26118870f6ff4b5",
       "schema_id": "mumei-demo.t7c2-score-report/v0"
     },
     {
       "layout_spec": "docs/schemas/track-a-adjudication-family-v0.md",
-      "layout_spec_bytes": 13076,
-      "layout_spec_sha256": "a8747ea975cbfc74034a03ee6625f4e7b62c965682dd6f71b5626323fa2ba45e",
+      "layout_spec_bytes": 13211,
+      "layout_spec_sha256": "0299fdc567d898c31fca8de26e2e7cd2e335bd8ca9c414c399814b918ad752b6",
       "schema_id": "mumei-demo.track-a-oss-adjudication-manifest/v0"
     },
     {
       "layout_spec": "docs/schemas/track-a-adjudication-family-v0.md",
-      "layout_spec_bytes": 13076,
-      "layout_spec_sha256": "a8747ea975cbfc74034a03ee6625f4e7b62c965682dd6f71b5626323fa2ba45e",
+      "layout_spec_bytes": 13211,
+      "layout_spec_sha256": "0299fdc567d898c31fca8de26e2e7cd2e335bd8ca9c414c399814b918ad752b6",
       "schema_id": "mumei-demo.track-a-oss-adjudication-score/v0"
     },
     {
       "layout_spec": "docs/schemas/track-a-adjudication-family-v0.md",
-      "layout_spec_bytes": 13076,
-      "layout_spec_sha256": "a8747ea975cbfc74034a03ee6625f4e7b62c965682dd6f71b5626323fa2ba45e",
+      "layout_spec_bytes": 13211,
+      "layout_spec_sha256": "0299fdc567d898c31fca8de26e2e7cd2e335bd8ca9c414c399814b918ad752b6",
       "schema_id": "mumei-demo.track-a-oss-answer-key/v0"
     },
     {
       "layout_spec": "docs/schemas/track-a-adjudication-family-v0.md",
-      "layout_spec_bytes": 13076,
-      "layout_spec_sha256": "a8747ea975cbfc74034a03ee6625f4e7b62c965682dd6f71b5626323fa2ba45e",
+      "layout_spec_bytes": 13211,
+      "layout_spec_sha256": "0299fdc567d898c31fca8de26e2e7cd2e335bd8ca9c414c399814b918ad752b6",
       "schema_id": "mumei-demo.track-a-oss-blinded-packet/v0"
     },
     {
       "layout_spec": "docs/schemas/track-a-adjudication-family-v0.md",
-      "layout_spec_bytes": 13076,
-      "layout_spec_sha256": "a8747ea975cbfc74034a03ee6625f4e7b62c965682dd6f71b5626323fa2ba45e",
+      "layout_spec_bytes": 13211,
+      "layout_spec_sha256": "0299fdc567d898c31fca8de26e2e7cd2e335bd8ca9c414c399814b918ad752b6",
       "schema_id": "mumei-demo.track-a-oss-blinded-verdicts/v0"
     },
     {
@@ -824,8 +836,8 @@
     },
     {
       "layout_spec": "docs/schemas/track-a-adjudication-family-v0.md",
-      "layout_spec_bytes": 13076,
-      "layout_spec_sha256": "a8747ea975cbfc74034a03ee6625f4e7b62c965682dd6f71b5626323fa2ba45e",
+      "layout_spec_bytes": 13211,
+      "layout_spec_sha256": "0299fdc567d898c31fca8de26e2e7cd2e335bd8ca9c414c399814b918ad752b6",
       "schema_id": "mumei-demo.track-a-oss-finding-adjudications/v0"
     },
     {
@@ -836,20 +848,20 @@
     },
     {
       "layout_spec": "docs/schemas/werkzeug-positive-control-adjudication-family-v0.md",
-      "layout_spec_bytes": 14448,
-      "layout_spec_sha256": "bea70fe3a76d52616fdb1b5f6a5b741f8f58d81c3cfd0e4141a1f9e55ca8c514",
+      "layout_spec_bytes": 14691,
+      "layout_spec_sha256": "2748782497db7677429c46ce8fa8a7419938d25068a05a2aab796be75d87c416",
       "schema_id": "mumei-demo.werkzeug-positive-control-adjudication-packet/v0"
     },
     {
       "layout_spec": "docs/schemas/werkzeug-positive-control-adjudication-family-v0.md",
-      "layout_spec_bytes": 14448,
-      "layout_spec_sha256": "bea70fe3a76d52616fdb1b5f6a5b741f8f58d81c3cfd0e4141a1f9e55ca8c514",
+      "layout_spec_bytes": 14691,
+      "layout_spec_sha256": "2748782497db7677429c46ce8fa8a7419938d25068a05a2aab796be75d87c416",
       "schema_id": "mumei-demo.werkzeug-positive-control-adjudication-validation/v0"
     },
     {
       "layout_spec": "docs/schemas/werkzeug-positive-control-adjudication-family-v0.md",
-      "layout_spec_bytes": 14448,
-      "layout_spec_sha256": "bea70fe3a76d52616fdb1b5f6a5b741f8f58d81c3cfd0e4141a1f9e55ca8c514",
+      "layout_spec_bytes": 14691,
+      "layout_spec_sha256": "2748782497db7677429c46ce8fa8a7419938d25068a05a2aab796be75d87c416",
       "schema_id": "mumei-demo.werkzeug-positive-control-adjudication/v0"
     },
     {
@@ -890,9 +902,9 @@
     }
   ],
   "registry": {
-    "bytes": 63431,
+    "bytes": 64251,
     "path": "schemas/registry.json",
-    "sha256": "d9cf95a7597b279dbbf415cefa07616b92076c24afd52478072631345a4d3689"
+    "sha256": "520ea01b14ea1c2b02a749c611d4acd996b9aafb4cdcb93d4f9e2fe61b2aaff5"
   },
   "schema": "mumei-demo.layout-spec-manifest/v0"
 }

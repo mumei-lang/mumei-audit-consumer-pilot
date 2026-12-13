@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import validate_layout_spec_handoff as validator  # noqa: E402
 
-COMMIT = "7a01e9bdc21de1e32e8e4290b3ad893ef687253d"
+COMMIT = "238a1576c6ef3b8a1a5b6a45fb01575c993c7121"
 BUNDLE = Path("evidence/schema-registry/layout-spec-handoff") / COMMIT
 PROFILE = Path("profiles/layout-spec-compatibility/v0.json")
 REGISTRY, MANIFEST, PIN = "schemas/registry.json", "schemas/layout-spec-manifest.json", "PINNED_SOURCE.json"
@@ -61,6 +61,7 @@ NEW_SPECS = {
     "mumei-demo.ymd2ord-agent-spec-quality/v0": "docs/schemas/ymd2ord-evidence-family-v0.md",
     "mumei-demo.easter3-evidence-pack/v0": "docs/schemas/lane-evidence-pack-family-v0.md",
     "mumei-demo.payment-ledger-evidence-pack/v0": "docs/schemas/lane-evidence-pack-family-v0.md",
+    "mumei-demo.negative-domain-mutation-sensitivity/v0": "docs/schemas/negative-domain-mutation-sensitivity-v0.md",
 }
 
 
@@ -147,7 +148,7 @@ class Handoff:
 def handoff(tmp_path):
     bundle = Handoff(tmp_path)
     result = bundle.result("verified")
-    assert result["inventory"] == {"schemas": 42, "pinned": 41, "unpinned": 1}
+    assert result["inventory"] == {"schemas": 43, "pinned": 42, "unpinned": 1}
     assert [row["schema_id"] for row in result["bindings"]] == [COPY, *NEW_SPECS]
     return bundle
 
@@ -163,7 +164,7 @@ def test_committed_handoff_and_cli():
     report = json.loads(result.stdout)
     assert report["outcome"] == "verified"
     assert report["producer_commit"] == COMMIT
-    assert report["inventory"] == {"schemas": 148, "pinned": 148, "unpinned": 0}
+    assert report["inventory"] == {"schemas": 150, "pinned": 150, "unpinned": 0}
     assert report["bindings"] == load(ROOT / PROFILE)["bindings"]
 
 
@@ -174,7 +175,7 @@ def test_repaired_all_producer_layers_cannot_replace_independent_digest(handoff)
     registry["entries"][0] = handoff.registry_row(COPY, COPY_SPEC)
     handoff.repair(registry)
     result = handoff.result("not_established", "consumer binding lacks a matching pinned layout spec")
-    assert result["inventory"]["schemas"] == 42
+    assert result["inventory"]["schemas"] == 43
 
     profile = load(handoff.profile)
     profile["bindings"][0]["layout_spec_sha256"] = registry["entries"][0]["layout_spec_sha256"]
@@ -215,7 +216,7 @@ def test_repaired_new_binding_cannot_override_reviewed_layout(handoff, schema_id
             registry["entries"][index] = handoff.registry_row(row["id"], path)
     handoff.repair(registry)
     result = handoff.result("not_established", f"consumer binding lacks a matching pinned layout spec: {schema_id}")
-    assert result["inventory"]["schemas"] == 42
+    assert result["inventory"]["schemas"] == 43
     if change == "bytes":
         sha = content(path, spec.read_bytes())["sha256"]
         for row in profile["bindings"]:
@@ -233,7 +234,7 @@ def test_repaired_unpinned_consumer_target_remains_inventory_only(handoff):
     registry["entries"][0] = handoff.registry_row(COPY, None)
     handoff.repair(registry)
     result = handoff.result("not_established", "consumer binding lacks a matching pinned layout spec")
-    assert result["inventory"] == {"schemas": 42, "pinned": 40, "unpinned": 2}
+    assert result["inventory"] == {"schemas": 43, "pinned": 41, "unpinned": 2}
     dump(handoff.profile, {**load(handoff.profile), "bindings": []})
     handoff.result("inconclusive", "no compatibility binding")
     result = cli(handoff.repo)

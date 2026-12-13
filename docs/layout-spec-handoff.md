@@ -8,7 +8,7 @@ checkout. The offline validator reads the commit-scoped bundle under
 ## Source and inventory
 
 The bundle is from
-[mumei-demo at 7a01e9bd](https://github.com/mumei-lang/mumei-demo/commit/7a01e9bdc21de1e32e8e4290b3ad893ef687253d).
+[mumei-demo at 238a1576](https://github.com/mumei-lang/mumei-demo/commit/238a1576c6ef3b8a1a5b6a45fb01575c993c7121).
 The registry, manifest, and each distinct pinned Markdown file were copied
 by locating their exact paths with `git ls-tree` and reading their regular-file
 blob objects with `git cat-file blob`, not by copying a working tree. The
@@ -23,13 +23,13 @@ layout row records membership only; it cannot establish compatibility.
 
 ## Consumer binding and exit codes
 
-The profile binds the semantic-copy measurement layout, OpenRouter preflight,
-and the Lane C cache policy and v1 provenance layout. Each profile digest and
+The profile lists each bound layout and its validator, including the
+negative-domain mutation-sensitivity layout. Each profile digest and
 the vendored registry path and digest must agree with the consumer's
 independently held reference. The semantic-copy assessor keeps its original
 reference revision; the newer bundle supplies the same spec bytes.
 The profile records the reviewed fields and unchecked behavior for the
-preflight and Lane C validators. These are scope notes, not checks executed
+named validators. These are scope notes, not checks executed
 by the handoff validator. The handoff verifies the layout binding, not a
 fresh run of the named validators.
 
