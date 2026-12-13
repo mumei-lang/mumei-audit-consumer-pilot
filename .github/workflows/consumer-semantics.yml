@@ -35,6 +35,8 @@ on:
       - evidence/replacement-measurement/**
       - scripts/run_consumer_recheck.py
       - scripts/recheck_decision_application.py
+      - scripts/recheck_decision_refinement_rehearsal.py
+      - evidence/decision-refinement-rehearsal-recheck/**
       - evidence/t7-sixth-execution/**
       - docs/analysis/2026-12-07-t7-sixth-real-consumer-execution.md
       - scripts/capture_weekly_lane_observation.py
@@ -495,6 +497,7 @@ jobs:
           tests/test_evidence_containment.py
           tests/test_recheck_decision_application.py
           tests/test_recheck_decision_packets.py
+          tests/test_recheck_decision_refinement_rehearsal.py
           tests/test_recheck_easter3_pack.py
           tests/test_recheck_migration_readiness.py
           tests/test_recheck_migration_trust_report.py

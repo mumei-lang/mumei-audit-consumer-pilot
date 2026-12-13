@@ -62,6 +62,7 @@ NEW_SPECS = {
     "mumei-demo.easter3-evidence-pack/v0": "docs/schemas/lane-evidence-pack-family-v0.md",
     "mumei-demo.payment-ledger-evidence-pack/v0": "docs/schemas/lane-evidence-pack-family-v0.md",
     "mumei-demo.negative-domain-mutation-sensitivity/v0": "docs/schemas/negative-domain-mutation-sensitivity-v0.md",
+    "mumei-demo.decision-refinement-rehearsal/v0": "docs/schemas/decision-refinement-rehearsal-v0.md",
 }
 
 
@@ -148,7 +149,7 @@ class Handoff:
 def handoff(tmp_path):
     bundle = Handoff(tmp_path)
     result = bundle.result("verified")
-    assert result["inventory"] == {"schemas": 43, "pinned": 42, "unpinned": 1}
+    assert result["inventory"] == {"schemas": 44, "pinned": 43, "unpinned": 1}
     assert [row["schema_id"] for row in result["bindings"]] == [COPY, *NEW_SPECS]
     return bundle
 
@@ -175,7 +176,7 @@ def test_repaired_all_producer_layers_cannot_replace_independent_digest(handoff)
     registry["entries"][0] = handoff.registry_row(COPY, COPY_SPEC)
     handoff.repair(registry)
     result = handoff.result("not_established", "consumer binding lacks a matching pinned layout spec")
-    assert result["inventory"]["schemas"] == 43
+    assert result["inventory"]["schemas"] == 44
 
     profile = load(handoff.profile)
     profile["bindings"][0]["layout_spec_sha256"] = registry["entries"][0]["layout_spec_sha256"]
@@ -216,7 +217,7 @@ def test_repaired_new_binding_cannot_override_reviewed_layout(handoff, schema_id
             registry["entries"][index] = handoff.registry_row(row["id"], path)
     handoff.repair(registry)
     result = handoff.result("not_established", f"consumer binding lacks a matching pinned layout spec: {schema_id}")
-    assert result["inventory"]["schemas"] == 43
+    assert result["inventory"]["schemas"] == 44
     if change == "bytes":
         sha = content(path, spec.read_bytes())["sha256"]
         for row in profile["bindings"]:
@@ -234,7 +235,7 @@ def test_repaired_unpinned_consumer_target_remains_inventory_only(handoff):
     registry["entries"][0] = handoff.registry_row(COPY, None)
     handoff.repair(registry)
     result = handoff.result("not_established", "consumer binding lacks a matching pinned layout spec")
-    assert result["inventory"] == {"schemas": 43, "pinned": 41, "unpinned": 2}
+    assert result["inventory"] == {"schemas": 44, "pinned": 42, "unpinned": 2}
     dump(handoff.profile, {**load(handoff.profile), "bindings": []})
     handoff.result("inconclusive", "no compatibility binding")
     result = cli(handoff.repo)

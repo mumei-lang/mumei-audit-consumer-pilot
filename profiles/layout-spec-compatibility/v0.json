@@ -464,6 +464,19 @@
         "Does not rerun the producer or verifier, validate the recorded benchmark labels, require agreement with the original reported totals, or establish correctness, semantic equivalence, human approval, or production acceptance."
       ],
       "validator": "scripts/validate_independent_reverification_edge_reduction.py"
+    },
+    {
+      "enforced_fields": [
+        "For the committed Easter3 R2 accept rehearsal only: strict JSON, exact report and revalidation key sets, exact schema, lane, row, status, agent-authored-rehearsal authority, and true report_only, rehearsal_only and real_lane_untouched flags.",
+        "Checks the embedded synthetic decision against its separate input and recomputes packet and spec digest bindings, the open-row targeting and before/after open row lists, the sole copied-requirements change, refinement action and enumerated cross-row effects."
+      ],
+      "layout_spec_sha256": "8816821a4f9ca6732ee604decdcb3624319b45454209ed7f2ce257b5db15e55b",
+      "schema_id": "mumei-demo.decision-refinement-rehearsal/v0",
+      "unchecked": [
+        "Does not exercise other decision variants, verify producer narrative prose, rerun the verifier, or independently establish the producer's real-lane immutability and copied-spec equality claims.",
+        "Does not establish a human decision, human approval, correctness, or production acceptance. The separate migration decision input is synthetic and does not establish that layout's human-decision compatibility."
+      ],
+      "validator": "scripts/recheck_decision_refinement_rehearsal.py"
     }
   ],
   "schema": "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"
