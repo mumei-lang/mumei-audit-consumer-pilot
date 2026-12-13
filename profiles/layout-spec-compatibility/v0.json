@@ -328,6 +328,83 @@
         "Does not validate an exact mutation artifact key set or a closed row vocabulary; an unexpected expected/sensitivity pairing is reported as inconsistent, not rejected on that basis. Controls and host observations are not rerun."
       ],
       "validator": "scripts/recheck_migration_readiness.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_vendored checks the schema and, for list-shaped authorized_actors, checks event actor membership and gives configured never_authorized_patterns precedence over the allowlist."
+      ],
+      "layout_spec_sha256": "e00bd4a91007e3c84144ef242af71a8f1e0b5a942a7b98eb67eb32ea82802532",
+      "schema_id": "mumei-demo.decision-actor-policy/v0",
+      "unchecked": [
+        "Does not enforce the spec's exact key set or separately require authorized_actors to be a list; the membership and pattern checks are conditional. Configured patterns do not authenticate a person's identity or independently establish account type."
+      ],
+      "validator": "scripts/validate_decision_evidence.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_vendored checks the schema, test-fixture versus retrieval-recorded provenance kind, canonical comment or review permalink, nonempty actor and recomputed body SHA-256. An embedded packet binding must match vendored packet bytes; only retrieval-recorded events may omit it."
+      ],
+      "layout_spec_sha256": "0fe8d945e10478e17f3646d419c565fee88833e4e9103ea94e7f2aa3e98e3b3e",
+      "schema_id": "mumei-demo.external-decision-event/v0",
+      "unchecked": [
+        "Does not authenticate the external event or actor, independently retrieve the API response, or verify producer normalization, timestamp or secret handling."
+      ],
+      "validator": "scripts/validate_decision_evidence.py"
+    },
+    {
+      "enforced_fields": [
+        "recheck checks the descriptor-pinned schema, target lane and row, decision vocabulary, event and policy digests, readiness transition and empty declared cross-row effects. It compares vendored before and after evidence, including reconstructing the canonical accept edit where applicable."
+      ],
+      "layout_spec_sha256": "c7f5ef91f2d8a20fce4206097e3fc9068f1d9201341b41beda4a72831529d72e",
+      "schema_id": "mumei-demo.human-decision-application/v0",
+      "unchecked": [
+        "Does not enforce a general exact key set or observe the producer operating on copied rather than live lanes. Rechecks recorded evidence, not external decision validity or verifier execution."
+      ],
+      "validator": "scripts/recheck_decision_application.py"
+    },
+    {
+      "enforced_fields": [
+        "recheck checks schema, pending_human_decision state, open-row packet coverage, canonical alternative order and nonempty consequences, required reference labels and digests, and rejects normalized decision-shaped keys and prohibited machine status vocabulary."
+      ],
+      "layout_spec_sha256": "abac64fb9b4e30261d69270cfa096f03fd3ead354dd64c719bb61ce8b2ac93ec",
+      "schema_id": "mumei-demo.human-decision-packet/v0",
+      "unchecked": [
+        "The exact top-level decision_question key is excepted from the recursive key scan. Consequence text is checked for presence, not verbatim wording; the recheck does not establish approval or the meaning of referenced evidence."
+      ],
+      "validator": "scripts/recheck_decision_packets.py"
+    },
+    {
+      "enforced_fields": [
+        "recheck strictly parses the digest-bound event body, rejects duplicate keys, checks command schema, lane, row and canonical decision vocabulary, and checks the exact v0 key set, empty affected_rows and nonempty rationale for descriptor-pinned canonical accept."
+      ],
+      "layout_spec_sha256": "5b6367dac3326fd29d443ae35c0ecdf87ce60e3011dc0183a40f422298692240",
+      "schema_id": "mumei-demo.human-decision-command/v0",
+      "unchecked": [
+        "The exact-key, affected_rows and rationale checks described here are specific to canonical accept, not a general v0 gate for every decision variant. No external authorship or authority is established by command layout."
+      ],
+      "validator": "scripts/recheck_decision_application.py"
+    },
+    {
+      "enforced_fields": [
+        "recheck strictly parses the digest-bound body and checks schema, lane and row. The narrow_domain branch requires the exact v0 keys plus domain_restriction, validates the v1 schema and decision pairing, and checks the restriction's exact keys, nonempty strings, requires clause type and parameter token linkage."
+      ],
+      "layout_spec_sha256": "5b6367dac3326fd29d443ae35c0ecdf87ce60e3011dc0183a40f422298692240",
+      "schema_id": "mumei-demo.human-decision-command/v1",
+      "unchecked": [
+        "The command branch does not separately validate rationale and affected_rows values merely because their keys are required. Restriction shape and mechanical comparison do not establish business adequacy, correctness or approval."
+      ],
+      "validator": "scripts/recheck_decision_application.py"
+    },
+    {
+      "enforced_fields": [
+        "recheck strictly parses the digest-bound body and checks schema, lane and row. The reformulate branch requires the exact v0 keys plus revised_clauses, validates the v2 schema and decision pairing, and checks nonempty clause rows, exact keys, clause types, text constraints and unique targets."
+      ],
+      "layout_spec_sha256": "5b6367dac3326fd29d443ae35c0ecdf87ce60e3011dc0183a40f422298692240",
+      "schema_id": "mumei-demo.human-decision-command/v2",
+      "unchecked": [
+        "The command branch does not separately validate rationale and affected_rows values merely because their keys are required. Clause shape and mechanical comparison do not establish semantic equivalence, correctness or approval."
+      ],
+      "validator": "scripts/recheck_decision_application.py"
     }
   ],
   "schema": "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"
