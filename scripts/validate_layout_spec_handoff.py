@@ -22,6 +22,25 @@ MANIFEST_ID = "mumei-demo.layout-spec-manifest/v0"
 SELF_SPEC = "docs/schemas/layout-spec-manifest-v0.md"
 SEMANTIC_COPY_ID = "mumei-demo.iteration2-semantic-copy-measurement/v0"
 VALIDATOR = "scripts/assess_semantic_copy_canonical_alignment.py"
+PROVENANCE_VALIDATOR = "scripts/validate_lane_c_schema_v2_provenance_live.py"
+# Consumer-reviewed spec revisions. Do not derive these from the profile or producer bundle.
+REVIEWED_LAYOUTS = {
+    "mumei-demo.openrouter-preflight/v0": (
+        "scripts/validate_openrouter_preflight_forward_capture.py",
+        "docs/schemas/openrouter-preflight-v0.md",
+        "a35512aa6640876ce7c5cabb372bc12512a9d6363c8555ca306f2b741ec0f939",
+    ),
+    "mumei-demo.lane-c-cache-policy/v0": (
+        PROVENANCE_VALIDATOR,
+        "docs/schemas/lane-c-cache-policy-v0.md",
+        "23b391a6faee2a6c983f1f1263ae5959b80f3af9d8e06086753d2e2716af1a7f",
+    ),
+    "mumei-demo.lane-c-llm-provenance-binding/v1": (
+        PROVENANCE_VALIDATOR,
+        "docs/schemas/lane-c-llm-provenance-binding-v1.md",
+        "a7485870b4b8344b3837d23108b9b5548e77ae383cc0a7163884280131ed6307",
+    ),
+}
 PIN_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-handoff-pin/v0"
 PROFILE_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"
 REPORT_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-handoff-validation/v0"
@@ -204,18 +223,36 @@ def verify_binding(repo, registry):
     require(isinstance(bindings, list), "compatibility bindings must be an array")
     if not bindings:
         return []
-    require(len(bindings) == 1, "unsupported or duplicate compatibility bindings")
-    row = bindings[0]
-    exact(row, "schema_id validator layout_spec_sha256", "compatibility binding")
-    require(row["schema_id"] == SEMANTIC_COPY_ID and row["validator"] == VALIDATOR,
-            "unsupported compatibility binding")
     reference = alignment.CANONICAL_SPEC_REFERENCE
-    require(matches(SHA256, row["layout_spec_sha256"])
-            and row["layout_spec_sha256"] == reference["file_sha256"]
-            and reference["repository"] == PRODUCER, "profile digest differs from consumer reference")
-    require(registry.get(SEMANTIC_COPY_ID) == (reference["file"], reference["file_sha256"]),
-            "consumer binding lacks a matching pinned layout spec")
-    return [row]
+    require(reference["repository"] == PRODUCER, "semantic-copy consumer reference repository mismatch")
+    expected = {
+        SEMANTIC_COPY_ID: (VALIDATOR, reference["file"], reference["file_sha256"]),
+        **REVIEWED_LAYOUTS,
+    }
+    seen = set()
+    for row in bindings:
+        schema_id = row.get("schema_id") if isinstance(row, dict) else None
+        require(isinstance(schema_id, str) and schema_id in expected, "unsupported compatibility binding")
+        require(schema_id not in seen, "unsupported or duplicate compatibility bindings")
+        seen.add(schema_id)
+        keys = "schema_id validator layout_spec_sha256"
+        if schema_id != SEMANTIC_COPY_ID:
+            keys += " enforced_fields unchecked"
+        exact(row, keys, "compatibility binding")
+        if schema_id != SEMANTIC_COPY_ID:
+            for key in ("enforced_fields", "unchecked"):
+                notes = row[key]
+                require(isinstance(notes, list) and notes
+                        and all(isinstance(note, str) and note.strip() for note in notes),
+                        f"invalid compatibility scope notes ({key}): {schema_id}")
+        validator, path, sha = expected[schema_id]
+        require(row["validator"] == validator, f"unsupported compatibility binding validator: {schema_id}")
+        require(matches(SHA256, row["layout_spec_sha256"]) and row["layout_spec_sha256"] == sha,
+                f"profile digest differs from consumer reference: {schema_id}")
+        require(registry.get(schema_id) == (path, sha),
+                f"consumer binding lacks a matching pinned layout spec: {schema_id}")
+    require(seen == expected.keys(), "compatibility profile missing reviewed bindings")
+    return bindings
 
 
 def validate(repo):

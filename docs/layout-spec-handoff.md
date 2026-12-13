@@ -23,16 +23,19 @@ layout row records membership only; it cannot establish compatibility.
 
 ## Consumer binding and exit codes
 
-The only supported binding in this profile version is the semantic-copy
-measurement layout and `scripts/assess_semantic_copy_canonical_alignment.py`.
-The profile digest and the vendored registry path and digest must agree with
-the assessor's independently held reference. The assessor keeps its original
-reference revision; the newer bundle supplies the same spec bytes. The
-handoff validator checks the binding, not the assessor's fixture execution.
+The profile binds the semantic-copy measurement layout, OpenRouter preflight,
+and the Lane C cache policy and v1 provenance layout. Each profile digest and
+the vendored registry path and digest must agree with the consumer's
+independently held reference. The semantic-copy assessor keeps its original
+reference revision; the newer bundle supplies the same spec bytes.
+The profile records the reviewed fields and unchecked behavior for the
+preflight and Lane C validators. These are scope notes, not checks executed
+by the handoff validator. The handoff verifies the layout binding, not a
+fresh run of the named validators.
 
 | Outcome | Meaning | Exit |
 | --- | --- | --- |
-| `verified` | The complete inventory and the named digest binding agree. | 0 |
+| `verified` | The complete inventory and all named digest bindings agree. | 0 |
 | `not_established` | An input is absent, unsafe, malformed, inconsistent, or the requested binding cannot be established. | 1 |
 | `inconclusive` | The inventory passes, but the profile requests no compatibility binding. | 1 |
 
