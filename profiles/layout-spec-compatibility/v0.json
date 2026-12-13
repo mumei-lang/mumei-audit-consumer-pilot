@@ -45,6 +45,34 @@
         "Only the pinned successful captures are checked: no populated request-ID, absent-body or failure variants, producer write-once or secret-echo handling, or proof of arbitrary secret absence."
       ],
       "validator": "scripts/validate_openrouter_preflight_forward_capture.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_semantics requires the exact top-level key set, schema, pre_registered status and fixed cohort_id; checks lane_id, the three lane permission booleans and the v0 unset, empty and assigned environment fields.",
+        "positive_control.advisory and candidate_match_terms match the frozen values, and confirmation_requires_independent_human must be true.",
+        "Checks target run IDs in order and ties the four input snapshot rows to the target commit and file pins; compares artifact_policy.exact_execution_files as a set and checks license_file path, bytes and SHA-256."
+      ],
+      "layout_spec_sha256": "e2086d80dc5bb3ac1f465f0f9b9630b47e073501b903f003b900608e0673e79b",
+      "schema_id": "mumei-demo.oss-positive-control-target-manifest/v0",
+      "unchecked": [
+        "Presence and whole-manifest byte pinning are not independent validation of preregistration or selection contents, nested key sets, lane.forbidden_flags, or all target metadata and artifact-policy names.",
+        "The toolchain echo is not a general manifest field-format check; license source_commit, source_path and git_blob_sha1 are not recomputed by the license field check."
+      ],
+      "validator": "scripts/validate_starlette_positive_control_form_limit.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_semantics requires the v1 schema, fixed cohort_id and pre_registered status; checks artifact_policy.root and the exact execution-file set and count.",
+        "Checks target run IDs in order and ties input snapshot rows to target commit and file pins; requires the run manifest toolchain to match the target toolchain.",
+        "Checks positive_control.advisory cve and ghsa and requires confirmation_requires_independent_human to be true."
+      ],
+      "layout_spec_sha256": "bb72ed734ad8d99ddf2d1ada36d44a32bcd3bfbd142c8f8839fd53547b3dbc67",
+      "schema_id": "mumei-demo.oss-positive-control-target-manifest/v1",
+      "unchecked": [
+        "Whole-manifest byte pinning is not independent validation of exact manifest key sets, preregistration, selection, the target lane.closed_environment object, or license_file fields.",
+        "Does not enforce general target metadata or all artifact-policy fields, or the complete advisory, counting-unit and semantic-signature contract from the manifest."
+      ],
+      "validator": "scripts/validate_werkzeug_positive_control_multipart_limit.py"
     }
   ],
   "schema": "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"

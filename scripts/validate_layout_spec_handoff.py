@@ -40,6 +40,16 @@ REVIEWED_LAYOUTS = {
         "docs/schemas/lane-c-llm-provenance-binding-v1.md",
         "a7485870b4b8344b3837d23108b9b5548e77ae383cc0a7163884280131ed6307",
     ),
+    "mumei-demo.oss-positive-control-target-manifest/v0": (
+        "scripts/validate_starlette_positive_control_form_limit.py",
+        "docs/schemas/oss-positive-control-target-manifest-v0.md",
+        "e2086d80dc5bb3ac1f465f0f9b9630b47e073501b903f003b900608e0673e79b",
+    ),
+    "mumei-demo.oss-positive-control-target-manifest/v1": (
+        "scripts/validate_werkzeug_positive_control_multipart_limit.py",
+        "docs/schemas/oss-positive-control-target-manifest-v1.md",
+        "bb72ed734ad8d99ddf2d1ada36d44a32bcd3bfbd142c8f8839fd53547b3dbc67",
+    ),
 }
 PIN_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-handoff-pin/v0"
 PROFILE_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"
