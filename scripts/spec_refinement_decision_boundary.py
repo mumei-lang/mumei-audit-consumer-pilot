@@ -14,7 +14,7 @@ Core consumer guarantees (fail-closed):
   policy tradeoff, solver limitation, implementation bug, unverified vacuity,
   a human reviewer, or ``decision_mode != "auto_provisional"`` fails closed as
   ``rejected_malformed``.
-- ``human_approved`` requires a non-empty reviewer, a URI-shaped external
+- ``human_approved`` requires ``decision_mode="human_required"``, a non-empty reviewer, a URI-shaped external
   reference, distinct before/after sha256 digests, verified non-vacuity,
   satisfiable contract, ``adequacy_status == "human_attested"``, and
   ``promotable_to_production_acceptance == True``.
@@ -174,6 +174,15 @@ def validate_decision_record(record: object) -> list[str]:
     ):
         problems.append("external_reference must be a valid URI string or null")
 
+    # mumei#1713 §2: provisional evidence cannot carry a human decision.
+    if decision_mode == "auto_provisional":
+        if approval_mode in ("human_approved", "rejected"):
+            problems.append("human approval or rejection requires decision_mode='human_required'")
+        if record.get("human_reviewer") is not None:
+            problems.append("auto_provisional MUST NOT claim a human_reviewer")
+        if record.get("external_reference") is not None:
+            problems.append("auto_provisional MUST NOT claim an external_reference")
+
     if approval_mode == "auto_provisional":
         if decision_mode != "auto_provisional":
             problems.append("auto_provisional requires decision_mode='auto_provisional'")
@@ -198,10 +207,6 @@ def validate_decision_record(record: object) -> list[str]:
             problems.append("auto_provisional requires vacuity_checked=True and vacuous=False")
         if record.get("contract_satisfiable") is not True:
             problems.append("auto_provisional requires contract_satisfiable=True")
-        if record.get("human_reviewer") is not None:
-            problems.append("auto_provisional MUST NOT claim a human_reviewer")
-        if record.get("external_reference") is not None:
-            problems.append("auto_provisional MUST NOT claim an external_reference")
     elif approval_mode == "human_approved":
         if record.get("before_spec_sha256") == record.get("after_spec_sha256"):
             problems.append("human_approved requires distinct before and after digests")

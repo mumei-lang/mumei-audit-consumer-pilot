@@ -5,6 +5,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 from spec_refinement_decision_boundary import (  # noqa: E402
@@ -86,6 +88,57 @@ def test_human_approved_is_accepted_independently() -> None:
     assert verdict["requires_human_review"] is False
     assert verdict["promotable_to_production_acceptance"] is True
     assert verdict["adequacy_status"] == "human_attested"
+
+
+@pytest.mark.parametrize("allow_auto_provisional", [False, True])
+@pytest.mark.parametrize("relation", ["domain_narrowing_with_guard", "weakening"])
+def test_mixed_auto_and_human_approval_is_rejected(
+    allow_auto_provisional: bool, relation: str,
+) -> None:
+    record = dict(_base_human_approved(), decision_mode="auto_provisional", strength_relation=relation)
+    assert "human approval or rejection requires decision_mode='human_required'" in validate_decision_record(record)
+
+    verdict = recheck_decision_record(record, allow_auto_provisional=allow_auto_provisional)
+    assert verdict["status"] == "rejected_malformed"
+    assert verdict["requires_human_review"] is True
+    assert verdict["promotable_to_production_acceptance"] is False
+    assert verdict["adequacy_status"] == "not_established"
+
+
+@pytest.mark.parametrize(
+    "claims",
+    [
+        {"approval_mode": "rejected"},
+        {"approval_mode": "pending_human", "human_reviewer": "example-reviewer"},
+        {"approval_mode": "blocked_needs_human", "external_reference": "https://example.invalid/review"},
+        {"human_decision": "approved"},
+        {"approval_mode": "blocked_needs_human", "adequacy_status": "human_attested"},
+        {"approval_mode": "pending_human", "promotable_to_production_acceptance": True},
+    ],
+    ids=["rejected", "reviewer", "reference", "unknown-key", "adequacy", "production"],
+)
+def test_alternate_approval_claims_in_auto_mode_are_rejected(claims: dict) -> None:
+    record = dict(_base_auto_provisional(), **claims)
+
+    verdict = recheck_decision_record(record, allow_auto_provisional=True)
+    assert verdict["status"] == "rejected_malformed"
+    assert verdict["requires_human_review"] is True
+    assert verdict["promotable_to_production_acceptance"] is False
+    assert verdict["adequacy_status"] == "not_established"
+
+
+def test_auto_weakening_record_can_report_a_block_but_cannot_be_accepted() -> None:
+    record = dict(
+        _base_auto_provisional(),
+        approval_mode="blocked_needs_human",
+        strength_relation="weakening",
+        block_reasons=["spec weakening is forbidden in auto_provisional mode"],
+    )
+    assert validate_decision_record(record) == []
+    verdict = recheck_decision_record(record, allow_auto_provisional=True)
+    assert verdict["status"] == "not_established"
+    assert verdict["requires_human_review"] is True
+    assert verdict["promotable_to_production_acceptance"] is False
 
 
 def test_tampered_auto_provisional_promotions_fail_closed() -> None:
