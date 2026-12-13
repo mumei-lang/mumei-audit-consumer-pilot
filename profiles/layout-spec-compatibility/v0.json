@@ -150,6 +150,116 @@
         "Original FAIL bytes are not retained or replayed; neither the row's FAIL digest and length nor its refusal classification is recomputed from that response."
       ],
       "validator": "scripts/recheck_iteration2_v2_evidence.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_witness_artifacts checks the evaluated retention artifact's schema, digest, verdict, boundary, provenance classification and defect ID against the report; validate_report_shape checks the retention vocabulary separately from vacuity."
+      ],
+      "layout_spec_sha256": "a9be346715fefbcb0f64c60f3ccbee010aa38a183d6dcf23fa30b20070753c98",
+      "schema_id": "mumei-demo.baseline-witness-retention-evaluation/v0",
+      "unchecked": [
+        "Reads schema, not the prose spec's schema_version spelling. Does not recompute retention diagnostics or require an artifact_reason on this artifact; it does not treat an unevaluated row as retention evidence."
+      ],
+      "validator": "scripts/recheck_iteration2_v2_evidence.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_record checks exact record keys and schema, cohort scope, wholesale invalidation and no salvage. recheck requires frozen plan digest and exact trigger rule, resolves the evidence reference and recomputes its SHA-256."
+      ],
+      "layout_spec_sha256": "104d35c195da33dc02d59d53e41b3061ef379d33ea55c1682f6be9f2c402ccca",
+      "schema_id": "mumei-demo.iteration2-invalidation-record/v0",
+      "unchecked": [
+        "This consumer validates single trigger records with cohort scope, not a generic array of row invalidation entries. Actor identity and declared timestamp are not authenticated, and the trigger is not re-observed."
+      ],
+      "validator": "scripts/recheck_iteration2_v2_evidence_v1.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_manifest checks exact keys and schema, executor pin shape, cohorts, completion declaration, access log and invalidation declaration. recheck compares frozen plan and executor identity, recomputes access artifact digests and checks measured cohorts and invalidation records."
+      ],
+      "layout_spec_sha256": "d6bf5eefbce464dae9aec180b8d45011b988a03f8bbeae1568d2ac7c3e55b4e2",
+      "schema_id": "mumei-demo.iteration2-measurement-manifest/v0",
+      "unchecked": [
+        "Checks the declared executor identity against the plan, not binary execution or build provenance. Actor and timestamp are declarations; the completeness of actual access logging is not established."
+      ],
+      "validator": "scripts/recheck_iteration2_v2_evidence_v1.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_report_shape checks exact report, aggregation and row keys, schema, cohort, plan digest shape, classification and operational-failure fields and the synthetic flag; validate_cross checks frozen coverage and reapplies classification."
+      ],
+      "layout_spec_sha256": "fdd8362272819c3e9e50815c62f5df452e62ba9f74ada582386c62cb92603fb9",
+      "schema_id": "mumei-demo.iteration2-measurement-report/v1",
+      "unchecked": [
+        "Reapplication is against recorded inputs, not a fresh measurement or proof of outcome quality. The lane field is checked only for pinned Round 7 plan compatibility."
+      ],
+      "validator": "scripts/recheck_iteration2_v2_evidence.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_stage0 checks the frozen Round 3 manifest's exact top-level keys, schema, binding fields and nonempty ports and replay_inputs. With sidecar bytes, it checks plan and tarball linkage where available, measured-row and replay-input coverage, artifact pins, executable mode and invocation constraints."
+      ],
+      "layout_spec_sha256": "c07420ec1f753dff9588b7a942a1a35436407f2095e0faad43010bd376dc8c10",
+      "schema_id": "mumei-demo.iteration2-replay-sidecar/v0",
+      "unchecked": [
+        "The separate Round 4 legacy key-set branch is shape-dispatched, not selected by schema literal; this binding rests on the Round 3 reader. The validator does not prove binary safety, build provenance or output stability, and does not re-execute the replay."
+      ],
+      "validator": "scripts/replay_iteration2_measurement_stage01.py"
+    },
+    {
+      "enforced_fields": [
+        "The Stage 0 inventory verifies row-artifact digests and transcript objects, rejects seconds and requires outcomes. The Stage 1 load_intermediate_docs reader checks schema, cohort key and raw verifier transcript objects against the report references."
+      ],
+      "layout_spec_sha256": "d6a487b4be8da5a407be68e9b2266d052d080ab6892c61dba385837eccb3282e",
+      "schema_id": "mumei-demo.iteration2-row-evidence/v0",
+      "unchecked": [
+        "The reader checks schema, not schema_version as named in the prose spec. Transcript closure does not independently prove subprocess origin or byte-verbatim capture, and retention artifact_reason is not validated by this row-evidence check."
+      ],
+      "validator": "scripts/replay_iteration2_measurement_stage01.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_iteration1_bindings recomputes the artifact digest, checks the schema, rejects duplicate row positions, resolves canonical id/run references and checks four flat baseline fields against frozen labels."
+      ],
+      "layout_spec_sha256": "b78cefa2f5ce51ae66ba1dde58f445bf28f35ec7c387c5a73f259e8d97f3ef9f",
+      "schema_id": "mumei-demo.replacement-implementation-recheck/v0",
+      "unchecked": [
+        "Only the baseline rows mapped by the plan are consumed. Does not validate the entire replacement report or independently check measurement_integrity, status_meaning or its aggregation."
+      ],
+      "validator": "scripts/recheck_iteration2_v2_evidence.py"
+    },
+    {
+      "enforced_fields": [
+        "scan checks the reconstruction report schema, round, manifest digest and size, row coverage, replay-status vocabulary, status and summary recomputation, and pinned plan, ports, executor and runtime linkage."
+      ],
+      "layout_spec_sha256": "19b1d91b6e23047e42e2512ed5f4181c13300d98b5309cf40fbdfc03f718f0d7",
+      "schema_id": "mumei-demo.replay-sidecar-reconstruction/v0",
+      "unchecked": [
+        "Checks committed rounds structurally. Does not enforce the full output key set, re-execute inputs, or verify producer CLI/write behavior."
+      ],
+      "validator": "scripts/validate_replay_sidecar_recheck.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_witness_artifacts accepts the v0 or v1 schema, checks artifact digest, report verdict agreement and exact boundary, and checks plan_digest when supplied or required by a real-shaped bundle."
+      ],
+      "layout_spec_sha256": "a1ddbdbb7d819430ecc33d9793a191566724dda88fb0b703c53ba19c53425722",
+      "schema_id": "mumei-demo.replay-witness-evaluation/v0",
+      "unchecked": [
+        "Does not rerun witness extraction or independently enforce all artifact fields such as outcome_blind, atom or extraction details; v0 does not require raw witness values."
+      ],
+      "validator": "scripts/recheck_iteration2_v2_evidence.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_witness_artifacts checks artifact digest, report verdict agreement, exact boundary and applicable plan binding. For v1 it requires a witness_raw_values object unless the verdict is not_established with a nonempty reason."
+      ],
+      "layout_spec_sha256": "a1ddbdbb7d819430ecc33d9793a191566724dda88fb0b703c53ba19c53425722",
+      "schema_id": "mumei-demo.replay-witness-evaluation/v1",
+      "unchecked": [
+        "This v1 shape gate does not evaluate raw witness values, authenticate the reason or rerun extraction; it does not independently enforce outcome_blind or all extraction fields."
+      ],
+      "validator": "scripts/recheck_iteration2_v2_evidence.py"
     }
   ],
   "schema": "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"
