@@ -305,6 +305,9 @@ on:
       - metrics/acceptance-vocabulary-audit/**
       - evidence/schema-registry/**
       - profiles/schema-registry-crosscheck/**
+      - profiles/layout-spec-compatibility/**
+      - scripts/validate_layout_spec_handoff.py
+      - docs/layout-spec-handoff.md
       - metrics/schema-registry-crosscheck-tracking/**
       - profiles/v074-readiness-inventory-drift/**
       - metrics/v074-release-readiness-inventory/**
@@ -380,6 +383,7 @@ jobs:
           tests/test_series_metrics_read_containment.py
           tests/test_schema_registry_crosscheck.py
           tests/test_schema_registry_crosscheck_tracking.py
+          tests/test_layout_spec_handoff.py
           tests/test_spec_exit_metrics.py
           tests/test_machine_tv_instruction_stream_interface.py
           tests/test_round6_byte_copy_backfill.py

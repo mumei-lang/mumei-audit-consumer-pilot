@@ -35,7 +35,7 @@ def test_openrouter_preflight_literal_registered_in_refreshed_registry():
  r=result();entry=next(x for x in r['entries'] if x['schema_literal']=='mumei-demo.openrouter-preflight/v0')
  assert entry['classification']=='registered'
  assert 'scripts/validate_openrouter_preflight_forward_capture.py' in entry['reference_paths']
- profile=json.loads(PROFILE.read_text());assert profile['producer_commit']=='06141a9110c723a41352a16846d0bdceac1c614b'
+ profile=json.loads(PROFILE.read_text());assert profile['producer_commit']=='7a01e9bdc21de1e32e8e4290b3ad893ef687253d'
 
 
 def test_schema_v2_integration_literals_registered_in_refreshed_registry():
