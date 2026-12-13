@@ -73,6 +73,83 @@
         "Does not enforce general target metadata or all artifact-policy fields, or the complete advisory, counting-unit and semantic-signature contract from the manifest."
       ],
       "validator": "scripts/validate_werkzeug_positive_control_multipart_limit.py"
+    },
+    {
+      "enforced_fields": [
+        "recheck checks exact root and entry keys, schema, unique cohort positions, artifact references, digests, positive byte counts, frozen plan linkage and exact adopted/refused coverage."
+      ],
+      "layout_spec_sha256": "168393f4aff0b8a3b5d7ec9195fc60920fdf94bbc7363fb57b669f100669974b",
+      "schema_id": "mumei-demo.iteration2-candidate-manifest/v0",
+      "unchecked": [
+        "Byte and cohort linkage do not authenticate candidate origin or establish correctness."
+      ],
+      "validator": "scripts/recheck_iteration2_generation_evidence.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_candidate checks exact keys, schema, contract field shapes, parameter/type agreement, provenance class and renderer; recheck checks JSON canonical encoding, policy_id equality and draft contract fields when a JSON draft is available."
+      ],
+      "layout_spec_sha256": "d30e4f7c362d5662dc5b07b2673ae19ef7109a8416a064408ca5489495bf44a1",
+      "schema_id": "mumei-demo.iteration2-candidate/v1",
+      "unchecked": [
+        "Contract text is not semantically validated, and copy-tier analysis is not performed by this check. Provenance labels do not authenticate generation; draft comparison is conditional on a JSON draft."
+      ],
+      "validator": "scripts/recheck_iteration2_generation_evidence.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_plan requires exact classification keys and schema, checks the decision table against the consumer oracle, requires nonempty not_established_rules strings and requires all canonical merged field names to be prohibited."
+      ],
+      "layout_spec_sha256": "2bf5fb4263fc22a671a1ded4bbba299ba0773f48218279b2751035f1c1e50781",
+      "schema_id": "mumei-demo.iteration2-classification/v2",
+      "unchecked": [
+        "The rule strings are not interpreted as executable rules; the prohibited names must contain a canonical subset, not equal it exactly."
+      ],
+      "validator": "scripts/recheck_iteration2_v2_evidence.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_plan checks plan keys and schema, generation pins, cohort keys and visible-row separation, embedded classification and canonical SHA-256 metadata; a declared plan_digest must recompute."
+      ],
+      "layout_spec_sha256": "8cb72ebcda95aa866476172eb9456b227bbfcba4dee795d00b735c0741a9cfa9",
+      "schema_id": "mumei-demo.iteration2-evaluation-plan/v2",
+      "unchecked": [
+        "plan_digest is optional in validate_plan. The optional lane field is accepted only for pinned Round 7 compatibility digests with matching lane identity, not arbitrary future plans. Registration time and actual execution are not established."
+      ],
+      "validator": "scripts/recheck_iteration2_v2_evidence.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_evidence checks schema and shapes for policy, workspace, access log, row chain, completion declaration and nullable commitment, and the verbatim trust boundary; recheck recomputes bundled linked digests and cross-checks the candidate manifest."
+      ],
+      "layout_spec_sha256": "76b576be0f83879f3ee9f6fa96d38a496ec07549339a54bb400620f2d31d6d0c",
+      "schema_id": "mumei-demo.iteration2-generation-evidence/v0",
+      "unchecked": [
+        "The completion declaration is checked as structured fields and a digest link, not authenticated verbatim contract text. The timestamp, actor and external commitment are not authenticated; allowed external benchmark metadata can be unbundled, and access-log completeness is not proven."
+      ],
+      "validator": "scripts/recheck_iteration2_generation_evidence.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_policy checks exact keys, schema, input lists, verbatim declarations and output boundary, LLM identity field shapes and candidate format/digest rule; recheck binds policy bytes to the plan and checks policy_id agreement."
+      ],
+      "layout_spec_sha256": "539823bbdd3edfd92a39b432ee4400bbe52f8d3b0dbc0cf02d3247c9090a00a6",
+      "schema_id": "mumei-demo.iteration2-generation-policy/v0",
+      "unchecked": [
+        "policy_id is not recomputed as a hash; guidance_variant is only checked on the pinned Round 7 path. Provider identity, prompt-template digest and decode settings are declarations, not proof of runtime use or blindness."
+      ],
+      "validator": "scripts/recheck_iteration2_generation_evidence.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_refusals_chain checks refusal artifact bytes, exact root and row keys, schema, unique cohort positions, FAIL digest syntax, positive sizes, rejection-record prefix and equality with the plan's refused_rows; refusal-aware callers also check disjoint and complete adopted/refused coverage."
+      ],
+      "layout_spec_sha256": "b4fdd824085e9bbab4441abb5886f253202ca75c37e8742a3489b393d29d415a",
+      "schema_id": "mumei-demo.iteration2-generation-refusals/v0",
+      "unchecked": [
+        "Original FAIL bytes are not retained or replayed; neither the row's FAIL digest and length nor its refusal classification is recomputed from that response."
+      ],
+      "validator": "scripts/recheck_iteration2_v2_evidence.py"
     }
   ],
   "schema": "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"

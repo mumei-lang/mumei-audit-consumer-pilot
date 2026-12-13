@@ -27,6 +27,13 @@ NEW_SPECS = {
     "mumei-demo.openrouter-preflight/v0": "docs/schemas/openrouter-preflight-v0.md",
     "mumei-demo.oss-positive-control-target-manifest/v0": "docs/schemas/oss-positive-control-target-manifest-v0.md",
     "mumei-demo.oss-positive-control-target-manifest/v1": "docs/schemas/oss-positive-control-target-manifest-v1.md",
+    "mumei-demo.iteration2-candidate-manifest/v0": "docs/schemas/iteration2-candidate-manifest-v0.md",
+    "mumei-demo.iteration2-candidate/v1": "docs/schemas/iteration2-candidate-v1.md",
+    "mumei-demo.iteration2-classification/v2": "docs/schemas/iteration2-classification-v2.md",
+    "mumei-demo.iteration2-evaluation-plan/v2": "docs/schemas/iteration2-evaluation-plan-v2.md",
+    "mumei-demo.iteration2-generation-evidence/v0": "docs/schemas/iteration2-generation-evidence-v0.md",
+    "mumei-demo.iteration2-generation-policy/v0": "docs/schemas/iteration2-generation-policy-v0.md",
+    "mumei-demo.iteration2-generation-refusals/v0": "docs/schemas/iteration2-generation-refusals-v0.md",
 }
 
 
@@ -113,7 +120,7 @@ class Handoff:
 def handoff(tmp_path):
     bundle = Handoff(tmp_path)
     result = bundle.result("verified")
-    assert result["inventory"] == {"schemas": 8, "pinned": 7, "unpinned": 1}
+    assert result["inventory"] == {"schemas": 15, "pinned": 14, "unpinned": 1}
     assert [row["schema_id"] for row in result["bindings"]] == [COPY, *NEW_SPECS]
     return bundle
 
@@ -140,7 +147,7 @@ def test_repaired_all_producer_layers_cannot_replace_independent_digest(handoff)
     registry["entries"][0] = handoff.registry_row(COPY, COPY_SPEC)
     handoff.repair(registry)
     result = handoff.result("not_established", "consumer binding lacks a matching pinned layout spec")
-    assert result["inventory"]["schemas"] == 8
+    assert result["inventory"]["schemas"] == 15
 
     profile = load(handoff.profile)
     profile["bindings"][0]["layout_spec_sha256"] = registry["entries"][0]["layout_spec_sha256"]
@@ -172,7 +179,7 @@ def test_repaired_new_binding_cannot_override_reviewed_layout(handoff, schema_id
         pytest.fail(f"fixture missing {schema_id}")
     handoff.repair(registry)
     result = handoff.result("not_established", f"consumer binding lacks a matching pinned layout spec: {schema_id}")
-    assert result["inventory"]["schemas"] == 8
+    assert result["inventory"]["schemas"] == 15
     if change == "bytes":
         profile = load(handoff.profile)
         row = next(row for row in profile["bindings"] if row["schema_id"] == schema_id)
@@ -189,7 +196,7 @@ def test_repaired_unpinned_consumer_target_remains_inventory_only(handoff):
     registry["entries"][0] = handoff.registry_row(COPY, None)
     handoff.repair(registry)
     result = handoff.result("not_established", "consumer binding lacks a matching pinned layout spec")
-    assert result["inventory"] == {"schemas": 8, "pinned": 6, "unpinned": 2}
+    assert result["inventory"] == {"schemas": 15, "pinned": 13, "unpinned": 2}
     dump(handoff.profile, {**load(handoff.profile), "bindings": []})
     handoff.result("inconclusive", "no compatibility binding")
     result = cli(handoff.repo)

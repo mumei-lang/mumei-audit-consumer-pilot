@@ -23,8 +23,45 @@ SELF_SPEC = "docs/schemas/layout-spec-manifest-v0.md"
 SEMANTIC_COPY_ID = "mumei-demo.iteration2-semantic-copy-measurement/v0"
 VALIDATOR = "scripts/assess_semantic_copy_canonical_alignment.py"
 PROVENANCE_VALIDATOR = "scripts/validate_lane_c_schema_v2_provenance_live.py"
+GENERATION_VALIDATOR = "scripts/recheck_iteration2_generation_evidence.py"
+ITERATION2_V2_VALIDATOR = "scripts/recheck_iteration2_v2_evidence.py"
 # Consumer-reviewed spec revisions. Do not derive these from the profile or producer bundle.
 REVIEWED_LAYOUTS = {
+    "mumei-demo.iteration2-candidate-manifest/v0": (
+        GENERATION_VALIDATOR,
+        "docs/schemas/iteration2-candidate-manifest-v0.md",
+        "168393f4aff0b8a3b5d7ec9195fc60920fdf94bbc7363fb57b669f100669974b",
+    ),
+    "mumei-demo.iteration2-candidate/v1": (
+        GENERATION_VALIDATOR,
+        "docs/schemas/iteration2-candidate-v1.md",
+        "d30e4f7c362d5662dc5b07b2673ae19ef7109a8416a064408ca5489495bf44a1",
+    ),
+    "mumei-demo.iteration2-classification/v2": (
+        ITERATION2_V2_VALIDATOR,
+        "docs/schemas/iteration2-classification-v2.md",
+        "2bf5fb4263fc22a671a1ded4bbba299ba0773f48218279b2751035f1c1e50781",
+    ),
+    "mumei-demo.iteration2-evaluation-plan/v2": (
+        ITERATION2_V2_VALIDATOR,
+        "docs/schemas/iteration2-evaluation-plan-v2.md",
+        "8cb72ebcda95aa866476172eb9456b227bbfcba4dee795d00b735c0741a9cfa9",
+    ),
+    "mumei-demo.iteration2-generation-evidence/v0": (
+        GENERATION_VALIDATOR,
+        "docs/schemas/iteration2-generation-evidence-v0.md",
+        "76b576be0f83879f3ee9f6fa96d38a496ec07549339a54bb400620f2d31d6d0c",
+    ),
+    "mumei-demo.iteration2-generation-policy/v0": (
+        GENERATION_VALIDATOR,
+        "docs/schemas/iteration2-generation-policy-v0.md",
+        "539823bbdd3edfd92a39b432ee4400bbe52f8d3b0dbc0cf02d3247c9090a00a6",
+    ),
+    "mumei-demo.iteration2-generation-refusals/v0": (
+        ITERATION2_V2_VALIDATOR,
+        "docs/schemas/iteration2-generation-refusals-v0.md",
+        "b4fdd824085e9bbab4441abb5886f253202ca75c37e8742a3489b393d29d415a",
+    ),
     "mumei-demo.openrouter-preflight/v0": (
         "scripts/validate_openrouter_preflight_forward_capture.py",
         "docs/schemas/openrouter-preflight-v0.md",
