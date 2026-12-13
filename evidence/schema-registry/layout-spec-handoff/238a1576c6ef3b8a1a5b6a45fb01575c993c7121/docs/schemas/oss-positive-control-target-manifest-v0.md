@@ -1,16 +1,9 @@
-# `mumei-demo.oss-positive-control-target-manifest/v1`
+# `mumei-demo.oss-positive-control-target-manifest/v0`
 
-Schema for a pre-registered real-OSS positive-control target manifest with a
-machine-readable closed-environment lane. Version 1 replaces the
-subtraction-based environment contract of
-`mumei-demo.oss-positive-control-target-manifest/v0` (`required_unset_env`,
-`required_empty_env`, `required_env_assignments`) with a closed-world
-`closed_environment` object: the audit process environment is constructed from
-empty with `env -i` and an exact allowlist, so credential absence is proven by
-keyset exactness rather than by subtraction from an unknown inherited set. v0
-remains valid for already-pinned v0 manifests; v1 is not backward-compatible
-with v0 lane consumers, which is why it is a new schema rather than a
-compatible edit.
+Schema for a pre-registered real-OSS positive-control target manifest. The
+manifest freezes target selection, immutable upstream commits, exact input file
+pins, lane restrictions, toolchain pins, positive-control semantics, and the
+permitted execution artifact set before any Mumei audit output is inspected.
 
 This is producer-generated protocol metadata only. It is not measurement
 evidence and not independent proof of correctness, defect presence, defect
@@ -21,7 +14,7 @@ equivalence, or production acceptance.
 
 Exactly these top-level keys are required and no others are permitted:
 
-- `schema` — exactly `mumei-demo.oss-positive-control-target-manifest/v1`
+- `schema` — exactly `mumei-demo.oss-positive-control-target-manifest/v0`
 - `cohort_id` — non-empty cohort identifier
 - `registration_status` — exactly `pre_registered`
 - `preregistration` — repository-relative pre-registration document path
@@ -47,30 +40,10 @@ Exactly these top-level keys are required and no others are permitted:
 - `llm_calls_permitted` — boolean
 - `target_code_executed` — boolean
 - `network_exploit_or_server_execution_permitted` — boolean
+- `required_unset_env` — array of environment variable names
+- `required_empty_env` — array of environment variable names
+- `required_env_assignments` — object of exact environment variable assignments
 - `forbidden_flags` — array of CLI flags
-- `closed_environment` — machine-readable closed environment contract, below
-
-`closed_environment` has exactly:
-
-- `construction` — exactly the string `env -i`; the process environment starts
-  empty, never from the invoker's inherited environment
-- `exact_keyset` — array of environment variable names; the audit process may
-  carry exactly these names and no others. Sorted lexicographically
-- `fixed_assignments` — object of exact name/value assignments frozen at
-  pre-registration time (for example `PATH`, `LC_ALL`, `PYTHONHASHSEED`,
-  `PYTHON_DOTENV_DISABLED`, and the explicitly empty `MUMEI_SPEC_CACHE_DIR`)
-- `dynamic_keys` — array of names whose values are execution-time pins or
-  ephemeral paths fixed only at execution (for example `HOME`, `TMPDIR`,
-  `MUMEI_BIN`, `PYTHONPATH`); each must be documented in the pre-registration
-  document with its value class
-- `inherited_env_permitted` — exactly `false`; no variable outside
-  `exact_keyset` may appear, and no inherited value may survive construction
-- `llm_credential_keys_absent` — array of credential variable names proven
-  absent purely by keyset exactness (they are simply not in `exact_keyset`)
-
-The union of `fixed_assignments` keys and `dynamic_keys` must equal
-`exact_keyset` exactly. `llm_credential_keys_absent` entries must not appear in
-`exact_keyset`.
 
 `toolchain` has exactly:
 
@@ -81,11 +54,6 @@ The union of `fixed_assignments` keys and `dynamic_keys` must equal
 - `mumei_agent_uv_lock_sha256` — lowercase SHA-256 hex digest of pinned `uv.lock`
 - `mumei_agent_pyproject_sha256` — lowercase SHA-256 hex digest of pinned `pyproject.toml`
 - `python_version` — exact Python version string
-- `uv_binary_sha256` — lowercase SHA-256 hex digest of the uv binary used for
-  environment construction; uv is local measurement tooling whose bytes are
-  exactly reproducible, so unpinned tooling would make construction
-  non-reproducible
-- `uv_version` — exact `uv --version` output string of the pinned binary
 
 `positive_control` has exactly:
 
@@ -132,6 +100,16 @@ upstream object from which the redistributed license bytes were copied.
 Each artifact-policy run has exactly `run_id`, `input_dir`, `audit_json`,
 `sarif_json`, `stdout`, and `stderr`.
 
+The Starlette producer-side evidence validator checks the lexical artifact
+root, its ancestors, and the complete tree before opening evidence. Only the
+pre-registered input directories and regular files are allowed; symlinks
+(including dangling links) and non-regular entries are rejected. An optional
+execution report must also be a regular file with no symlink component.
+Execution JSON is strict UTF-8 and rejects duplicate object keys and
+non-finite numbers. Containment, read, and parse failures do not establish
+evidence. The preflight checks a stable tree; it does not guarantee
+containment if another process modifies the tree concurrently.
+
 ## Measurement boundary
 
 The manifest may freeze what may be measured and how outputs must be classified.
@@ -139,4 +117,4 @@ It does not itself establish that a measurement ran, that target bytes were
 actually used, that the known defect is present or absent, or that any machine
 finding is true or false. Those claims require the separately pinned execution
 artifacts and the independent human adjudication required by the
-pre-registration document.
+pre-registration.

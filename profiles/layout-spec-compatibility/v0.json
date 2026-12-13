@@ -52,11 +52,12 @@
         "positive_control.advisory and candidate_match_terms match the frozen values, and confirmation_requires_independent_human must be true.",
         "Checks target run IDs in order and ties the four input snapshot rows to the target commit and file pins; compares artifact_policy.exact_execution_files as a set and checks license_file path, bytes and SHA-256."
       ],
-      "layout_spec_sha256": "e2086d80dc5bb3ac1f465f0f9b9630b47e073501b903f003b900608e0673e79b",
+      "layout_spec_sha256": "51d07f07b9c6a0ba8d26a3f7fc3e44cdb4a335995141f0f7dce51176c6cd99b4",
       "schema_id": "mumei-demo.oss-positive-control-target-manifest/v0",
       "unchecked": [
         "Presence and whole-manifest byte pinning are not independent validation of preregistration or selection contents, nested key sets, lane.forbidden_flags, or all target metadata and artifact-policy names.",
-        "The toolchain echo is not a general manifest field-format check; license source_commit, source_path and git_blob_sha1 are not recomputed by the license field check."
+        "The toolchain echo is not a general manifest field-format check; license source_commit, source_path and git_blob_sha1 are not recomputed by the license field check.",
+        "The producer preflight and optional execution-report path policy are not re-run; the consumer gates its own vendored tree and rejects duplicate keys and non-JSON constants, but does not reject numeric overflow to infinity."
       ],
       "validator": "scripts/validate_starlette_positive_control_form_limit.py"
     },
@@ -66,11 +67,12 @@
         "Checks target run IDs in order and ties input snapshot rows to target commit and file pins; requires the run manifest toolchain to match the target toolchain.",
         "Checks positive_control.advisory cve and ghsa and requires confirmation_requires_independent_human to be true."
       ],
-      "layout_spec_sha256": "bb72ed734ad8d99ddf2d1ada36d44a32bcd3bfbd142c8f8839fd53547b3dbc67",
+      "layout_spec_sha256": "ecaa43c58957a830b7448a01b40fdf12f325304edbc1c89eb64f16cf002b9ec7",
       "schema_id": "mumei-demo.oss-positive-control-target-manifest/v1",
       "unchecked": [
         "Whole-manifest byte pinning is not independent validation of exact manifest key sets, preregistration, selection, the target lane.closed_environment object, or license_file fields.",
-        "Does not enforce general target metadata or all artifact-policy fields, or the complete advisory, counting-unit and semantic-signature contract from the manifest."
+        "Does not enforce general target metadata or all artifact-policy fields, or the complete advisory, counting-unit and semantic-signature contract from the manifest.",
+        "The producer preflight is not re-run; the consumer gates its own vendored tree and fixed inventory and rejects duplicate keys and non-finite numbers in execution JSON."
       ],
       "validator": "scripts/validate_werkzeug_positive_control_multipart_limit.py"
     },
@@ -449,6 +451,19 @@
         "Does not require an exact pack key set or validate the candidate or producer metadata note. Taxonomy version drift degrades metadata to structural-only checking rather than rejecting the pack on that basis."
       ],
       "validator": "scripts/recheck_payment_ledger_pack.py"
+    },
+    {
+      "enforced_fields": [
+        "For the ten pinned Round 2 reconstruction reports, compute checks schema, measured status, literal report_only true, benchmark_digest against its independent input pins, and the fixed limits object (24 mutants, 30 seconds, 8 workers).",
+        "Reads cases and reaggregates killed, survived and invalid counters from per_operator.antecedent-vacuity, defaulting absent counters to zero, and records differences from the original reported killed and survived totals."
+      ],
+      "layout_spec_sha256": "e3884ea7457f54d5e87a32fbbb1c5fea4d90b0fc8765fd960f84e55bb513fa53",
+      "schema_id": "mumei-demo.negative-domain-mutation-sensitivity/v0",
+      "unchecked": [
+        "Does not validate exact report and case key sets, the not_established envelope, individual mutant rows or case scores, other operator counters, cohort and hypothesis aggregates, or the verbatim report trust boundary.",
+        "Does not rerun the producer or verifier, validate the recorded benchmark labels, require agreement with the original reported totals, or establish correctness, semantic equivalence, human approval, or production acceptance."
+      ],
+      "validator": "scripts/validate_independent_reverification_edge_reduction.py"
     }
   ],
   "schema": "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"

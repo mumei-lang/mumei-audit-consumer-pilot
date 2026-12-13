@@ -141,9 +141,9 @@
       "sha256": "abac64fb9b4e30261d69270cfa096f03fd3ead354dd64c719bb61ce8b2ac93ec"
     },
     {
-      "bytes": 19092,
+      "bytes": 21996,
       "path": "docs/schemas/human-intake-family-v0.md",
-      "sha256": "04b781e3bcb775a224c529c0113f6c08891ab554a91bcecd0df437cf2889a013"
+      "sha256": "cfdbda63478067465642e9e3446c1eac30707c87a012e883a18886ec50ed9383"
     },
     {
       "bytes": 1211,
@@ -291,19 +291,24 @@
       "sha256": "454496ecdb28b57284f5494a223ee105719dab4426a29737555f61554f562b87"
     },
     {
+      "bytes": 6328,
+      "path": "docs/schemas/negative-domain-mutation-sensitivity-v0.md",
+      "sha256": "e3884ea7457f54d5e87a32fbbb1c5fea4d90b0fc8765fd960f84e55bb513fa53"
+    },
+    {
       "bytes": 2837,
       "path": "docs/schemas/openrouter-preflight-v0.md",
       "sha256": "a35512aa6640876ce7c5cabb372bc12512a9d6363c8555ca306f2b741ec0f939"
     },
     {
-      "bytes": 4872,
+      "bytes": 5522,
       "path": "docs/schemas/oss-positive-control-target-manifest-v0.md",
-      "sha256": "e2086d80dc5bb3ac1f465f0f9b9630b47e073501b903f003b900608e0673e79b"
+      "sha256": "51d07f07b9c6a0ba8d26a3f7fc3e44cdb4a335995141f0f7dce51176c6cd99b4"
     },
     {
-      "bytes": 6760,
+      "bytes": 7398,
       "path": "docs/schemas/oss-positive-control-target-manifest-v1.md",
-      "sha256": "bb72ed734ad8d99ddf2d1ada36d44a32bcd3bfbd142c8f8839fd53547b3dbc67"
+      "sha256": "ecaa43c58957a830b7448a01b40fdf12f325304edbc1c89eb64f16cf002b9ec7"
     },
     {
       "bytes": 1518,
@@ -341,9 +346,9 @@
       "sha256": "fd77f532363f9e6a4f55c982ac1cc75b5b7c35e34efda9a0386a7c5b74619350"
     },
     {
-      "bytes": 5798,
+      "bytes": 6020,
       "path": "docs/schemas/release-decision-family-v0.md",
-      "sha256": "5c42224d77d977150f82d438a1880f53743e2d2ff98244f1c5c409ee75cc947b"
+      "sha256": "f2b64d19ca3170894f85b988468fb1b48bae45f412c3d3cb2f88b74800f54842"
     },
     {
       "bytes": 2298,
@@ -366,9 +371,9 @@
       "sha256": "7604cb094a9957baa4d33382120ff69d8230c875dac83fd4aea5dc888748d942"
     },
     {
-      "bytes": 4568,
+      "bytes": 7056,
       "path": "docs/schemas/scored-sheet-evaluation-plan-v0.md",
-      "sha256": "843097d98c91471be5fcc12c48296352b11a02aaa72ac6ac4077c218349b1243"
+      "sha256": "7947d41b8b38ff1c1e8667e95796b03b262d37b25089a4e19f980f2afe772538"
     },
     {
       "bytes": 20231,
@@ -391,9 +396,9 @@
       "sha256": "b17073b62c70ef11b46b32e4b0c5b1a653671135840dcf17a6a8129e11094fc0"
     },
     {
-      "bytes": 29441,
+      "bytes": 29200,
       "path": "docs/schemas/starlette-positive-control-adjudication-family-v0.md",
-      "sha256": "392c9868fb21180199dea69bd5005090fbabf6c9102c05f54de9e37384fbe7ab"
+      "sha256": "9f93cc5dc005214027e4c40f1b6e3affea59310499d70e813b929a61ea3694e3"
     },
     {
       "bytes": 6084,
@@ -401,14 +406,14 @@
       "sha256": "8849886f730310e2d9db7e03b25cae735cf07968b87a33e367f72a5469f5d709"
     },
     {
-      "bytes": 32327,
+      "bytes": 32493,
       "path": "docs/schemas/t7c2-family-v0.md",
-      "sha256": "7029b9396c428eca3cce298dc3990bda1e165493310f31bc3ff126ec9c958023"
+      "sha256": "9cbdede10935ffd5ac76217f2f742798256985a43626184ab26118870f6ff4b5"
     },
     {
-      "bytes": 13076,
+      "bytes": 13211,
       "path": "docs/schemas/track-a-adjudication-family-v0.md",
-      "sha256": "a8747ea975cbfc74034a03ee6625f4e7b62c965682dd6f71b5626323fa2ba45e"
+      "sha256": "0299fdc567d898c31fca8de26e2e7cd2e335bd8ca9c414c399814b918ad752b6"
     },
     {
       "bytes": 7146,
@@ -421,9 +426,9 @@
       "sha256": "b7241e4c95400567284dfecfeb39bb089821600b0891babe06f581b55fa9d21d"
     },
     {
-      "bytes": 14448,
+      "bytes": 14691,
       "path": "docs/schemas/werkzeug-positive-control-adjudication-family-v0.md",
-      "sha256": "bea70fe3a76d52616fdb1b5f6a5b741f8f58d81c3cfd0e4141a1f9e55ca8c514"
+      "sha256": "2748782497db7677429c46ce8fa8a7419938d25068a05a2aab796be75d87c416"
     },
     {
       "bytes": 1787,
@@ -436,17 +441,17 @@
       "sha256": "fba9acf46a65af272d1935d10d5b8a137064b2e1b9c7e0eb9acd75ad8c6f3958"
     },
     {
-      "bytes": 40476,
+      "bytes": 41025,
       "path": "schemas/layout-spec-manifest.json",
-      "sha256": "c80b8a420102a77b0ed1e80842e1124f24900da4882148cfc496b652edd4478f"
+      "sha256": "7ba39ca9b8a507d2e4d5e8f9a065e9c672018a72139ecb6a74c525e4a2f576c4"
     },
     {
-      "bytes": 63431,
+      "bytes": 64251,
       "path": "schemas/registry.json",
-      "sha256": "d9cf95a7597b279dbbf415cefa07616b92076c24afd52478072631345a4d3689"
+      "sha256": "520ea01b14ea1c2b02a749c611d4acd996b9aafb4cdcb93d4f9e2fe61b2aaff5"
     }
   ],
-  "producer_commit": "7a01e9bdc21de1e32e8e4290b3ad893ef687253d",
+  "producer_commit": "238a1576c6ef3b8a1a5b6a45fb01575c993c7121",
   "producer_repository": "mumei-lang/mumei-demo",
   "schema": "mumei-audit-consumer-pilot.layout-spec-handoff-pin/v0"
 }
