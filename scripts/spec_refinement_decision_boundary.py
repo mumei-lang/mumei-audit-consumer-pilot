@@ -7,15 +7,18 @@ No producer scripts are executed and no solver is run.
 Core consumer guarantees (fail-closed):
 - ``auto_provisional`` records default to ``needs_human_review`` and are NEVER
   promotable to production acceptance or ``human_attested`` adequacy.
-- Even under explicit consumer opt-in (``allow_auto_provisional=True``), an
-  ``auto_provisional`` record yields ``accepted_provisional_only`` with
+- Only the boolean ``allow_auto_provisional=True`` enables
+  ``accepted_provisional_only``, still with
   ``requires_human_review=True`` and ``promotable_to_production_acceptance=False``.
+- A record in ``auto_provisional`` decision mode cannot claim a human decision,
+  a reviewer, or an external reference, regardless of its approval mode.
 - Any tampered ``auto_provisional`` record claiming promotion, weakening,
   policy tradeoff, solver limitation, implementation bug, unverified vacuity,
-  a human reviewer, or ``decision_mode != "auto_provisional"`` fails closed as
+  or ``decision_mode != "auto_provisional"`` fails closed as
   ``rejected_malformed``.
-- ``human_approved`` requires ``decision_mode="human_required"``, a non-empty reviewer, a URI-shaped external
-  reference, distinct before/after sha256 digests, verified non-vacuity,
+- ``human_approved`` requires ``decision_mode="human_required"``, a non-empty
+  reviewer, a URI-shaped external reference, distinct before/after sha256
+  digests, verified non-vacuity,
   satisfiable contract, ``adequacy_status == "human_attested"``, and
   ``promotable_to_production_acceptance == True``.
 """
@@ -261,7 +264,7 @@ def recheck_decision_record(
         }
     if approval_mode == "auto_provisional":
         return {
-            "status": "accepted_provisional_only" if allow_auto_provisional else "needs_human_review",
+            "status": "accepted_provisional_only" if allow_auto_provisional is True else "needs_human_review",
             "requires_human_review": True,
             "promotable_to_production_acceptance": False,
             "adequacy_status": "not_established",

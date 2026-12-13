@@ -79,8 +79,18 @@ def test_auto_provisional_defaults_to_needs_human_review() -> None:
     assert opt_in_verdict["promotable_to_production_acceptance"] is False
 
 
-def test_human_approved_is_accepted_independently() -> None:
+@pytest.mark.parametrize("opt_in", ["false", "true", 1, {"enabled": True}])
+def test_provisional_iteration_requires_boolean_opt_in(opt_in: object) -> None:
+    verdict = recheck_decision_record(_base_auto_provisional(), allow_auto_provisional=opt_in)
+    assert verdict["status"] == "needs_human_review"
+    assert verdict["requires_human_review"] is True
+    assert verdict["promotable_to_production_acceptance"] is False
+
+
+@pytest.mark.parametrize("relation", ["policy_tradeoff", "weakening"])
+def test_human_approved_is_accepted_independently(relation: str) -> None:
     record = _base_human_approved()
+    record["strength_relation"] = relation
     assert validate_decision_record(record) == []
 
     verdict = recheck_decision_record(record)
@@ -114,8 +124,19 @@ def test_mixed_auto_and_human_approval_is_rejected(
         {"human_decision": "approved"},
         {"approval_mode": "blocked_needs_human", "adequacy_status": "human_attested"},
         {"approval_mode": "pending_human", "promotable_to_production_acceptance": True},
+        {"HumanApproval": True},
+        {"human-approval": True},
+        {"approval_mode": "HUMAN_APPROVED"},
+        {"decision_mode": "AUTO_PROVISIONAL"},
+        {"decision_mode": {}},
+        {"approval_mode": {"human_approved": True}},
+        {"block_reasons": [{"review": [{"HumanApproved": True}]}]},
     ],
-    ids=["rejected", "reviewer", "reference", "unknown-key", "adequacy", "production"],
+    ids=[
+        "rejected", "reviewer", "reference", "unknown-key", "adequacy", "production",
+        "camel-case-key", "hyphenated-key", "upper-case-approval", "upper-case-mode",
+        "object-mode", "object-approval", "nested-approval",
+    ],
 )
 def test_alternate_approval_claims_in_auto_mode_are_rejected(claims: dict) -> None:
     record = dict(_base_auto_provisional(), **claims)
