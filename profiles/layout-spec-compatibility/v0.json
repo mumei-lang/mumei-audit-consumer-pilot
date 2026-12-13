@@ -260,6 +260,74 @@
         "This v1 shape gate does not evaluate raw witness values, authenticate the reason or rerun extraction; it does not independently enforce outcome_blind or all extraction fields."
       ],
       "validator": "scripts/recheck_iteration2_v2_evidence.py"
+    },
+    {
+      "enforced_fields": [
+        "check_lane checks the schema and binds five inputs by pinned lane path and digest. It compares the exact success-form key set and values against independent re-derivation, including readiness, requirement classifications, traceability coverage, mutation summaries, approval, semantic_equivalence and boundary.",
+        "For lanes using the additive profile, it also re-derives zero-link classifications, decision coverage and slice evidence references."
+      ],
+      "layout_spec_sha256": "542518ccb6e45e85083b3950e04b3e6f69c1534c0ec8c0c4f4efb72509558493",
+      "schema_id": "mumei-demo.migration-readiness/v0",
+      "unchecked": [
+        "Success-form comparison is scoped to the vendored easter3 and ymd2ord lanes, not a general validator for producer failure forms. Slice evidence is digest-bound only; this recheck does not interpret ymd2ord vacuity witness fields or establish approval, correctness or semantic equivalence."
+      ],
+      "validator": "scripts/recheck_migration_readiness.py"
+    },
+    {
+      "enforced_fields": [
+        "validate_report_shape checks exact top-level keys, schema_version, lane coverage, report_only, absence of producer opt-in and verbatim trust_boundary; checks digest vs semantic edge field separation and gap dispositions.",
+        "recheck compares every lane object with its re-derivation and verifies top-level ok and taxonomy_problems composition."
+      ],
+      "layout_spec_sha256": "b0fe6a978ec1d1527d3561d388602b92159dea66ddb3c316de684ad3dac9d4dc",
+      "schema_id": "mumei-demo.migration-trust-report/v0",
+      "unchecked": [
+        "Verifies the deterministic no-opt-in report only; does not authenticate or adopt an opt-in or establish the truth of producer-declared semantic evidence."
+      ],
+      "validator": "scripts/recheck_migration_trust_report.py"
+    },
+    {
+      "enforced_fields": [
+        "check_readiness checks schema and readiness vocabulary for the vendored payment ledger report, resolves the five named input references and checks digest links from pinned lane files. It checks selected open-decision and limitation rows, traceability and mutation recounts, and required boundary negations."
+      ],
+      "layout_spec_sha256": "b0fe6a978ec1d1527d3561d388602b92159dea66ddb3c316de684ad3dac9d4dc",
+      "schema_id": "mumei-demo.payment-readiness/v0",
+      "unchecked": [
+        "Does not re-derive the entire report, enforce exact report keys or independently verify the report lane field, producer degradation rules or input_problems. semantic_equivalence is checked for a not_established marker, not the verbatim spec constant."
+      ],
+      "validator": "scripts/recheck_payment_readiness.py"
+    },
+    {
+      "enforced_fields": [
+        "check_lane checks the schema, a nonempty requirements list and unique nonempty string IDs. It checks closed classification status and exactly-once visibility in the report; for applicable report sections it compares source rationale when present."
+      ],
+      "layout_spec_sha256": "db5f781080b8aa9e354ceed590d6b0a400175f011308620aadc36a5b27c7b073",
+      "schema_id": "mumei-demo.requirement-traceability-slice/v0",
+      "unchecked": [
+        "Does not independently require the producer's fixed per-lane ID sequence or a rationale on every source row. host_observations contributes a presence indicator, not row validation or recomputation."
+      ],
+      "validator": "scripts/recheck_migration_readiness.py"
+    },
+    {
+      "enforced_fields": [
+        "check_lane requires the easter3 mutation schema and binds the mutation_controls input to the lane file and digest. It recounts mutations by sensitivity and compares report summaries, including accepted and inconsistent IDs derived from row id, expected and sensitivity."
+      ],
+      "layout_spec_sha256": "69730a8017c0bb8ce1facf749ea5bd56fe5d55f88224338efcd34054b4a5d96f",
+      "schema_id": "mumei-demo.easter3-mutation-controls/v0",
+      "unchecked": [
+        "Does not validate an exact mutation artifact key set or a closed row vocabulary; an unexpected expected/sensitivity pairing is reported as inconsistent, not rejected on that basis. Controls and host observations are not rerun."
+      ],
+      "validator": "scripts/recheck_migration_readiness.py"
+    },
+    {
+      "enforced_fields": [
+        "check_lane requires the ymd2ord mutation schema and binds the mutation_controls input to the lane file and digest. It recounts mutations by sensitivity and compares report summaries, including accepted and inconsistent IDs derived from row id, expected and sensitivity."
+      ],
+      "layout_spec_sha256": "69730a8017c0bb8ce1facf749ea5bd56fe5d55f88224338efcd34054b4a5d96f",
+      "schema_id": "mumei-demo.ymd2ord-mutation-controls/v0",
+      "unchecked": [
+        "Does not validate an exact mutation artifact key set or a closed row vocabulary; an unexpected expected/sensitivity pairing is reported as inconsistent, not rejected on that basis. Controls and host observations are not rerun."
+      ],
+      "validator": "scripts/recheck_migration_readiness.py"
     }
   ],
   "schema": "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"
