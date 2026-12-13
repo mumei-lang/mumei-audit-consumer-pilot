@@ -4,6 +4,47 @@
       "layout_spec_sha256": "41b46ba2d7067d49f21aea3890844f545e8502948e4542e9a121be430caa5c17",
       "schema_id": "mumei-demo.iteration2-semantic-copy-measurement/v0",
       "validator": "scripts/assess_semantic_copy_canonical_alignment.py"
+    },
+    {
+      "enforced_fields": [
+        "compute cache_policy checks: schema and recorded_at match the pinned invocation; mumei_spec_cache_dir_present, mumei_spec_cache_dir_empty, cache_disabled_by_empty_value, load_dotenv_override_true_absent and dotenv_absent_in_mumei_agent_checkout are true.",
+        "code_to_spec_blob and config_blob match the expected identifiers; spec_cache_schema_version compares equal to 4."
+      ],
+      "layout_spec_sha256": "23b391a6faee2a6c983f1f1263ae5959b80f3af9d8e06086753d2e2716af1a7f",
+      "schema_id": "mumei-demo.lane-c-cache-policy/v0",
+      "unchecked": [
+        "No exact record key-set or legacy round5 variant validation; mumei_demo_commit, mumei_agent_commit, resolved_model_endpoint_match and post_amendment_regeneration are not checked as cache-policy fields.",
+        "No general timestamp parser or exact integer type check for spec_cache_schema_version; artifact checks do not prove process inheritance or absence of arbitrary secret data."
+      ],
+      "validator": "scripts/validate_lane_c_schema_v2_provenance_live.py"
+    },
+    {
+      "enforced_fields": [
+        "compute coverage_binding checks: schema and capture_schema match v1 and v2; coverage.meta requires llm_provenance_capture true and matching llm_provenance_capture_schema.",
+        "artifacts for this invocation contain exactly audit.json and audit.md; each path and run_id matches the expected sidecar, event_count compares equal to 2, and sha256 and bytes recompute against the sidecar.",
+        "evidence_boundary contains the operational and production-acceptance boundary phrases; validate_sidecar checks the two v2 sidecars for exact row shape, IDs, event counts and observed success states."
+      ],
+      "layout_spec_sha256": "a7485870b4b8344b3837d23108b9b5548e77ae383cc0a7163884280131ed6307",
+      "schema_id": "mumei-demo.lane-c-llm-provenance-binding/v1",
+      "unchecked": [
+        "No exact binding or artifact-row key sets, exact evidence_boundary string, exact numeric types for bytes and event_count, or fixed-variant four-artifact validation.",
+        "Checks are for the pinned invocation, not the general sidecar state matrix or usage lower-bound algorithm; producer rescore, cleanup, failure and publication behavior are not validated."
+      ],
+      "validator": "scripts/validate_lane_c_schema_v2_provenance_live.py"
+    },
+    {
+      "enforced_fields": [
+        "check_capture requires schema and the exact metadata field set, the pinned base_url_host and model, boolean key-presence flags, status 200, ok true, error null and empty compatibility_dropped.",
+        "attempts must be a positive integer; response_body_sha256 and response_body_bytes recompute against the body, llm_response_id matches the body id, and llm_request_id and request-ID headers must be absent for these captures.",
+        "response_headers names are checked against the consumer allowlist and sensitive-name denylist."
+      ],
+      "layout_spec_sha256": "a35512aa6640876ce7c5cabb372bc12512a9d6363c8555ca306f2b741ec0f939",
+      "schema_id": "mumei-demo.openrouter-preflight/v0",
+      "unchecked": [
+        "captured_at is checked for presence, not timestamp format; no exact numeric type check for status or response_body_bytes, validation of header values, retry ceiling, or ordered compatibility-drop replay.",
+        "Only the pinned successful captures are checked: no populated request-ID, absent-body or failure variants, producer write-once or secret-echo handling, or proof of arbitrary secret absence."
+      ],
+      "validator": "scripts/validate_openrouter_preflight_forward_capture.py"
     }
   ],
   "schema": "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"

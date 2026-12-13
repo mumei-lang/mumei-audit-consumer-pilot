@@ -21,6 +21,11 @@ SELF = "mumei-demo.layout-spec-manifest/v0"
 COPY_SPEC = "docs/iteration2/semantic_copy_canonical_spec.md"
 SELF_SPEC = "docs/schemas/layout-spec-manifest-v0.md"
 OTHER = "mumei-demo.unpinned-test/v0"
+NEW_SPECS = {
+    "mumei-demo.lane-c-cache-policy/v0": "docs/schemas/lane-c-cache-policy-v0.md",
+    "mumei-demo.lane-c-llm-provenance-binding/v1": "docs/schemas/lane-c-llm-provenance-binding-v1.md",
+    "mumei-demo.openrouter-preflight/v0": "docs/schemas/openrouter-preflight-v0.md",
+}
 
 
 def content(path, raw):
@@ -43,7 +48,7 @@ class Handoff:
         self.profile = repo / PROFILE
         self.profile.parent.mkdir(parents=True)
         shutil.copyfile(ROOT / PROFILE, self.profile)
-        for path in (COPY_SPEC, SELF_SPEC):
+        for path in (COPY_SPEC, SELF_SPEC, *NEW_SPECS.values()):
             target = self.bundle / path
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / BUNDLE / path, target)
@@ -53,6 +58,7 @@ class Handoff:
                 self.registry_row(COPY, COPY_SPEC),
                 self.registry_row(SELF, SELF_SPEC),
                 self.registry_row(OTHER, None),
+                *(self.registry_row(schema_id, path) for schema_id, path in NEW_SPECS.items()),
             ],
         }
         self.repair(registry)
@@ -105,8 +111,8 @@ class Handoff:
 def handoff(tmp_path):
     bundle = Handoff(tmp_path)
     result = bundle.result("verified")
-    assert result["inventory"] == {"schemas": 3, "pinned": 2, "unpinned": 1}
-    assert [row["schema_id"] for row in result["bindings"]] == [COPY]
+    assert result["inventory"] == {"schemas": 6, "pinned": 5, "unpinned": 1}
+    assert [row["schema_id"] for row in result["bindings"]] == [COPY, *NEW_SPECS]
     return bundle
 
 
@@ -132,12 +138,45 @@ def test_repaired_all_producer_layers_cannot_replace_independent_digest(handoff)
     registry["entries"][0] = handoff.registry_row(COPY, COPY_SPEC)
     handoff.repair(registry)
     result = handoff.result("not_established", "consumer binding lacks a matching pinned layout spec")
-    assert result["inventory"]["schemas"] == 3
+    assert result["inventory"]["schemas"] == 6
 
     profile = load(handoff.profile)
     profile["bindings"][0]["layout_spec_sha256"] = registry["entries"][0]["layout_spec_sha256"]
     dump(handoff.profile, profile)
     handoff.result("not_established", "profile digest differs from consumer reference")
+
+
+@pytest.mark.parametrize("schema_id", NEW_SPECS)
+@pytest.mark.parametrize("change", ["bytes", "path", "unpin"])
+def test_repaired_new_binding_cannot_override_reviewed_layout(handoff, schema_id, change):
+    path = NEW_SPECS[schema_id]
+    spec = handoff.bundle / path
+    if change == "bytes":
+        spec.write_bytes(spec.read_bytes() + b"\n")
+    elif change == "path":
+        new_path = path.removesuffix(".md") + "-replacement.md"
+        spec.rename(handoff.bundle / new_path)
+        path = new_path
+    else:
+        spec.unlink()
+        path = None
+    registry = load(handoff.bundle / REGISTRY)
+    for index, row in enumerate(registry["entries"]):
+        if row["id"] == schema_id:
+            replacement = handoff.registry_row(schema_id, path)
+            registry["entries"][index] = replacement
+            break
+    else:
+        pytest.fail(f"fixture missing {schema_id}")
+    handoff.repair(registry)
+    result = handoff.result("not_established", f"consumer binding lacks a matching pinned layout spec: {schema_id}")
+    assert result["inventory"]["schemas"] == 6
+    if change == "bytes":
+        profile = load(handoff.profile)
+        row = next(row for row in profile["bindings"] if row["schema_id"] == schema_id)
+        row["layout_spec_sha256"] = replacement["layout_spec_sha256"]
+        dump(handoff.profile, profile)
+        handoff.result("not_established", f"profile digest differs from consumer reference: {schema_id}")
 
 
 def test_repaired_unpinned_consumer_target_remains_inventory_only(handoff):
@@ -148,7 +187,7 @@ def test_repaired_unpinned_consumer_target_remains_inventory_only(handoff):
     registry["entries"][0] = handoff.registry_row(COPY, None)
     handoff.repair(registry)
     result = handoff.result("not_established", "consumer binding lacks a matching pinned layout spec")
-    assert result["inventory"] == {"schemas": 3, "pinned": 1, "unpinned": 2}
+    assert result["inventory"] == {"schemas": 6, "pinned": 4, "unpinned": 2}
     dump(handoff.profile, {**load(handoff.profile), "bindings": []})
     handoff.result("inconclusive", "no compatibility binding")
     result = cli(handoff.repo)
@@ -259,6 +298,9 @@ def test_source_pin_validation(handoff, edit, diagnostic):
     (lambda p: p["bindings"].append(p["bindings"][0]), "unsupported or duplicate"),
     (lambda p: p["bindings"][0].update(schema_id=OTHER), "unsupported compatibility binding"),
     (lambda p: p["bindings"][0].update(validator="../other.py"), "unsupported compatibility binding"),
+    (lambda p: p["bindings"].pop(), "missing reviewed bindings"),
+    (lambda p: p["bindings"][1].update(enforced_fields=[]), "invalid compatibility scope notes (enforced_fields)"),
+    (lambda p: p["bindings"][1].update(unchecked=[False]), "invalid compatibility scope notes (unchecked)"),
 ])
 def test_compatibility_profile_is_independent_and_closed(handoff, edit, diagnostic):
     profile = load(handoff.profile)
