@@ -41,6 +41,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import evidence_containment as ec
+
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "scripts" / "recheck_manifest.json"
 
@@ -128,6 +130,9 @@ def run_lane(lane: dict, repo_root: Path) -> dict:
 
     evidence_root = repo_root / lane["evidence_root"]
     pin_file = repo_root / lane["pin_file"]
+    problems.extend(ec.pin_read_problems(repo_root, lane["pin_file"]))
+    if problems:
+        return result
     if not evidence_root.is_dir():
         result["outcome"] = "missing_evidence"
         problems.append(f"evidence root missing: {lane['evidence_root']} — absence of evidence is never success")
@@ -137,8 +142,8 @@ def run_lane(lane: dict, repo_root: Path) -> dict:
         problems.append(f"pin file missing: {lane['pin_file']} — provenance boundary absent, evidence cannot be trusted")
         return result
     try:
-        pin = json.loads(pin_file.read_text())
-    except json.JSONDecodeError as exc:
+        pin = json.loads(pin_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError) as exc:
         result["outcome"] = "not_established"
         problems.append(f"pin file malformed JSON: {exc}")
         return result

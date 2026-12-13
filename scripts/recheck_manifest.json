@@ -18,6 +18,24 @@
   },
   {
    "argv": [
+    "."
+   ],
+   "evidence_root": "evidence/decision-refinement-rehearsal-recheck",
+   "lane_id": "decision-refinement-rehearsal",
+   "pin_file": "evidence/decision-refinement-rehearsal-recheck/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.decision-refinement-rehearsal-pin/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.decision-refinement-rehearsal-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_decision_refinement_rehearsal.py",
+   "success": {
+    "field": "outcome",
+    "values": [
+     "verified"
+    ]
+   }
+  },
+  {
+   "argv": [
     "--json"
    ],
    "evidence_root": "evidence/multi-round-measurement",

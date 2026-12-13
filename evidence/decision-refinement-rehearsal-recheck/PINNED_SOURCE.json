@@ -1,0 +1,43 @@
+{
+  "files": [
+    {
+      "bytes": 653,
+      "path": "easter3.mm",
+      "producer_path": "scenarios/real_migration_easter3/mumei/easter3.mm",
+      "sha256": "887f3f356707cd4b3c0fc5792a24ed36dfe00432269d9144067dba0117c09315"
+    },
+    {
+      "bytes": 3426,
+      "path": "packet.json",
+      "producer_path": "scenarios/real_migration_easter3/decision_packets/R2.json",
+      "sha256": "e1848e39ee97af34c14c449ec3f8b8e8ef04e0548d9810f60793a119a5a3c09c"
+    },
+    {
+      "bytes": 2839,
+      "path": "rehearsal.json",
+      "producer_path": "proofs/decision-rehearsal/easter3-r2/rehearsal.json",
+      "sha256": "251eba28d5fb870236f3cfb9be1b96dc78a89d9b0c2e3b67be3c3e7a406d3df8"
+    },
+    {
+      "bytes": 8036,
+      "path": "requirements.after.json",
+      "producer_path": "proofs/decision-rehearsal/easter3-r2/requirements.after.json",
+      "sha256": "7ffceb41307f29c5781993cb62282f97350802598796db1e608d9032ac572542"
+    },
+    {
+      "bytes": 7928,
+      "path": "requirements.before.json",
+      "producer_path": "scenarios/real_migration_easter3/requirements.json",
+      "sha256": "f65df67bdc98ba87d20f60caf879d079167fbdb8f2ac4ed55fe7128605729563"
+    },
+    {
+      "bytes": 1092,
+      "path": "synthetic-decision.json",
+      "producer_path": "rehearsal/easter3-r2/synthetic-decision.json",
+      "sha256": "3286acb744bb3a1cff344e64b896836f7825506710fa9c24f7f109350e95e85a"
+    }
+  ],
+  "producer_commit": "53cdf523aafdd1ffbf8de01b55ed4799d5f93e1f",
+  "producer_repository": "mumei-lang/mumei-demo",
+  "schema": "mumei-audit-consumer-pilot.decision-refinement-rehearsal-pin/v0"
+}

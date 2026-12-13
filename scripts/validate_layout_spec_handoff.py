@@ -229,6 +229,11 @@ REVIEWED_LAYOUTS = {
         "docs/schemas/lane-evidence-pack-family-v0.md",
         "8a181b7621ca4539df2859c4511c286211b678c856d12a2db5991e7bc72458e0",
     ),
+    "mumei-demo.decision-refinement-rehearsal/v0": (
+        "scripts/recheck_decision_refinement_rehearsal.py",
+        "docs/schemas/decision-refinement-rehearsal-v0.md",
+        "8816821a4f9ca6732ee604decdcb3624319b45454209ed7f2ce257b5db15e55b",
+    ),
 }
 PIN_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-handoff-pin/v0"
 PROFILE_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"
