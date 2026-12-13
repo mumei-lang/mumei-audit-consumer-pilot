@@ -139,6 +139,36 @@ REVIEWED_LAYOUTS = {
         "docs/schemas/oss-positive-control-target-manifest-v1.md",
         "bb72ed734ad8d99ddf2d1ada36d44a32bcd3bfbd142c8f8839fd53547b3dbc67",
     ),
+    "mumei-demo.migration-readiness/v0": (
+        "scripts/recheck_migration_readiness.py",
+        "docs/schemas/migration-readiness-v0.md",
+        "542518ccb6e45e85083b3950e04b3e6f69c1534c0ec8c0c4f4efb72509558493",
+    ),
+    "mumei-demo.migration-trust-report/v0": (
+        "scripts/recheck_migration_trust_report.py",
+        "docs/schemas/migration-family-d7.md",
+        "b0fe6a978ec1d1527d3561d388602b92159dea66ddb3c316de684ad3dac9d4dc",
+    ),
+    "mumei-demo.payment-readiness/v0": (
+        "scripts/recheck_payment_readiness.py",
+        "docs/schemas/migration-family-d7.md",
+        "b0fe6a978ec1d1527d3561d388602b92159dea66ddb3c316de684ad3dac9d4dc",
+    ),
+    "mumei-demo.requirement-traceability-slice/v0": (
+        "scripts/recheck_migration_readiness.py",
+        "docs/schemas/requirement-traceability-slice-v0.md",
+        "db5f781080b8aa9e354ceed590d6b0a400175f011308620aadc36a5b27c7b073",
+    ),
+    "mumei-demo.easter3-mutation-controls/v0": (
+        "scripts/recheck_migration_readiness.py",
+        "docs/schemas/ymd2ord-evidence-family-v0.md",
+        "69730a8017c0bb8ce1facf749ea5bd56fe5d55f88224338efcd34054b4a5d96f",
+    ),
+    "mumei-demo.ymd2ord-mutation-controls/v0": (
+        "scripts/recheck_migration_readiness.py",
+        "docs/schemas/ymd2ord-evidence-family-v0.md",
+        "69730a8017c0bb8ce1facf749ea5bd56fe5d55f88224338efcd34054b4a5d96f",
+    ),
 }
 PIN_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-handoff-pin/v0"
 PROFILE_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"

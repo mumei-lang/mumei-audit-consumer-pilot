@@ -44,6 +44,12 @@ NEW_SPECS = {
     "mumei-demo.replay-sidecar-reconstruction/v0": "docs/schemas/replay-sidecar-reconstruction-v0.md",
     "mumei-demo.replay-witness-evaluation/v0": "docs/schemas/iteration2-machinery-family.md",
     "mumei-demo.replay-witness-evaluation/v1": "docs/schemas/iteration2-machinery-family.md",
+    "mumei-demo.migration-readiness/v0": "docs/schemas/migration-readiness-v0.md",
+    "mumei-demo.migration-trust-report/v0": "docs/schemas/migration-family-d7.md",
+    "mumei-demo.payment-readiness/v0": "docs/schemas/migration-family-d7.md",
+    "mumei-demo.requirement-traceability-slice/v0": "docs/schemas/requirement-traceability-slice-v0.md",
+    "mumei-demo.easter3-mutation-controls/v0": "docs/schemas/ymd2ord-evidence-family-v0.md",
+    "mumei-demo.ymd2ord-mutation-controls/v0": "docs/schemas/ymd2ord-evidence-family-v0.md",
 }
 
 
@@ -130,7 +136,7 @@ class Handoff:
 def handoff(tmp_path):
     bundle = Handoff(tmp_path)
     result = bundle.result("verified")
-    assert result["inventory"] == {"schemas": 25, "pinned": 24, "unpinned": 1}
+    assert result["inventory"] == {"schemas": 31, "pinned": 30, "unpinned": 1}
     assert [row["schema_id"] for row in result["bindings"]] == [COPY, *NEW_SPECS]
     return bundle
 
@@ -157,7 +163,7 @@ def test_repaired_all_producer_layers_cannot_replace_independent_digest(handoff)
     registry["entries"][0] = handoff.registry_row(COPY, COPY_SPEC)
     handoff.repair(registry)
     result = handoff.result("not_established", "consumer binding lacks a matching pinned layout spec")
-    assert result["inventory"]["schemas"] == 25
+    assert result["inventory"]["schemas"] == 31
 
     profile = load(handoff.profile)
     profile["bindings"][0]["layout_spec_sha256"] = registry["entries"][0]["layout_spec_sha256"]
@@ -198,7 +204,7 @@ def test_repaired_new_binding_cannot_override_reviewed_layout(handoff, schema_id
             registry["entries"][index] = handoff.registry_row(row["id"], path)
     handoff.repair(registry)
     result = handoff.result("not_established", f"consumer binding lacks a matching pinned layout spec: {schema_id}")
-    assert result["inventory"]["schemas"] == 25
+    assert result["inventory"]["schemas"] == 31
     if change == "bytes":
         sha = content(path, spec.read_bytes())["sha256"]
         for row in profile["bindings"]:
@@ -216,7 +222,7 @@ def test_repaired_unpinned_consumer_target_remains_inventory_only(handoff):
     registry["entries"][0] = handoff.registry_row(COPY, None)
     handoff.repair(registry)
     result = handoff.result("not_established", "consumer binding lacks a matching pinned layout spec")
-    assert result["inventory"] == {"schemas": 25, "pinned": 23, "unpinned": 2}
+    assert result["inventory"] == {"schemas": 31, "pinned": 29, "unpinned": 2}
     dump(handoff.profile, {**load(handoff.profile), "bindings": []})
     handoff.result("inconclusive", "no compatibility binding")
     result = cli(handoff.repo)
@@ -232,7 +238,8 @@ def test_repaired_unpinned_consumer_target_remains_inventory_only(handoff):
     (lambda m: m["entries"][0].update(layout_spec_sha256="0"*64), "manifest entry differs from registry"),
     (lambda m: m["entries"][0].update(layout_spec_bytes=True), "manifest spec byte count mismatch"),
     (lambda m: m["entries"][0].update(layout_spec_bytes=0), "manifest spec byte count mismatch"),
-    (lambda m: m["entries"][-1].update(layout_spec_bytes=0), "unpinned manifest row must be all-null"),
+    (lambda m: next(row for row in m["entries"] if row["schema_id"] == OTHER).update(layout_spec_bytes=0),
+     "unpinned manifest row must be all-null"),
     (lambda m: m["entries"][0].update(extra=1), "manifest entry: unexpected key set"),
     (lambda m: m["registry"].update(sha256="0"*64), "manifest registry descriptor mismatch"),
     (lambda m: m["registry"].update(path="./schemas/registry.json"), "manifest registry descriptor mismatch"),
