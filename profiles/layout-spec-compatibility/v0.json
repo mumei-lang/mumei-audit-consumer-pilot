@@ -1,0 +1,10 @@
+{
+  "bindings": [
+    {
+      "layout_spec_sha256": "41b46ba2d7067d49f21aea3890844f545e8502948e4542e9a121be430caa5c17",
+      "schema_id": "mumei-demo.iteration2-semantic-copy-measurement/v0",
+      "validator": "scripts/assess_semantic_copy_canonical_alignment.py"
+    }
+  ],
+  "schema": "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"
+}

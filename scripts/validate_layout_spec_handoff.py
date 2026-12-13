@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""Recheck a pinned producer layout inventory and the consumer's explicit binding."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+from pathlib import Path, PurePosixPath
+
+import assess_semantic_copy_canonical_alignment as alignment
+import evidence_containment as ec
+
+PRODUCER = "mumei-lang/mumei-demo"
+COMMIT = "7a01e9bdc21de1e32e8e4290b3ad893ef687253d"
+BUNDLE = f"evidence/schema-registry/layout-spec-handoff/{COMMIT}"
+PROFILE = "profiles/layout-spec-compatibility/v0.json"
+PIN = "PINNED_SOURCE.json"
+REGISTRY = "schemas/registry.json"
+MANIFEST = "schemas/layout-spec-manifest.json"
+MANIFEST_ID = "mumei-demo.layout-spec-manifest/v0"
+SELF_SPEC = "docs/schemas/layout-spec-manifest-v0.md"
+SEMANTIC_COPY_ID = "mumei-demo.iteration2-semantic-copy-measurement/v0"
+VALIDATOR = "scripts/assess_semantic_copy_canonical_alignment.py"
+PIN_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-handoff-pin/v0"
+PROFILE_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"
+REPORT_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-handoff-validation/v0"
+BOUNDARY = (
+    "Byte inventory and named consumer digest binding only; never producer authentication, "
+    "correctness, adequacy, semantic equivalence, human approval or production acceptance."
+)
+SHA256 = re.compile(r"[0-9a-f]{64}")
+SHA1 = re.compile(r"[0-9a-f]{40}")
+SCHEMA_ID = re.compile(r"mumei-demo\.[a-zA-Z0-9._-]+/v[0-9]+")
+
+
+def require(condition, problem):
+    if not condition:
+        raise ValueError(problem)
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, "duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def reject_number(_):
+    raise ValueError("floating-point or non-finite JSON number")
+
+
+def strict_json(raw, label):
+    try:
+        return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                          parse_float=reject_number, parse_constant=reject_number)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError(f"{label}: invalid strict JSON: {exc}") from exc
+
+
+def exact(obj, keys, label):
+    require(isinstance(obj, dict) and obj.keys() == set(keys.split()), f"{label}: unexpected key set")
+
+
+def matches(pattern, value):
+    return isinstance(value, str) and pattern.fullmatch(value) is not None
+
+
+def spec_path(value):
+    return (ec.strict_relpath_prefixed(value, ("docs/",)) is not None
+            and value.isprintable() and value.endswith(".md"))
+
+
+def size(value):
+    return type(value) is int and value >= 0
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def read(root, path):
+    problems = []
+    raw = ec.guarded_fixed_read_bytes(root, path, path, problems)
+    require(raw is not None, "; ".join(problems) if problems else f"{path}: missing or unreadable")
+    return raw
+
+
+def check_tree(root, paths):
+    expected_dirs = {
+        parent.as_posix() for path in paths for parent in PurePosixPath(path).parents
+        if parent != PurePosixPath(".")
+    }
+    files, dirs = set(), set()
+
+    def on_error(exc):
+        raise exc
+
+    for directory, children, names in os.walk(root, followlinks=False, onerror=on_error):
+        base = Path(directory).relative_to(root)
+        files.update((base / name).as_posix() for name in names)
+        dirs.update((base / name).as_posix() for name in children)
+    require(files == paths and dirs == expected_dirs, "bundle tree differs from pin file set")
+
+
+def read_bundle(repo):
+    root = repo / BUNDLE
+    problems = ec.fixed_tree_root_problems(repo, BUNDLE)
+    if not problems:
+        ec.bundle_entry_gate(root, "layout-spec handoff", problems)
+    require(not problems, "; ".join(problems))
+    pin = strict_json(read(root, PIN), PIN)
+    exact(pin, "schema producer_repository producer_commit files", PIN)
+    require(pin["schema"] == PIN_SCHEMA and pin["producer_repository"] == PRODUCER
+            and pin["producer_commit"] == COMMIT, "source pin identity mismatch")
+    require(isinstance(pin["files"], list), "source files must be an array")
+    descriptors = {}
+    for row in pin["files"]:
+        exact(row, "path sha256 bytes", "source file")
+        path = row["path"]
+        require(path in (REGISTRY, MANIFEST) or spec_path(path), "invalid source file path")
+        require(path not in descriptors, "duplicate source file path")
+        require(matches(SHA256, row["sha256"]) and size(row["bytes"]), "invalid source file pin")
+        descriptors[path] = row
+    require({REGISTRY, MANIFEST} <= descriptors.keys(), "source pin missing registry or manifest")
+    check_tree(root, {PIN, *descriptors})
+    files = {}
+    for path, row in sorted(descriptors.items()):
+        raw = read(root, path)
+        require(digest(raw) == row["sha256"] and len(raw) == row["bytes"],
+                f"source digest or size mismatch: {path}")
+        files[path] = raw
+    return files
+
+
+def registry_entries(raw):
+    registry = strict_json(raw, REGISTRY)
+    exact(registry, "schema phase entries", "registry")
+    require(registry["schema"] == "mumei-demo.schema-registry/v0", "registry schema mismatch")
+    require(isinstance(registry["phase"], str) and registry["phase"].strip(), "invalid registry phase")
+    require(isinstance(registry["entries"], list) and registry["entries"], "invalid registry entries")
+    rows = {}
+    for entry in registry["entries"]:
+        exact(entry, "id owner layout_spec layout_spec_sha256 status registered_at_commit", "registry entry")
+        schema_id = entry["id"]
+        require(matches(SCHEMA_ID, schema_id), "invalid registry schema ID")
+        require(schema_id not in rows, "duplicate registry schema ID")
+        owners = entry["owner"]
+        require(isinstance(owners, list) and owners
+                and all(ec.strict_relpath(owner) is not None and owner.isprintable() for owner in owners)
+                and len(set(owners)) == len(owners), "invalid registry owners")
+        require(entry["status"] in ("active", "deprecated", "frozen")
+                and matches(SHA1, entry["registered_at_commit"]), "invalid registry metadata")
+        path, sha = entry["layout_spec"], entry["layout_spec_sha256"]
+        require((path is None and sha is None) or (spec_path(path) and matches(SHA256, sha)),
+                "invalid registry layout spec pin")
+        rows[schema_id] = (path, sha)
+    require(MANIFEST_ID in rows and rows[MANIFEST_ID][0] == SELF_SPEC, "manifest self-binding mismatch")
+    return rows
+
+
+def verify_inventory(files):
+    raw_registry = files[REGISTRY]
+    registry = registry_entries(raw_registry)
+    expected = {path for path, _ in registry.values() if path is not None}
+    require(set(files) == {REGISTRY, MANIFEST, *expected}, "source pin spec set differs from registry")
+
+    manifest = strict_json(files[MANIFEST], MANIFEST)
+    exact(manifest, "schema registry entries", "manifest")
+    require(manifest["schema"] == MANIFEST_ID, "manifest schema mismatch")
+    descriptor = manifest["registry"]
+    exact(descriptor, "path sha256 bytes", "manifest registry descriptor")
+    require(size(descriptor["bytes"]) and descriptor == {
+        "path": REGISTRY, "sha256": digest(raw_registry), "bytes": len(raw_registry),
+    }, "manifest registry descriptor mismatch")
+    require(isinstance(manifest["entries"], list), "invalid manifest entries")
+    details = {path: (digest(files[path]), len(files[path])) for path in expected}
+    ids = []
+    for row in manifest["entries"]:
+        exact(row, "schema_id layout_spec layout_spec_sha256 layout_spec_bytes", "manifest entry")
+        schema_id = row["schema_id"]
+        require(matches(SCHEMA_ID, schema_id) and schema_id in registry, "unexpected manifest schema ID")
+        ids.append(schema_id)
+        path, sha = registry[schema_id]
+        require(row["layout_spec"] == path and row["layout_spec_sha256"] == sha,
+                f"manifest entry differs from registry: {schema_id}")
+        count = row["layout_spec_bytes"]
+        if path is None:
+            require(count is None, "unpinned manifest row must be all-null")
+        else:
+            actual_sha, actual_size = details[path]
+            require(sha == actual_sha, f"registry spec digest mismatch: {schema_id}")
+            require(size(count) and count == actual_size, f"manifest spec byte count mismatch: {schema_id}")
+    require(ids == sorted(registry), "manifest ID set or ordering differs from registry")
+    return registry
+
+
+def verify_binding(repo, registry):
+    profile = strict_json(read(repo, PROFILE), PROFILE)
+    exact(profile, "schema bindings", "profile")
+    require(profile["schema"] == PROFILE_SCHEMA, "compatibility profile schema mismatch")
+    bindings = profile["bindings"]
+    require(isinstance(bindings, list), "compatibility bindings must be an array")
+    if not bindings:
+        return []
+    require(len(bindings) == 1, "unsupported or duplicate compatibility bindings")
+    row = bindings[0]
+    exact(row, "schema_id validator layout_spec_sha256", "compatibility binding")
+    require(row["schema_id"] == SEMANTIC_COPY_ID and row["validator"] == VALIDATOR,
+            "unsupported compatibility binding")
+    reference = alignment.CANONICAL_SPEC_REFERENCE
+    require(matches(SHA256, row["layout_spec_sha256"])
+            and row["layout_spec_sha256"] == reference["file_sha256"]
+            and reference["repository"] == PRODUCER, "profile digest differs from consumer reference")
+    require(registry.get(SEMANTIC_COPY_ID) == (reference["file"], reference["file_sha256"]),
+            "consumer binding lacks a matching pinned layout spec")
+    return [row]
+
+
+def validate(repo):
+    inventory = None
+    bindings = []
+    try:
+        registry = verify_inventory(read_bundle(Path(repo)))
+        pinned = sum(path is not None for path, _ in registry.values())
+        inventory = {"schemas": len(registry), "pinned": pinned, "unpinned": len(registry) - pinned}
+        bindings = verify_binding(Path(repo), registry)
+        outcome = "verified" if bindings else "inconclusive"
+        problems = [] if bindings else ["inventory verified but no compatibility binding requested"]
+    except (OSError, ValueError) as exc:
+        outcome, problems = "not_established", [str(exc)]
+    return {"schema": REPORT_SCHEMA, "outcome": outcome, "producer_commit": COMMIT,
+            "inventory": inventory, "bindings": bindings, "problems": problems, "boundary": BOUNDARY}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("repo", type=Path)
+    result = validate(parser.parse_args().repo)
+    print(json.dumps(result, sort_keys=True))
+    return 0 if result["outcome"] == "verified" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
