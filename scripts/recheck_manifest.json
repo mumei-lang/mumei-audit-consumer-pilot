@@ -36,6 +36,24 @@
   },
   {
    "argv": [
+    "."
+   ],
+   "evidence_root": "evidence/human-decision-ingestion-recheck",
+   "lane_id": "human-decision-ingestion",
+   "pin_file": "evidence/human-decision-ingestion-recheck/PINNED_SOURCE.json",
+   "pin_schema": "mumei-audit-consumer-pilot.human-decision-ingestion-pin/v0",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.human-decision-ingestion-recheck/v0",
+   "required": true,
+   "script": "scripts/recheck_human_decision_ingestion.py",
+   "success": {
+    "field": "outcome",
+    "values": [
+     "verified"
+    ]
+   }
+  },
+  {
+   "argv": [
     "--json"
    ],
    "evidence_root": "evidence/multi-round-measurement",

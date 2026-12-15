@@ -1,0 +1,29 @@
+{
+  "boundary": "a validated human decision is a business/domain decision record only \u2014 never approval, correctness, production or business adequacy, or semantic-equivalence evidence",
+  "decision_record": {
+    "affected_rows": [],
+    "authority": {
+      "class": "human-external",
+      "provenance": {
+        "actor": "AkiraTamai",
+        "decision_text": "{\n  \"schema\": \"mumei-demo.human-decision-command/v0\",\n  \"lane\": \"real_migration_easter3\",\n  \"requirement_id\": \"R2\",\n  \"decision\": \"accept\",\n  \"affected_rows\": [],\n  \"rationale\": \"Documented method-3 validity range 1583..4099 is an intended domain constraint; formalizing it as a requires precondition reflects the documented contract. Out-of-range inputs are out of scope.\"\n}",
+        "decision_text_sha256": "ddd11367e8ed0a9b1d5b34c6fc5281fdcfa97c0df8f08b5b8150fbb8438b9b4c",
+        "kind": "github_issue_comment",
+        "url": "https://github.com/mumei-lang/mumei-demo/issues/561#issuecomment-7405836083"
+      }
+    },
+    "decision": "accept",
+    "lane": "real_migration_easter3",
+    "packet_binding": {
+      "derivation": "machinery-derived-at-ingestion \u2014 bound to the lane packet bytes supplied at validation time",
+      "packet_sha256": "e1848e39ee97af34c14c449ec3f8b8e8ef04e0548d9810f60793a119a5a3c09c"
+    },
+    "rationale": "Documented method-3 validity range 1583..4099 is an intended domain constraint; formalizing it as a requires precondition reflects the documented contract. Out-of-range inputs are out of scope.",
+    "row": "R2",
+    "schema": "mumei-demo.migration-decision-record/v0"
+  },
+  "external_event_chain_classification": "the pinned event record is producer-declared/fixture evidence about an external event \u2014 offline validation verifies internal consistency and authorization policy, never the event's existence; retrieval metadata is recorded, not trusted",
+  "report_only": true,
+  "schema": "mumei-demo.human-decision-ingestion/v0",
+  "status": "validated"
+}

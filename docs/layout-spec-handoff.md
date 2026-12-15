@@ -46,6 +46,38 @@ The files are read from a controlled checkout; concurrent replacement races
 are out of scope. No verdict asserts correctness, adequacy, semantic
 equivalence, human approval, or production acceptance.
 
+## Easter3 R2 ingestion recheck (#435)
+
+Run `python3 scripts/recheck_human_decision_ingestion.py .`. This adds one
+binding, `mumei-demo.human-decision-ingestion/v0`, for the actual Easter3 R2
+event already used in [mumei-demo#567](https://github.com/mumei-lang/mumei-demo/pull/567),
+not the agent-authored rehearsal. The ingestion output itself is machine-generated,
+not human-reviewed. The embedded decision record is not a separate layout binding.
+
+The producer does not commit that ingestion output as a standalone file; its
+CLI also omits the nested decision record. The pinned file is an exact capture of
+the full producer API result: call `scripts/ingest_human_decision.py::ingest_event`
+from mumei-demo commit `f0c93e71f60071c5065fe3b8e5a3521a550a0fcf`, using the
+retrieval record and consumed packet from
+`proofs/human-decision-application/easter3-r2/` and
+`policy/authorized_decision_actors.json` at that commit. Use
+`scenarios/real_migration_easter3/requirements.json` from the pre-decision
+commit `18c011f059399e9cfe6a189e8174f1d10a1dd5fe` to derive `all_rows` and
+`open_rows` (`needs_review` or `unformalized`). Pass lane
+`real_migration_easter3` and row `R2`; serialize with
+`json.dumps(result, indent=2, sort_keys=True) + "\n"` as UTF-8. The consumer
+reuses the matching bytes already pinned under
+`evidence/decision-application-easter3-r2/`; it never runs producer code.
+`PINNED_SOURCE.json` records only the single ingestion output; the checker
+verifies that pin against its consumer-held SHA-256 and runs as a required
+lane in the unified consumer recheck.
+
+A successful recheck establishes only offline consistency with those inputs.
+It does not authenticate the external event, apply a decision, rerun a verifier,
+or establish human approval or production acceptance. The tests update both
+digest and byte count for modified ingestion files to exercise the independent
+field checks, not just the byte pin.
+
 ## Re-pin after a producer manifest update
 
 1. Fetch `mumei-demo` main and choose the full SHA of the merged producer
