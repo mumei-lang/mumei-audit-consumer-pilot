@@ -78,6 +78,43 @@ class TestPositiveControls:
         report = run(BUNDLE)
         assert report["status"] == "pass", json.dumps(report, indent=1)[:2000]
 
+    def test_post_decision_bundle_passes_with_wholesale_rederivation(self):
+        report = run(BUNDLE.with_name("migration-readiness-post-decision"))
+        assert report["status"] == "pass", report
+        lane = report["lanes"][recheck.decisions.YMD2ORD]
+        assert lane["independent_recomputations"]["wholesale_rederivation"] == "compared"
+
+    @pytest.mark.parametrize("row", ["R7", "R10"])
+    @pytest.mark.parametrize("mutation, expected", [
+        ("wrong decision", "decision does not match pinned decision source"),
+        ("wrong source", "decision source digest mismatch"),
+        ("missing source", "pinned decision source unavailable or invalid"),
+        ("formalized", "pinned accept requires status unformalized"),
+    ])
+    def test_post_decision_fails_closed(self, tmp_path, row, mutation, expected):
+        bundle = tmp_path / "bundle"
+        shutil.copytree(BUNDLE.with_name("migration-readiness-post-decision"), bundle)
+        lane = recheck.decisions.YMD2ORD
+        source = bundle / recheck.decisions.event_path("ymd2ord", row)
+        if mutation == "wrong decision":
+            def replace(report):
+                record = next(r for r in report["unformalized_modeling_limitations"] if r["requirement_id"] == row)
+                record["decision"] = "human decision accept per another issue"
+            mutate_json(lane_file(bundle, lane, "readiness_report.json"), replace)
+        elif mutation == "wrong source":
+            other_row = "R7" if row == "R10" else "R10"
+            source.write_bytes((bundle / recheck.decisions.event_path("ymd2ord", other_row)).read_bytes())
+        elif mutation == "missing source":
+            source.unlink()
+        else:
+            def promote(requirements):
+                next(r for r in requirements["requirements"] if r["id"] == row)["status"] = "formalized"
+            mutate_json(lane_file(bundle, lane, "requirements.json"), promote)
+        repin_all(bundle)
+        report = run(bundle)
+        assert report["status"] == "fail"
+        assert any(row in p and expected in p for p in lane_problems(report, lane))
+
     @pytest.mark.parametrize("lane", LANES)
     def test_both_lanes_ready_observed(self, lane):
         report = run(BUNDLE)

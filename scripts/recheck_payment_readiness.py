@@ -40,9 +40,9 @@ import sys
 from pathlib import Path
 
 import evidence_containment
+import readiness_decision_sources as decision_sources
 
-import sys as _sxsys
-_sxsys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import semantic_export as sx
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -163,13 +163,16 @@ def validate_pinned_source(pin: object, bundle_root: Path) -> tuple[list[str], o
         if isinstance(size, int) and not isinstance(size, bool) and size >= 0 and len(actual) != size:
             problems.append(f"PINNED_SOURCE size mismatch: {path}")
 
-    for required in VENDORED_FILES:
+    required_files = VENDORED_FILES
+    if producer_commit == decision_sources.PRODUCER_COMMIT:
+        required_files = [*VENDORED_FILES, *decision_sources.required_paths(decision_sources.PAYMENT)]
+    for required in required_files:
         if required not in recorded:
             problems.append(f"PINNED_SOURCE required entry omitted: {required}")
     return problems, producer_commit
 
 
-def check_readiness(bundle_root: Path) -> dict:
+def check_readiness(bundle_root: Path, *, post_decision: bool = False) -> dict:
     problems: list[str] = []
     report_path = bundle_root / REPORT_REL
     report_read = evidence_containment.pin_read_problems(bundle_root, REPORT_REL)
@@ -307,7 +310,36 @@ def check_readiness(bundle_root: Path) -> dict:
 
     # --- open business decisions visible with decision text; limitations not misclassified
     decisions = {d.get("requirement_id"): d for d in (report.get("open_business_decisions") or [])}
-    for required in OPEN_BUSINESS_DECISION_IDS:
+    src_reqs = {r["id"]: r for r in (requirements.get("requirements") or [])}
+    open_ids = OPEN_BUSINESS_DECISION_IDS
+    limitation_ids = UNFORMALIZED_LIMITATION_IDS
+    if post_decision:
+        open_ids = set()
+        limitation_ids = {"L5"}
+        if len(src_reqs) != len(requirements["requirements"]):
+            problems.append("duplicate requirement ids in vendored requirements")
+        accepted = decision_sources.check_sources(
+            bundle_root, decision_sources.PAYMENT, src_reqs, traceability, problems
+        )
+        expected_statuses = {row: "formalized" for row in OPEN_BUSINESS_DECISION_IDS - {"P6"}}
+        expected_statuses.update({"P6": "rejected", "L3": "rejected", "L5": "unformalized"})
+        report_rows = report.get("requirements") or []
+        for row, expected in expected_statuses.items():
+            matches = [r for r in report_rows if isinstance(r, dict) and r.get("requirement_id") == row]
+            if (
+                src_reqs.get(row, {}).get("status") != expected or len(matches) != 1
+                or matches[0].get("classification") != expected
+            ):
+                problems.append(f"{row}: current readiness classification must be {expected}")
+        limit_rows = report.get("unformalized_modeling_limitations") or []
+        if decisions or len(limit_rows) != 1 or not isinstance(limit_rows[0], dict) or limit_rows[0].get("requirement_id") != "L5":
+            problems.append("current readiness must list no open decisions and exactly the L5 limitation")
+        elif (
+            "L5" not in accepted or limit_rows[0].get("decision") != accepted["L5"]
+            or limit_rows[0].get("classification") != "unformalized"
+        ):
+            problems.append("L5: readiness limitation does not match pinned decision source and unformalized status")
+    for required in open_ids:
         if required not in decisions:
             problems.append(f"open business decision {required} missing or hidden — visibility is mandatory")
             continue
@@ -315,19 +347,26 @@ def check_readiness(bundle_root: Path) -> dict:
         if not d.get("business_decision") and not d.get("decision") and not d.get("rationale"):
             problems.append(f"open business decision {required} carries no decision/rationale text — hiding undecided-ness is fabrication")
     limitations = {d.get("requirement_id") for d in (report.get("unformalized_modeling_limitations") or [])}
-    if not UNFORMALIZED_LIMITATION_IDS.issubset(limitations):
-        problems.append("unformalized modeling limitations (L3/L5) not surfaced in their own class — misclassification fails closed")
-    for lid in UNFORMALIZED_LIMITATION_IDS:
+    if not limitation_ids.issubset(limitations):
+        label = "L5" if post_decision else "L3/L5"
+        problems.append(f"unformalized modeling limitations ({label}) not surfaced in their own class — misclassification fails closed")
+    for lid in limitation_ids:
         if lid in decisions:
             problems.append(f"unformalized limitation {lid} misclassified as a business decision — classifications must not be conflated")
     # independent cross-check against vendored requirements.json
-    src_reqs = {r["id"]: r for r in (requirements.get("requirements") or [])}
-    for rid in OPEN_BUSINESS_DECISION_IDS:
+    for rid in open_ids:
         if src_reqs.get(rid, {}).get("status") != "needs_review":
             problems.append(f"independent recompute: {rid} is not needs_review in vendored requirements — report diverges from source evidence")
-    for rid in UNFORMALIZED_LIMITATION_IDS:
+    for rid in limitation_ids:
         if src_reqs.get(rid, {}).get("status") != "unformalized":
             problems.append(f"independent recompute: {rid} is not unformalized in vendored requirements — report diverges from source evidence")
+    if not post_decision:
+        for row in report.get("unformalized_modeling_limitations") or []:
+            if row.get("decision") is not None:
+                problems.append(f"{row.get('requirement_id')}: readiness decision has no pinned decision source")
+        for rid in limitation_ids:
+            if src_reqs.get(rid, {}).get("decision") is not None:
+                problems.append(f"{rid}: requirement decision has no pinned decision source")
 
     # --- traceability coverage independently recounted from vendored artifact
     cov = report.get("traceability_coverage") or {}
@@ -339,6 +378,10 @@ def check_readiness(bundle_root: Path) -> dict:
         reported = per.get(rid, {}).get("linked_clause_count")
         if reported != actual_count:
             mismatches.append(f"{rid}: report {reported} != independent recount {actual_count}")
+    if post_decision:
+        l5_trace = [r for r in cov.get("per_requirement") or [] if r.get("requirement_id") == "REQ-L5"]
+        if len(l5_trace) != 1 or l5_trace[0].get("status") != "unformalized":
+            problems.append("L5: readiness traceability must keep unformalized status")
     recomputed["traceability_coverage_recount_mismatches"] = mismatches
     if mismatches:
         problems.append("traceability coverage in report diverges from independent recount of vendored artifact: " + "; ".join(mismatches))
@@ -420,7 +463,9 @@ def run(bundle_root: Path) -> dict:
     else:
         problems_top.append("PINNED_SOURCE.json missing — no evidence of which producer bytes were consumed")
 
-    lane = {"status": "fail", "problems": ["bundle symlink contamination — lane inputs never read"], "independent_recomputations": {}} if contaminated else check_readiness(bundle_root)
+    lane = {"status": "fail", "problems": ["bundle symlink contamination — lane inputs never read"], "independent_recomputations": {}} if contaminated else check_readiness(
+        bundle_root, post_decision=producer_commit == decision_sources.PRODUCER_COMMIT
+    )
     recomputed = lane.get("independent_recomputations") or {}
     pack_pin = lane.get("pack_cross_pin") or {}
     lane["semantic"] = sx.make_export(
