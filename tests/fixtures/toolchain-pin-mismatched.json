@@ -1,0 +1,8 @@
+{
+  "schema": "mumei.toolchain-pin/v1",
+  "mumei_version": "0.0.1",
+  "z3_version": "0.0.2",
+  "verifier_policy_version": 72,
+  "core_git_commit": "cccccccccccccccccccccccccccccccccccccccc",
+  "std_tree_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+}
