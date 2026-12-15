@@ -16,6 +16,9 @@ on:
       - .github/workflows/consumer-semantics.yml
       - scripts/spec_validation_boundary.py
       - scripts/verify_mumei_release.py
+      - scripts/verify_toolchain_pin.py
+      - tests/test_verify_toolchain_pin.py
+      - tests/fixtures/toolchain-pin-*.json
       - scripts/validate_release_authenticity_report.py
       - schemas/release-authenticity-verification/v0.schema.json
       - scripts/refinement_candidates_boundary.py
@@ -427,6 +430,7 @@ jobs:
           tests/test_starlette_positive_control_form_limit.py
           tests/test_werkzeug_positive_control_multipart_limit.py
           tests/test_verify_mumei_release.py
+          tests/test_verify_toolchain_pin.py
           tests/test_validate_release_authenticity_report.py
           tests/test_consumer_mutation_operators.py
           tests/test_consumer_mutation_operators_containment.py

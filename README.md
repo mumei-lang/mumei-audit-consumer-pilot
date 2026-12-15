@@ -56,6 +56,34 @@ python3 scripts/validate_release_authenticity_report.py release-authenticity-rep
 
 The structural validator bounds input at 1 MiB, rejects duplicate JSON keys and non-JSON constants, and fails closed on malformed or internally inconsistent reports. A `verified` result establishes only archive integrity, GitHub Actions provenance, and SSH tag authenticity under the repository key-pinning policy. It does not establish semantic correctness, review completeness, reproducible-build equivalence, verifier correctness, provenance of the supplied mumei checkout, defect absence, or production acceptance. The structural validator likewise validates report shape only; it never re-verifies release correctness or attestations. Use a checkout you obtained directly from the official `mumei-lang/mumei` remote and include its tags. No real v0.7.5 release verification is claimed here before such a release exists.
 
+## Proof certificate toolchain-pin recheck
+
+Use a trusted Core binary with `verify-cert --toolchain-pin` support and a
+consumer-owned `mumei.toolchain-pin/v1` file of expected values:
+
+```bash
+python3 scripts/verify_toolchain_pin.py cert.json src/example.mm \
+  --root /path/to/reviewed-checkout \
+  --mumei-bin /path/to/trusted/mumei \
+  --toolchain-pin expected-toolchain.json
+```
+
+Certificate, source and pin paths must be relative to the review root and
+must identify regular files without symlink components. If the source is
+omitted, the certificate's recorded `file` must be a contained relative path.
+Use a controlled checkout and trusted source and dependencies: input-path
+containment is not a sandbox for Core import resolution.
+If set, `MUMEI_STD_PATH` is passed to Core to locate additional trusted
+standard-library modules. Relative values are resolved from the review root.
+
+The JSON report separates `observed_toolchain` from `pin_verification`.
+A mismatch reports each field, expected value and observed value (`null`
+when unrecorded). An invalid pin or any Core verification failure exits 1.
+With no pin, successful strict certificate/source verification exits 0 but
+pin status is always `unchecked`, never `matched`. A pin match checks
+recorded-vs-expected consistency, **not publisher authenticity** or a
+fresh proof. Keep credentials out of pin and certificate metadata.
+
 ## Ten-minute path
 
 A maintainer can reach **evidence generation and review-handoff confirmation** in about ten minutes on a small repository. That does not mean the human migration review is complete in ten minutes; reviewing the candidate contract and deciding whether to migrate remains human work. The first uncached run can also take longer while Python, uv dependencies, and the mumei installer are populated.
