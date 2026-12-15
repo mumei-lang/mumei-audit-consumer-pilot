@@ -55,10 +55,23 @@ def contained_file(root, rel, limit):
     return path
 
 
+def review_root(path):
+    absolute = Path(path).absolute()
+    root = Path(absolute.anchor)
+    for part in absolute.parts[1:]:
+        if part == "..":
+            root = root.parent
+        else:
+            root /= part
+            if not stat.S_ISDIR(root.lstat().st_mode):
+                raise ValueError("invalid root")
+    return root
+
+
 def field_value(field, value):
     if field == "verifier_policy_version":
         return type(value) is int and 0 <= value <= 0xFFFFFFFF
-    return isinstance(value, str) and bool(value.strip())
+    return isinstance(value, str) and bool(value)
 
 
 def toolchain_report(raw, pinned, returncode):
@@ -123,9 +136,7 @@ def recheck(root, certificate, source=None, pin=None, mumei_bin=None):
         "error": None,
     }
     try:
-        root = Path(root).absolute()
-        if root.resolve(strict=True) != root or not root.is_dir():
-            raise ValueError("invalid root")
+        root = review_root(root)
         cert_path = contained_file(root, certificate, INPUT_LIMIT)
         if source is None:
             with cert_path.open("rb") as stream:
@@ -151,8 +162,11 @@ def recheck(root, certificate, source=None, pin=None, mumei_bin=None):
         child = subprocess.run(
             command,
             cwd=root,
-            env={name: os.environ[name] for name in ("PATH", "HOME", "LD_LIBRARY_PATH", "SYSTEMROOT")
-                 if name in os.environ},
+            env={
+                name: os.environ[name]
+                for name in ("PATH", "HOME", "LD_LIBRARY_PATH", "SYSTEMROOT", "MUMEI_STD_PATH")
+                if name in os.environ
+            },
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,

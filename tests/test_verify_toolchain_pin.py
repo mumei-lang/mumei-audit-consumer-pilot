@@ -56,6 +56,7 @@ def stub_core(monkeypatch, observed, status, rows=(), *, rc=0, error=None):
         assert kwargs["timeout"] > 0
         assert "FAKE_PRIVATE_ENV" not in kwargs["env"]
         run.command = command
+        run.env = kwargs["env"]
         return subprocess.CompletedProcess(command, rc, stdout=json.dumps(data).encode())
 
     monkeypatch.setattr(verifier.subprocess, "run", run)
@@ -82,6 +83,16 @@ def test_matching_pin_replays_with_source_from_certificate(review, monkeypatch):
     ]
 
 
+def test_relative_review_root_and_std_path(review, monkeypatch):
+    (review / "caller").mkdir()
+    monkeypatch.chdir(review / "caller")
+    monkeypatch.setenv("MUMEI_STD_PATH", "additional-stdlib")
+    run = stub_core(monkeypatch, mocked_observed(), "matched")
+    assert recheck(Path(".."), "matching.json")["accepted"]
+    assert run.command[2] == str(review / "certificate.json")
+    assert run.env["MUMEI_STD_PATH"] == "additional-stdlib"
+
+
 def test_mismatches_retain_every_expected_and_observed_value(review, monkeypatch):
     observed = mocked_observed()
     pin = read_json(review / "mismatched.json")
@@ -104,6 +115,21 @@ def test_unrecorded_pin_cannot_match(review, monkeypatch):
     report = recheck(review, "matching.json")
     assert not report["accepted"]
     assert report["pin_verification"] == {"status": "mismatched", "mismatches": [row]}
+
+
+def test_core_validated_strings_are_not_retrimmed(review, monkeypatch):
+    # Rust does not classify U+001C as whitespace, unlike Python str.strip().
+    value = "\u001c"
+    observed = mocked_observed() | {"core_build_profile": value}
+    write_json(
+        review / "matching.json",
+        {"schema": "mumei.toolchain-pin/v1", "core_build_profile": value},
+    )
+    stub_core(monkeypatch, observed, "matched")
+    report = recheck(review, "matching.json")
+    assert report["accepted"]
+    assert report["observed_toolchain"]["core_build_profile"] == value
+    assert report["pin_verification"]["status"] == "matched"
 
 
 @pytest.mark.parametrize(
@@ -157,6 +183,10 @@ def test_unsafe_files_never_reach_core(review, monkeypatch):
     monkeypatch.setattr(verifier.subprocess, "run", forbidden)
     (review / "pin-link.json").symlink_to("matching.json")
     (review / "parent-link").symlink_to(review, target_is_directory=True)
+    (review / "alias").symlink_to(review / "caller", target_is_directory=True)
+    (review / "caller").mkdir()
+    assert not recheck(review / "parent-link", "matching.json")["accepted"]
+    assert not recheck(review / "alias" / "..", "matching.json")["accepted"]
     with (review / "too-large.json").open("wb") as stream:
         stream.truncate(verifier.PIN_LIMIT + 1)
     for pin in (
@@ -186,6 +216,29 @@ def live_recheck(root, binary, pin=None):
         command.extend(["--toolchain-pin", pin])
     result = subprocess.run(command, capture_output=True, check=False, timeout=65)
     return result.returncode, json.loads(result.stdout)
+
+
+def test_real_core_uses_configured_std_path(live_core, review, monkeypatch):
+    std = review / "extra-stdlib"
+    std.mkdir()
+    (std / "consumer_pin_only.mm").write_text(SOURCE, encoding="utf-8")
+    (review / "sample.mm").write_text(
+        'import "std/consumer_pin_only" as dependency;\n' + SOURCE,
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("MUMEI_STD_PATH", "extra-stdlib")
+    result = subprocess.run(
+        [live_core, "verify", "--proof-cert", "--output", "certificate.json", "sample.mm"],
+        cwd=review, capture_output=True, check=False, timeout=60,
+    )
+    assert result.returncode == 0, result.stderr.decode(errors="replace")
+    version = read_json(review / "certificate.json")["mumei_version"]
+    write_json(review / "matching.json", {"schema": "mumei.toolchain-pin/v1", "mumei_version": version})
+    rc, report = live_recheck(review, live_core, "matching.json")
+    assert (rc, report["pin_verification"]["status"]) == (0, "matched"), report
+    monkeypatch.delenv("MUMEI_STD_PATH")
+    rc, report = live_recheck(review, live_core, "matching.json")
+    assert rc == 1 and not report["accepted"], report
 
 
 def test_real_core_toolchain_pin_matrix(live_core, review):

@@ -58,6 +58,8 @@ must identify regular files without symlink components. If the source is
 omitted, the certificate's recorded `file` must be a contained relative path.
 Use a controlled checkout and trusted source and dependencies: input-path
 containment is not a sandbox for Core import resolution.
+If set, `MUMEI_STD_PATH` is passed to Core to locate additional trusted
+standard-library modules. Relative values are resolved from the review root.
 
 The JSON report separates `observed_toolchain` from `pin_verification`.
 A mismatch reports each field, expected value and observed value (`null`
