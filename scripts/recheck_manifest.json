@@ -354,6 +354,25 @@
    }
   },
   {
+   "argv": [
+    "--json"
+   ],
+   "environment_note": "The dedicated CI lane requires the pinned Core binary. The unified offline run may lack it: absence is never a verified erosion recheck.",
+   "evidence_root": "fixtures/erosion-recheck",
+   "lane_id": "erosion-recheck",
+   "pin_file": "fixtures/erosion-recheck/erosion-report.json",
+   "pin_schema": "mumei.erosion-report/v1",
+   "recheck_report_schema": "mumei-audit-consumer-pilot.erosion-recheck/v0",
+   "required": false,
+   "script": "scripts/recheck_erosion.py",
+   "success": {
+    "field": "overall",
+    "values": [
+     "verified"
+    ]
+   }
+  },
+  {
    "argv": [],
    "evidence_root": "evidence/payment-decision-chain",
    "lane_id": "payment-decision-chain",
