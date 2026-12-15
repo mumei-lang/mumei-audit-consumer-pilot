@@ -1,0 +1,8 @@
+{
+  "artifact": "easter3-r2.json",
+  "bytes": 2009,
+  "producer_commit": "f0c93e71f60071c5065fe3b8e5a3521a550a0fcf",
+  "producer_repository": "mumei-lang/mumei-demo",
+  "schema": "mumei-audit-consumer-pilot.human-decision-ingestion-pin/v0",
+  "sha256": "f57137eb9f3a3b2233f7e5a6eeb89cc65553bdfad8f17c6041072a60dab08f08"
+}

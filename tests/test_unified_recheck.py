@@ -90,7 +90,9 @@ class TestRealManifestEndToEnd:
             p for lane in report["lanes"] for p in lane["problems"]
         ]
         # The native-object-acceptance lane is optional because its verifier is absent in CI.
-        assert report["coverage"]["required_verified"] == report["coverage"]["required_total"] == 19
+        assert report["coverage"]["required_verified"] == report["coverage"]["required_total"] == 20
+        assert any(lane["lane_id"] == "human-decision-ingestion" and lane["outcome"] == "verified"
+                   for lane in report["lanes"])
 
     def test_real_manifest_has_no_duplicate_lanes(self):
         manifest = json.loads(REAL_MANIFEST.read_text())

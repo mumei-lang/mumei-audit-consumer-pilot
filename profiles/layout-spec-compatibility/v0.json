@@ -477,6 +477,19 @@
         "Does not establish a human decision, human approval, correctness, or production acceptance. The separate migration decision input is synthetic and does not establish that layout's human-decision compatibility."
       ],
       "validator": "scripts/recheck_decision_refinement_rehearsal.py"
+    },
+    {
+      "enforced_fields": [
+        "For the single Easter3 R2 retrieval-recorded accept ingestion: strict JSON, exact report and decision-record fields, validated status, report-only flag and unchanged claim boundaries.",
+        "Checks actor policy, event body digest, exact command and unique open-row targeting against pinned inputs; reconstructs the decision record fields, event provenance and packet binding."
+      ],
+      "layout_spec_sha256": "f7c5496e2bd43b748615a189b45fa6d9a4e352314ff2f3b71fa279d61b56ce94",
+      "schema_id": "mumei-demo.human-decision-ingestion/v0",
+      "unchecked": [
+        "Other targets, decision variants, invalid-ingestion reports and fixture events are not covered. Retrieval metadata is not independently authenticated.",
+        "Does not establish decision application, independent human review, verifier results, correctness, semantic equivalence or production acceptance. The embedded record does not bind the separate migration-decision-record layout."
+      ],
+      "validator": "scripts/recheck_human_decision_ingestion.py"
     }
   ],
   "schema": "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"

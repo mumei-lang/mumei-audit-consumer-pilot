@@ -234,6 +234,11 @@ REVIEWED_LAYOUTS = {
         "docs/schemas/decision-refinement-rehearsal-v0.md",
         "8816821a4f9ca6732ee604decdcb3624319b45454209ed7f2ce257b5db15e55b",
     ),
+    "mumei-demo.human-decision-ingestion/v0": (
+        "scripts/recheck_human_decision_ingestion.py",
+        "docs/schemas/human-decision-ingestion-v0.md",
+        "f7c5496e2bd43b748615a189b45fa6d9a4e352314ff2f3b71fa279d61b56ce94",
+    ),
 }
 PIN_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-handoff-pin/v0"
 PROFILE_SCHEMA = "mumei-audit-consumer-pilot.layout-spec-compatibility/v0"
