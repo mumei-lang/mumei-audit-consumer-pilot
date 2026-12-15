@@ -29,8 +29,11 @@ on:
       - evidence/refinement-candidates/**
       - scripts/recheck_payment_readiness.py
       - evidence/payment-readiness/**
+      - evidence/payment-readiness-post-decision/**
       - scripts/recheck_migration_readiness.py
       - evidence/migration-readiness/**
+      - evidence/migration-readiness-post-decision/**
+      - scripts/readiness_decision_sources.py
       - scripts/recheck_replacement_measurement.py
       - evidence/replacement-measurement/**
       - scripts/run_consumer_recheck.py

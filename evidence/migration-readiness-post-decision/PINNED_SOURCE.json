@@ -1,0 +1,99 @@
+{
+  "files": [
+    {
+      "bytes": 1332,
+      "path": "proofs/human-decision-application/ymd2ord-r10-decided/external-event.retrieval-recorded.json",
+      "sha256": "fbc9501bef43130f4d4d8b948bd90d8944b1bb955f2455d2874545d7bd77fc2c"
+    },
+    {
+      "bytes": 1397,
+      "path": "proofs/human-decision-application/ymd2ord-r7-decided/external-event.retrieval-recorded.json",
+      "sha256": "e0293fb937b17e06681395cc2e0ca46919d3a16bc85151f8cba8ca02091d05fc"
+    },
+    {
+      "bytes": 6259,
+      "path": "scenarios/real_migration_easter3/agent_traceability.json",
+      "sha256": "2172dc9c69c9eda0589fa5ccc3901110f7541b53d34091a2821ad1c4fad51aec"
+    },
+    {
+      "bytes": 5103,
+      "path": "scenarios/real_migration_easter3/evidence/pack.json",
+      "sha256": "db87968259d4bf19dd872666583e54cac42566b23d8d1b6a720a30defdd88a89"
+    },
+    {
+      "bytes": 2419,
+      "path": "scenarios/real_migration_easter3/mutation_controls.json",
+      "sha256": "b6dde66ea8630f3f87a20d89303055332faec0e1985cb3757735ba5805d76346"
+    },
+    {
+      "bytes": 14745,
+      "path": "scenarios/real_migration_easter3/readiness_report.json",
+      "sha256": "d074584c0b7f28beddb76d893f12f98988cfa00e4ddc4f8001b21eb819e3b613"
+    },
+    {
+      "bytes": 9574,
+      "path": "scenarios/real_migration_easter3/requirements.json",
+      "sha256": "0a39aa2dddbc982764f0474aa5f4bf37a1fdc53586d2df37407fd20132bb2e44"
+    },
+    {
+      "bytes": 1813,
+      "path": "scenarios/real_migration_easter3/spec_refinement_candidates.json",
+      "sha256": "98f089d6a575d9de7eec62ec4e500376469793cea0254c2cc8a66a5e6393dbe1"
+    },
+    {
+      "bytes": 7124,
+      "path": "scenarios/real_migration_easter3/spec_validation_current_reqlinked.json",
+      "sha256": "c36963eb885216029cb7b12bb4dcd50e643f00cca84db43f2a533f1ce93253f5"
+    },
+    {
+      "bytes": 7362,
+      "path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
+      "sha256": "b74e72cdfd6905d4c638ab750201a1cb7d98a571922456932fcb77bd7812a63f"
+    },
+    {
+      "bytes": 9749,
+      "path": "scenarios/real_migration_ymd2ord/evidence/pack.json",
+      "sha256": "049896e6e559fa5c914b5e136fa848b28228f392f62bc9ca2fc322d4c80d6ffb"
+    },
+    {
+      "bytes": 14485,
+      "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json",
+      "sha256": "e191726ad442e1f20644c3e11d773650e04fc6225cbd48bd19b50195eb69ebdf"
+    },
+    {
+      "bytes": 2599,
+      "path": "scenarios/real_migration_ymd2ord/mutation_controls.json",
+      "sha256": "528a66931f02c07c61fa9859ad1dab1237f2a70981bb4f628c6d4537d2a4b598"
+    },
+    {
+      "bytes": 15491,
+      "path": "scenarios/real_migration_ymd2ord/readiness_report.json",
+      "sha256": "5f803adb1a44cbccdf6c5441689f60db8c5d2a22e9a8106a3e3b9399e16d9b79"
+    },
+    {
+      "bytes": 9547,
+      "path": "scenarios/real_migration_ymd2ord/requirements.json",
+      "sha256": "1a8d364bd167d7f760041f596c1aca6bc8e2605e0876ae2865af2317902ad6d1"
+    },
+    {
+      "bytes": 817,
+      "path": "scenarios/real_migration_ymd2ord/spec_refinement_candidates.json",
+      "sha256": "7e37497521bef491423781b06aeefc0b3462c5bb9c1a40017af40c8213304925"
+    },
+    {
+      "bytes": 8263,
+      "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
+      "sha256": "f3eae96d2c3f015e19bdbf7884a6c37a67aba4f439c4eea9645f206313766957"
+    },
+    {
+      "bytes": 2303,
+      "path": "scenarios/real_migration_ymd2ord/vacuity_witnesses.json",
+      "sha256": "5567536bf9ba2aec14fa8c721727b261a94721279b99d56121758656a0ab282f"
+    }
+  ],
+  "note": "Byte-for-byte readiness snapshot after mumei-demo #930, with pinned offline retrieval records.",
+  "producer_commit": "f57ec938d42251623946a6d909f61e08ba0eedb2",
+  "producer_repo": "mumei-lang/mumei-demo",
+  "schema": "mumei-audit-consumer-pilot.migration-readiness-pin/v0",
+  "vendored_at": "2026-12-15"
+}

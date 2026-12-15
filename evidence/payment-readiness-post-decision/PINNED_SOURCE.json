@@ -1,0 +1,59 @@
+{
+  "files": [
+    {
+      "bytes": 1415,
+      "path": "proofs/human-decision-application/payment-ledger-l3-decided/external-event.retrieval-recorded.json",
+      "sha256": "b64ea02ad9469f561b5244fcdfc8563fcd6c6ee47e2d7662c89ff1f0f5119233"
+    },
+    {
+      "bytes": 1419,
+      "path": "proofs/human-decision-application/payment-ledger-l5-decided/external-event.retrieval-recorded.json",
+      "sha256": "972e9d70d5e52f92c3f1616e9a314687c2f68b91b56b1e29c785aea5f3304aad"
+    },
+    {
+      "bytes": 1407,
+      "path": "proofs/human-decision-application/payment-ledger-p6-decided/external-event.retrieval-recorded.json",
+      "sha256": "44944a76c2f463dea5a3c2db91e271de220e00034ce40d332fcfc7230a74200c"
+    },
+    {
+      "bytes": 6224,
+      "path": "scenarios/real_migration_payment_ledger/agent_traceability.json",
+      "sha256": "5d5e922cfee8db41b851d314943d069cac16b135d9f4013b151b93570f71a90a"
+    },
+    {
+      "bytes": 5565,
+      "path": "scenarios/real_migration_payment_ledger/evidence/pack.json",
+      "sha256": "5d3f7eef7d839c9c30bd404bbc3714a511c64b3f427923da77762a87f1af934d"
+    },
+    {
+      "bytes": 3887,
+      "path": "scenarios/real_migration_payment_ledger/mutation_controls.json",
+      "sha256": "14dfffcfbd6589cd44e467fe25b8de1142f0b99b5b26f3f807b3d586cb1fcfce"
+    },
+    {
+      "bytes": 14012,
+      "path": "scenarios/real_migration_payment_ledger/readiness_report.json",
+      "sha256": "2a357d4e921fb0e766c988d4fd6a4add0732bf63080fe00112b2e0da1a617a31"
+    },
+    {
+      "bytes": 8092,
+      "path": "scenarios/real_migration_payment_ledger/requirements.json",
+      "sha256": "edee9f99a9c657b83a4a1d8ce7de8921dd24dbdc08e15ec15180c4cb140aa004"
+    },
+    {
+      "bytes": 809,
+      "path": "scenarios/real_migration_payment_ledger/spec_refinement_candidates.json",
+      "sha256": "78cd64fc59b4bc73dd9479b874a9fa1ec8bb144007135098bf9ccaebc4e61567"
+    },
+    {
+      "bytes": 10088,
+      "path": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
+      "sha256": "1fc191f4f6e286ded483abeebda8541ec16ac045107f85aaf655048a5abebd73"
+    }
+  ],
+  "note": "Byte-for-byte readiness snapshot after mumei-demo #930, with pinned offline retrieval records.",
+  "producer_commit": "f57ec938d42251623946a6d909f61e08ba0eedb2",
+  "producer_repo": "mumei-lang/mumei-demo",
+  "schema": "mumei-audit-consumer-pilot.payment-readiness-pin/v0",
+  "vendored_at": "2026-12-15"
+}

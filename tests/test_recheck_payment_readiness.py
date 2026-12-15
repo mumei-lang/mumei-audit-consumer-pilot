@@ -11,6 +11,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import recheck_payment_readiness as recheck
 
@@ -40,6 +42,42 @@ class TestRealBundlePositive:
     def test_real_vendored_lane_passes(self) -> None:
         report = recheck.run(REAL_BUNDLE)
         assert report["status"] == "pass", json.dumps(report, indent=2)[:2000]
+
+    def test_post_decision_bundle_passes(self):
+        report = recheck.run(REAL_BUNDLE.with_name("payment-readiness-post-decision"))
+        assert report["status"] == "pass", report
+        assert report["lane"]["independent_recomputations"]["traceability_coverage_recount_mismatches"] == []
+
+    def test_historical_limitation_cannot_claim_an_unpinned_decision(self, tmp_path):
+        bundle = mirror(tmp_path)
+        mutate_json(bundle, report_path(), lambda report: next(
+            r for r in report["unformalized_modeling_limitations"] if r["requirement_id"] == "L5"
+        ).update(decision="human decision accept"))
+        report = recheck.run(bundle)
+        assert report["status"] == "fail"
+        assert "L5: readiness decision has no pinned decision source" in report["lane"]["problems"]
+
+    @pytest.mark.parametrize("mutation, expected", [
+        ("wrong decision", "L5: readiness limitation does not match pinned decision source"),
+        ("missing source", "L5: pinned decision source unavailable or invalid"),
+        ("formalized", "L5: current readiness classification must be unformalized"),
+    ])
+    def test_post_decision_fails_closed(self, tmp_path, mutation, expected):
+        bundle = tmp_path / "bundle"
+        shutil.copytree(REAL_BUNDLE.with_name("payment-readiness-post-decision"), bundle)
+        if mutation == "missing source":
+            (bundle / recheck.decision_sources.event_path("payment-ledger", "L5")).unlink()
+        elif mutation == "wrong decision":
+            mutate_json(bundle, report_path(), lambda report: report["unformalized_modeling_limitations"][0].update(
+                decision="human decision accept per another issue"
+            ))
+        else:
+            def promote(report):
+                next(row for row in report["requirements"] if row["requirement_id"] == "L5")["classification"] = "formalized"
+            mutate_json(bundle, report_path(), promote)
+        report = recheck.run(bundle)
+        assert report["status"] == "fail"
+        assert any(expected in p for p in report["lane"]["problems"])
 
     def test_producer_commit_machine_verifiable(self) -> None:
         report = recheck.run(REAL_BUNDLE)

@@ -42,6 +42,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import evidence_containment
+import readiness_decision_sources as decisions
 import semantic_export as sx
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -274,6 +275,8 @@ def validate_pinned_source(pin: object, bundle_root: Path) -> list[str]:
             f"{base}/agent_traceability.json",
             f"{base}/evidence/pack.json",
         ]
+        if pin.get("producer_commit") == decisions.PRODUCER_COMMIT:
+            required.extend(decisions.required_paths(lane))
         for rel in required:
             if rel not in recorded:
                 problems.append(f"PINNED_SOURCE required entry omitted: {rel}")
@@ -623,7 +626,7 @@ def _inputs_shape_valid(requirements, validation, candidates, mutation, traceabi
     return True
 
 
-def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
+def check_lane(bundle_root: Path, lane: str, cfg: dict, *, post_decision: bool = False) -> dict:
     problems: list[str] = []
     recomputed: dict[str, object] = {}
     base = f"scenarios/{lane}"
@@ -782,6 +785,12 @@ def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
             src[rid] = r
         if dupes:
             problems.append(f"duplicate requirement ids {sorted(set(dupes))} — exactly-once identity is mandatory")
+        accepted = {}
+        if post_decision and isinstance(traceability, dict) and isinstance(traceability.get("requirements"), list):
+            accepted = decisions.check_sources(bundle_root, lane, src, traceability, problems)
+        for rid, row in src.items():
+            if row.get("decision") is not None and rid not in accepted:
+                problems.append(f"requirement {rid} carries non-null decision without a pinned decision source")
         # report requirement classification mirror
         rep_reqs = report.get("requirements")
         if not isinstance(rep_reqs, list):
@@ -856,6 +865,10 @@ def check_lane(bundle_root: Path, lane: str, cfg: dict) -> dict:
                         elif mirrored is not None and mirrored != srow.get(field):
                             problems.append(f"{coll} row {rid} {field} diverges from the vendored source row — mirrored evidence text must be content-exact, never tampered")
                     for field in FABRICATED_IF_NONNULL:
+                        if field == "decision" and rid in accepted and coll == "unformalized_modeling_limitations":
+                            if e.get(field) != accepted[rid]:
+                                problems.append(f"{coll} row {rid} decision does not match pinned decision source")
+                            continue
                         if e.get(field) is not None:
                             problems.append(f"{coll} row {rid} carries non-null {field} — the vendored source has no such field, so any content here is fabricated text, never evidence")
             check_mirror(open_entries, "open_business_decisions")
@@ -1079,7 +1092,7 @@ def run(bundle_root: Path) -> dict:
         # follow the very symlinks the scan detected, so fail-closed means
         # no lane reads at all rather than reads judged invalid afterwards
         for lane, cfg in LANES.items():
-            lanes[lane] = check_lane(bundle_root, lane, cfg)
+            lanes[lane] = check_lane(bundle_root, lane, cfg, post_decision=producer_commit == decisions.PRODUCER_COMMIT)
     any_fail = any(l["status"] != "pass" for l in lanes.values())
     return {
         "schema": REPORT_SCHEMA,
