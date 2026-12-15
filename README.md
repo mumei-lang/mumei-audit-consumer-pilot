@@ -19,6 +19,21 @@ For the first real consumer pilot, follow the [fresh consumer pilot runbook](htt
 
 This repository also vendors digest-pinned producer evidence packs and re-checks them consumer-side without executing producer scripts. See `docs/YMD2ORD_CONSUMER_RECHECK.md`, `docs/easter3-recheck.md`, and `docs/PAYMENT_LEDGER_CONSUMER_RECHECK.md` for what each lane establishes and what remains unestablished. `docs/REQLINKED_CONSUMER_RECHECK.md` covers the live validation of the regenerated requirement-linked validation artifacts. `docs/REFINEMENT_CANDIDATES_CONSUMER_RECHECK.md` covers the live validation of the refinement-candidate artifacts. `docs/analysis/2026-12-12-starlette-positive-control-consumer-integration.md` covers the pinned Starlette positive-control machine-surface evidence and its unresolved human-adjudication boundary. `docs/analysis/2026-12-12-werkzeug-positive-control-consumer-integration.md` covers the pinned Werkzeug positive-control machine-surface evidence and its unresolved human-adjudication boundary. `docs/analysis/2026-12-12-openrouter-exact-producer-shape-probe.md` covers the exact producer-preflight-shape probe and its narrowed but still open request-ID boundary.
 
+### Contract erosion
+
+Run `python3 scripts/recheck_erosion.py` against the pinned case in
+`fixtures/erosion-recheck/`. Set `MUMEI_BIN` or build the sibling
+`../mumei/target/debug/mumei`. CI builds Core at
+`290eabcf512dcb04dd5ad17d816aaf3d6ab95928`, the revision used to produce the
+vendored report with `mumei erosion candidate.mm --baseline baseline.mm --json`.
+
+The consumer hashes both raw files and reruns Core on the checked bytes.
+The recheck succeeds when Core reproduces the pinned verdict, including the
+fixture's expected erosion failure (`clause_mode_changed`). Recheck success
+does not mean the contract passed erosion. The check reproduces a verdict
+with the same Core implementation; it does not independently prove contract
+correctness or authenticate the producer.
+
 ## Mumei release authenticity verification
 
 `scripts/verify_mumei_release.py` is the consumer-side checker for post-v0.7.4 Mumei release downloads. It verifies the exact `SHA256SUMS.txt` row shape, artifact digest coverage, GitHub Artifact Attestation invocation against the pinned `mumei-lang/mumei` release workflow and tag ref, and the annotated SSH-signed tag against `.github/release-signing-keys` read from `origin/main` in a separately supplied mumei repository checkout:
